@@ -60,7 +60,7 @@ Plans:
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 0 - Validation | Validate problem/solution | 4 | Planned |
+| 0 - Validation | Validate problem/solution | 4 | ✓ Complete |
 | 1 - MVP Core | Full MVP with auth, bullets, jobs, JD parsing, resume assembly, tracking | 41 | Pending |
 
 ## Coverage

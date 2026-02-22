@@ -8,25 +8,20 @@ files_modified:
   - prisma/schema.prisma
   - src/lib/db.ts
   - src/lib/actions.ts
-  - src/app/page.tsx
   - src/app/layout.tsx
-  - src/app/globals.css
+  - src/theme/theme.ts
   - src/components/forms/email-form.tsx
   - src/components/forms/questions-form.tsx
   - src/components/forms/success-message.tsx
-  - src/components/ui/button.tsx
-  - src/components/ui/input.tsx
-  - src/components/ui/form.tsx
-  - src/components/ui/progress.tsx
-  - src/components/ui/radio-group.tsx
-  - src/components/ui/label.tsx
+  - src/components/ui/LandingPage.tsx
+  - src/app/page.tsx
 autonomous: true
 user_setup:
   - service: postgresql
     why: "Database storage for leads"
     env_vars:
       - name: DATABASE_URL
-        source: "PostgreSQL connection string (e.g., from Supabase, Neon, or local Docker)"
+        source: "PostgreSQL connection string (local Docker or Supabase)"
 must_haves:
   truths:
     - "User sees landing page with clear value proposition about resume tailoring"
@@ -84,20 +79,20 @@ Create a validation landing page that collects user emails and metadata to valid
   <name>Task 1: Database Schema and Server Action</name>
   <files>prisma/schema.prisma, src/lib/db.ts, src/lib/actions.ts</files>
   <action>
-    Create Prisma schema with Lead model:
-    - id (cuid, primary key)
-    - email (string, unique)
-    - roleSeeking (string)
-    - volume (string)
-    - currentTool (string)
-    - createdAt (datetime, default now)
+    Set up Prisma and Server Action:
 
-    Create src/lib/db.ts to export Prisma client singleton.
+    1. Create prisma/schema.prisma:
+    - Lead model: id (cuid), email (unique), roleSeeking, volume, currentTool, createdAt
 
-    Create src/lib/actions.ts with submitLead Server Action:
+    2. Create src/lib/db.ts:
+    - Export Prisma client singleton
+
+    3. Create src/lib/actions.ts with submitLead Server Action:
     - Use Zod to validate: email (email format), roleSeeking, volume, currentTool (all required)
     - Handle P2002 Prisma error for duplicate emails
     - Return { success: true } or { errors: {...}, message: string }
+
+    Run: npx prisma generate, npx prisma db push
   </action>
   <verify>
     prisma generate succeeds, TypeScript compiles without errors
@@ -108,34 +103,65 @@ Create a validation landing page that collects user emails and metadata to valid
 </task>
 
 <task type="auto">
-  <name>Task 2: Landing Page and Form Components</name>
-  <files>src/app/page.tsx, src/components/forms/email-form.tsx, src/components/forms/questions-form.tsx, src/components/forms/success-message.tsx</files>
+  <name>Task 2: MUI Setup and Theme</name>
+  <files>src/app/layout.tsx, src/theme/theme.ts</files>
   <action>
-    Create src/app/page.tsx (Server Component):
+    Set up MUI with styled-components:
+
+    1. Install MUI:
+       npm install @mui/material @emotion/react @emotion/styled styled-components
+       npm install @mui/icons-material
+
+    2. Create src/theme/theme.ts:
+    - MUI theme with bold, distinctive styling
+    - Custom colors, typography per locked decisions
+
+    3. Update src/app/layout.tsx:
+    - Add ThemeProvider wrapper
+    - Add CssBaseline
+  </action>
+  <verify>
+    npm run dev starts without errors
+  </verify>
+  <done>
+    MUI configured with custom theme
+  </done>
+</task>
+
+<task type="auto">
+  <name>Task 3: Landing Page and Form Components</name>
+  <files>src/components/ui/LandingPage.tsx, src/components/forms/email-form.tsx, src/components/forms/questions-form.tsx, src/components/forms/success-message.tsx, src/app/page.tsx</files>
+  <action>
+    Create landing page and forms with MUI:
+
+    1. Create src/components/ui/LandingPage.tsx:
     - Value proposition section with headline "Land more interviews with resumes that match the job"
-    - Bold, distinctive styling (not generic/minimal)
+    - Bold, distinctive styling (strong colors, larger typography - NOT generic/minimal)
     - Embed EmailForm component below fold
 
-    Create src/components/forms/email-form.tsx (Client Component):
-    - Email input with inline validation (real-time feedback as they type)
-    - Validate email format on change
+    2. Create src/components/forms/email-form.tsx (Client Component):
+    - MUI TextField for email input
+    - Inline validation on change (real-time feedback)
     - On valid email, transition to QuestionsForm
 
-    Create src/components/forms/questions-form.tsx (Client Component):
+    3. Create src/components/forms/questions-form.tsx (Client Component):
     - Hidden email field passed from EmailForm
-    - 3 multiple choice questions:
-      - Role seeking (Frontend, Backend, Full-stack, Mobile, DevOps, Data, Other)
-      - Volume (Just started, 1-5 apps/week, 5-20 apps/week, 20+ apps/week)
-      - Current tool (Word, Google Docs, LinkedIn, Resume builders, ATS platforms, Not using any)
-    - Progress indicator (shadcn/ui Progress) - show 1/3, 2/3, 3/3 as user advances
+    - 3 multiple choice questions (MUI RadioGroup):
+      - Role seeking: Frontend, Backend, Full-stack, Mobile, DevOps, Data, Other
+      - Volume: Just started, 1-5 apps/week, 5-20 apps/week, 20+ apps/week
+      - Current tool: Word, Google Docs, LinkedIn, Resume builders, ATS platforms, Not using any
+    - MUI LinearProgress for progress indicator (1/3, 2/3, 3/3)
     - Use useActionState to call submitLead Server Action
     - Show inline validation errors per field
     - On success, show SuccessMessage component
 
-    Create src/components/forms/success-message.tsx:
+    4. Create src/components/forms/success-message.tsx:
     - Replace form with success message
     - Include: what happens next / timeline (e.g., "We'll reach out in 1-2 weeks")
     - Community link (e.g., "Join our community" link)
+
+    5. Create src/app/page.tsx:
+    - Server Component that renders LandingPage
   </action>
   <verify>
     npm run build succeeds, pages render without console errors
@@ -145,38 +171,14 @@ Create a validation landing page that collects user emails and metadata to valid
   </done>
 </task>
 
-<task type="auto">
-  <name>Task 3: shadcn/ui Components and Styling</name>
-  <files>src/components/ui/button.tsx, src/components/ui/input.tsx, src/components/ui/form.tsx, src/components/ui/progress.tsx, src/components/ui/radio-group.tsx, src/components/ui/label.tsx, src/app/globals.css</files>
-  <action>
-    Install and configure shadcn/ui components:
-    - Run shadcn init if needed
-    - Add: button, input, form, progress, radio-group, label
-
-    Style according to locked decisions:
-    - CTA: Solid button with clear hover state
-    - Visual style: Bold and distinctive (use strong colors, larger typography, or unique layout - NOT generic/minimal)
-    - Use Tailwind for all styling in globals.css
-
-    Ensure inline validation feedback is visible (red text below invalid fields)
-    Ensure progress bar is visible during question flow
-  </verify>
-  <verify>
-    shadcn components installed, npm run build succeeds
-  </verify>
-  <done>
-    All required shadcn/ui components installed and properly styled, bold visual style implemented
-  </done>
-</task>
-
 </tasks>
 
 <verification>
 - Landing page loads with value proposition headline visible
-- Email form accepts valid email, shows inline error for invalid format
+- MUI TextField accepts valid email, shows inline error for invalid format
 - On valid email, transitions to question form
-- Progress indicator visible (1/3 initially)
-- All 3 questions render with multiple choice options
+- MUI LinearProgress visible (1/3 initially)
+- All 3 questions render with MUI RadioGroup multiple choice options
 - Progress updates as user completes questions
 - On submit, lead is stored in database
 - On duplicate email, inline error shows "This email has already been submitted"
