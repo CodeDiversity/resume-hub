@@ -1,16 +1,14 @@
 'use client'
 
-import { Box, Container, Typography, useTheme } from '@mui/material'
+import { Box, Container, Typography } from '@mui/material'
 import EmailForm from '@/components/forms/email-form'
 
 export default function LandingPage() {
-  const theme = useTheme()
-
   return (
     <Box
       sx={{
         minHeight: '100vh',
-        background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.dark} 100%)`,
+        background: 'linear-gradient(135deg, #2563eb 0%, #6d28d9 100%)',
         display: 'flex',
         flexDirection: 'column',
       }}
