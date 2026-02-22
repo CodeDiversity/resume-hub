@@ -21,6 +21,11 @@ Resume Hub helps tech job seekers create tailored resumes faster through a bulle
 3. User answers 3 questions: role seeking, volume of applications, current tool
 4. System stores email with metadata (role, volume, tool, timestamp) for follow-up
 
+**Plans:** 1 plan
+
+Plans:
+- [ ] 00-validation-01-PLAN.md — Landing page with email capture form
+
 ---
 
 ### Phase 1: MVP Core
@@ -55,7 +60,7 @@ Resume Hub helps tech job seekers create tailored resumes faster through a bulle
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 0 - Validation | Validate problem/solution | 4 | Pending |
+| 0 - Validation | Validate problem/solution | 4 | Planned |
 | 1 - MVP Core | Full MVP with auth, bullets, jobs, JD parsing, resume assembly, tracking | 41 | Pending |
 
 ## Coverage
