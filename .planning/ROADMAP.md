@@ -1,0 +1,69 @@
+# Roadmap: Resume Hub
+
+## Overview
+
+Resume Hub helps tech job seekers create tailored resumes faster through a bullet library system, JD parsing for keyword matching, and application tracking. The roadmap splits v1 into Validation (testing demand) and MVP Core (building the product).
+
+## Phases
+
+### Phase 0: Validation
+
+**Goal:** Validate problem/solution with real users before building MVP
+
+**Dependencies:** None (first phase)
+
+**Requirements:** VAL-01, VAL-02, VAL-03, VAL-04
+
+**Success Criteria:**
+
+1. User sees landing page with clear value proposition about resume tailoring
+2. User can enter email address in capture form
+3. User answers 3 questions: role seeking, volume of applications, current tool
+4. System stores email with metadata (role, volume, tool, timestamp) for follow-up
+
+---
+
+### Phase 1: MVP Core
+
+**Goal:** Users can build bullet library, capture jobs, parse JDs, assemble resumes, and track applications
+
+**Dependencies:** Phase 0 complete
+
+**Requirements:**
+- Authentication: AUTH-01, AUTH-02, AUTH-03, AUTH-04
+- Bullet Library: BULL-01, BULL-02, BULL-03, BULL-04, BULL-05, BULL-06, BULL-07
+- Guided Bullet Intake: INTA-01, INTA-02, INTA-03, INTA-04
+- Job Capture: JOBC-01, JOBC-02, JOBC-03, JOBC-04, JOBC-05, JOBC-06
+- JD Parser: JDP-01, JDP-02, JDP-03, JDP-04
+- Resume Assembler: RESM-01, RESM-02, RESM-03, RESM-04, RESM-05, RESM-06
+- Application Tracker: TRACK-01, TRACK-02, TRACK-03, TRACK-04, TRACK-05, TRACK-06
+
+**Success Criteria:**
+
+1. User can sign up with email/password, log in, log out, and stay logged in across browser refresh
+2. User can create, edit, delete bullets with tags (tech, domain, impact, seniority) and strength ratings (1-5)
+3. User can view bullet library, filter by tags
+4. User can create bullets from templates with structured fields (action, result, metrics), preview, and save
+5. User can paste job descriptions, save metadata (company, title, location, remote status, link, date found), and view job list
+6. System extracts keywords from JD, identifies responsibilities, shows coverage score against bullet library, highlights missing keywords
+7. User can view recommended bullets for a job, select bullets, reorder via drag/drop, reorder sections, preview, and export to PDF
+8. User can add applications linked to job and resume, set stage (applied through offer/reject/ghost), add notes and dates, view kanban and list views
+
+---
+
+## Progress
+
+| Phase | Goal | Requirements | Status |
+|-------|------|--------------|--------|
+| 0 - Validation | Validate problem/solution | 4 | Pending |
+| 1 - MVP Core | Full MVP with auth, bullets, jobs, JD parsing, resume assembly, tracking | 41 | Pending |
+
+## Coverage
+
+- v1 requirements: 45 total
+- Mapped to phases: 45
+- Unmapped: 0
+
+---
+
+*Roadmap created: 2026-02-22*
