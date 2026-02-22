@@ -54,6 +54,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 | Start with landing page + concierge test | Validate before coding | — Pending |
 | PDF export first | Simpler to implement | — Pending |
 | No AI generation | Trust/privacy positioning | — Pending |
+| **Stack: Vite + React + MUI + Styled Components** | User preference for frontend | — Pending |
+| **Backend: Supabase (Auth, DB, Storage) + Prisma** | Simplified infrastructure; user preference | — Pending |
+| **TanStack Query** | Server state management; replaces Redux | — Pending |
+| **Static deploy** | Vite outputs static frontend; user preference | — Pending |
 
 ---
-*Last updated: 2026-02-22 after initialization*
+
+*Last updated: 2026-02-22 after stack decision*
