@@ -15,3 +15,23 @@ export class CreateBulletDto {
   @IsString({ each: true })
   tags?: string[];
 }
+
+export class CreateFromTemplateDto {
+  @IsString()
+  templateId: string;
+
+  @IsString()
+  action: string;
+
+  @IsString()
+  result: string;
+
+  @IsOptional()
+  @IsString()
+  metrics?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+}

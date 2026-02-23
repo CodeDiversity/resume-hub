@@ -1,11 +1,60 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateBulletDto } from './dto/create-bullet.dto';
+import { CreateBulletDto, CreateFromTemplateDto } from './dto/create-bullet.dto';
 import { UpdateBulletDto } from './dto/update-bullet.dto';
 
 @Injectable()
 export class BulletsService {
   constructor(private prisma: PrismaService) {}
+
+  async getTemplates() {
+    return this.prisma.bulletTemplate.findMany({
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async createFromTemplate(userId: string, dto: CreateFromTemplateDto) {
+    const template = await this.prisma.bulletTemplate.findUnique({
+      where: { id: dto.templateId },
+    });
+
+    if (!template) {
+      throw new NotFoundException(`Template ${dto.templateId} not found`);
+    }
+
+    // Construct bullet text from template + user inputs
+    const bulletText = `${template.actionPrompt.replace(/\[.*?\]/g, (_, i) => {
+      const replacements = {
+        '[verb]': dto.action,
+        '[project/system]': '',
+        '[technology]': dto.action,
+        '[size]': dto.action,
+        '[problem]': dto.action,
+        '[stakeholders]': dto.action,
+        '[new approach/technology]': dto.action,
+        '[customer/stakeholder type]': dto.action,
+        '[system/process]': dto.action,
+      };
+      return replacements[_] || dto.action;
+    })} ${template.resultPrompt.replace(/\[.*?\]/g, () => dto.result)} ${dto.metrics ? template.metricsPrompt.replace(/\[.*?\]/g, () => dto.metrics) : ''}`.replace(/\s+/g, ' ').trim();
+
+    // Build complete bullet text with proper formatting
+    let fullText = dto.action;
+    if (dto.result) {
+      fullText += `, resulting in ${dto.result}`;
+    }
+    if (dto.metrics) {
+      fullText += ` (${dto.metrics})`;
+    }
+
+    const createBulletDto: CreateBulletDto = {
+      text: fullText,
+      strength: 3,
+      tags: dto.tags,
+    };
+
+    return this.create(userId, createBulletDto);
+  }
 
   async create(userId: string, createBulletDto: CreateBulletDto) {
     const { tags, ...bulletData } = createBulletDto;

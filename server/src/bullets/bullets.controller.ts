@@ -13,15 +13,30 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { BulletsService } from './bullets.service';
-import { CreateBulletDto } from './dto/create-bullet.dto';
+import { CreateBulletDto, CreateFromTemplateDto } from './dto/create-bullet.dto';
 import { UpdateBulletDto } from './dto/update-bullet.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('bullets')
-@UseGuards(JwtAuthGuard)
 export class BulletsController {
   constructor(private readonly bulletsService: BulletsService) {}
 
+  // Public endpoint - no auth required
+  @Get('templates')
+  async getTemplates() {
+    return this.bulletsService.getTemplates();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('from-template')
+  async createFromTemplate(
+    @Request() req: any,
+    @Body() createFromTemplateDto: CreateFromTemplateDto,
+  ) {
+    return this.bulletsService.createFromTemplate(req.user.id, createFromTemplateDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Request() req: any, @Body() createBulletDto: CreateBulletDto) {
