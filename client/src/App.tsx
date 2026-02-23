@@ -3,6 +3,7 @@ import LandingPage from './components/ui/LandingPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import BulletLibraryPage from './pages/BulletLibraryPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 function App() {
@@ -17,6 +18,14 @@ function App() {
         element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/bullets"
+        element={
+          <ProtectedRoute>
+            <BulletLibraryPage />
           </ProtectedRoute>
         }
       />
