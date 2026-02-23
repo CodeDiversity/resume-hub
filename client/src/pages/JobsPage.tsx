@@ -10,9 +10,9 @@ import type { Job, CreateJobDto, UpdateJobDto } from '../services/jobs';
 export default function JobsPage() {
   const navigate = useNavigate();
   const { jobs, loading, error, refetch } = useJobs();
-  const { create, loading: creating } = useCreateJob();
-  const { update, loading: updating } = useUpdateJob();
-  const { remove, loading: deleting } = useDeleteJob();
+  const { create } = useCreateJob();
+  const { update } = useUpdateJob();
+  const { remove } = useDeleteJob();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);

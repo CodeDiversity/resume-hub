@@ -1,4 +1,4 @@
-import { Box, Typography, CircularProgress, Chip, Paper, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
+import { Box, Typography, CircularProgress, Chip, Paper } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
 import type { KeywordAnalysis } from '../../services/parser';

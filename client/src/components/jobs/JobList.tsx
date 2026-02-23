@@ -67,7 +67,7 @@ export default function JobList({
     <Box sx={{ position: 'relative', pb: 8 }}>
       <Grid container spacing={3}>
         {jobs.map((job) => (
-          <Grid item xs={12} sm={6} md={4} key={job.id}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
             <JobCard job={job} onEdit={onEdit} onDelete={onDelete} onView={onView} />
           </Grid>
         ))}

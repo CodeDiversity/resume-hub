@@ -27,7 +27,7 @@ export default function JobForm({ open, onClose, onSubmit, job }: JobFormProps) 
   const [company, setCompany] = useState('');
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');
-  const [remoteStatus, setRemoteStatus] = useState<RemoteStatus>('');
+  const [remoteStatus, setRemoteStatus] = useState<RemoteStatus | ''>('');
   const [jobDescription, setJobDescription] = useState('');
   const [jobUrl, setJobUrl] = useState('');
   const [dateFound, setDateFound] = useState('');

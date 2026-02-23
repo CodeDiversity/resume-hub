@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import BulletLibraryPage from './pages/BulletLibraryPage';
+import AddBulletPage from './pages/AddBulletPage';
 import JobsPage from './pages/JobsPage';
 import JobDetailPage from './pages/JobDetailPage';
 import ParseJDPage from './pages/ParseJDPage';
@@ -29,6 +30,14 @@ function App() {
         element={
           <ProtectedRoute>
             <BulletLibraryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/bullets/add"
+        element={
+          <ProtectedRoute>
+            <AddBulletPage />
           </ProtectedRoute>
         }
       />

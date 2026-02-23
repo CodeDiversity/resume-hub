@@ -22,7 +22,7 @@ import WorkIcon from '@mui/icons-material/Work';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
 import JobForm from '../components/jobs/JobForm';
 import { useJob, useUpdateJob, useDeleteJob } from '../hooks/useJobs';
-import type { Job, UpdateJobDto } from '../services/jobs';
+import type { UpdateJobDto } from '../services/jobs';
 
 const remoteStatusColors: Record<string, 'success' | 'warning' | 'default'> = {
   REMOTE: 'success',
