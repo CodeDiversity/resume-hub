@@ -25,5 +25,29 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  bullets   Bullet[]
+
   @@index([email])
+}
+
+model Bullet {
+  id        String   @id @default(cuid())
+  text      String
+  strength  Int      @default(3)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags      BulletTag[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model BulletTag {
+  id       String @id @default(cuid())
+  name     String
+  bulletId String
+  bullet   Bullet @relation(fields: [bulletId], references: [id], onDelete: Cascade)
+
+  @@index([bulletId])
 }
