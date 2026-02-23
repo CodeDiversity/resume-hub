@@ -127,15 +127,43 @@ Plans:
 
 ---
 
+### Phase 1.4: Testing
+
+**Goal:** Unit and integration tests for all Phase 1.1-1.3 features
+
+**Dependencies:** Phase 1.3 complete
+
+**Requirements:**
+- Server: Jest unit tests for all services
+- Client: Vitest + RTL unit tests for services, hooks, components
+- Integration: API flow tests
+
+**Success Criteria:**
+
+1. Server auth and bullets services have >80% test coverage
+2. Client auth service, hooks, and components have tests
+3. All critical user flows have integration test coverage
+
+**Plans:** 4 plans
+
+Plans:
+- [ ] 01.4-01-PLAN.md — Client Vitest setup + Auth tests
+- [ ] 01.4-02-PLAN.md — Jest setup + Server auth/bullets tests
+- [ ] 01.4-03-PLAN.md — Jobs and JD Parser tests
+- [ ] 01.4-04-PLAN.md — Resume and Tracker tests
+
+---
+
 ## Progress
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
 | 0 - Validation | Validate problem/solution | 4 | ✓ Complete |
 | 00.1 - Stack Migration | Migrate from Next.js to Vite + NestJS | 5 | ✓ Complete |
-| 1.1 - Auth & Bullet Library | Auth + Bullet CRUD & filtering | 11 | Pending |
+| 1.1 - Auth & Bullet Library | Auth + Bullet CRUD & filtering | 11 | ✓ Complete |
 | 1.2 - Job Capture & JD Parser | Jobs + JD parsing + guided intake | 14 | Pending |
 | 1.3 - Resume & Tracker | Resume assembly + application tracking | 12 | Pending |
+| 1.4 - Testing | Unit + integration tests | 16 | Pending |
 
 ## Coverage
 

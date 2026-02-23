@@ -3,6 +3,12 @@
 **Defined:** 2026-02-22
 **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
+**Testing Standards:**
+- Client: Vitest + React Testing Library
+- Server: Jest
+- Avoid `any` type - use proper TypeScript types
+- All phases require test coverage
+
 ## v1 Requirements
 
 ### Phase 0: Validation
@@ -11,6 +17,28 @@
 - [ ] **VAL-02**: Email capture form on landing page
 - [ ] **VAL-03**: 3 capture questions (role seeking, volume of applications, current tool)
 - [ ] **VAL-04**: Store captured emails with metadata
+
+### Phase 1.1: Auth & Bullet Library - Testing
+
+- [ ] **TEST-111-UT**: Server auth service unit tests (register, login, validate)
+- [ ] **TEST-112-UT**: Client useAuth hook unit tests
+- [ ] **TEST-113-IT**: Auth integration tests (register → login → access protected)
+- [ ] **TEST-114-UT**: Bullets service unit tests (CRUD)
+- [ ] **TEST-115-IT**: Bullet library integration (create → read → update → delete)
+
+### Phase 1.2: Job Capture & JD Parser - Testing
+
+- [ ] **TEST-121-UT**: Jobs service unit tests
+- [ ] **TEST-122-IT**: Job CRUD integration tests
+- [ ] **TEST-123-UT**: JD Parser service unit tests
+- [ ] **TEST-124-IT**: JD parsing integration (paste JD → extract → score)
+
+### Phase 1.3: Resume & Tracker - Testing
+
+- [ ] **TEST-131-UT**: Resume service unit tests
+- [ ] **TEST-132-IT**: Resume assembly integration (select bullets → reorder → preview)
+- [ ] **TEST-133-UT**: Application service unit tests
+- [ ] **TEST-134-IT**: Tracker integration (create app → update stage → view kanban)
 
 ### Authentication
 
