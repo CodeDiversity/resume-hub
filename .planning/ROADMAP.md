@@ -51,42 +51,79 @@ Plans:
 - [x] 00.1-validation-04-PLAN.md — Migrate React components from Next.js to Vite client
 - [x] 00.1-validation-05-PLAN.md — Clean up old Next.js files and finalize migration
 
-### Phase 1: MVP Core
+### Phase 1.1: Auth & Bullet Library
 
-**Goal:** Users can build bullet library, JDs, assemble capture jobs, parse resumes, and track applications
+**Goal:** User authentication system and bullet library management
 
 **Dependencies:** Phase 0 complete
 
 **Requirements:**
 - Authentication: AUTH-01, AUTH-02, AUTH-03, AUTH-04
 - Bullet Library: BULL-01, BULL-02, BULL-03, BULL-04, BULL-05, BULL-06, BULL-07
-- Guided Bullet Intake: INTA-01, INTA-02, INTA-03, INTA-04
-- Job Capture: JOBC-01, JOBC-02, JOBC-03, JOBC-04, JOBC-05, JOBC-06
-- JD Parser: JDP-01, JDP-02, JDP-03, JDP-04
-- Resume Assembler: RESM-01, RESM-02, RESM-03, RESM-04, RESM-05, RESM-06
-- Application Tracker: TRACK-01, TRACK-02, TRACK-03, TRACK-04, TRACK-05, TRACK-06
 
 **Success Criteria:**
 
 1. User can sign up with email/password, log in, log out, and stay logged in across browser refresh
 2. User can create, edit, delete bullets with tags (tech, domain, impact, seniority) and strength ratings (1-5)
 3. User can view bullet library, filter by tags
-4. User can create bullets from templates with structured fields (action, result, metrics), preview, and save
-5. User can paste job descriptions, save metadata (company, title, location, remote status, link, date found), and view job list
-6. System extracts keywords from JD, identifies responsibilities, shows coverage score against bullet library, highlights missing keywords
-7. User can view recommended bullets for a job, select bullets, reorder via drag/drop, reorder sections, preview, and export to PDF
-8. User can add applications linked to job and resume, set stage (applied through offer/reject/ghost), add notes and dates, view kanban and list views
 
-**Plans:** 7 plans
+**Plans:** 4 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Authentication foundation with JWT
-- [ ] 01-02-PLAN.md — Bullet library with CRUD and tag filtering
-- [ ] 01-03-PLAN.md — Job capture with JD storage
-- [ ] 01-04-PLAN.md — Guided bullet intake with templates
-- [ ] 01-05-PLAN.md — JD parser with keyword extraction
-- [ ] 01-06-PLAN.md — Resume assembler with drag-drop and PDF export
-- [ ] 01-07-PLAN.md — Application tracker with kanban board
+- [ ] 01.1-01-PLAN.md — Prisma schema + User model
+- [ ] 01.1-02-PLAN.md — Client auth UI
+- [ ] 01.1-03-PLAN.md — Server auth endpoints
+- [ ] 01.1-04-PLAN.md — Bullet library CRUD
+
+---
+
+### Phase 1.2: Job Capture & JD Parser
+
+**Goal:** Capture job descriptions and parse them for keyword matching
+
+**Dependencies:** Phase 1.1 complete
+
+**Requirements:**
+- Guided Bullet Intake: INTA-01, INTA-02, INTA-03, INTA-04
+- Job Capture: JOBC-01, JOBC-02, JOBC-03, JOBC-04, JOBC-05, JOBC-06
+- JD Parser: JDP-01, JDP-02, JDP-03, JDP-04
+
+**Success Criteria:**
+
+1. User can paste job descriptions, save metadata (company, title, location, remote status, link, date found), and view job list
+2. User can create bullets from templates with structured fields (action, result, metrics), preview, and save
+3. System extracts keywords from JD, identifies responsibilities, shows coverage score against bullet library, highlights missing keywords
+
+**Plans:** 4 plans
+
+Plans:
+- [ ] 01.2-01-PLAN.md — Server jobs module
+- [ ] 01.2-02-PLAN.md — Client jobs UI
+- [ ] 01.2-03-PLAN.md — Guided bullet intake
+- [ ] 01.2-04-PLAN.md — JD parser
+
+---
+
+### Phase 1.3: Resume Assembly & Tracker
+
+**Goal:** Assemble resumes and track applications
+
+**Dependencies:** Phase 1.2 complete
+
+**Requirements:**
+- Resume Assembler: RESM-01, RESM-02, RESM-03, RESM-04, RESM-05, RESM-06
+- Application Tracker: TRACK-01, TRACK-02, TRACK-03, TRACK-04, TRACK-05, TRACK-06
+
+**Success Criteria:**
+
+1. User can view recommended bullets for a job, select bullets, reorder via drag/drop, reorder sections, preview, and export to PDF
+2. User can add applications linked to job and resume, set stage (applied through offer/reject/ghost), add notes and dates, view kanban and list views
+
+**Plans:** 2 plans
+
+Plans:
+- [ ] 01.3-01-PLAN.md — Resume assembler with PDF export
+- [ ] 01.3-02-PLAN.md — Application tracker kanban
 
 ---
 
@@ -96,7 +133,9 @@ Plans:
 |-------|------|--------------|--------|
 | 0 - Validation | Validate problem/solution | 4 | ✓ Complete |
 | 00.1 - Stack Migration | Migrate from Next.js to Vite + NestJS | 5 | ✓ Complete |
-| 1 - MVP Core | Full MVP with auth, bullets, jobs, JD parsing, resume assembly, tracking | 41 | Pending |
+| 1.1 - Auth & Bullet Library | Auth + Bullet CRUD & filtering | 11 | Pending |
+| 1.2 - Job Capture & JD Parser | Jobs + JD parsing + guided intake | 14 | Pending |
+| 1.3 - Resume & Tracker | Resume assembly + application tracking | 12 | Pending |
 
 ## Coverage
 
