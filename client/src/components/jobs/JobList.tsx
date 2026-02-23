@@ -1,0 +1,91 @@
+import { Box, Grid, Typography, CircularProgress, Alert, Fab, Tooltip } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import JobCard from './JobCard';
+import type { Job } from '../../services/jobs';
+
+interface JobListProps {
+  jobs: Job[];
+  loading: boolean;
+  error: string | null;
+  onEdit: (job: Job) => void;
+  onDelete: (id: string) => void;
+  onView: (id: string) => void;
+  onAddNew: () => void;
+}
+
+export default function JobList({
+  jobs,
+  loading,
+  error,
+  onEdit,
+  onDelete,
+  onView,
+  onAddNew,
+}: JobListProps) {
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert severity="error" sx={{ mt: 2 }}>
+        {error}
+      </Alert>
+    );
+  }
+
+  if (jobs.length === 0) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          py: 8,
+        }}
+      >
+        <Typography variant="h6" color="text.secondary" gutterBottom>
+          No jobs captured yet
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+          Start tracking your job applications by adding your first job.
+        </Typography>
+        <Fab color="primary" onClick={onAddNew} variant="extended">
+          <AddIcon sx={{ mr: 1 }} />
+          Add Your First Job
+        </Fab>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ position: 'relative', pb: 8 }}>
+      <Grid container spacing={3}>
+        {jobs.map((job) => (
+          <Grid item xs={12} sm={6} md={4} key={job.id}>
+            <JobCard job={job} onEdit={onEdit} onDelete={onDelete} onView={onView} />
+          </Grid>
+        ))}
+      </Grid>
+
+      <Tooltip title="Add new job">
+        <Fab
+          color="primary"
+          onClick={onAddNew}
+          sx={{
+            position: 'fixed',
+            bottom: 32,
+            right: 32,
+          }}
+        >
+          <AddIcon />
+        </Fab>
+      </Tooltip>
+    </Box>
+  );
+}

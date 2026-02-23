@@ -1,0 +1,202 @@
+import { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  Box,
+  Typography,
+  Button,
+  Chip,
+  Paper,
+  Divider,
+  CircularProgress,
+  Alert,
+  IconButton,
+  Stack,
+} from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import WorkIcon from '@mui/icons-material/Work';
+import JobForm from '../components/jobs/JobForm';
+import { useJob, useUpdateJob, useDeleteJob } from '../hooks/useJobs';
+import type { Job, UpdateJobDto } from '../services/jobs';
+
+const remoteStatusColors: Record<string, 'success' | 'warning' | 'default'> = {
+  REMOTE: 'success',
+  HYBRID: 'warning',
+  ONSITE: 'default',
+};
+
+export default function JobDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { job, loading, error, refetch } = useJob(id || '');
+  const { update } = useUpdateJob();
+  const { remove } = useDeleteJob();
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return 'N/A';
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
+
+  const handleDelete = async () => {
+    if (!job || !window.confirm('Are you sure you want to delete this job?')) return;
+
+    setDeleteLoading(true);
+    const success = await remove(job.id);
+    if (success) {
+      navigate('/jobs');
+    }
+    setDeleteLoading(false);
+  };
+
+  const handleSubmit = async (data: UpdateJobDto) => {
+    if (!job) return;
+    const updated = await update(job.id, data);
+    if (updated) {
+      refetch();
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error || !job) {
+    return (
+      <Box sx={{ p: 3, maxWidth: 900, mx: 'auto' }}>
+        <Alert severity="error">
+          {error || 'Job not found'}
+        </Alert>
+        <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/jobs')} sx={{ mt: 2 }}>
+          Back to Jobs
+        </Button>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ p: 3, maxWidth: 900, mx: 'auto' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
+        <Button
+          startIcon={<ArrowBackIcon />}
+          onClick={() => navigate('/jobs')}
+          variant="text"
+        >
+          Back
+        </Button>
+      </Box>
+
+      <Paper sx={{ p: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+          <Box>
+            <Typography variant="h4" component="h1" sx={{ fontWeight: 600, mb: 0.5 }}>
+              {job.title}
+            </Typography>
+            <Typography variant="h5" color="primary" sx={{ fontWeight: 500 }}>
+              {job.company}
+            </Typography>
+          </Box>
+          <Stack direction="row" spacing={1}>
+            {job.jobUrl && (
+              <IconButton
+                onClick={() => window.open(job.jobUrl, '_blank')}
+                color="primary"
+                title="Open job posting"
+              >
+                <OpenInNewIcon />
+              </IconButton>
+            )}
+            <IconButton onClick={() => setFormOpen(true)} title="Edit job">
+              <EditIcon />
+            </IconButton>
+            <IconButton
+              onClick={handleDelete}
+              color="error"
+              title="Delete job"
+              disabled={deleteLoading}
+            >
+              {deleteLoading ? <CircularProgress size={20} /> : <DeleteIcon />}
+            </IconButton>
+          </Stack>
+        </Box>
+
+        <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap', gap: 1 }}>
+          {job.remoteStatus && (
+            <Chip
+              label={job.remoteStatus}
+              color={remoteStatusColors[job.remoteStatus] || 'default'}
+              icon={<WorkIcon />}
+            />
+          )}
+          {job.location && (
+            <Chip
+              label={job.location}
+              icon={<LocationOnIcon />}
+              variant="outlined"
+            />
+          )}
+          {job.dateFound && (
+            <Chip
+              label={`Found: ${formatDate(job.dateFound)}`}
+              icon={<CalendarTodayIcon />}
+              variant="outlined"
+            />
+          )}
+        </Stack>
+
+        <Divider sx={{ my: 3 }} />
+
+        <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+          Job Description
+        </Typography>
+        {job.jobDescription ? (
+          <Paper
+            variant="outlined"
+            sx={{
+              p: 2,
+              whiteSpace: 'pre-wrap',
+              fontFamily: 'inherit',
+              lineHeight: 1.6,
+              bgcolor: 'grey.50',
+            }}
+          >
+            {job.jobDescription}
+          </Paper>
+        ) : (
+          <Typography color="text.secondary">
+            No job description provided.
+          </Typography>
+        )}
+
+        <Divider sx={{ my: 3 }} />
+
+        <Typography variant="caption" color="text.secondary">
+          Job added on {formatDate(job.createdAt)}
+          {job.updatedAt !== job.createdAt && ` • Last updated ${formatDate(job.updatedAt)}`}
+        </Typography>
+      </Paper>
+
+      <JobForm
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        onSubmit={handleSubmit}
+        job={job}
+      />
+    </Box>
+  );
+}
