@@ -10,11 +10,11 @@
 
 **Phase:** 01.1 (Auth Bullets)
 
-**Plan:** 01.1-03 - JWT Authentication
+**Plan:** 01.1-04 - Protected API Endpoints
 
-**Status:** Completed
+**Status:** In Progress
 
-**Progress Bar:** Phase 01.1: 2/4 plans complete
+**Progress Bar:** Phase 01.1: 3/4 plans complete
 
 ## Performance Metrics
 
@@ -71,6 +71,13 @@
    - Protected endpoints use JWT auth guard
    - Users can only access their own user data
 
+8. **Client Auth (Phase 01.1-02):** Client-side JWT authentication
+   - Created auth service with login/register/logout functions
+   - useAuth hook for auth state management
+   - LoginForm/RegisterForm with MUI
+   - ProtectedRoute component for route protection
+   - JWT stored in localStorage with Bearer pattern
+
 ### Research Context
 
 - Stack: Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL (HIGH confidence)
@@ -89,9 +96,9 @@ None - database configured and User model created.
 
 ## Session Continuity
 
-**Last Session:** 2026-02-23T02:59:10Z
+**Last Session:** 2026-02-23T03:02:00Z
 
-**Next Step:** Ready for Phase 01.1 Plan 04 (Next auth feature)
+**Next Step:** Ready for Phase 01.1 Plan 04 (Protected API Endpoints)
 
 ---
-*State updated: 2026-02-22*
+*State updated: 2026-02-23*
