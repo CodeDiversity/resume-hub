@@ -4,17 +4,17 @@
 
 **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-**Current Focus:** Phase 01.1 (Auth Bullets) - In Progress
+**Current Focus:** Phase 01.2 (Jobs Parser) - In Progress
 
 ## Current Position
 
-**Phase:** 01.1 (Auth Bullets)
+**Phase:** 01.2 (Jobs Parser)
 
-**Plan:** 01.1-04 - Protected API Endpoints
+**Plan:** 01.2-01 - Job Model and CRUD
 
 **Status:** Completed
 
-**Progress Bar:** Phase 01.1: 4/4 plans complete
+**Progress Bar:** Phase 01.2: 1/4 plans complete
 
 ## Performance Metrics
 
@@ -27,6 +27,7 @@
 - Plan 01.1-02: Completed
 - Plan 01.1-03: Completed (< 1 min)
 - Plan 01.1-04: Completed (~4 min)
+- Plan 01.2-01: Completed (~3 min)
 
 ## Accumulated Context
 
@@ -79,6 +80,13 @@
    - ProtectedRoute component for route protection
    - JWT stored in localStorage with Bearer pattern
 
+9. **Job Capture (Phase 01.2-01):** Job model with CRUD endpoints
+   - Added Job model to Prisma with user relation
+   - Created Jobs module with full CRUD operations
+   - RemoteStatus enum: REMOTE, HYBRID, ONSITE
+   - All endpoints protected with JWT auth
+   - User isolation enforced on all operations
+
 ### Research Context
 
 - Stack: Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL (HIGH confidence)
@@ -97,9 +105,9 @@ None - database configured and User model created.
 
 ## Session Continuity
 
-**Last Session:** 2026-02-23T03:02:00Z
+**Last Session:** 2026-02-23T03:56:00Z
 
-**Next Step:** Ready for Phase 01.1 Plan 04 (Protected API Endpoints)
+**Next Step:** Ready for Phase 01.2 Plan 02 (JD Parser Implementation)
 
 ---
 *State updated: 2026-02-23*
