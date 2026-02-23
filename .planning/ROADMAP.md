@@ -28,6 +28,29 @@ Plans:
 
 ---
 
+### Phase 00.1: Stack Migration (INSERTED)
+
+**Goal:** Migrate from Next.js to Vite + React (client) and NestJS + Prisma (server)
+
+**Dependencies:** Phase 0 complete
+
+**Success Criteria:**
+
+1. Remove Next.js setup from project root
+2. Create `client/` folder with Vite + TypeScript + React
+3. Create `server/` folder with NestJS + Prisma
+4. Set up database connection with Prisma
+5. Verify empty shells build and run
+
+**Plans:** 5 plans
+
+Plans:
+- [ ] 00.1-validation-01-PLAN.md — Create empty client and server shells
+- [ ] 00.1-validation-02-PLAN.md — Move Prisma schema to server and set up database connection
+- [ ] 00.1-validation-03-PLAN.md — Create leads API endpoint in NestJS server
+- [ ] 00.1-validation-04-PLAN.md — Migrate React components from Next.js to Vite client
+- [ ] 00.1-validation-05-PLAN.md — Clean up old Next.js files and finalize migration
+
 ### Phase 1: MVP Core
 
 **Goal:** Users can build bullet library, capture jobs, parse JDs, assemble resumes, and track applications
@@ -61,6 +84,7 @@ Plans:
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
 | 0 - Validation | Validate problem/solution | 4 | ✓ Complete |
+| 00.1 - Stack Migration | Migrate from Next.js to Vite + NestJS | 5 | In Progress |
 | 1 - MVP Core | Full MVP with auth, bullets, jobs, JD parsing, resume assembly, tracking | 41 | Pending |
 
 ## Coverage

@@ -25,6 +25,10 @@
 
 ## Accumulated Context
 
+### Roadmap Evolution
+
+- Phase 00.1 inserted after Phase 0: Stack Migration - Switch from Next.js to Vite + React (client) and NestJS + Prisma (server) (URGENT)
+
 ### Decisions Made
 
 1. **Phase Structure:** Split into 2 phases (Validation + MVP Core) per user guidance
@@ -38,6 +42,10 @@
 3. **Stack Selection:** Next.js 16, PostgreSQL, Prisma, MUI + styled-components
    - Used MUI per user preference (not Tailwind)
    - Server Actions with useActionState for form handling
+
+4. **Stack Change (Phase 00.1):** Migrate to Vite + React frontend, NestJS + Prisma backend
+   - Split into `client/` and `server/` folders
+   - Rationale: User preference for separate frontend/backend architecture
 
 ### Research Context
 
