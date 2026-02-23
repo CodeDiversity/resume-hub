@@ -10,7 +10,7 @@
 
 **Phase:** 01.2 (Jobs Parser)
 
-**Plan:** 01.2-04 - JD Parser Implementation
+**Plan:** 01.2-03 - Guided Bullet Intake
 
 **Status:** Completed
 
@@ -29,6 +29,7 @@
 - Plan 01.1-04: Completed (~4 min)
 - Plan 01.2-01: Completed (~3 min)
 - Plan 01.2-02: Completed (~3 min)
+- Plan 01.2-03: Completed (~4 min)
 - Plan 01.2-04: Completed (~3 min)
 
 ## Accumulated Context
@@ -97,7 +98,14 @@
     - All routes protected with ProtectedRoute component
     - Job descriptions display in monospace for readability
 
-11. **JD Parser (Phase 01.2-04):** Keyword extraction and coverage calculation
+11. **Bullet Templates (Phase 01.2-03):** Guided bullet intake with templates
+    - Added BulletTemplate model to Prisma with 8 seeded templates
+    - Created template endpoints: GET /bullets/templates (public), POST /bullets/from-template (protected)
+    - Built guided intake UI with BulletTemplateForm, BulletPreview, AddBulletPage
+    - Added /bullets/add route and button in BulletLibraryPage
+    - Templates guide users with action/result/metrics structure
+
+12. **JD Parser (Phase 01.2-04):** Keyword extraction and coverage calculation
     - Created parser module with keyword extraction using stopword removal
     - Extracts responsibilities from action verbs in job description
     - Calculates coverage score comparing JD keywords to user's bullet library
@@ -123,7 +131,7 @@ None - database configured and User model created.
 
 ## Session Continuity
 
-**Last Session:** 2026-02-23T04:12:00Z
+**Last Session:** 2026-02-23T04:20:00Z
 
 **Next Step:** Phase 01.2 complete - all 4 plans done
 
