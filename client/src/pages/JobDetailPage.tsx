@@ -19,6 +19,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import WorkIcon from '@mui/icons-material/Work';
+import AnalyticsIcon from '@mui/icons-material/Analytics';
 import JobForm from '../components/jobs/JobForm';
 import { useJob, useUpdateJob, useDeleteJob } from '../hooks/useJobs';
 import type { Job, UpdateJobDto } from '../services/jobs';
@@ -184,6 +185,18 @@ export default function JobDetailPage() {
         )}
 
         <Divider sx={{ my: 3 }} />
+
+        {job.jobDescription && (
+          <Box sx={{ mb: 3 }}>
+            <Button
+              variant="outlined"
+              startIcon={<AnalyticsIcon />}
+              onClick={() => navigate(`/jobs/${job.id}/parse`)}
+            >
+              Parse JD Keywords
+            </Button>
+          </Box>
+        )}
 
         <Typography variant="caption" color="text.secondary">
           Job added on {formatDate(job.createdAt)}

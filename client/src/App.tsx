@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import BulletLibraryPage from './pages/BulletLibraryPage';
 import JobsPage from './pages/JobsPage';
 import JobDetailPage from './pages/JobDetailPage';
+import ParseJDPage from './pages/ParseJDPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 function App() {
@@ -44,6 +45,14 @@ function App() {
         element={
           <ProtectedRoute>
             <JobDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/jobs/:id/parse"
+        element={
+          <ProtectedRoute>
+            <ParseJDPage />
           </ProtectedRoute>
         }
       />
