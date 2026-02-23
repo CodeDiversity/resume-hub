@@ -4,9 +4,10 @@ import { LeadsModule } from './leads/leads.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { BulletsModule } from './bullets/bullets.module';
+import { JobsModule } from './jobs/jobs.module';
 
 @Module({
-  imports: [PrismaModule, LeadsModule, AuthModule, UsersModule, BulletsModule],
+  imports: [PrismaModule, LeadsModule, AuthModule, UsersModule, BulletsModule, JobsModule],
   controllers: [],
   providers: [],
 })

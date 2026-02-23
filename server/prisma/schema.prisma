@@ -26,6 +26,7 @@ model User {
   updatedAt DateTime @updatedAt
 
   bullets   Bullet[]
+  jobs      Job[]
 
   @@index([email])
 }
@@ -50,4 +51,27 @@ model BulletTag {
   bullet   Bullet @relation(fields: [bulletId], references: [id], onDelete: Cascade)
 
   @@index([bulletId])
+}
+
+model Job {
+  id             String      @id @default(cuid())
+  company        String
+  title          String
+  location       String?
+  remoteStatus   RemoteStatus @default(ONSITE)
+  jobDescription String?     @db.Text
+  jobUrl         String?
+  dateFound      DateTime    @default(now())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([userId])
+}
+
+enum RemoteStatus {
+  REMOTE
+  HYBRID
+  ONSITE
 }
