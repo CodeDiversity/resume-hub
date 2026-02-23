@@ -45,11 +45,11 @@ Plans:
 **Plans:** 5 plans
 
 Plans:
-- [ ] 00.1-validation-01-PLAN.md — Create empty client and server shells
-- [ ] 00.1-validation-02-PLAN.md — Move Prisma schema to server and set up database connection
-- [ ] 00.1-validation-03-PLAN.md — Create leads API endpoint in NestJS server
-- [ ] 00.1-validation-04-PLAN.md — Migrate React components from Next.js to Vite client
-- [ ] 00.1-validation-05-PLAN.md — Clean up old Next.js files and finalize migration
+- [x] 00.1-validation-01-PLAN.md — Create empty client and server shells
+- [x] 00.1-validation-02-PLAN.md — Move Prisma schema to server and set up database connection
+- [x] 00.1-validation-03-PLAN.md — Create leads API endpoint in NestJS server
+- [x] 00.1-validation-04-PLAN.md — Migrate React components from Next.js to Vite client
+- [x] 00.1-validation-05-PLAN.md — Clean up old Next.js files and finalize migration
 
 ### Phase 1: MVP Core
 
@@ -84,7 +84,7 @@ Plans:
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
 | 0 - Validation | Validate problem/solution | 4 | ✓ Complete |
-| 00.1 - Stack Migration | Migrate from Next.js to Vite + NestJS | 5 | In Progress |
+| 00.1 - Stack Migration | Migrate from Next.js to Vite + NestJS | 5 | ✓ Complete |
 | 1 - MVP Core | Full MVP with auth, bullets, jobs, JD parsing, resume assembly, tracking | 41 | Pending |
 
 ## Coverage
