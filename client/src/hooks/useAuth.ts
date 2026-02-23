@@ -6,10 +6,8 @@ import {
   getStoredUser,
   isAuthenticated,
   getAuthHeader,
-  AuthUser,
-  LoginData,
-  RegisterData,
 } from '../services/auth';
+import type { AuthUser, LoginData, RegisterData } from '../services/auth';
 
 export interface UseAuthReturn {
   user: AuthUser | null;
