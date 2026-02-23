@@ -18,6 +18,7 @@
     "@nestjs/core": "^11.1.14",
     "@nestjs/platform-express": "^11.1.14",
     "@prisma/client": "^6.19.2",
+    "bcryptjs": "^2.4.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
     "prisma": "^6.19.2",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.16",
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^25.3.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
