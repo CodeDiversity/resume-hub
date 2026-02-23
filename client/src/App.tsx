@@ -1,14 +1,28 @@
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom';
+import LandingPage from './components/ui/LandingPage';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 
 function App() {
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    navigate('/landing')
-  }, [navigate])
-
-  return null
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/landing" element={<LandingPage />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
 
-export default App
+export default App;
