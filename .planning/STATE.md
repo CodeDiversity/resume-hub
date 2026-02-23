@@ -4,17 +4,17 @@
 
 **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-**Current Focus:** Phase 00.1 (Stack Migration) - Complete
+**Current Focus:** Phase 01.1 (Auth Bullets) - In Progress
 
 ## Current Position
 
-**Phase:** 00.1 (Stack Migration)
+**Phase:** 01.1 (Auth Bullets)
 
-**Plan:** 01-05 - Stack Migration
+**Plan:** 01.1-01 - User Model
 
 **Status:** Completed
 
-**Progress Bar:** Phase 00.1 complete (5/5 plans)
+**Progress Bar:** Phase 01.1: 1/4 plans complete
 
 ## Performance Metrics
 
@@ -23,6 +23,7 @@
 - Coverage: 45/45 (100%)
 - Plan 00-validation-01: Completed (3 min)
 - Plan 00.1-STACK-MIGRATION: Completed (15 min)
+- Plan 01.1-01: Completed (30s)
 
 ## Accumulated Context
 
@@ -57,6 +58,11 @@
    - Migrated React components with useState pattern
    - Removed old Next.js artifacts
 
+6. **Password Hashing (Phase 01.1):** bcryptjs for password hashing
+   - Added User model to Prisma schema
+   - Used bcryptjs as standard, well-maintained library for password hashing
+   - Database now ready for authentication endpoints
+
 ### Research Context
 
 - Stack: Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL (HIGH confidence)
@@ -71,14 +77,13 @@
 
 ### Blockers
 
-- Database required: Set DATABASE_URL for PostgreSQL, run `npx prisma db push` in server directory
-- Run `npm run dev` from root to start both client (5173) and server (3001)
+None - database configured and User model created.
 
 ## Session Continuity
 
-**Last Session:** 2026-02-23T00:08:06.207Z
+**Last Session:** 2026-02-22T21:50:22Z
 
-**Next Step:** Ready for Phase 1 (MVP Core) planning or verify migration works with database
+**Next Step:** Ready for Phase 01.1 Plan 02 (User registration endpoint)
 
 ---
 *State updated: 2026-02-22*
