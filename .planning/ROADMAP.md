@@ -53,7 +53,7 @@ Plans:
 
 ### Phase 1: MVP Core
 
-**Goal:** Users can build bullet library, capture jobs, parse JDs, assemble resumes, and track applications
+**Goal:** Users can build bullet library, JDs, assemble capture jobs, parse resumes, and track applications
 
 **Dependencies:** Phase 0 complete
 
@@ -76,6 +76,17 @@ Plans:
 6. System extracts keywords from JD, identifies responsibilities, shows coverage score against bullet library, highlights missing keywords
 7. User can view recommended bullets for a job, select bullets, reorder via drag/drop, reorder sections, preview, and export to PDF
 8. User can add applications linked to job and resume, set stage (applied through offer/reject/ghost), add notes and dates, view kanban and list views
+
+**Plans:** 7 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Authentication foundation with JWT
+- [ ] 01-02-PLAN.md — Bullet library with CRUD and tag filtering
+- [ ] 01-03-PLAN.md — Job capture with JD storage
+- [ ] 01-04-PLAN.md — Guided bullet intake with templates
+- [ ] 01-05-PLAN.md — JD parser with keyword extraction
+- [ ] 01-06-PLAN.md — Resume assembler with drag-drop and PDF export
+- [ ] 01-07-PLAN.md — Application tracker with kanban board
 
 ---
 
