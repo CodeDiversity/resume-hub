@@ -97,10 +97,10 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 01.2-01-PLAN.md — Server jobs module
-- [ ] 01.2-02-PLAN.md — Client jobs UI
-- [ ] 01.2-03-PLAN.md — Guided bullet intake
-- [ ] 01.2-04-PLAN.md — JD parser
+- [x] 01.2-01-PLAN.md — Server jobs module
+- [x] 01.2-02-PLAN.md — Client jobs UI
+- [x] 01.2-03-PLAN.md — Guided bullet intake
+- [x] 01.2-04-PLAN.md — JD parser
 
 ---
 
@@ -161,7 +161,7 @@ Plans:
 | 0 - Validation | Validate problem/solution | 4 | ✓ Complete |
 | 00.1 - Stack Migration | Migrate from Next.js to Vite + NestJS | 5 | ✓ Complete |
 | 1.1 - Auth & Bullet Library | Auth + Bullet CRUD & filtering | 11 | ✓ Complete |
-| 1.2 - Job Capture & JD Parser | Jobs + JD parsing + guided intake | 14 | Pending |
+| 1.2 - Job Capture & JD Parser | Jobs + JD parsing + guided intake | 14 | ✓ Complete |
 | 1.3 - Resume & Tracker | Resume assembly + application tracking | 12 | Pending |
 | 1.4 - Testing | Unit + integration tests | 16 | Pending |
 
