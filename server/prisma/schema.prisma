@@ -53,6 +53,16 @@ model BulletTag {
   @@index([bulletId])
 }
 
+model BulletTemplate {
+  id           String   @id @default(cuid())
+  name         String
+  category     String
+  actionPrompt String
+  resultPrompt String
+  metricsPrompt String
+  createdAt    DateTime @default(now())
+}
+
 model Job {
   id             String      @id @default(cuid())
   company        String
