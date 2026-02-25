@@ -14,7 +14,7 @@ export class ParserController {
   @Post('analyze')
   async analyzeJobDescription(@Request() req, @Body() body: AnalyzeJobDescriptionDto) {
     const { jobId } = body;
-    const userId = req.user.userId;
+    const userId = req.user.id;
 
     const analysis = await this.parserService.analyzeJobDescription(jobId, userId);
 

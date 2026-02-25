@@ -15,7 +15,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 
 interface RequestWithUser extends Request {
-  user: { userId: string };
+  user: { id: string };
 }
 
 @Controller('resumes')
@@ -25,17 +25,17 @@ export class ResumesController {
 
   @Get()
   findAll(@Request() req: RequestWithUser) {
-    return this.resumesService.findAll(req.user.userId);
+    return this.resumesService.findAll(req.user.id);
   }
 
   @Get(':id')
   findOne(@Param('id') id: string, @Request() req: RequestWithUser) {
-    return this.resumesService.findOne(id, req.user.userId);
+    return this.resumesService.findOne(id, req.user.id);
   }
 
   @Post()
   create(@Body() data: CreateResumeDto, @Request() req: RequestWithUser) {
-    return this.resumesService.create(req.user.userId, data);
+    return this.resumesService.create(req.user.id, data);
   }
 
   @Put(':id')
@@ -44,11 +44,11 @@ export class ResumesController {
     @Body() data: UpdateResumeDto,
     @Request() req: RequestWithUser,
   ) {
-    return this.resumesService.update(id, req.user.userId, data);
+    return this.resumesService.update(id, req.user.id, data);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string, @Request() req: RequestWithUser) {
-    return this.resumesService.remove(id, req.user.userId);
+    return this.resumesService.remove(id, req.user.id);
   }
 }
