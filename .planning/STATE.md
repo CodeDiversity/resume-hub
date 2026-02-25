@@ -3,12 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-last_updated: "2026-02-25T15:45:00.000Z"
+last_updated: "2026-02-25T16:00:00.000Z"
+current_plan: "01.4-02"
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 15
 ---
 
 # State: Resume Hub
@@ -23,11 +24,11 @@ progress:
 
 **Phase:** 01.4 (Testing)
 
-**Plan:** 01.4-01 - Client Vitest Setup + Auth Tests
+**Plan:** 01.4-02 - Jest Setup + Server Auth/Bullets Tests
 
 **Status:** Complete
 
-**Progress Bar:** Phase 01.4: 1/4 plans complete
+**Progress Bar:** Phase 01.4: 2/4 plans complete
 
 ## Performance Metrics
 
@@ -48,6 +49,7 @@ progress:
 - Plan 01.3-02: Completed (~6 min)
 - Plan 01.3-03: Completed (~13 min)
 - Plan 01.4-01: Completed (~5 min)
+- Plan 01.4-02: Completed (~9 min)
 
 ## Accumulated Context
 
@@ -172,9 +174,24 @@ None - database configured and User model created.
 
 ## Session Continuity
 
-**Last Session:** 2026-02-25T15:36:07Z
+**Last Session:** 2026-02-25T16:00:00Z
 
-**Next Step:** Phase 01.4 plan 01 complete - Client Vitest setup and Auth tests done
+**Next Step:** Phase 01.4 plan 02 complete - Jest setup and server auth/bullets tests done
+
+### Decisions Made
+
+16. **Server Jest Testing (Phase 01.4-02):** Jest unit tests for server auth and bullets services
+    - Added jest.config.js with TypeScript and Prisma mocking
+    - Created auth.service.spec.ts with 7 tests (register, login, validateUser)
+    - Created bullets.service.spec.ts with 14 tests (CRUD operations, templates)
+    - All 21 server tests passing
+
+17. **Client Bullets Testing (Phase 01.4-02):** Client-side tests for bullets service and components
+    - Created bullets.test.ts with 15 tests (API calls)
+    - Created useBullets.test.tsx with 14 tests (hooks)
+    - Created BulletCard.test.tsx with 8 tests (component)
+    - Created BulletLibrary.test.tsx with 11 tests (component)
+    - All 66 client tests passing
 
 ---
 *State updated: 2026-02-25*

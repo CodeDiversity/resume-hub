@@ -149,7 +149,7 @@ Plans:
 
 Plans:
 - [x] 01.4-01-PLAN.md — Client Vitest setup + Auth tests
-- [ ] 01.4-02-PLAN.md — Jest setup + Server auth/bullets tests
+- [x] 01.4-02-PLAN.md — Jest setup + Server auth/bullets tests
 - [ ] 01.4-03-PLAN.md — Jobs and JD Parser tests
 - [ ] 01.4-04-PLAN.md — Resume and Tracker tests
 
@@ -164,7 +164,7 @@ Plans:
 | 1.1 - Auth & Bullet Library | Auth + Bullet CRUD & filtering | 11 | ✓ Complete |
 | 1.2 - Job Capture & JD Parser | Jobs + JD parsing + guided intake | 14 | ✓ Complete |
 | 1.3 - Resume & Tracker | Resume assembly + application tracking | Complete    | 2026-02-25 |
-| 1.4 - Testing | Unit + integration tests | 16 | Pending |
+| 1.4 - Testing | Unit + integration tests | 16 | 2/4 Complete |
 
 ## Coverage
 
