@@ -10,11 +10,11 @@
 
 **Phase:** 01.3 (Resume Assembly & Tracker)
 
-**Plan:** 01.3-02 - Application Tracker
+**Plan:** 01.3-03 - Verification Gaps
 
 **Status:** Completed
 
-**Progress Bar:** Phase 01.3: 2/2 plans complete
+**Progress Bar:** Phase 01.3: 3/3 plans complete
 
 ## Performance Metrics
 
@@ -33,6 +33,7 @@
 - Plan 01.2-04: Completed (~3 min)
 - Plan 01.3-01: Completed (~14 min)
 - Plan 01.3-02: Completed (~6 min)
+- Plan 01.3-03: Completed (~13 min)
 
 ## Accumulated Context
 
@@ -133,6 +134,12 @@
     - Created ResumePDF.tsx using @react-pdf/renderer for PDF export
     - Added /resumes/build route and Build Resume button in JobDetailPage
 
+15. **Verification Gaps (Phase 01.3-03):** Close gaps from verification
+    - Added job-based bullet recommendations using client-side keyword matching
+    - Added section drag-drop reordering using @dnd-kit
+    - Added resume dropdown to ApplicationForm for linking applications to resumes
+    - Created keywordMatcher.ts utility mirroring server-side parser logic
+
 ### Research Context
 
 - Stack: Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL (HIGH confidence)
@@ -151,9 +158,9 @@ None - database configured and User model created.
 
 ## Session Continuity
 
-**Last Session:** 2026-02-25T14:39:23Z
+**Last Session:** 2026-02-25T15:16:02Z
 
-**Next Step:** Phase 01.3 complete - all 2 plans done
+**Next Step:** Phase 01.3 complete - all 3 plans done
 
 ---
 *State updated: 2026-02-25*

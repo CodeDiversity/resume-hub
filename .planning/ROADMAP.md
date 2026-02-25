@@ -119,11 +119,12 @@ Plans:
 1. User can view recommended bullets for a job, select bullets, reorder via drag/drop, reorder sections, preview, and export to PDF
 2. User can add applications linked to job and resume, set stage (applied through offer/reject/ghost), add notes and dates, view kanban and list views
 
-**Plans:** 2 plans
+**Plans:** 3 plans
 
 Plans:
 - [x] 01.3-01-PLAN.md — Resume assembler with PDF export
 - [x] 01.3-02-PLAN.md — Application tracker kanban
+- [x] 01.3-03-PLAN.md — Verification gaps closure
 
 ---
 
