@@ -9,7 +9,7 @@ import {
   MenuItem,
   Stack,
   Alert,
-  CircularProgress,
+  Skeleton,
   IconButton,
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
@@ -260,9 +260,15 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
         {/* Left Panel: Bullet Selector */}
         <Grid size={{ xs: 12, md: 6 }} sx={{ height: '100%', minHeight: 500 }}>
           {bulletsLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress />
-            </Box>
+            <Paper sx={{ p: 2, height: '100%' }}>
+              <Skeleton variant="text" width="30%" height={32} sx={{ mb: 2 }} />
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <Box key={n} sx={{ mb: 2 }}>
+                  <Skeleton variant="text" width="80%" height={24} />
+                  <Skeleton variant="text" width="60%" height={18} />
+                </Box>
+              ))}
+            </Paper>
           ) : (
             <BulletSelector
               bullets={bullets}

@@ -1,4 +1,4 @@
-import { Box, Grid, Typography, CircularProgress, Alert, Fab, Tooltip } from '@mui/material';
+import { Box, Grid, Typography, Alert, Fab, Tooltip, Paper, Skeleton } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import JobCard from './JobCard';
 import type { Job } from '../../services/jobs';
@@ -24,9 +24,18 @@ export default function JobList({
 }: JobListProps) {
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-        <CircularProgress />
-      </Box>
+      <Grid container spacing={3}>
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={n}>
+            <Paper sx={{ p: 2 }}>
+              <Skeleton variant="text" width="40%" height={24} />
+              <Skeleton variant="text" width="70%" height={32} />
+              <Skeleton variant="text" width="50%" sx={{ mt: 1 }} />
+              <Skeleton variant="text" width="30%" sx={{ mt: 0.5 }} />
+            </Paper>
+          </Grid>
+        ))}
+      </Grid>
     );
   }
 

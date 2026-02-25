@@ -8,7 +8,7 @@ import {
   FormControlLabel,
   Checkbox,
   Paper,
-  CircularProgress,
+  Skeleton,
   Alert,
   Dialog,
   DialogTitle,
@@ -127,9 +127,28 @@ export default function BulletLibrary() {
         </Box>
 
         {loading && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-            <CircularProgress />
-          </Box>
+          <Grid container spacing={2}>
+            {[1, 2, 3, 4, 5, 7].map((n) => (
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={n}>
+                <Paper
+                  sx={{
+                    p: 2,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                  }}
+                >
+                  <Skeleton variant="text" width="60%" height={28} />
+                  <Skeleton variant="text" width="90%" />
+                  <Skeleton variant="text" width="80%" />
+                  <Skeleton variant="text" width="40%" sx={{ mt: 1 }} />
+                  <Box sx={{ mt: 1.5, display: 'flex', gap: 0.5 }}>
+                    <Skeleton variant="rounded" width={60} height={24} />
+                    <Skeleton variant="rounded" width={60} height={24} />
+                  </Box>
+                </Paper>
+              </Grid>
+            ))}
+          </Grid>
         )}
 
         {error && (

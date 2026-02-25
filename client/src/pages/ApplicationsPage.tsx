@@ -6,6 +6,8 @@ import {
   ToggleButtonGroup,
   Fab,
   Alert,
+  Paper,
+  Skeleton,
 } from '@mui/material';
 import ViewKanbanIcon from '@mui/icons-material/ViewKanban';
 import ViewListIcon from '@mui/icons-material/ViewList';
@@ -73,7 +75,30 @@ export function ApplicationsPage() {
   if (isLoading) {
     return (
       <Box sx={{ p: 3 }}>
-        <Typography>Loading applications...</Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Skeleton variant="text" width={200} height={40} />
+        </Box>
+        <Box sx={{ display: 'flex', gap: 2, overflowX: 'auto', pb: 2 }}>
+          {['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'].map((stage) => (
+            <Paper
+              key={stage}
+              sx={{
+                minWidth: 280,
+                p: 2,
+                bgcolor: 'action.hover',
+              }}
+            >
+              <Skeleton variant="text" width="60%" height={28} sx={{ mb: 2 }} />
+              {[1, 2, 3].map((n) => (
+                <Paper key={n} sx={{ p: 1.5, mb: 1 }}>
+                  <Skeleton variant="text" width="80%" height={20} />
+                  <Skeleton variant="text" width="50%" height={16} />
+                  <Skeleton variant="text" width="30%" height={14} sx={{ mt: 0.5 }} />
+                </Paper>
+              ))}
+            </Paper>
+          ))}
+        </Box>
       </Box>
     );
   }
