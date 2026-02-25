@@ -56,7 +56,7 @@ export class JobsService {
     const { dateFound, ...jobData } = updateJobDto;
 
     const job = await this.prisma.job.update({
-      where: { id },
+      where: { id, userId },
       data: {
         ...jobData,
         ...(dateFound && { dateFound: new Date(dateFound) }),
@@ -76,7 +76,7 @@ export class JobsService {
     }
 
     await this.prisma.job.delete({
-      where: { id },
+      where: { id, userId },
     });
 
     return job;
