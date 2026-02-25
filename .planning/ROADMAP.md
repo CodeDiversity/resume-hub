@@ -26,7 +26,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 ### v1.1 V1 Completion (Phases 6-11)
 
 - [x] **Phase 6: Error Handling & Loading States** - Implement error boundaries and skeleton loaders
-- [ ] **Phase 7: Navigation & Breadcrumbs** - Add breadcrumbs to key pages
+- [x] **Phase 7: Navigation & Breadcrumbs** - Add breadcrumbs to key pages
 - [ ] **Phase 8: Form Validation** - Add inline validation to all forms
 - [ ] **Phase 9: Onboarding Flow** - Implement 3-step onboarding for new users
 - [ ] **Phase 10: Success Feedback** - Add success snackbars to form submissions
@@ -72,7 +72,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 4. User can click breadcrumb links to navigate back to parent pages
 5. Breadcrumbs display current page name and parent hierarchy
 
-**Plans:** TBD
+**Plans:** 1/1 (07-01 complete)
 
 ---
 
@@ -163,7 +163,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 6. Error Handling & Loading States | 2/2 | Complete | 2026-02-25 |
-| 7. Navigation & Breadcrumbs | 0/1 | Not started | - |
+| 7. Navigation & Breadcrumbs | 1/1 | Complete | 2026-02-25 |
 | 8. Form Validation | 0/1 | Not started | - |
 | 9. Onboarding Flow | 0/1 | Not started | - |
 | 10. Success Feedback | 0/1 | Not started | - |
