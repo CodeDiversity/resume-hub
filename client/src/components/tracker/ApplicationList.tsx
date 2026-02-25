@@ -7,6 +7,7 @@ import {
   TableRow,
   Paper,
   Chip,
+  type ChipProps,
   IconButton,
   Box,
   Typography,
@@ -68,7 +69,7 @@ export function ApplicationList({ applications, onDelete, onEdit }: ApplicationL
               <TableCell>
                 <Chip
                   label={application.stage}
-                  color={getStageColor(application.stage) as any}
+                  color={getStageColor(application.stage) as ChipProps['color']}
                   size="small"
                 />
               </TableCell>
