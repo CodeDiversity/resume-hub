@@ -13,12 +13,15 @@ import {
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import DownloadIcon from '@mui/icons-material/Download';
 import BulletSelector from './BulletSelector';
 import ResumePreview from './ResumePreview';
+import ResumePDF from './ResumePDF';
 import { useSaveResume } from '../../hooks/useResumes';
 import { useBullets } from '../../hooks/useBullets';
 import { useJobs } from '../../hooks/useJobs';
 import type { Resume } from '../../services/resumes';
+import { pdf } from '@react-pdf/renderer';
 
 interface ResumeBuilderProps {
   resume?: Resume;
@@ -104,6 +107,24 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
     ]);
   };
 
+  const handleExportPDF = async () => {
+    const doc = (
+      <ResumePDF
+        name={name}
+        job={selectedJob}
+        bullets={selectedBullets}
+        sections={sections}
+      />
+    );
+    const blob = await pdf(doc).toBlob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${name.replace(/\s+/g, '-').toLowerCase() || 'resume'}.pdf`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Box sx={{ height: '100%' }}>
       <Grid container spacing={3} sx={{ height: '100%' }}>
@@ -170,6 +191,14 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
                   disabled={selectedBulletIds.length === 0}
                 >
                   Preview
+                </Button>
+                <Button
+                  variant="outlined"
+                  startIcon={<DownloadIcon />}
+                  onClick={handleExportPDF}
+                  disabled={selectedBulletIds.length === 0 || !name.trim()}
+                >
+                  Export PDF
                 </Button>
                 <Button
                   variant="contained"
