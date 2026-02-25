@@ -9,6 +9,7 @@ import JobsPage from './pages/JobsPage';
 import JobDetailPage from './pages/JobDetailPage';
 import ParseJDPage from './pages/ParseJDPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import { ApplicationsPage } from './pages/ApplicationsPage';
 
 function App() {
   return (
@@ -62,6 +63,14 @@ function App() {
         element={
           <ProtectedRoute>
             <ParseJDPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/applications"
+        element={
+          <ProtectedRoute>
+            <ApplicationsPage />
           </ProtectedRoute>
         }
       />

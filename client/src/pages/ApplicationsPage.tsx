@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import {
+  Box,
+  Typography,
+  ToggleButton,
+  ToggleButtonGroup,
+  Fab,
+  Alert,
+} from '@mui/material';
+import ViewKanbanIcon from '@mui/icons-material/ViewKanban';
+import ViewListIcon from '@mui/icons-material/ViewList';
+import AddIcon from '@mui/icons-material/Add';
+import {
+  useApplications,
+  useCreateApplication,
+  useUpdateApplication,
+  useDeleteApplication,
+  useUpdateApplicationStage,
+  Application,
+  CreateApplicationDto,
+  UpdateApplicationDto,
+} from '../hooks/useApplications';
+import { ApplicationKanban } from '../components/tracker/ApplicationKanban';
+import { ApplicationList } from '../components/tracker/ApplicationList';
+import { ApplicationForm } from '../components/tracker/ApplicationForm';
+
+export function ApplicationsPage() {
+  const [view, setView] = useState<'kanban' | 'list'>('kanban');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingApplication, setEditingApplication] = useState<Application | undefined>();
+
+  const { data: applications = [], isLoading, error } = useApplications();
+  const createMutation = useCreateApplication();
+  const updateMutation = useUpdateApplication();
+  const deleteMutation = useDeleteApplication();
+  const updateStageMutation = useUpdateApplicationStage();
+
+  const handleViewChange = (_: React.MouseEvent<HTMLElement>, newView: 'kanban' | 'list') => {
+    if (newView) {
+      setView(newView);
+    }
+  };
+
+  const handleAdd = () => {
+    setEditingApplication(undefined);
+    setFormOpen(true);
+  };
+
+  const handleEdit = (application: Application) => {
+    setEditingApplication(application);
+    setFormOpen(true);
+  };
+
+  const handleSubmit = async (data: CreateApplicationDto | UpdateApplicationDto) => {
+    if (editingApplication) {
+      await updateMutation.mutateAsync({
+        id: editingApplication.id,
+        data: data as UpdateApplicationDto,
+      });
+    } else {
+      await createMutation.mutateAsync(data as CreateApplicationDto);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this application?')) {
+      await deleteMutation.mutateAsync(id);
+    }
+  };
+
+  const handleUpdateStage = async (id: string, stage: Application['stage']) => {
+    await updateStageMutation.mutateAsync({ id, stage });
+  };
+
+  if (isLoading) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Typography>Loading applications...</Typography>
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Alert severity="error">Failed to load applications</Alert>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4">Applications</Typography>
+        <ToggleButtonGroup
+          value={view}
+          exclusive
+          onChange={handleViewChange}
+          size="small"
+        >
+          <ToggleButton value="kanban">
+            <ViewKanbanIcon sx={{ mr: 1 }} />
+            Kanban
+          </ToggleButton>
+          <ToggleButton value="list">
+            <ViewListIcon sx={{ mr: 1 }} />
+            List
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </Box>
+
+      {view === 'kanban' ? (
+        <ApplicationKanban
+          applications={applications}
+          onUpdateStage={handleUpdateStage}
+          onDelete={handleDelete}
+          onEdit={handleEdit}
+        />
+      ) : (
+        <ApplicationList
+          applications={applications}
+          onDelete={handleDelete}
+          onEdit={handleEdit}
+        />
+      )}
+
+      <Fab
+        color="primary"
+        sx={{ position: 'fixed', bottom: 24, right: 24 }}
+        onClick={handleAdd}
+      >
+        <AddIcon />
+      </Fab>
+
+      <ApplicationForm
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        onSubmit={handleSubmit}
+        application={editingApplication}
+      />
+    </Box>
+  );
+}

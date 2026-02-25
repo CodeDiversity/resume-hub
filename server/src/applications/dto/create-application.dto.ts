@@ -1,0 +1,21 @@
+import { IsString, IsOptional, IsEnum, IsDateString } from 'class-validator';
+import { ApplicationStage } from '@prisma/client';
+
+export class CreateApplicationDto {
+  @IsString()
+  jobId: string;
+
+  @IsString()
+  @IsOptional()
+  resumeId?: string;
+
+  @IsEnum(ApplicationStage)
+  stage: ApplicationStage;
+
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @IsDateString()
+  appliedDate: string;
+}
