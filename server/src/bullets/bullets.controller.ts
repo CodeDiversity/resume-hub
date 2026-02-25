@@ -43,17 +43,20 @@ export class BulletsController {
     return this.bulletsService.create(req.user.id, createBulletDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   async findAll(@Request() req: any, @Query('tags') tags?: string) {
     const tagFilters = tags ? tags.split(',') : undefined;
     return this.bulletsService.findAll(req.user.id, tagFilters);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
   async findOne(@Request() req: any, @Param('id') id: string) {
     return this.bulletsService.findOne(id, req.user.id);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async update(
     @Request() req: any,
@@ -63,6 +66,7 @@ export class BulletsController {
     return this.bulletsService.update(id, req.user.id, updateBulletDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Request() req: any, @Param('id') id: string) {
