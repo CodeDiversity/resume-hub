@@ -64,4 +64,27 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-*Last updated: 2026-02-25 after v1.0 milestone*
+## Current Milestone: v1.1 V1 Completion
+
+**Goal:** Complete V1 by improving user flows, navigation structure, loading states, and form validation.
+
+**Target features:**
+- Onboarding flow (Landing → Auth → Dashboard → Bullets/Jobs)
+- Navigation structure (missing pages, route organization, breadcrumbs)
+- Loading & empty states (empty states, loading indicators, error boundaries)
+- Form validation (input validation, confirmations, feedback messages)
+
+---
+
+## Requirements
+
+### Active
+
+- [ ] Onboarding flow improvements
+- [ ] Navigation structure improvements
+- [ ] Loading & empty states
+- [ ] Form validation & feedback
+
+---
+
+*Last updated: 2026-02-25 after v1.1 milestone started*

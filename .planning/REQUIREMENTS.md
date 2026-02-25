@@ -94,40 +94,41 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| NAV-01 | Phase 6 | Pending |
-| NAV-02 | Phase 6 | Pending |
-| NAV-03 | Phase 6 | Pending |
-| NAV-04 | Phase 6 | Pending |
+| NAV-01 | Phase 7 | Pending |
+| NAV-02 | Phase 7 | Pending |
+| NAV-03 | Phase 7 | Pending |
+| NAV-04 | Phase 7 | Pending |
 | LOAD-01 | Phase 6 | Pending |
 | LOAD-02 | Phase 6 | Pending |
 | LOAD-03 | Phase 6 | Pending |
 | LOAD-04 | Phase 6 | Pending |
-| VAL-01 | Phase 6 | Pending |
-| VAL-02 | Phase 6 | Pending |
-| VAL-03 | Phase 6 | Pending |
-| VAL-04 | Phase 6 | Pending |
-| VAL-05 | Phase 6 | Pending |
-| SNACK-01 | Phase 6 | Pending |
-| SNACK-02 | Phase 6 | Pending |
-| SNACK-03 | Phase 6 | Pending |
-| SNACK-04 | Phase 6 | Pending |
-| SNACK-05 | Phase 6 | Pending |
-| SNACK-06 | Phase 6 | Pending |
-| ONBOARD-01 | Phase 6 | Pending |
-| ONBOARD-02 | Phase 6 | Pending |
-| ONBOARD-03 | Phase 6 | Pending |
-| ONBOARD-04 | Phase 6 | Pending |
-| ONBOARD-05 | Phase 6 | Pending |
-| ONBOARD-06 | Phase 6 | Pending |
+| VAL-01 | Phase 8 | Pending |
+| VAL-02 | Phase 8 | Pending |
+| VAL-03 | Phase 8 | Pending |
+| VAL-04 | Phase 8 | Pending |
+| VAL-05 | Phase 8 | Pending |
+| SNACK-01 | Phase 10 | Pending |
+| SNACK-02 | Phase 10 | Pending |
+| SNACK-03 | Phase 10 | Pending |
+| SNACK-04 | Phase 10 | Pending |
+| SNACK-05 | Phase 10 | Pending |
+| SNACK-06 | Phase 10 | Pending |
+| ONBOARD-01 | Phase 9 | Pending |
+| ONBOARD-02 | Phase 9 | Pending |
+| ONBOARD-03 | Phase 9 | Pending |
+| ONBOARD-04 | Phase 9 | Pending |
+| ONBOARD-05 | Phase 9 | Pending |
+| ONBOARD-06 | Phase 9 | Pending |
 | ERR-01 | Phase 6 | Pending |
 | ERR-02 | Phase 6 | Pending |
 | ERR-03 | Phase 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 27 total
-- Mapped to phases: 0
-- Unmapped: 27 ⚠️
+- Mapped to phases: 27
+- Unmapped: 0
 
 ---
+
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after v1.1 milestone started*
+*Last updated: 2026-02-25 after v1.1 roadmap created*
