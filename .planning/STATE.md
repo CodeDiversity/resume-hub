@@ -31,7 +31,7 @@
 - Plan 01.2-02: Completed (~3 min)
 - Plan 01.2-03: Completed (~4 min)
 - Plan 01.2-04: Completed (~3 min)
-- Plan 01.3-01: Completed (~3 min)
+- Plan 01.3-01: Completed (~14 min)
 - Plan 01.3-02: Completed (~6 min)
 
 ## Accumulated Context
@@ -124,6 +124,15 @@
     - Drag between columns updates stage automatically
     - All endpoints protected with JWT auth
 
+14. **Resume Builder (Phase 01.3-01):** Resume assembler with PDF export
+    - Added Resume model to Prisma with user relation, job relation, selectedBullets and sections as JSON
+    - Created resumes.module.ts with CRUD endpoints (GET/POST/PUT/DELETE /resumes)
+    - Built BulletSelector.tsx with @dnd-kit drag-and-drop reordering
+    - Created ResumeBuilder.tsx with two-panel layout and job selector
+    - Added ResumePreview.tsx modal for formatted preview
+    - Created ResumePDF.tsx using @react-pdf/renderer for PDF export
+    - Added /resumes/build route and Build Resume button in JobDetailPage
+
 ### Research Context
 
 - Stack: Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL (HIGH confidence)
@@ -142,7 +151,7 @@ None - database configured and User model created.
 
 ## Session Continuity
 
-**Last Session:** 2026-02-25T14:31:16Z
+**Last Session:** 2026-02-25T14:39:23Z
 
 **Next Step:** Phase 01.3 complete - all 2 plans done
 
