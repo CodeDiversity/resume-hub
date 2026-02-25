@@ -122,8 +122,8 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 01.3-01-PLAN.md — Resume assembler with PDF export
-- [ ] 01.3-02-PLAN.md — Application tracker kanban
+- [x] 01.3-01-PLAN.md — Resume assembler with PDF export
+- [x] 01.3-02-PLAN.md — Application tracker kanban
 
 ---
 
@@ -162,7 +162,7 @@ Plans:
 | 00.1 - Stack Migration | Migrate from Next.js to Vite + NestJS | 5 | ✓ Complete |
 | 1.1 - Auth & Bullet Library | Auth + Bullet CRUD & filtering | 11 | ✓ Complete |
 | 1.2 - Job Capture & JD Parser | Jobs + JD parsing + guided intake | 14 | ✓ Complete |
-| 1.3 - Resume & Tracker | Resume assembly + application tracking | 12 | Pending |
+| 1.3 - Resume & Tracker | Resume assembly + application tracking | 12 | ✓ Complete |
 | 1.4 - Testing | Unit + integration tests | 16 | Pending |
 
 ## Coverage
