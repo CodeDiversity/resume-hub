@@ -16,10 +16,10 @@ Requirements for v1.1 - V1 Completion. Each maps to roadmap phases.
 
 ### Loading States
 
-- [ ] **LOAD-01**: User sees skeleton loaders on Bullet Library page while loading
-- [ ] **LOAD-02**: User sees skeleton loaders on Jobs list page while loading
-- [ ] **LOAD-03**: User sees skeleton loaders on Applications page while loading
-- [ ] **LOAD-04**: User sees skeleton loaders on Resume Builder while loading
+- [x] **LOAD-01**: User sees skeleton loaders on Bullet Library page while loading
+- [x] **LOAD-02**: User sees skeleton loaders on Jobs list page while loading
+- [x] **LOAD-03**: User sees skeleton loaders on Applications page while loading
+- [x] **LOAD-04**: User sees skeleton loaders on Resume Builder while loading
 
 ### Form Validation
 
@@ -98,10 +98,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NAV-02 | Phase 7 | Pending |
 | NAV-03 | Phase 7 | Pending |
 | NAV-04 | Phase 7 | Pending |
-| LOAD-01 | Phase 6 | Pending |
-| LOAD-02 | Phase 6 | Pending |
-| LOAD-03 | Phase 6 | Pending |
-| LOAD-04 | Phase 6 | Pending |
+| LOAD-01 | Phase 6 | Complete |
+| LOAD-02 | Phase 6 | Complete |
+| LOAD-03 | Phase 6 | Complete |
+| LOAD-04 | Phase 6 | Complete |
 | VAL-01 | Phase 8 | Pending |
 | VAL-02 | Phase 8 | Pending |
 | VAL-03 | Phase 8 | Pending |

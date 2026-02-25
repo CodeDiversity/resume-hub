@@ -53,7 +53,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 6. User sees skeleton loaders on Resume Builder while content loads
 7. Error boundary logs error details to console for debugging
 
-**Plans:** 1/1 (06-01 complete)
+**Plans:** 2/2 (06-01, 06-02 complete)
 
 ---
 
@@ -162,7 +162,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 6. Error Handling & Loading States | 1/1 | Complete | 2026-02-25 |
+| 6. Error Handling & Loading States | 2/2 | Complete | 2026-02-25 |
 | 7. Navigation & Breadcrumbs | 0/1 | Not started | - |
 | 8. Form Validation | 0/1 | Not started | - |
 | 9. Onboarding Flow | 0/1 | Not started | - |
