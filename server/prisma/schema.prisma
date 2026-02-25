@@ -27,6 +27,8 @@ model User {
 
   bullets   Bullet[]
   jobs      Job[]
+  applications Application[]
+  resumes   Resume[]
 
   @@index([email])
 }
@@ -77,11 +79,55 @@ model Job {
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
+  applications   Application[]
+  resumes        Resume[]
+
   @@index([userId])
+}
+
+model Application {
+  id           String        @id @default(cuid())
+  jobId        String
+  job          Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  resumeId     String?
+  stage        ApplicationStage @default(APPLIED)
+  notes        String?       @db.Text
+  appliedDate  DateTime
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([jobId])
+}
+
+model Resume {
+  id              String   @id @default(cuid())
+  name            String
+  jobId           String?
+  job             Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  selectedBullets Json     @default("[]")
+  sections        Json     @default("[]")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId])
+  @@index([jobId])
 }
 
 enum RemoteStatus {
   REMOTE
   HYBRID
   ONSITE
+}
+
+enum ApplicationStage {
+  APPLIED
+  INTERVIEW
+  OFFER
+  REJECTED
+  GHOSTED
 }

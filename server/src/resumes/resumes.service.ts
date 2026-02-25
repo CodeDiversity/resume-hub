@@ -1,0 +1,55 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateResumeDto, UpdateResumeDto } from './resumes.dto';
+
+@Injectable()
+export class ResumesService {
+  constructor(private prisma: PrismaService) {}
+
+  async findAll(userId: string) {
+    return this.prisma.resume.findMany({
+      where: { userId },
+      include: { job: true },
+      orderBy: { updatedAt: 'desc' },
+    });
+  }
+
+  async findOne(id: string, userId: string) {
+    return this.prisma.resume.findFirst({
+      where: { id, userId },
+      include: { job: true },
+    });
+  }
+
+  async create(userId: string, data: CreateResumeDto) {
+    return this.prisma.resume.create({
+      data: {
+        name: data.name,
+        userId,
+        jobId: data.jobId || null,
+        selectedBullets: data.selectedBullets || [],
+        sections: data.sections || [],
+      },
+      include: { job: true },
+    });
+  }
+
+  async update(id: string, userId: string, data: UpdateResumeDto) {
+    return this.prisma.resume.update({
+      where: { id, userId },
+      data: {
+        name: data.name,
+        jobId: data.jobId,
+        selectedBullets: data.selectedBullets,
+        sections: data.sections,
+      },
+      include: { job: true },
+    });
+  }
+
+  async remove(id: string, userId: string) {
+    return this.prisma.resume.delete({
+      where: { id, userId },
+    });
+  }
+}
