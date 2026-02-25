@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Typography,
@@ -10,10 +10,31 @@ import {
   Stack,
   Alert,
   CircularProgress,
+  IconButton,
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DownloadIcon from '@mui/icons-material/Download';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import BulletSelector from './BulletSelector';
 import ResumePreview from './ResumePreview';
 import ResumePDF from './ResumePDF';
@@ -22,6 +43,80 @@ import { useBullets } from '../../hooks/useBullets';
 import { useJobs } from '../../hooks/useJobs';
 import type { Resume } from '../../services/resumes';
 import { pdf } from '@react-pdf/renderer';
+
+interface SortableSectionProps {
+  section: { title: string; bulletIds: string[] };
+  index: number;
+  totalSections: number;
+  onMoveUp: (index: number) => void;
+  onMoveDown: (index: number) => void;
+}
+
+function SortableSection({ section, index, totalSections, onMoveUp, onMoveDown }: SortableSectionProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: `section-${index}` });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <Box
+      ref={setNodeRef}
+      style={style}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1,
+        mb: 1,
+        p: 1,
+        bgcolor: 'action.hover',
+        borderRadius: 1,
+        border: '1px solid',
+        borderColor: 'divider',
+      }}
+    >
+      <IconButton
+        size="small"
+        {...attributes}
+        {...listeners}
+        sx={{ cursor: 'grab', mr: 1 }}
+      >
+        <DragIndicatorIcon />
+      </IconButton>
+      <Typography variant="subtitle2" color="primary" sx={{ flex: 1 }}>
+        {section.title}
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mr: 1 }}>
+        {section.bulletIds.length} bullets
+      </Typography>
+      <IconButton
+        size="small"
+        onClick={() => onMoveUp(index)}
+        disabled={index === 0}
+        sx={{ color: index === 0 ? 'disabled' : 'action.active' }}
+      >
+        <ArrowUpwardIcon fontSize="small" />
+      </IconButton>
+      <IconButton
+        size="small"
+        onClick={() => onMoveDown(index)}
+        disabled={index === totalSections - 1}
+        sx={{ color: index === totalSections - 1 ? 'disabled' : 'action.active' }}
+      >
+        <ArrowDownwardIcon fontSize="small" />
+      </IconButton>
+    </Box>
+  );
+}
 
 interface ResumeBuilderProps {
   resume?: Resume;
@@ -49,6 +144,14 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
   const { bullets, loading: bulletsLoading } = useBullets();
   const { jobs, refetch: fetchJobs } = useJobs();
   const { save, loading: saveLoading } = useSaveResume();
+
+  // Sensors for drag and drop
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   useEffect(() => {
     fetchJobs();
@@ -106,6 +209,32 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
       { title: 'Skills', bulletIds: skillsBullets },
     ]);
   };
+
+  // Handle section drag-drop reordering
+  const handleSectionDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = sections.findIndex((_, i) => `section-${i}` === active.id);
+      const newIndex = sections.findIndex((_, i) => `section-${i}` === over.id);
+      if (oldIndex !== -1 && newIndex !== -1) {
+        setSections((prev) => arrayMove(prev, oldIndex, newIndex));
+      }
+    }
+  }, [sections]);
+
+  // Move section up
+  const handleMoveUp = useCallback((index: number) => {
+    if (index > 0) {
+      setSections((prev) => arrayMove(prev, index, index - 1));
+    }
+  }, []);
+
+  // Move section down
+  const handleMoveDown = useCallback((index: number) => {
+    if (index < sections.length - 1) {
+      setSections((prev) => arrayMove(prev, index, index + 1));
+    }
+  }, [sections]);
 
   const handleExportPDF = async () => {
     const doc = (
@@ -212,21 +341,35 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
               </Stack>
             </Paper>
 
-            {/* Sections Preview */}
+            {/* Sections Preview with drag-drop reordering */}
             <Paper variant="outlined" sx={{ p: 2 }}>
               <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
                 Sections
               </Typography>
-              {sections.map((section, index) => (
-                <Box key={index} sx={{ mb: 2 }}>
-                  <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>
-                    {section.title}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {section.bulletIds.length} bullets
-                  </Typography>
-                </Box>
-              ))}
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Drag to reorder or use arrow buttons
+              </Typography>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleSectionDragEnd}
+              >
+                <SortableContext
+                  items={sections.map((_, i) => `section-${i}`)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {sections.map((section, index) => (
+                    <SortableSection
+                      key={`section-${index}`}
+                      section={section}
+                      index={index}
+                      totalSections={sections.length}
+                      onMoveUp={handleMoveUp}
+                      onMoveDown={handleMoveDown}
+                    />
+                  ))}
+                </SortableContext>
+              </DndContext>
               {selectedBulletIds.length === 0 && (
                 <Typography color="text.secondary">
                   Select bullets to add to your resume
