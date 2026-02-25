@@ -13,6 +13,7 @@ import {
   Box,
 } from "@mui/material";
 import { useJobs } from "../../hooks/useJobs";
+import { useResumes } from "../../hooks/useResumes";
 import type {
   CreateApplicationDto,
   UpdateApplicationDto,
@@ -41,20 +42,31 @@ export function ApplicationForm({
   application,
 }: ApplicationFormProps) {
   const { jobs } = useJobs();
+  const { resumes, fetchResumes } = useResumes();
   const [jobId, setJobId] = useState("");
+  const [resumeId, setResumeId] = useState("");
   const [stage, setStage] = useState<string>("APPLIED");
   const [notes, setNotes] = useState("");
   const [appliedDate, setAppliedDate] = useState("");
+
+  // Fetch resumes when form opens
+  useEffect(() => {
+    if (open) {
+      fetchResumes();
+    }
+  }, [open, fetchResumes]);
 
   useEffect(() => {
     if (application) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setJobId(application.jobId);
+      setResumeId(application.resumeId || "");
       setStage(application.stage);
       setNotes(application.notes || "");
       setAppliedDate(application.appliedDate.split("T")[0]);
     } else {
       setJobId("");
+      setResumeId("");
       setStage("APPLIED");
       setNotes("");
       setAppliedDate(new Date().toISOString().split("T")[0]);
@@ -67,12 +79,14 @@ export function ApplicationForm({
     const data = application
       ? {
           jobId,
+          resumeId: resumeId || undefined,
           stage: stage as Application["stage"],
           notes,
           appliedDate,
         }
       : {
           jobId,
+          resumeId: resumeId || undefined,
           stage: stage as Application["stage"],
           notes,
           appliedDate,
@@ -100,6 +114,22 @@ export function ApplicationForm({
                 {jobs.map((job) => (
                   <MenuItem key={job.id} value={job.id}>
                     {job.title} at {job.company}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth>
+              <InputLabel>Resume (optional)</InputLabel>
+              <Select
+                value={resumeId}
+                label="Resume (optional)"
+                onChange={(e) => setResumeId(e.target.value)}
+              >
+                <MenuItem value="">No specific resume</MenuItem>
+                {resumes.map((resume) => (
+                  <MenuItem key={resume.id} value={resume.id}>
+                    {resume.name}
                   </MenuItem>
                 ))}
               </Select>
