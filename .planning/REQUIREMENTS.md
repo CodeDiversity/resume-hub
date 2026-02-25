@@ -82,12 +82,12 @@
 
 ### Resume Assembler
 
-- [ ] **RESM-01**: User can view list of recommended bullets for a job
-- [ ] **RESM-02**: User can select bullets for resume
-- [ ] **RESM-03**: User can reorder bullets via drag/drop
-- [ ] **RESM-04**: User can reorder sections (summary, experience, education, skills)
-- [ ] **RESM-05**: User can export resume to PDF
-- [ ] **RESM-06**: User can preview resume before export
+- [x] **RESM-01**: User can view list of recommended bullets for a job
+- [x] **RESM-02**: User can select bullets for resume
+- [x] **RESM-03**: User can reorder bullets via drag/drop
+- [x] **RESM-04**: User can reorder sections (summary, experience, education, skills)
+- [x] **RESM-05**: User can export resume to PDF
+- [x] **RESM-06**: User can preview resume before export
 
 ### Application Tracker
 
@@ -162,12 +162,12 @@
 | JDP-02 | Phase 1 | Pending |
 | JDP-03 | Phase 1 | Pending |
 | JDP-04 | Phase 1 | Pending |
-| RESM-01 | Phase 1 | Pending |
-| RESM-02 | Phase 1 | Pending |
-| RESM-03 | Phase 1 | Pending |
-| RESM-04 | Phase 1 | Pending |
-| RESM-05 | Phase 1 | Pending |
-| RESM-06 | Phase 1 | Pending |
+| RESM-01 | Phase 1 | Complete |
+| RESM-02 | Phase 1 | Complete |
+| RESM-03 | Phase 1 | Complete |
+| RESM-04 | Phase 1 | Complete |
+| RESM-05 | Phase 1 | Complete |
+| RESM-06 | Phase 1 | Complete |
 | TRACK-01 | Phase 1 | Pending |
 | TRACK-02 | Phase 1 | Pending |
 | TRACK-03 | Phase 1 | Pending |

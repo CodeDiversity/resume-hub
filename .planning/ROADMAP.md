@@ -119,7 +119,7 @@ Plans:
 1. User can view recommended bullets for a job, select bullets, reorder via drag/drop, reorder sections, preview, and export to PDF
 2. User can add applications linked to job and resume, set stage (applied through offer/reject/ghost), add notes and dates, view kanban and list views
 
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
 - [x] 01.3-01-PLAN.md — Resume assembler with PDF export
@@ -163,7 +163,7 @@ Plans:
 | 00.1 - Stack Migration | Migrate from Next.js to Vite + NestJS | 5 | ✓ Complete |
 | 1.1 - Auth & Bullet Library | Auth + Bullet CRUD & filtering | 11 | ✓ Complete |
 | 1.2 - Job Capture & JD Parser | Jobs + JD parsing + guided intake | 14 | ✓ Complete |
-| 1.3 - Resume & Tracker | Resume assembly + application tracking | 12 | ✓ Complete |
+| 1.3 - Resume & Tracker | Resume assembly + application tracking | Complete    | 2026-02-25 |
 | 1.4 - Testing | Unit + integration tests | 16 | Pending |
 
 ## Coverage
