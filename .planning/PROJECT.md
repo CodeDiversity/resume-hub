@@ -12,35 +12,39 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Landing page with value proposition and email capture — v1.0
+- ✓ Email capture with 3 questions (role, volume, current tool) — v1.0
+- ✓ Auth + user profile basics — v1.0
+- ✓ Bullet Library (create/edit bullets with tags) — v1.0
+- ✓ Guided Bullet Intake (templates + structured fields) — v1.0
+- ✓ Job capture (paste JD, save metadata) — v1.0
+- ✓ JD Parser (extract keywords, show coverage score) — v1.0
+- ✓ Resume Assembler (selection, ordering, export to PDF) — v1.0
+- ✓ Application Tracker (stages: applied → screened → rounds → offer/reject) — v1.0
 
 ### Active
 
-- [ ] Landing page with value proposition and email capture
-- [ ] Email capture with 3 questions (role, volume, current tool)
 - [ ] Concierge test with 5-10 users (guided bullet intake + tracker)
-- [ ] Auth + user profile basics
-- [ ] Bullet Library (create/edit bullets with tags)
-- [ ] Guided Bullet Intake (templates + structured fields)
-- [ ] Job capture (paste JD, save metadata)
-- [ ] JD Parser (extract keywords, show coverage score)
-- [ ] Resume Assembler (selection, ordering, export to PDF)
-- [ ] Application Tracker (stages: applied → screened → rounds → offer/reject)
+- [ ] Resume versioning (multiple versions per application)
+- [ ] Analytics (screen rate, interview rate, response time, ghost rate)
+- [ ] Nudges (follow-up reminders, outcome prompts)
 
 ### Out of Scope
 
-- DOCX export (Phase 1) — PDF first
-- Chrome extension — Phase 2+
+- DOCX export — PDF sufficient for v1, prioritize simpler implementation
 - AI-generated content — user-authored only
-- Integrations (LinkedIn, ATS) — Phase 2+
+- Chrome extension — Phase 2+
+- LinkedIn integration — API restrictions, manual entry with suggestions
+- ATS integration — Phase 2+
 - Multi-client/coach mode — separate pricing tier
 
 ## Context
 
-- Empty directory — greenfield project
-- No tech constraints specified
-- No definite timeline
-- Goal: validate problem/solution with concierge test before building MVP
+- **Tech Stack:** Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL
+- **Lines of Code:** ~12,000 TypeScript
+- **Tests:** 266 tests passing
+- **Timeline:** v1.0 shipped in 3 days (2026-02-22 to 2026-02-25)
+- **Status:** MVP shipped with core features functional
 
 ## Constraints
 
@@ -51,13 +55,13 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Start with landing page + concierge test | Validate before coding | — Pending |
-| PDF export first | Simpler to implement | — Pending |
-| No AI generation | Trust/privacy positioning | — Pending |
-| **Stack: Next.js 16 + Prisma + PostgreSQL** | User preference - easy deploy | — Pending |
-| **Database: Supabase** | PostgreSQL hosting; user preference | — Pending |
-| **MUI + styled-components** | UI and styling | — Pending |
+| Start with landing page + concierge test | Validate before coding | ✓ Built landing page, concierge test deferred |
+| PDF export first | Simpler to implement | ✓ Implemented with @react-pdf/renderer |
+| No AI generation | Trust/privacy positioning | ✓ User-authored only |
+| Stack: Vite + React + NestJS | Better developer experience | ✓ Migrated from Next.js mid-project |
+| Database: PostgreSQL + Prisma | Standard ORM, type-safe | ✓ Working with PrismaClient |
+| MUI for UI | Rapid development | ✓ MUI v7 installed |
 
 ---
 
-*Last updated: 2026-02-22 after stack decision*
+*Last updated: 2026-02-25 after v1.0 milestone*
