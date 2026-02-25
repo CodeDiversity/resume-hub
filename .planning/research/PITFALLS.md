@@ -4,7 +4,9 @@
 **Researched:** 2026-02-22
 **Confidence:** MEDIUM (domain expertise, tool limitations prevented live verification)
 
-## Critical Pitfalls
+---
+
+## Domain-Level Critical Pitfalls
 
 ### Pitfall 1: ATS Incompatibility
 
@@ -162,102 +164,326 @@ Core Feature Development (Phase 1) — JD integration is central to the "tailori
 
 ---
 
-## Technical Debt Patterns
+# V1.1 UX Improvements Pitfalls
+
+**Domain:** React + MUI SaaS UX Improvements (Onboarding, Navigation, Loading States, Form Validation)
+**Researched:** 2026-02-25
+**Confidence:** MEDIUM
+
+*Note: Web search was unavailable. Findings based on established React/MUI patterns, common SaaS UX pitfalls, and analysis of current codebase state (Resume Hub v1.0).*
+
+---
+
+## Critical UX Pitfalls
+
+### Pitfall 1: Onboarding Without Progressive Disclosure
+
+**What goes wrong:**
+Users land on the dashboard and see a blank "More features coming soon" message with no guidance on how to start. This creates confusion and abandonment - users do not know their first action.
+
+**Why it happens:**
+- Dashboard was built as a placeholder during MVP
+- No user research was conducted to determine first-use experience
+- Onboarding is treated as an afterthought
+
+**How to avoid:**
+- Implement a state-based onboarding flow that checks if user has completed key setup steps
+- Create a "Get Started" checklist visible on first login:
+  1. Add your first bullet point
+  2. Add your first job/company
+  3. Create your first resume
+- Use MUI Stepper component for guided first-time setup across multiple pages
+
+**Warning signs:**
+- Dashboard shows generic welcome message
+- No way to measure onboarding completion rate
+- Users stuck at empty state without call-to-action
+
+**Phase to address:**
+- Onboarding flow implementation phase (v1.1)
+
+---
+
+### Pitfall 2: Navigation Without Context (Missing Breadcrumbs)
+
+**What goes wrong:**
+Users navigate to `/jobs/123/parse` with no understanding of where they are in the app hierarchy. No breadcrumbs means users cannot easily backtrack, and deep links feel disconnected.
+
+**Why it happens:**
+- Routes were added ad-hoc without navigation hierarchy consideration
+- MUI AppBar is minimal (just logo + logout)
+- No Breadcrumbs component implemented
+
+**How to avoid:**
+- Add MUI Breadcrumbs to all protected pages:
+  ```tsx
+  <Breadcrumbs>
+    <Link underline="hover" color="inherit" href="/dashboard">Dashboard</Link>
+    <Link underline="hover" color="inherit" href="/jobs">Jobs</Link>
+    <Typography color="text.primary">Parse JD</Typography>
+  </Breadcrumbs>
+  ```
+- Create a Layout component that wraps all protected routes with consistent navigation
+- Include current page title in AppBar
+
+**Warning signs:**
+- Users cannot navigate back without using browser back button
+- No indication of current location in app hierarchy
+- Deep URLs feel "lost"
+
+**Phase to address:**
+- Navigation structure phase (v1.1)
+
+---
+
+### Pitfall 3: Loading States Without Skeleton Screens
+
+**What goes wrong:**
+When navigating between pages, users see a blank screen or abrupt content jump. Data fetches show no feedback until complete, then content "pops" in. This feels unprofessional and can cause users to think the app is broken.
+
+**Why it happens:**
+- Hooks return loading=true but components don't display loading UI
+- No Suspense boundaries implemented
+- Each page handles loading differently (some not at all)
+
+**How to avoid:**
+- Create a reusable LoadingSkeleton component using MUI Skeleton
+- Wrap each page content area:
+  ```tsx
+  {loading ? (
+    <Skeleton variant="rectangular" height={200} />
+  ) : (
+    <ContentComponent data={data} />
+  )}
+  ```
+- Add Suspense with fallback to route definitions
+- Show loading states for:
+  - Initial page load
+  - Data refetches
+  - Form submissions
+  - Navigation transitions
+
+**Warning signs:**
+- Content "jumps" when data loads
+- No loading indicator during API calls
+- Users click multiple times thinking action didn't register
+
+**Phase to address:**
+- Loading states phase (v1.1)
+
+---
+
+### Pitfall 4: Form Validation Only on Server
+
+**What goes wrong:**
+Forms rely entirely on server-side validation. Users submit invalid data, wait for server response, then see error. This creates poor UX - slow feedback loop, unnecessary network requests, server load from invalid submissions.
+
+**Why it happens:**
+- LoginForm has no client-side validation (no email format check, no password requirements)
+- Server validation was faster to implement during MVP
+- No validation library integrated (zod, yup, react-hook-form)
+
+**How to avoid:**
+- Integrate a validation library (recommend Zod + react-hook-form for TypeScript):
+  ```tsx
+  const loginSchema = z.object({
+    email: z.string().email('Invalid email format'),
+    password: z.string().min(8, 'Password must be at least 8 characters'),
+  });
+  ```
+- Show validation errors inline with MUI TextField using `error` and `helperText` props
+- Validate on blur (not on every keystroke) to reduce annoyance
+- Still keep server validation as fallback
+
+**Warning signs:**
+- Forms submit and wait for server response
+- Error messages come as generic "bad request"
+- No field-level error indicators (red border, helper text)
+
+**Phase to address:**
+- Form validation phase (v1.1)
+
+---
+
+### Pitfall 5: Empty States Without Call-to-Action
+
+**What goes wrong:**
+When bullet library, job list, or application tracker is empty, users see a blank page with no guidance. They don't know how to add their first item or if the feature is even functional.
+
+**Why it happens:**
+- Empty arrays render as blank content
+- No EmptyState component created
+- Focus was on data display, not data absence
+
+**How to avoid:**
+- Create reusable EmptyState component with:
+  - Icon (MUI Inbox or custom)
+  - Descriptive message
+  - Primary action button
+- Apply to all list views:
+  ```tsx
+  {bullets.length === 0 ? (
+    <EmptyState
+      icon={<AddCircleIcon />}
+      title="No bullets yet"
+      description="Add your first accomplishment bullet to get started"
+      actionLabel="Add Bullet"
+      onAction={() => navigate('/bullets/add')}
+    />
+  ) : (
+    <BulletList bullets={bullets} />
+  )}
+  ```
+
+**Warning signs:**
+- List pages are blank when empty
+- No "Add first item" guidance
+- Users ask "how do I use this?"
+
+**Phase to address:**
+- Loading/empty states phase (v1.1)
+
+---
+
+### Pitfall 6: No Error Boundaries
+
+**What goes wrong:**
+A single component error crashes the entire app. Users see a white screen with no recovery option. The entire app becomes unusable until a full refresh.
+
+**Why it happens:**
+- No ErrorBoundary component implemented
+- React 18+ doesn't have default error boundary
+- Uncaught errors propagate to root
+
+**How to avoid:**
+- Create ErrorBoundary wrapper:
+  ```tsx
+  class ErrorBoundary extends React.Component {
+    state = { hasError: false, error: null };
+    static getDerivedStateFromError(error) {
+      return { hasError: true, error };
+    }
+    render() {
+      if (this.state.hasError) {
+        return <ErrorFallback error={this.state.error} />;
+      }
+      return this.props.children;
+    }
+  }
+  ```
+- Wrap each route section with ErrorBoundary
+- Show user-friendly error with "Go Home" and "Retry" buttons
+- Log errors to monitoring service (Sentry, etc.)
+
+**Warning signs:**
+- Any JS error shows white screen
+- No way to recover without page refresh
+- Errors are not logged anywhere
+
+**Phase to address:**
+- Loading/error states phase (v1.1)
+
+---
+
+## Technical Debt Patterns (V1.1)
 
 | Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
 |----------|-------------------|----------------|-----------------|
-| Single-column PDF templates only | Simple ATS parsing | Limits visual differentiation | Only if providing ATS/Visual dual mode later |
-| Manual keyword entry | No parsing complexity needed | Users don't use it; defeats purpose | Never — parsing is core value |
-| Basic application stages | Simple tracker UI | No insight into patterns | Only in MVP, must expand rapidly |
-| Hardcoded resume templates | Fast initial build | Content/format inflexibility | Only if templates are data-driven later |
-| No user data encryption | Faster development | Privacy violations, user trust | Never — resume data is sensitive |
+| Skip client-side validation | Faster to implement | Poor UX, server load | Never - always add client validation |
+| Use basic loading spinner everywhere | Simple code | Inconsistent, feels cheap | Only during initial prototyping |
+| Hardcode navigation links | Quick route setup | Breaking changes when routes change | Only in throwaway code |
+| Skip empty states | Not visible during dev | Users confused on first use | Never - empty states are table stakes |
+| No error boundaries | Avoid React complexity | Entire app crashes | Never - error boundaries are essential |
 
 ---
 
-## Integration Gotchas
+## Integration Gotchas (V1.1)
 
 | Integration | Common Mistake | Correct Approach |
 |-------------|----------------|------------------|
-| PDF Generation | Using complex layouts that break ATS | Test with multiple ATS parsers; offer simplified export option |
-| LinkedIn Import | Relying on profile structure that changes | Build resilient parsing that handles format variations |
-| Job Board APIs | Not accounting for rate limits or API changes | Build caching layer and graceful degradation |
-| Email Integration | Not handling various email providers | Use standard protocols with fallbacks |
+| MUI + React Router | Using `<a>` tags instead of `<Link>` for internal navigation | Use `import { Link } from '@mui/material'` or `import { Link } from 'react-router-dom'` |
+| Form validation + API | Validating on submit only | Validate on blur for immediate feedback, re-validate on submit |
+| Loading states + Suspense | Not handling Suspense fallback | Wrap async routes with Suspense, show skeleton as fallback |
+| ProtectedRoute + Auth | Not handling auth state loading | Show loading while checking auth, prevent flash of protected content |
+| Navigation + Deep linking | No fallback for invalid routes | `*` catch-all route with helpful redirect |
 
 ---
 
-## Performance Traps
+## Performance Traps (V1.1)
 
 | Trap | Symptoms | Prevention | When It Breaks |
 |------|----------|------------|----------------|
-| Large bullet library without search | Slow UI as library grows | Implement efficient indexing from start | At 500+ bullets per user |
-| PDF generation timeout | Users see errors on export | Async generation with status polling | At high concurrency or complex templates |
-| No pagination in job list | Slow UI with many applications | Implement virtual scrolling | At 100+ tracked applications |
+| Re-fetching data on every navigation | Slow page transitions | Use React Query or implement proper caching in hooks | At 10+ pages with data |
+| Large bundle from MUI icons | Slow initial load | Use tree-shaking, import only needed icons | At 50+ icons imported |
+| Not memoizing Skeleton props | Skeleton animations stutter | Use `React.memo` on skeleton components | On low-end devices |
+| Validation regex on every keystroke | Input lag | Validate on blur, debounce on submit | Long forms with complex validation |
 
 ---
 
-## Security Mistakes
+## Security Mistakes (V1.1)
 
 | Mistake | Risk | Prevention |
 |---------|------|------------|
-| Storing resumes in plaintext | Data breach exposes sensitive info | Encrypt resume content at rest |
-| No role-based access | Unauthorized users see private data | Implement proper auth and authorization |
-| Logging sensitive data | Resume content in logs | Sanitize all logs; never log user content |
-| Weak password requirements | Account compromise | Enforce strong passwords; offer 2FA |
+| Storing tokens in localStorage (less secure) | XSS can steal tokens | Use httpOnly cookies for auth tokens |
+| No CSRF protection on form submissions | Cross-site request forgery | Implement CSRF tokens |
+| Exposing detailed validation errors | Information disclosure | Return generic errors to client, log details server-side |
+| No rate limiting on auth endpoints | Brute force attacks | Implement rate limiting on server |
 
 ---
 
-## UX Pitfalls
+## "Looks Done But Isn't" Checklist (V1.1)
 
-| Pitfall | User Impact | Better Approach |
-|---------|-------------|-----------------|
-| No autosave | Lost work on crashes/browser close | Implement robust autosave with local storage fallback |
-| Complex multi-step resume building | Users abandon before completion | Allow save-and-resume; show progress clearly |
-| No undo/redo | Mistakes require restart | Implement full undo/redo in editor |
-| Confusing terminology | Users don't understand features | Use standard resume/recruiting terms; provide tooltips |
-| Hidden important features | Users miss value | Feature discovery prompts; onboarding tour |
-
----
-
-## "Looks Done But Isn't" Checklist
-
-- [ ] **PDF Export:** Does it actually work in ATS? — Test with real ATS parsers
-- [ ] **Resume Tailoring:** Can user customize per application? — Verify end-to-end flow
-- [ ] **Application Tracking:** Is resume version linked to application? — Test data association
-- [ ] **Data Export:** Can user export ALL their data? — Verify complete export, not just final PDFs
-- [ ] **JD Parsing:** Does it handle various job board formats? — Test with real JDs from different sources
-- [ ] **Analytics:** Can user see which resume versions perform best? — Verify insights are actionable
+- [ ] **Onboarding:** Landing shows dashboard with no guidance - verify "Get Started" checklist exists
+- [ ] **Navigation:** Routes exist but no breadcrumbs - verify Breadcrumbs on all protected pages
+- [ ] **Loading:** Data hooks exist but no skeleton UI - verify LoadingSkeleton on each page
+- [ ] **Forms:** Submit works but no inline validation - verify zod/react-hook-form integration
+- [ ] **Empty states:** Lists render but empty = blank - verify EmptyState component on all lists
+- [ ] **Error handling:** Components exist but no ErrorBoundary - verify error boundary wraps routes
+- [ ] **Navigation:** Links exist but use `<a>` instead of Link - verify react-router Link used
 
 ---
 
-## Recovery Strategies
+## Recovery Strategies (V1.1)
 
 | Pitfall | Recovery Cost | Recovery Steps |
 |---------|---------------|----------------|
-| ATS incompatibility | HIGH | Must rebuild templates; redesign export pipeline |
-| Data lock-in | MEDIUM | Build export tools; migration assistance for users |
-| No outcome tracking | LOW | Add analytics layer; retroactive data capture where possible |
-| Template uniformity | LOW | Add template variety; may need design resources |
+| No onboarding | MEDIUM | Create Welcome/Onboarding component, detect first-login, guide to first action |
+| Missing breadcrumbs | LOW | Add Breadcrumbs to Layout, wire up all route paths |
+| No skeleton loading | MEDIUM | Create LoadingSkeleton, replace all ternary loading checks |
+| Missing form validation | LOW | Add zod schema, wire to react-hook-form, show helperText errors |
+| No empty states | LOW | Create EmptyState component, apply to BulletLibrary, Jobs, Applications |
+| No error boundaries | MEDIUM | Create ErrorBoundary, wrap Routes, add error reporting |
 
 ---
 
-## Pitfall-to-Phase Mapping
+## Pitfall-to-Phase Mapping (V1.1)
+
+How each v1.1 phase should address these pitfalls:
 
 | Pitfall | Prevention Phase | Verification |
 |---------|------------------|--------------|
-| ATS Incompatibility | Phase 1: Core Features | Test exports against real ATS parsers |
-| One-Size-Fits-All Resume | Phase 1: Core Features | User testing shows tailoring is used |
-| Poor Outcome Tracking | Phase 1: Core Features | Analytics dashboard shows meaningful insights |
-| Resume Data Lock-in | Phase 1: Architecture | Full data export works for all content |
-| Template Uniformity | Phase 1: Templates | Templates feel distinct; user feedback |
-| JD Integration | Phase 1: Core Features | End-to-end JD parsing + tailoring flow works |
+| No onboarding flow | Onboarding phase | First-login user sees checklist, not empty dashboard |
+| Missing breadcrumbs | Navigation phase | All protected pages show Breadcrumbs |
+| No skeleton loading | Loading states phase | Pages show skeleton while fetching, no blank screens |
+| No client-side validation | Form validation phase | Forms validate on blur, show inline errors |
+| No empty states | Loading states phase | Empty lists show EmptyState with CTA |
+| No error boundaries | Loading states phase | JS errors show fallback UI, app doesn't crash |
 
 ---
 
 ## Sources
 
+### Domain Research (Original)
 - Domain expertise in resume parsing and ATS systems
 - Industry knowledge of common resume builder pain points
 - Standard ATS parsing requirements (derived from Greenhouse, Lever, Workday documentation patterns)
 - Resume optimization best practices from recruiting industry
+
+### V1.1 UX Research
+- MUI v7 Documentation - Component APIs and best practices
+- React 19 Documentation - Suspense, Error Boundaries
+- Common React SaaS patterns from personal experience
+- Current codebase analysis: Resume Hub v1.0 (App.tsx, hooks, forms)
+- Standard UX patterns for onboarding, navigation, loading states
 
 *Note: Web search verification was limited due to tool issues. Findings are based on domain expertise and standard industry patterns. Confidence level set to MEDIUM — recommend verification through user interviews during concierge phase.*

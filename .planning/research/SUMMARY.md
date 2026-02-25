@@ -2,192 +2,195 @@
 
 **Project:** Resume Hub
 **Domain:** Resume Builder + Job Application Tracker SaaS
-**Researched:** 2026-02-22
-**Confidence:** MEDIUM (Stack HIGH, Features/Architecture/Pitfalls MEDIUM)
+**Researched:** 2026-02-25
+**Confidence:** MEDIUM
 
 ## Executive Summary
 
-Resume Hub is a SaaS product that combines resume building with job application tracking, differentiated by a Bullet Library system that enables users to build reusable accomplishment statements and tailor them to specific job descriptions. Unlike competitors who focus purely on templates or tracking in isolation, Resume Hub's core value proposition is data-driven resume tailoring through JD keyword extraction, match scoring, and outcome analytics.
+Resume Hub is a SaaS application combining a resume builder with job application tracking. Research for v1.1 focuses on completing the MVP through UX improvements: onboarding flows, navigation structure, loading states, form validation, and error handling. The recommended approach builds on the existing React 19 + MUI v7 + NestJS + PostgreSQL stack by adding react-hook-form + Zod for validation and implementing the AppShell pattern for consistent navigation.
 
-The recommended stack leverages modern, industry-standard technologies: Next.js 16 with App Router for the full-stack framework, PostgreSQL with Prisma for type-safe data persistence, Tailwind CSS with shadcn/ui for accessible styling, and Stripe/Resend for payments and transactional email. The architecture follows domain-driven design with clear service boundaries: Auth, Bullet Library, Job Tracker, Resume Assembler, JD Parser, and Analytics.
-
-The critical risks identified are ATS incompatibility (resumes must parse correctly in applicant tracking systems), data lock-in (users must be able to export all content), and poor outcome tracking (analytics must link resume versions to application results). These must be addressed in Phase 1, not added later. The feature dependency chain is clear: Auth -> Bullet Library -> JD Parser -> Tailored Resume Generation -> Analytics.
+Key risks include: (1) ATS incompatibility in resume generation causing users to fail automated screening, (2) poor onboarding leading to user abandonment, and (3) fragmented navigation without breadcrumbs causing users to feel lost. These must be addressed in early phases to establish product-market fit. The research identifies clear implementation patterns using MUI components that integrate seamlessly with the existing architecture.
 
 ## Key Findings
 
 ### Recommended Stack
 
-**Confidence: HIGH** — Based on current official documentation for all technologies listed.
+**New dependencies for v1.1:**
+- `react-hook-form` (^7.60.0) — Form state management with minimal re-renders
+- `@hookform/resolvers` (^2.10.0) — Zod integration for type-safe schema validation
+- `zod` (^3.25.0) — TypeScript-first schema validation
 
-The stack leverages Next.js 16 as the full-stack framework with App Router for server components and API routes. PostgreSQL 16+ with Prisma 7 provides type-safe relational data modeling ideal for users, resumes, bullets, and applications. Tailwind CSS 4.x with shadcn/ui delivers accessible, customizable components without npm dependency overhead. Authentication uses NextAuth.js 5.x with database adapter. Form handling combines React Hook Form with Zod validation. State management splits between Zustand for client state and TanStack Query for server state. Payments via Stripe, email via Resend, deployment on Vercel.
+**Existing stack (confirmed working):**
+- Vite 7.x + TypeScript 5.x + React 19.x
+- Material UI (MUI) 7.x — UI component library
+- TanStack Query 5.x — Server state management
+- React Router 7.x — Routing
+- NestJS + Prisma + PostgreSQL — Backend
 
-**Core technologies:**
-- Next.js 16.x — Full-stack React framework with App Router, server components, and API routes
-- PostgreSQL 16+ — Relational database with ACID compliance and JSON support
-- Prisma 7.x — Type-safe ORM with excellent developer experience
-- Tailwind CSS 4.x — Zero-runtime utility-first styling
-- shadcn/ui — Accessible component library built on Radix UI primitives
-- NextAuth.js 5.x — Authentication with OAuth, email, and password support
-- Zustand + TanStack Query — Client and server state management
-- Stripe + Resend — Payments and transactional email
+The new additions address the current gap where forms use manual useState + onChange, causing excessive re-renders and poor validation UX.
 
 ### Expected Features
 
 **Must have (table stakes):**
-- Resume Templates/Editor — Core creation interface, PDF export is critical
-- Bullet Library — Reusable accomplishment statements (core differentiator)
-- Job Application Tracker — Basic stage tracking (applied, screening, interview, offer)
-- PDF Export — Must be ATS-compatible
-- User Authentication — Required for data persistence
+- Navigation Shell — AppBar with persistent links (Dashboard, Bullets, Jobs, Applications, Resume)
+- Breadcrumbs — On job detail, resume builder, bullet edit pages
+- Loading Skeletons — Replace CircularProgress with MUI Skeleton on list pages
+- Empty State Components — Custom empty states with CTAs to guide first actions
+- Form Validation — Real-time validation with helperText errors
+- Success Snackbar — Toast notifications after form submissions
+- Onboarding Stepper — Simple 3-step: Welcome → Add Bullet → Add Job
 
 **Should have (competitive):**
-- JD Keyword Extraction — Parse job descriptions, extract requirements
-- Resume-Job Fit Scoring — Quantified match percentage showing keyword coverage
-- Outcome Tracking Analytics — Connect application data to results
-- Tailored Resume Generation — Create variant resumes from base + job requirements
-- Progress Dashboard — Visual overview of job search health
+- Feature Tour — Tooltip-based tour triggered after onboarding completion
+- Keyboard Shortcuts — Quick navigation (g d = dashboard, g b = bullets)
+- Error Boundary — Catch React errors gracefully
 
 **Defer (v2+):**
-- Interview Question Suggestions — Based on resume + JD
-- ATS Compatibility Analysis — Detailed formatting checks
-- Chrome Extension — Import helpers
-- Integrations — LinkedIn, ATS platforms
+- Onboarding Analytics — Track drop-off rates
+- Personalized Recommendations — "Add a bullet about X" based on job search
+- Undo/Delete — Soft delete with recovery period
 
 ### Architecture Approach
 
-**Confidence: MEDIUM** — Standard SaaS patterns with domain-driven design.
-
-The architecture follows a layered pattern with clear domain boundaries:
+The recommended architecture introduces route groups with nested layouts using React Router's `<Outlet />` pattern. The AppShell component wraps protected routes with consistent navigation (AppBar + Drawer + Breadcrumbs). Onboarding uses a useReducer-based state machine with localStorage persistence. Form validation follows a pattern of Zod schemas + react-hook-form + MUI Controller integration.
 
 **Major components:**
-1. **Auth Service** — User registration, login, session management, password reset
-2. **Bullet Service** — CRUD for resume bullets, tagging, versioning (core differentiator)
-3. **Job/Application Service** — Job postings, stage tracking with state machine
-4. **Resume Assembler** — Combine bullets into resume format, template engine, PDF generation
-5. **JD Parser** — Keyword extraction, match scoring against resume content
-6. **Analytics Service** — Track outcomes, calculate success metrics, generate insights
-
-Key architectural patterns: Repository pattern for testable data access, State machine for application pipeline stages (saved -> applied -> screening -> interview -> offer), Optimistic UI updates for responsive interactions.
+1. **AppShell** — Persistent navigation wrapper with breadcrumbs and user menu
+2. **OnboardingProvider** — Context + useReducer managing user progression through onboarding steps
+3. **LoadingBoundary** — Suspense wrapper with MUI Skeleton fallback for async content
+4. **ErrorBoundary** — Class component catching React tree errors with recovery UI
+5. **FormValidator** — Schema-based validation using Zod + react-hook-form-MUI integration
 
 ### Critical Pitfalls
 
-1. **ATS Incompatibility** — Resumes must parse correctly in applicant tracking systems. Build ATS-friendly templates as default, include ATS preview mode, test against common parsers (Greenhouse, Lever, Workday).
+1. **No Onboarding = User Abandonment** — Users land on dashboard with no guidance. Implement state-based onboarding with "Get Started" checklist visible on first login.
 
-2. **One-Size-Fits-All Resume Generation** — Users must be able to tailor content per application. Design bullet library with tagging, build JD parser for keyword extraction, show match scores.
+2. **Missing Breadcrumbs = Navigation Confusion** — Users navigate to `/jobs/123/parse` with no context. Add MUI Breadcrumbs to all protected pages.
 
-3. **Poor Application Outcome Tracking** — Analytics must link resume versions to results. Track which resume was sent with each application, capture match scores at time of application, build analytics for conversion rates.
+3. **Loading States Without Skeletons** — Data fetches show no feedback until complete, then content "pops" in. Replace spinners with MUI Skeleton for perceived performance.
 
-4. **Resume Data Lock-in** — Users must be able to export all content. Use open formats (JSON, standard PDF), provide bulk export, never use proprietary formats.
+4. **Form Validation Only on Server** — Users submit invalid data, wait for response, then see errors. Add client-side validation with Zod + react-hook-form.
 
-5. **Template Uniformity** — All resumes look the same reduces differentiation. Offer variety by industry/role, meaningful customization options, both modern and traditional templates.
+5. **Empty States Without Call-to-Action** — Empty lists show blank pages. Create reusable EmptyState component with descriptive message and action button.
+
+6. **No Error Boundaries** — Single component error crashes entire app. Wrap routes with ErrorBoundary to prevent white screen of death.
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 1: Foundation + Core Features
-**Rationale:** Without authentication and core data models, nothing else is possible. This phase establishes the foundation.
+### Phase 1: Foundation (Error Boundaries + Loading Skeletons)
+**Rationale:** No dependencies on other work, creates safety net for subsequent implementation. These are foundational patterns that prevent crashes and improve perceived performance.
 
 **Delivers:**
-- User authentication (NextAuth.js)
-- Bullet Library with CRUD, tagging, versioning
-- Job Application Tracker with basic stages
-- Resume Assembler (select bullets, order, export)
-- Data architecture supporting portability (open formats from start)
+- ErrorBoundary component with recovery UI
+- LoadingBoundary with Suspense + Skeleton
+- PageSkeleton reusable component
 
-**Addresses:** Features: Bullet Library, Application Tracker, User Auth | Pitfalls: Data Lock-in (architect in from day one)
+**Addresses:** Pitfalls #3, #6 (loading states, error handling)
+**Avoids:** White screen crashes, jarring content loading
 
-### Phase 2: JD Integration + Tailoring
-**Rationale:** The core Resume Hub value proposition requires JD parsing and match scoring. This builds on Phase 1 data.
-
-**Delivers:**
-- Job Description capture/paste
-- JD Keyword Extraction parser
-- Resume-Job Fit Scoring (coverage %)
-- Tailored Resume Generation (variants per job)
-
-**Addresses:** Features: JD Keyword Extraction, Resume Customization per Job, Tailored Resume Generation | Pitfalls: One-Size-Fits-All, JD Integration
-
-### Phase 3: Analytics + Optimization
-**Rationale:** Outcome tracking requires applications to exist. Analytics provides the data-driven improvement loop that differentiates Resume Hub.
+### Phase 2: Navigation Structure (Layout + Breadcrumbs)
+**Rationale:** Depends on Phase 1, required for onboarding flow. Users need context before guided onboarding.
 
 **Delivers:**
-- Outcome tracking (what worked, what didn't)
-- Analytics dashboard (response rates, conversion by resume version)
-- Progress dashboard (job search health overview)
-- Multiple resume version storage
+- AppShell component with AppBar + Drawer + Breadcrumbs
+- Route groups: PublicLayout, ProtectedLayout, OnboardingLayout
+- useBreadcrumbs hook for dynamic crumb generation
 
-**Addresses:** Features: Outcome Tracking & Analytics, Progress Dashboard | Pitfalls: Poor Application Outcome Tracking
+**Addresses:** Pitfall #2 (missing breadcrumbs)
+**Avoids:** Users feeling lost in navigation
 
-### Phase 4: Polish + Scale
-**Rationale:** Final refinements after core loop is validated.
+### Phase 3: Form Validation Infrastructure
+**Rationale:** Depends on Phase 1, needed by onboarding forms. Provides validation foundation for all forms.
 
 **Delivers:**
-- ATS Compatibility Analysis
-- Template variety expansion
-- Performance optimizations
-- PDF generation improvements
+- Shared Zod validation schemas
+- FormField reusable component
+- useFormValidation hook
+- Update LoginForm, RegisterForm, BulletForm with validation
 
-**Addresses:** Pitfalls: ATS Incompatibility, Template Uniformity
+**Addresses:** Pitfall #4 (server-only validation), Feature requirement (form validation)
+**Avoids:** Poor UX from server-side only validation
+
+### Phase 4: Onboarding Flow
+**Rationale:** Depends on Phase 2 (layouts) and Phase 3 (forms). Guides new users to first success.
+
+**Delivers:**
+- OnboardingProvider with state machine
+- 3-step onboarding: Welcome → Add Bullet → Add Job
+- OnboardingLayout with Stepper
+- Integration with auth flow (first-login detection)
+
+**Addresses:** Pitfall #1 (no onboarding)
+**Avoids:** User abandonment on first visit
+
+### Phase 5: Integration + Polish
+**Rationale:** Depends on all above phases. Final integration and UX touches.
+
+**Delivers:**
+- EmptyState components for BulletLibrary, Jobs, Applications
+- Success Snackbar notifications after form submissions
+- Mobile responsive navigation
+- Final UX polish
+
+**Addresses:** Pitfall #5 (empty states without CTA)
+**Avoids:** Blank pages with no guidance
 
 ### Phase Ordering Rationale
 
-- Phase 1 first because Auth is prerequisite and Bullet Library/Job Tracker are foundational
-- Phase 2 builds on existing job data to add JD parsing and matching
-- Phase 3 requires existing applications to track outcomes
-- Phase 4 is polish that benefits from user feedback on earlier phases
-- This ordering directly addresses all critical pitfalls in the foundational phases, not as afterthoughts
+- **Error boundaries first** — No dependencies, provides safety net for all subsequent work
+- **Navigation second** — Required context for onboarding, breadcrumbs needed across all pages
+- **Form validation third** — Needed by onboarding forms, provides foundation for all user input
+- **Onboarding fourth** — Depends on navigation (where to send users) and forms (profile setup)
+- **Polish last** — Depends on all components being built, fills remaining UX gaps
 
 ### Research Flags
 
-**Phases likely needing deeper research during planning:**
-- **Phase 1:** PDF generation with ATS compatibility — need to verify export libraries and test with actual ATS parsers
-- **Phase 2:** JD keyword extraction algorithm — may need research into NLP approaches for extracting requirements from unstructured JD text
-- **Phase 3:** Analytics data modeling — need to design event schema for outcome tracking
+Phases likely needing deeper research during planning:
+- **Phase 4 (Onboarding):** May need user research to validate first-action prompts and step order. Consider A/B testing onboarding flow variations.
 
-**Phases with standard patterns (skip research-phase):**
-- **Phase 1:** Authentication (NextAuth.js patterns well-documented)
-- **Phase 1:** Basic CRUD for bullets and jobs (standard patterns)
-- **Phase 4:** Template variety (design work, not technical research)
+Phases with standard patterns (skip research-phase):
+- **Phase 1 (Error/Loading):** Well-documented MUI + React patterns, no research needed
+- **Phase 2 (Navigation):** Standard AppShell pattern, no research needed
+- **Phase 3 (Validation):** Zod + react-hook-form documented patterns, no research needed
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Based on official Next.js, Prisma, Tailwind documentation; verified versions and compatibility |
-| Features | MEDIUM | Domain knowledge, competitor analysis; web verification was limited |
-| Architecture | MEDIUM | Standard SaaS patterns; domain-driven design principles well-established |
-| Pitfalls | MEDIUM | Domain expertise; web search verification limited due to tool issues |
+| Stack | HIGH | Uses existing technologies with clear documentation; new additions (react-hook-form + Zod) are industry standard |
+| Features | HIGH | UX patterns well-documented by MUI and industry standards; clear MVP vs v2+ separation |
+| Architecture | MEDIUM | Route patterns and component structures are established, but implementation details need validation |
+| Pitfalls | HIGH | Domain pitfalls (ATS, tailoring) from expertise; UX pitfalls identified from codebase analysis |
 
-**Overall confidence:** MEDIUM
+**Overall confidence:** MEDIUM — Research is comprehensive but some implementation details (mobile responsive nav, onboarding analytics) would benefit from user validation.
 
 ### Gaps to Address
 
-- **ATS compatibility testing:** Research doesn't include live testing against actual ATS parsers. Recommend validation phase with mock ATS systems.
-- **JD parsing algorithm:** The keyword extraction approach needs specification — could be simple keyword matching or more complex NLP. Recommend technical spike in Phase 2 planning.
-- **Analytics schema:** Event tracking model for outcomes needs detailed design. Recommend data modeling session before Phase 3.
-- **User interview validation:** Features and pitfalls based on domain knowledge; recommend concierge phase to validate assumptions with real users.
+- **Mobile responsive navigation:** Research noted MUI drawer pattern needed but not detailed. Address during Phase 2 planning.
+- **Onboarding analytics:** Deferred feature but would help measure onboarding effectiveness. Consider adding basic tracking in Phase 4.
+- **Accessibility audit:** MUI handles most WCAG compliance but new components should be tested. Add to Phase 5 verification.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- Next.js Official Docs (v16) — https://nextjs.org/docs — Core framework, App Router, Server Actions
-- Prisma Documentation — https://www.prisma.io/docs — ORM, database best practices
-- Tailwind CSS v4 Docs — https://tailwindcss.com/docs — Styling configuration
-- shadcn/ui Documentation — https://ui.shadcn.com/ — Component library
-- NextAuth.js Documentation — https://next-auth.js.org/ — Authentication
+- MUI v7 Component Documentation — https://mui.com/material-ui/
+- React Router v7 Documentation — https://reactrouter.com/docs
+- react-hook-form Documentation — https://react-hook-form.com/docs/useform
+- Zod Documentation — https://zod.dev/
+- Current project package.json — React 19, MUI 7.3.8, React Router 7.13.0
 
 ### Secondary (MEDIUM confidence)
-- STACK.md — Comprehensive technology recommendations with version compatibility
-- FEATURES.md — Feature landscape, competitor analysis, prioritization matrix
-- ARCHITECTURE.md — Component structure, patterns, data flow diagrams
-- PITFALLS.md — Critical pitfalls, technical debt, recovery strategies
+- Baymard Institute: Form Validation Best Practices
+- Nielsen Norman Group: Onboarding UX Guidelines
+- React 19 Documentation: Suspense, Error Boundaries
 
 ### Tertiary (LOW confidence)
-- Web search verification was limited; confidence based on training data and domain expertise
-- Recommend user interviews during concierge phase to validate feature priorities
+- Industry ATS parsing requirements — derived from patterns, not verified against specific systems
+- SaaS UX patterns — based on established patterns but not verified with user research
 
 ---
 
-*Research completed: 2026-02-22*
+*Research completed: 2026-02-25*
 *Ready for roadmap: yes*

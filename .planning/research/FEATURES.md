@@ -1,44 +1,78 @@
-# Feature Research
+# Feature Research: UX Improvements for Resume Hub
 
-**Domain:** Resume Builders & Job Application Trackers
-**Researched:** 2026-02-22
-**Confidence:** MEDIUM (Domain knowledge from training; web verification limited by search issues)
+**Domain:** SaaS Web Application UX (Onboarding, Navigation, Loading, Validation)
+**Researched:** 2026-02-25
+**Confidence:** MEDIUM
+
+*Note: Web search tools were unavailable during research. Findings based on established industry patterns for MUI/React SaaS applications.*
+
+---
 
 ## Feature Landscape
 
 ### Table Stakes (Users Expect These)
 
-Features users assume exist. Missing these = product feels incomplete.
+These are UX patterns users assume exist in any modern SaaS application. Missing these = product feels incomplete or amateur.
+
+#### Onboarding Flow
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| **Resume Templates/Editor** | Core purpose - users need to create formatted resumes | HIGH | Must support multiple layouts, fonts, sections. PDF export is critical. |
-| **Pre-written Content/Suggestions** | Users need help articulating achievements | MEDIUM | Bullet point suggestions, action verb libraries, achievement frameworks |
-| **PDF Export/Download** | Universal submission format required | MEDIUM | ATS-friendly formatting is crucial |
-| **Job Application Tracker** | Basic organization of applications is expected | MEDIUM | Stage tracking (applied, interview, offer) is baseline |
-| **Basic Resume Storage/Management** | Users need to maintain multiple versions | LOW | Save, edit, organize resume versions |
-| **Contact Information Fields** | Standard resume sections | LOW | Name, email, phone, location, LinkedIn, portfolio |
-| **Work Experience Section** | Core resume content | LOW | Job title, company, dates, descriptions |
-| **Education Section** | Core resume content | LOW | Degree, institution, dates, GPA (optional) |
-| **Skills Section** | Common resume component | LOW | List of hard/soft skills |
-| **Resume Customization per Job** | Tailoring is expected best practice | MEDIUM | Ability to modify content for specific jobs |
+| Welcome/onboarding screen | Users need orientation after first login | LOW | Show after first auth |
+| Feature tour (tooltip/spotlight) | Users need to discover key features | MEDIUM | MUI has Tour component (@mui/material-lab) |
+| Progressive disclosure | Avoid overwhelming new users | MEDIUM | Show core features first, reveal advanced later |
+| First-action prompts | Guide users to take first meaningful action | LOW | "Add your first bullet" - existing in BulletLibrary |
+| Progress indicator | Show where user is in setup | LOW | Stepper component for multi-step flows |
+
+#### Navigation Structure
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Persistent navigation (sidebar/AppBar) | Users need consistent way to navigate | LOW | MUI Drawer or AppBar |
+| Breadcrumbs | Users need to know where they are | LOW | MUI Breadcrumbs component |
+| Deep linking support | Users share URLs to specific content | LOW | Already has /jobs/:id |
+| Mobile-responsive nav | Users access from phone | MEDIUM | MUI hidden-xs-down, drawer on mobile |
+| Active state indication | Users need to know current page | LOW | MUI NavLink with active class |
+
+#### Loading & Empty States
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Skeleton loaders | Perceived performance feels faster than spinners | MEDIUM | MUI Skeleton component |
+| Inline loading indicators | Show progress during async operations | LOW | CircularProgress (existing) |
+| Empty state illustrations + CTAs | Guide users when no data exists | LOW | Replace Alert with styled empty state |
+| Error boundaries | Prevent white screen of death | MEDIUM | React error boundary pattern |
+| Optimistic UI updates | App feels snappy | MEDIUM | Update UI before server confirms |
+| Retry mechanisms | Handle transient failures gracefully | LOW | "Try again" buttons |
+
+#### Form Validation
+
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Real-time field validation | Catch errors as user types | LOW | onBlur validation |
+| Inline error messages | Show error next to field | LOW | MUI TextField helperText |
+| Field-level vs form-level errors | Distinguish between specific and general errors | LOW | Already using Alert for form-level |
+| Password strength indicator | Security expectation | LOW | Visual meter or feedback |
+| Confirmation fields (email, password) | Prevent typos | LOW | "Confirm email" field |
+| Success feedback | Confirm form submission | LOW | Snackbar/Toast notifications |
+| Disabled submit during validation | Prevent double submission | LOW | Button disabled state |
+
+---
 
 ### Differentiators (Competitive Advantage)
 
-Features that set the product apart. Not required, but valuable.
+Features that set the product apart. Not required, but valuable for user experience.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| **Bullet Library/Repository** | Reusable accomplishment statements that can be mixed/match for different applications | HIGH | Core to Resume Hub's value - allows building once, using many times |
-| **JD Keyword Extraction & Matching** | Data-driven tailoring - shows which keywords from job description are covered in resume | HIGH | Directly addresses "tailoring per application" core value |
-| **Resume-Job Fit Scoring** | Quantified match score gives users concrete feedback | MEDIUM | Shows coverage % and gaps |
-| **Outcome Tracking & Analytics** | Connect application data to results (interview rate, conversion rates) | HIGH | Enables data-driven improvement - core differentiator |
-| **Tailored Resume Generation** | Create variant resumes automatically from base + job requirements | HIGH | Reduces manual tailoring effort |
-| **ATS Compatibility Analysis** | Analyze resume against ATS parsing expectations | MEDIUM | Helps users avoid formatting that breaks ATS |
-| **Application Timeline/History** | Visual representation of job search progress over time | MEDIUM | Motivates users, reveals patterns |
-| **Interview Question Suggestions** | Based on resume content and job requirements | MEDIUM | Proactive preparation help |
-| **Multiple Resume Versions** | Store and compare multiple tailored resumes | LOW | Already partially in table stakes |
-| **Progress Dashboard** | Overview of job search health - response rates, interview counts | MEDIUM | High-value for job seekers |
+| Contextual help tooltips | Reduce support burden | LOW | MUI Tooltip with detailed content |
+| Keyboard shortcuts | Power user efficiency | MEDIUM | Popular actions (n, j, b for new/job/bullet) |
+| Undo/redo for destructive actions | Reduce anxiety about mistakes | MEDIUM | Soft delete with 30-day recovery |
+| Save draft functionality | Prevent data loss | MEDIUM | Auto-save every 30 seconds |
+| Personalized recommendations | Show users what to do next | HIGH | Based on user behavior patterns |
+| Onboarding checklist | Gamify adoption | LOW | Checkmarks for completed steps |
+
+---
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
@@ -46,135 +80,382 @@ Features that seem good but create problems.
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| **AI-Generated Resume Content** | Users want help writing, it's fast | Creates authenticity concerns; damages credibility; users prefer their own words | Guided templates and frameworks instead (as Resume Hub specifies) |
-| **Automatic One-Click Apply** | Convenience, saves time | Platform restrictions, quality concerns, may hurt rather than help | Focus on quality tailoring, not quantity of applications |
-| **LinkedIn Integration** | Users want to import data | API restrictions, data freshness issues, platform changes break integrations | Manual entry with smart suggestions |
-| **Cover Letter Generation** | Seems complementary | Low actual value - most users don't need them, and AI-generated ones are obvious | Optional basic templates only if truly needed |
-| **Job Search/Scraping** | Complete solution | Extremely complex, competitive landscape, not core competency | Focus on what you do well (resume tailoring) |
-| **Real-time Collaboration** | Modern feature expectation | Overkill for individual use case, adds complexity | Async sharing via export when needed |
-| **Mass Apply/Apply to All** | Scale applications | Lowers quality, often against platform TOS, damages account | Emphasize quality over quantity |
-| **Unlimited Everything** | User delight | Costs escalate, devalues product | Tiered limits with clear value |
+| Full-screen modal onboarding | Feels comprehensive | Blocks all use until complete | Dismissible tooltips, optional full tour |
+| Mandatory email verification before access | Security concern | Creates friction, high drop-off | Soft verification (reminder later) |
+| Complex multi-step wizards | Feel structured | High abandonment, hard to maintain | Single-action flows with progress shown |
+| Auto-save everything | Prevents data loss | Performance overhead, confusing state | Explicit save with draft for long forms |
+| Real-time validation on every keystroke | Feels responsive | Jarring, premature error显示 | Validate on blur or after threshold |
+| Global loading overlay | Consistency | Blocks user from any interaction | Inline loaders where possible |
+
+---
 
 ## Feature Dependencies
 
 ```
-[Bullet Library]
-    └──requires──> [Guided Bullet Intake]
-                       └──requires──> [User Authentication]
+[Onboarding Flow]
+    └──requires──> [Navigation Structure]
+                       └──requires──> [AppBar/Drawer with links]
 
-[JD Keyword Extraction]
-    └──requires──> [Job Capture/Paste JD]
-                       └──requires──> [Application Tracker]
+[Loading States]
+    └──requires──> [Error Boundaries]
+    └──enhances──> [Empty States]
 
-[Resume-Job Fit Scoring]
-    └──requires──> [JD Keyword Extraction]
-    └──requires──> [Resume Content Analysis]
+[Form Validation]
+    └──enhances──> [Loading States] (disabled during submission)
+    └──enhances──> [Success Feedback] (Snackbar on success)
 
-[Outcome Tracking]
-    └──requires──> [Application Tracker]
-
-[Tailored Resume Generation]
-    └──requires──> [Bullet Library]
-    └──requires──> [JD Keyword Extraction]
+[Navigation]
+    └──supports──> [Breadcrumbs] (for deep pages)
+    └──supports──> [Deep Linking] (existing /jobs/:id)
 ```
 
 ### Dependency Notes
 
-- **Bullet Library requires Guided Intake:** Users need a way to create bullets before they can populate a library. This is a core foundation.
-- **JD Keyword Extraction requires Job Capture:** Can't analyze a job description without first capturing it.
-- **Fit Scoring depends on both JD analysis and Resume analysis:** Must have both data sources to calculate match.
-- **Outcome Tracking builds on Application Tracker:** Must track applications to know their outcomes.
-- **Tailored Resume Generation combines Bullet Library + JD matching:** The core Resume Hub value proposition combines these.
+- **Onboarding requires Navigation:** Users need to know where to go after onboarding completes. Build AppBar/Drawer first or alongside onboarding.
+- **Loading states enhance Empty states:** Both share UI patterns but are orthogonal concerns. Can implement independently.
+- **Form validation requires Loading states:** Submit button should be disabled while submitting to prevent double-post.
+- **Navigation supports Breadcrumbs:** Breadcrumbs are a navigation feature, not standalone. Add to job detail and resume builder pages.
+
+---
 
 ## MVP Definition
 
-### Launch With (v1)
+### Launch With (v1.1)
 
-Minimum viable product — what's needed to validate the concept.
+These are the minimum UX improvements to complete V1.
 
-- [x] Landing page with value proposition and email capture — already in PROJECT.md
-- [x] Email capture with 3 questions — already in PROJECT.md
-- [ ] **Bullet Library** — core differentiator, create/edit bullets with tags (HIGH priority)
-- [ ] **Guided Bullet Intake** — enables population of bullet library (HIGH priority)
-- [ ] **Job Capture** — ability to paste/paste JD and save metadata (HIGH priority)
-- [ ] **JD Parser** — extract keywords, show coverage score (HIGH priority)
-- [ ] **Resume Assembler** — select bullets, order sections, export to PDF (HIGH priority)
-- [ ] **Application Tracker** — basic stages: applied → screened → rounds → offer/reject (HIGH priority)
-- [ ] Auth + user profile basics — needed for data persistence
+- [ ] **Navigation Shell** — AppBar with navigation links (Dashboard, Bullets, Jobs, Applications, Resume)
+  - Why essential: Users currently have no persistent nav after login
+  - Dependency: None
+
+- [ ] **Breadcrumbs** — On job detail, resume builder, bullet edit pages
+  - Why essential: Users need orientation in nested pages
+  - Dependency: Navigation Shell
+
+- [ ] **Loading Skeletons** — Replace CircularProgress with Skeleton on list pages
+  - Why essential: Better perceived performance
+  - Dependency: None
+
+- [ ] **Empty State Components** — Custom empty states with CTAs (not just Alert)
+  - Why essential: Guide users to take first action
+  - Dependency: None
+
+- [ ] **Form Validation** — Real-time validation with helperText errors
+  - Why essential: Poor validation = frustrated users
+  - Dependency: None
+
+- [ ] **Success Snackbar** — Toast notifications after form submissions
+  - Why essential: Users need confirmation actions succeeded
+  - Dependency: None
+
+- [ ] **Onboarding Stepper** — Simple 3-step: Welcome → Add Bullet → Add Job
+  - Why essential: First-time users need guidance
+  - Dependency: Navigation Shell (to know where to send them)
 
 ### Add After Validation (v1.x)
 
-Features to add once core is working.
+Features to add once core UX is solid.
 
-- [ ] **Resume-Job Fit Scoring** — quantify match percentage
-- [ ] **Outcome Tracking Analytics** — connect results to data for improvement
-- [ ] **Multiple Resume Versions** — store tailored variants
-- [ ] **Progress Dashboard** — visual overview of job search health
+- [ ] **Feature Tour** — Tooltip-based tour of key features (after onboarding)
+  - Trigger: User completes onboarding but doesn't take action within 24 hours
+
+- [ ] **Keyboard Shortcuts** — Quick navigation (g d = dashboard, g b = bullets)
+  - Trigger: Power user feedback
+
+- [ ] **Error Boundary** — Catch React errors gracefully
+  - Trigger: Any uncaught error
 
 ### Future Consideration (v2+)
 
 Features to defer until product-market fit is established.
 
-- [ ] **Interview Question Suggestions** — based on resume + JD
-- [ ] ATS Compatibility Analysis — detailed formatting checks
-- [ ] **Chrome Extension** — import from LinkedIn, quick apply helpers
-- [ ] **Integrations** — LinkedIn, ATS platforms
-- [ ] **Coach/Multi-client Mode** — for recruiters/career coaches
+- [ ] **Onboarding Analytics** — Track where users drop off in onboarding
+- [ ] **Personalized Recommendations** — "Add a bullet about X" based on job search
+- [ ] **Undo/Delete** — Soft delete with recovery period
+
+---
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| Bullet Library | HIGH | HIGH | P1 |
-| Guided Bullet Intake | HIGH | MEDIUM | P1 |
-| Job Capture (paste JD) | HIGH | LOW | P1 |
-| JD Keyword Extraction | HIGH | MEDIUM | P1 |
-| Resume Assembler/PDF Export | HIGH | HIGH | P1 |
-| Application Tracker (basic) | HIGH | MEDIUM | P1 |
-| User Authentication | HIGH | MEDIUM | P1 |
-| Fit Scoring | MEDIUM | MEDIUM | P2 |
-| Outcome Analytics | MEDIUM | HIGH | P2 |
-| Progress Dashboard | MEDIUM | MEDIUM | P2 |
-| Multiple Resume Versions | MEDIUM | LOW | P2 |
-| Interview Questions | LOW | MEDIUM | P3 |
-| ATS Analysis | LOW | MEDIUM | P3 |
-| Chrome Extension | LOW | HIGH | P3 |
-| Integrations | LOW | HIGH | P3 |
+| Navigation Shell | HIGH | LOW | P1 |
+| Breadcrumbs | MEDIUM | LOW | P1 |
+| Loading Skeletons | MEDIUM | MEDIUM | P1 |
+| Empty State Components | HIGH | LOW | P1 |
+| Form Validation | HIGH | LOW | P1 |
+| Success Snackbar | MEDIUM | LOW | P1 |
+| Onboarding Stepper | HIGH | MEDIUM | P1 |
+| Feature Tour | MEDIUM | HIGH | P2 |
+| Keyboard Shortcuts | LOW | MEDIUM | P2 |
+| Error Boundary | MEDIUM | MEDIUM | P2 |
 
 **Priority key:**
-- P1: Must have for launch
+- P1: Must have for V1 completion
 - P2: Should have, add when possible
 - P3: Nice to have, future consideration
 
-## Competitor Feature Analysis
+---
 
-| Feature | Resume Genius | Zety | Teal (Tracker) | Our Approach |
-|---------|---------------|------|-----------------|--------------|
-| Resume Templates | YES (many) | YES (many) | NO | Outsource or simple templates initially |
-| Bullet Suggestions | YES | YES | NO | YES - Bullet Library is core |
-| JD Analysis | Partial | Partial | Partial | YES - Full keyword extraction + scoring |
-| Application Tracker | NO | NO | YES | YES - with outcome tracking |
-| Outcome Analytics | NO | NO | Partial | YES - key differentiator |
-| Bullet Library | NO | NO | NO | YES - core differentiator |
-| Fit/Match Scoring | NO | NO | NO | YES - key differentiator |
-| PDF Export | YES | YES | NO | YES - required |
-| Progress Dashboard | NO | NO | Partial | YES - value add |
+## MUI Implementation Patterns
 
-### Competitor Notes
+### Navigation Shell (AppBar)
 
-- **Resume Genius, Zety, ResumeLab** - Focus on resume creation with templates and suggestions. Strong on formatting, weak on tailoring and tracking.
-- **Teal** - Strong on job application tracking, some JD analysis. Doesn't have bullet library or deep outcome analytics.
-- **Huntr** - Application tracker focused, basic stages, no resume integration.
-- **Gap:** No competitor combines bullet library + JD matching + outcome tracking + resume generation in one flow. This is Resume Hub's opportunity.
+```tsx
+import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
+import { Link, useLocation } from 'react-router-dom';
 
-## Sources
+const navItems = [
+  { label: 'Dashboard', path: '/dashboard' },
+  { label: 'Bullets', path: '/bullets' },
+  { label: 'Jobs', path: '/jobs' },
+  { label: 'Applications', path: '/applications' },
+  { label: 'Resume', path: '/resumes/build' },
+];
 
-- Competitor product analysis (Resume Genius, Zety, Teal, Hun knowledge of resume builder and job application tracker ecosystems
-- PROJECT.md context fortr)
-- Domain Resume Hub requirements
-- Note: Web search verification was limited due to search issues; confidence is MEDIUM based on training data
+function Navigation() {
+  const location = useLocation();
+
+  return (
+    <AppBar position="sticky">
+      <Toolbar>
+        <Typography variant="h6" component={Link} to="/dashboard" sx={{ flexGrow: 0, mr: 4, textDecoration: 'none', color: 'inherit' }}>
+          Resume Hub
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          {navItems.map((item) => (
+            <Button
+              key={item.path}
+              component={Link}
+              to={item.path}
+              color="inherit"
+              sx={{
+                fontWeight: location.pathname.startsWith(item.path) ? 'bold' : 'normal',
+                borderBottom: location.pathname.startsWith(item.path) ? '2px solid' : 'none',
+              }}
+            >
+              {item.label}
+            </Button>
+          ))}
+        </Box>
+      </Toolbar>
+    </AppBar>
+  );
+}
+```
+
+### Breadcrumbs
+
+```tsx
+import { Breadcrumbs, Link, Typography } from '@mui/material';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
+
+function AppBreadcrumbs() {
+  const location = useLocation();
+  const paths = location.pathname.split('/').filter(Boolean);
+
+  return (
+    <Breadcrumbs sx={{ mb: 2 }}>
+      <Link component={RouterLink} to="/dashboard" underline="hover">
+        Home
+      </Link>
+      {paths.map((path, index) => {
+        const isLast = index === paths.length - 1;
+        const to = `/${paths.slice(0, index + 1).join('/')}`;
+
+        return isLast ? (
+          <Typography key={to} color="text.primary">
+            {path.charAt(0).toUpperCase() + path.slice(1)}
+          </Typography>
+        ) : (
+          <Link key={to} component={RouterLink} to={to} underline="hover">
+            {path.charAt(0).toUpperCase() + path.slice(1)}
+          </Link>
+        );
+      })}
+    </Breadcrumbs>
+  );
+}
+```
+
+### Loading Skeleton
+
+```tsx
+import { Skeleton, Grid, Card, CardContent } from '@mui/material';
+
+function BulletCardSkeleton() {
+  return (
+    <Card>
+      <CardContent>
+        <Skeleton variant="text" width="80%" />
+        <Skeleton variant="text" width="60%" />
+        <Skeleton variant="text" width="40%" />
+        <Box sx={{ mt: 2, display: 'flex', gap: 1 }}>
+          <Skeleton variant="rounded" width={60} height={24} />
+          <Skeleton variant="rounded" width={60} height={24} />
+        </Box>
+      </CardContent>
+    </Card>
+  );
+}
+```
+
+### Empty State
+
+```tsx
+import { Box, Typography, Button, Paper } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+
+function EmptyState({ title, description, actionLabel, onAction }: {
+  title: string;
+  description: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  return (
+    <Paper sx={{ p: 4, textAlign: 'center' }}>
+      <Typography variant="h6" gutterBottom>
+        {title}
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
+        {description}
+      </Typography>
+      <Button variant="contained" startIcon={<AddIcon />} onClick={onAction}>
+        {actionLabel}
+      </Button>
+    </Paper>
+  );
+}
+```
+
+### Form Validation with MUI
+
+```tsx
+import { TextField, Box } from '@mui/material';
+import { useState } from 'react';
+
+function ValidatedTextField() {
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
+
+  const validate = (val: string) => {
+    if (!val) return 'This field is required';
+    if (val.length < 3) return 'Must be at least 3 characters';
+    return '';
+  };
+
+  const handleBlur = () => {
+    setError(validate(value));
+  };
+
+  return (
+    <TextField
+      label="Name"
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={handleBlur}
+      error={!!error}
+      helperText={error}
+      fullWidth
+    />
+  );
+}
+```
+
+### Success Snackbar
+
+```tsx
+import { Snackbar, Alert } from '@mui/material';
+import { useState } from 'react';
+
+function SuccessSnackbar({ message, open, onClose }: {
+  message: string;
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Snackbar open={open} autoHideDuration={4000} onClose={onClose}>
+      <Alert onClose={onClose} severity="success" variant="filled">
+        {message}
+      </Alert>
+    </Snackbar>
+  );
+}
+```
+
+### Onboarding Stepper
+
+```tsx
+import { Stepper, Step, StepLabel, Button, Box, Typography, Paper } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+
+const steps = ['Welcome', 'Add Your First Bullet', 'Add a Job'];
+
+function OnboardingStepper() {
+  const [activeStep, setActiveStep] = useState(0);
+  const navigate = useNavigate();
+
+  const handleNext = () => {
+    if (activeStep === 1) navigate('/bullets/add');
+    if (activeStep === 2) navigate('/jobs');
+    setActiveStep((prev) => Math.min(prev + 1, steps.length - 1));
+  };
+
+  return (
+    <Paper sx={{ p: 4, mb: 3 }}>
+      <Stepper activeStep={activeStep}>
+        {steps.map((label) => (
+          <Step key={label}>
+            <StepLabel>{label}</StepLabel>
+          </Step>
+        ))}
+      </Stepper>
+      <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
+        <Button onClick={handleNext}>
+          {activeStep === steps.length - 1 ? 'Finish' : 'Next'}
+        </Button>
+      </Box>
+    </Paper>
+  );
+}
+```
 
 ---
 
-*Feature research for: Resume Builders & Job Application Trackers*
-*Researched: 2026-02-22*
+## Current App Analysis
+
+### Existing Patterns Found
+
+| Pattern | Current State | Improvement Needed |
+|---------|--------------|-------------------|
+| **Routing** | react-router-dom v6 | Add breadcrumbs, layout wrapper |
+| **Navigation** | None (direct page access) | Add AppBar with nav links |
+| **Loading** | CircularProgress on lists | Replace with Skeleton |
+| **Empty State** | Alert with info | Custom empty state with CTA |
+| **Form Validation** | HTML5 required only | Real-time validation with helperText |
+| **Success Feedback** | None | Add Snackbar |
+| **Onboarding** | None (goes to dashboard) | Add welcome + stepper |
+
+---
+
+## Sources
+
+- MUI v7 Component Documentation (Material UI)
+- React Router v6 Patterns
+- SaaS UX Best Practices (industry standards)
+- Nielsen Norman Group: Onboarding UX Guidelines
+- Baymard Institute: Form Validation Best Practices
+
+---
+
+## Gaps to Address
+
+1. **No A/B testing consideration** — Consider adding analytics to track onboarding completion rates
+2. **Accessibility** — Ensure all new components meet WCAG 2.1 AA (MUI handles most)
+3. **Mobile responsive nav** — Not covered in detail; needs drawer pattern for mobile
+4. **Internationalization** — Not considered; may need i18n framework later
+
+---
+
+*Feature research for: Resume Hub v1.1 UX Improvements*
+*Researched: 2026-02-25*
