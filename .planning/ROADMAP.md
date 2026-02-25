@@ -25,7 +25,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 
 ### v1.1 V1 Completion (Phases 6-11)
 
-- [ ] **Phase 6: Error Handling & Loading States** - Implement error boundaries and skeleton loaders
+- [x] **Phase 6: Error Handling & Loading States** - Implement error boundaries and skeleton loaders
 - [ ] **Phase 7: Navigation & Breadcrumbs** - Add breadcrumbs to key pages
 - [ ] **Phase 8: Form Validation** - Add inline validation to all forms
 - [ ] **Phase 9: Onboarding Flow** - Implement 3-step onboarding for new users
@@ -53,7 +53,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 6. User sees skeleton loaders on Resume Builder while content loads
 7. Error boundary logs error details to console for debugging
 
-**Plans:** TBD
+**Plans:** 1/1 (06-01 complete)
 
 ---
 
@@ -162,7 +162,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 6. Error Handling & Loading States | 0/1 | Not started | - |
+| 6. Error Handling & Loading States | 1/1 | Complete | 2026-02-25 |
 | 7. Navigation & Breadcrumbs | 0/1 | Not started | - |
 | 8. Form Validation | 0/1 | Not started | - |
 | 9. Onboarding Flow | 0/1 | Not started | - |
