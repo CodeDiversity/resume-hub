@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/ui/LandingPage';
 import Login from './pages/Login';
@@ -11,80 +12,90 @@ import ParseJDPage from './pages/ParseJDPage';
 import BuildResumePage from './pages/BuildResumePage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import { ApplicationsPage } from './pages/ApplicationsPage';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 function App() {
+  const [retryKey, setRetryKey] = useState(0);
+
+  const handleRetry = () => {
+    // Increment key to force component remount
+    setRetryKey((prev) => prev + 1);
+  };
+
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/landing" element={<LandingPage />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/bullets"
-        element={
-          <ProtectedRoute>
-            <BulletLibraryPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/bullets/add"
-        element={
-          <ProtectedRoute>
-            <AddBulletPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/jobs"
-        element={
-          <ProtectedRoute>
-            <JobsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/jobs/:id"
-        element={
-          <ProtectedRoute>
-            <JobDetailPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/jobs/:id/parse"
-        element={
-          <ProtectedRoute>
-            <ParseJDPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/applications"
-        element={
-          <ProtectedRoute>
-            <ApplicationsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/resumes/build"
-        element={
-          <ProtectedRoute>
-            <BuildResumePage />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <ErrorBoundary key={retryKey} onRetry={handleRetry}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/landing" element={<LandingPage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bullets"
+          element={
+            <ProtectedRoute>
+              <BulletLibraryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bullets/add"
+          element={
+            <ProtectedRoute>
+              <AddBulletPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/jobs"
+          element={
+            <ProtectedRoute>
+              <JobsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/jobs/:id"
+          element={
+            <ProtectedRoute>
+              <JobDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/jobs/:id/parse"
+          element={
+            <ProtectedRoute>
+              <ParseJDPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/applications"
+          element={
+            <ProtectedRoute>
+              <ApplicationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/resumes/build"
+          element={
+            <ProtectedRoute>
+              <BuildResumePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </ErrorBoundary>
   );
 }
 
