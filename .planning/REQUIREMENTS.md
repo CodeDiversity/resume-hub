@@ -1,0 +1,133 @@
+# Requirements: Resume Hub v1.1
+
+**Defined:** 2026-02-25
+**Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
+
+## v1 Requirements
+
+Requirements for v1.1 - V1 Completion. Each maps to roadmap phases.
+
+### Navigation
+
+- [ ] **NAV-01**: User can see breadcrumbs on job detail page (/jobs/:id)
+- [ ] **NAV-02**: User can see breadcrumbs on resume builder page (/resumes/build)
+- [ ] **NAV-03**: User can see breadcrumbs on bullet edit page (/bullets/:id)
+- [ ] **NAV-04**: User can navigate back using breadcrumb links
+
+### Loading States
+
+- [ ] **LOAD-01**: User sees skeleton loaders on Bullet Library page while loading
+- [ ] **LOAD-02**: User sees skeleton loaders on Jobs list page while loading
+- [ ] **LOAD-03**: User sees skeleton loaders on Applications page while loading
+- [ ] **LOAD-04**: User sees skeleton loaders on Resume Builder while loading
+
+### Form Validation
+
+- [ ] **VAL-01**: User receives inline validation errors on login form (email format, password required)
+- [ ] **VAL-02**: User receives inline validation errors on registration form (email format, password match)
+- [ ] **VAL-03**: User receives inline validation errors on bullet creation form (content required, max length)
+- [ ] **VAL-04**: User receives inline validation errors on job creation form (company required, title required)
+- [ ] **VAL-05**: Validation errors display below field using MUI helperText
+
+### Success Feedback
+
+- [ ] **SNACK-01**: User sees success snackbar after successful login
+- [ ] **SNACK-02**: User sees success snackbar after successful registration
+- [ ] **SNACK-03**: User sees success snackbar after bullet creation
+- [ ] **SNACK-04**: User sees success snackbar after job creation
+- [ ] **SNACK-05**: User sees success snackbar after resume save
+- [ ] **SNACK-06**: Snackbar auto-dismisses after 4 seconds
+
+### Onboarding
+
+- [ ] **ONBOARD-01**: New user sees welcome screen after first login
+- [ ] **ONBOARD-02**: User can progress through 3-step onboarding (Welcome → Add Bullet → Add Job)
+- [ ] **ONBOARD-03**: User can skip onboarding at any time
+- [ ] **ONBOARD-04**: Onboarding stepper guides user to create first bullet
+- [ ] **ONBOARD-05**: Onboarding stepper guides user to add first job
+- [ ] **ONBOARD-06**: User is directed to dashboard after completing onboarding
+
+### Error Handling
+
+- [ ] **ERR-01**: User sees error boundary UI when component crashes (not white screen)
+- [ ] **ERR-02**: User can retry from error boundary
+- [ ] **ERR-03**: Error boundary logs error details for debugging
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Navigation
+
+- **NAV-05**: Persistent AppBar navigation shell with Dashboard, Bullets, Jobs, Applications, Resume links
+- **NAV-06**: Mobile-responsive navigation with drawer
+
+### Loading States
+
+- **LOAD-05**: Inline loading indicators during form submissions
+
+### Onboarding
+
+- **ONBOARD-07**: Feature tour with tooltips highlighting key features
+- **ONBOARD-08**: Onboarding analytics to track completion rates
+- **ONBOARD-09**: Personalized recommendations based on user behavior
+
+### Error Handling
+
+- **ERR-04**: Global error boundary catching all uncaught errors
+
+## Out of Scope
+
+Explicitly excluded. Documented to prevent scope creep.
+
+| Feature | Reason |
+|---------|--------|
+| AppBar navigation shell | Defer to v2 - breadcrumbs sufficient for v1.1 |
+| Mobile responsive drawer | Not needed for MVP - responsive layouts later |
+| Keyboard shortcuts | Power user feature - add after user feedback |
+| Auto-save drafts | Performance overhead - explicit save sufficient |
+| Undo/delete with recovery | Complexity - hard delete acceptable for v1 |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| NAV-01 | Phase 6 | Pending |
+| NAV-02 | Phase 6 | Pending |
+| NAV-03 | Phase 6 | Pending |
+| NAV-04 | Phase 6 | Pending |
+| LOAD-01 | Phase 6 | Pending |
+| LOAD-02 | Phase 6 | Pending |
+| LOAD-03 | Phase 6 | Pending |
+| LOAD-04 | Phase 6 | Pending |
+| VAL-01 | Phase 6 | Pending |
+| VAL-02 | Phase 6 | Pending |
+| VAL-03 | Phase 6 | Pending |
+| VAL-04 | Phase 6 | Pending |
+| VAL-05 | Phase 6 | Pending |
+| SNACK-01 | Phase 6 | Pending |
+| SNACK-02 | Phase 6 | Pending |
+| SNACK-03 | Phase 6 | Pending |
+| SNACK-04 | Phase 6 | Pending |
+| SNACK-05 | Phase 6 | Pending |
+| SNACK-06 | Phase 6 | Pending |
+| ONBOARD-01 | Phase 6 | Pending |
+| ONBOARD-02 | Phase 6 | Pending |
+| ONBOARD-03 | Phase 6 | Pending |
+| ONBOARD-04 | Phase 6 | Pending |
+| ONBOARD-05 | Phase 6 | Pending |
+| ONBOARD-06 | Phase 6 | Pending |
+| ERR-01 | Phase 6 | Pending |
+| ERR-02 | Phase 6 | Pending |
+| ERR-03 | Phase 6 | Pending |
+
+**Coverage:**
+- v1 requirements: 27 total
+- Mapped to phases: 0
+- Unmapped: 27 ⚠️
+
+---
+*Requirements defined: 2026-02-25*
+*Last updated: 2026-02-25 after v1.1 milestone started*
