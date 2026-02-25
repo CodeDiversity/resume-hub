@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Box,
   Typography,
@@ -10,6 +10,7 @@ import {
   ListItemText,
   ListItemSecondaryAction,
   IconButton,
+  Chip,
 } from '@mui/material';
 import {
   DndContext,
@@ -29,15 +30,19 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import StarIcon from '@mui/icons-material/Star';
 import type { Bullet } from '../../services/bullets';
+import { useJobs } from '../../hooks/useJobs';
+import { extractKeywords, scoreBulletByKeywords } from '../../utils/keywordMatcher';
 
 interface SortableBulletItemProps {
   bullet: Bullet;
   isSelected: boolean;
   onToggle: (id: string) => void;
+  score?: { count: number; percentage: number };
 }
 
-function SortableBulletItem({ bullet, isSelected, onToggle }: SortableBulletItemProps) {
+function SortableBulletItem({ bullet, isSelected, onToggle, score }: SortableBulletItemProps) {
   const {
     attributes,
     listeners,
@@ -53,6 +58,8 @@ function SortableBulletItem({ bullet, isSelected, onToggle }: SortableBulletItem
     opacity: isDragging ? 0.5 : 1,
   };
 
+  const isRecommended = score && score.count > 0;
+
   return (
     <ListItem
       ref={setNodeRef}
@@ -60,7 +67,7 @@ function SortableBulletItem({ bullet, isSelected, onToggle }: SortableBulletItem
       sx={{
         borderBottom: '1px solid',
         borderColor: 'divider',
-        bgcolor: isSelected ? 'action.selected' : 'background.paper',
+        bgcolor: isSelected ? 'action.selected' : isRecommended ? 'action.hover' : 'background.paper',
       }}
     >
       <ListItemIcon>
@@ -71,7 +78,23 @@ function SortableBulletItem({ bullet, isSelected, onToggle }: SortableBulletItem
         />
       </ListItemIcon>
       <ListItemText
-        primary={bullet.text}
+        primary={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', flex: 1 }}>
+              {bullet.text}
+            </Typography>
+            {score && score.count > 0 && (
+              <Chip
+                icon={<StarIcon sx={{ fontSize: 14 }} />}
+                label={`${score.percentage}%`}
+                size="small"
+                color="primary"
+                variant="outlined"
+                sx={{ height: 22, fontSize: '0.7rem' }}
+              />
+            )}
+          </Box>
+        }
         primaryTypographyProps={{
           variant: 'body2',
           sx: { whiteSpace: 'pre-wrap' },
@@ -95,14 +118,35 @@ interface BulletSelectorProps {
   bullets: Bullet[];
   selectedIds: string[];
   onSelectionChange: (ids: string[]) => void;
+  jobId?: string;
 }
 
 export default function BulletSelector({
   bullets,
   selectedIds,
   onSelectionChange,
+  jobId,
 }: BulletSelectorProps) {
   const [localSelected, setLocalSelected] = useState<string[]>(selectedIds);
+  const { jobs } = useJobs();
+
+  // Get job keywords when jobId is provided
+  const jobKeywords = useMemo(() => {
+    if (!jobId) return [];
+    const job = jobs.find((j) => j.id === jobId);
+    if (!job?.jobDescription) return [];
+    return extractKeywords(job.jobDescription);
+  }, [jobId, jobs]);
+
+  // Score bullets by job relevance
+  const scoredBullets = useMemo(() => {
+    if (!jobKeywords.length) return new Map<string, { count: number; percentage: number }>();
+    const scores = new Map<string, { count: number; percentage: number }>();
+    bullets.forEach((bullet) => {
+      scores.set(bullet.id, scoreBulletByKeywords(bullet.text, jobKeywords));
+    });
+    return scores;
+  }, [bullets, jobKeywords]);
 
   useEffect(() => {
     setLocalSelected(selectedIds);
@@ -134,9 +178,27 @@ export default function BulletSelector({
     }
   };
 
-  // Only show selected bullets in sortable list
-  const selectedBullets = bullets.filter((b) => localSelected.includes(b.id));
-  const unselectedBullets = bullets.filter((b) => !localSelected.includes(b.id));
+  // Sort bullets by relevance score when job is selected
+  const sortedBullets = useMemo(() => {
+    if (!jobKeywords.length) return bullets;
+    return [...bullets].sort((a, b) => {
+      const scoreA = scoredBullets.get(a.id)?.count || 0;
+      const scoreB = scoredBullets.get(b.id)?.count || 0;
+      return scoreB - scoreA;
+    });
+  }, [bullets, jobKeywords, scoredBullets]);
+
+  // Split into selected and unselected, keeping sorted order
+  const selectedBullets = sortedBullets.filter((b) => localSelected.includes(b.id));
+  const unselectedBullets = sortedBullets.filter((b) => !localSelected.includes(b.id));
+
+  // Get recommended bullets (score > 0)
+  const recommendedBullets = unselectedBullets.filter(
+    (b) => (scoredBullets.get(b.id)?.count || 0) > 0
+  );
+  const otherBullets = unselectedBullets.filter(
+    (b) => (scoredBullets.get(b.id)?.count || 0) === 0
+  );
 
   return (
     <Paper variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -146,6 +208,7 @@ export default function BulletSelector({
         </Typography>
         <Typography variant="body2" color="text.secondary">
           {localSelected.length} selected - drag to reorder
+          {jobKeywords.length > 0 && ` - ${recommendedBullets.length} recommended for job`}
         </Typography>
       </Box>
 
@@ -171,6 +234,7 @@ export default function BulletSelector({
                       bullet={bullet}
                       isSelected={true}
                       onToggle={handleToggle}
+                      score={scoredBullets.get(bullet.id)}
                     />
                   ))}
                 </List>
@@ -179,13 +243,33 @@ export default function BulletSelector({
           </Box>
         )}
 
-        {unselectedBullets.length > 0 && (
+        {recommendedBullets.length > 0 && (
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="subtitle2" color="primary" sx={{ px: 1, mb: 1 }}>
+              <StarIcon sx={{ fontSize: 16, mr: 0.5, verticalAlign: 'middle' }} />
+              Recommended for Job
+            </Typography>
+            <List dense disablePadding>
+              {recommendedBullets.map((bullet) => (
+                <SortableBulletItem
+                  key={bullet.id}
+                  bullet={bullet}
+                  isSelected={false}
+                  onToggle={handleToggle}
+                  score={scoredBullets.get(bullet.id)}
+                />
+              ))}
+            </List>
+          </Box>
+        )}
+
+        {otherBullets.length > 0 && (
           <Box>
             <Typography variant="subtitle2" color="text.secondary" sx={{ px: 1, mb: 1 }}>
               Available Bullets
             </Typography>
             <List dense disablePadding>
-              {unselectedBullets.map((bullet) => (
+              {otherBullets.map((bullet) => (
                 <SortableBulletItem
                   key={bullet.id}
                   bullet={bullet}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -11,9 +11,13 @@ import {
   Select,
   MenuItem,
   Box,
-} from '@mui/material';
-import { useJobs } from '../../hooks/useJobs';
-import { Application, CreateApplicationDto, UpdateApplicationDto } from '../../services/applications';
+} from "@mui/material";
+import { useJobs } from "../../hooks/useJobs";
+import type {
+  CreateApplicationDto,
+  UpdateApplicationDto,
+  Application,
+} from "../../services/applications";
 
 interface ApplicationFormProps {
   open: boolean;
@@ -22,26 +26,38 @@ interface ApplicationFormProps {
   application?: Application;
 }
 
-const STAGES = ['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'] as const;
+const STAGES = [
+  "APPLIED",
+  "INTERVIEW",
+  "OFFER",
+  "REJECTED",
+  "GHOSTED",
+] as const;
 
-export function ApplicationForm({ open, onClose, onSubmit, application }: ApplicationFormProps) {
-  const { data: jobs = [] } = useJobs();
-  const [jobId, setJobId] = useState('');
-  const [stage, setStage] = useState<string>('APPLIED');
-  const [notes, setNotes] = useState('');
-  const [appliedDate, setAppliedDate] = useState('');
+export function ApplicationForm({
+  open,
+  onClose,
+  onSubmit,
+  application,
+}: ApplicationFormProps) {
+  const { jobs } = useJobs();
+  const [jobId, setJobId] = useState("");
+  const [stage, setStage] = useState<string>("APPLIED");
+  const [notes, setNotes] = useState("");
+  const [appliedDate, setAppliedDate] = useState("");
 
   useEffect(() => {
     if (application) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setJobId(application.jobId);
       setStage(application.stage);
-      setNotes(application.notes || '');
-      setAppliedDate(application.appliedDate.split('T')[0]);
+      setNotes(application.notes || "");
+      setAppliedDate(application.appliedDate.split("T")[0]);
     } else {
-      setJobId('');
-      setStage('APPLIED');
-      setNotes('');
-      setAppliedDate(new Date().toISOString().split('T')[0]);
+      setJobId("");
+      setStage("APPLIED");
+      setNotes("");
+      setAppliedDate(new Date().toISOString().split("T")[0]);
     }
   }, [application, open]);
 
@@ -51,13 +67,13 @@ export function ApplicationForm({ open, onClose, onSubmit, application }: Applic
     const data = application
       ? {
           jobId,
-          stage: stage as Application['stage'],
+          stage: stage as Application["stage"],
           notes,
           appliedDate,
         }
       : {
           jobId,
-          stage: stage as Application['stage'],
+          stage: stage as Application["stage"],
           notes,
           appliedDate,
         };
@@ -68,10 +84,12 @@ export function ApplicationForm({ open, onClose, onSubmit, application }: Applic
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{application ? 'Edit Application' : 'Add Application'}</DialogTitle>
+      <DialogTitle>
+        {application ? "Edit Application" : "Add Application"}
+      </DialogTitle>
       <form onSubmit={handleSubmit}>
         <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
             <FormControl fullWidth required>
               <InputLabel>Job</InputLabel>
               <Select
@@ -125,7 +143,7 @@ export function ApplicationForm({ open, onClose, onSubmit, application }: Applic
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="contained">
-            {application ? 'Update' : 'Add'}
+            {application ? "Update" : "Add"}
           </Button>
         </DialogActions>
       </form>

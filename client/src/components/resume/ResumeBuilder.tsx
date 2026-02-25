@@ -139,6 +139,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
               bullets={bullets}
               selectedIds={selectedBulletIds}
               onSelectionChange={handleBulletSelectionChange}
+              jobId={selectedJobId || undefined}
             />
           )}
         </Grid>
