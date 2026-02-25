@@ -8,6 +8,7 @@ import AddBulletPage from './pages/AddBulletPage';
 import JobsPage from './pages/JobsPage';
 import JobDetailPage from './pages/JobDetailPage';
 import ParseJDPage from './pages/ParseJDPage';
+import BuildResumePage from './pages/BuildResumePage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import { ApplicationsPage } from './pages/ApplicationsPage';
 
@@ -71,6 +72,14 @@ function App() {
         element={
           <ProtectedRoute>
             <ApplicationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/resumes/build"
+        element={
+          <ProtectedRoute>
+            <BuildResumePage />
           </ProtectedRoute>
         }
       />
