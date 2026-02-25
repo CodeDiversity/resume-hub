@@ -148,7 +148,7 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 01.4-01-PLAN.md — Client Vitest setup + Auth tests
+- [x] 01.4-01-PLAN.md — Client Vitest setup + Auth tests
 - [ ] 01.4-02-PLAN.md — Jest setup + Server auth/bullets tests
 - [ ] 01.4-03-PLAN.md — Jobs and JD Parser tests
 - [ ] 01.4-04-PLAN.md — Resume and Tracker tests
