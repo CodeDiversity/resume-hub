@@ -28,10 +28,10 @@ export default function JobList({
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <Grid size={{ xs: 12, sm: 6, md: 4 }} key={n}>
             <Paper sx={{ p: 2 }}>
-              <Skeleton variant="text" width="40%" height={24} />
-              <Skeleton variant="text" width="70%" height={32} />
-              <Skeleton variant="text" width="50%" sx={{ mt: 1 }} />
-              <Skeleton variant="text" width="30%" sx={{ mt: 0.5 }} />
+              <Skeleton variant="text" width="40%" height={24} animation="wave" />
+              <Skeleton variant="text" width="70%" height={32} animation="wave" />
+              <Skeleton variant="text" width="50%" sx={{ mt: 1 }} animation="wave" />
+              <Skeleton variant="text" width="30%" sx={{ mt: 0.5 }} animation="wave" />
             </Paper>
           </Grid>
         ))}

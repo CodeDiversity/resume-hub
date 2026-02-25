@@ -137,13 +137,13 @@ export default function BulletLibrary() {
                     borderColor: 'divider',
                   }}
                 >
-                  <Skeleton variant="text" width="60%" height={28} />
-                  <Skeleton variant="text" width="90%" />
-                  <Skeleton variant="text" width="80%" />
-                  <Skeleton variant="text" width="40%" sx={{ mt: 1 }} />
+                  <Skeleton variant="text" width="60%" height={28} animation="wave" />
+                  <Skeleton variant="text" width="90%" animation="wave" />
+                  <Skeleton variant="text" width="80%" animation="wave" />
+                  <Skeleton variant="text" width="40%" sx={{ mt: 1 }} animation="wave" />
                   <Box sx={{ mt: 1.5, display: 'flex', gap: 0.5 }}>
-                    <Skeleton variant="rounded" width={60} height={24} />
-                    <Skeleton variant="rounded" width={60} height={24} />
+                    <Skeleton variant="rounded" width={60} height={24} animation="wave" />
+                    <Skeleton variant="rounded" width={60} height={24} animation="wave" />
                   </Box>
                 </Paper>
               </Grid>

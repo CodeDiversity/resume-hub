@@ -261,11 +261,11 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
         <Grid size={{ xs: 12, md: 6 }} sx={{ height: '100%', minHeight: 500 }}>
           {bulletsLoading ? (
             <Paper sx={{ p: 2, height: '100%' }}>
-              <Skeleton variant="text" width="30%" height={32} sx={{ mb: 2 }} />
+              <Skeleton variant="text" width="30%" height={32} sx={{ mb: 2 }} animation="wave" />
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <Box key={n} sx={{ mb: 2 }}>
-                  <Skeleton variant="text" width="80%" height={24} />
-                  <Skeleton variant="text" width="60%" height={18} />
+                  <Skeleton variant="text" width="80%" height={24} animation="wave" />
+                  <Skeleton variant="text" width="60%" height={18} animation="wave" />
                 </Box>
               ))}
             </Paper>

@@ -76,7 +76,7 @@ export function ApplicationsPage() {
     return (
       <Box sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Skeleton variant="text" width={200} height={40} />
+          <Skeleton variant="text" width={200} height={40} animation="wave" />
         </Box>
         <Box sx={{ display: 'flex', gap: 2, overflowX: 'auto', pb: 2 }}>
           {['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'].map((stage) => (
@@ -88,12 +88,12 @@ export function ApplicationsPage() {
                 bgcolor: 'action.hover',
               }}
             >
-              <Skeleton variant="text" width="60%" height={28} sx={{ mb: 2 }} />
+              <Skeleton variant="text" width="60%" height={28} sx={{ mb: 2 }} animation="wave" />
               {[1, 2, 3].map((n) => (
                 <Paper key={n} sx={{ p: 1.5, mb: 1 }}>
-                  <Skeleton variant="text" width="80%" height={20} />
-                  <Skeleton variant="text" width="50%" height={16} />
-                  <Skeleton variant="text" width="30%" height={14} sx={{ mt: 0.5 }} />
+                  <Skeleton variant="text" width="80%" height={20} animation="wave" />
+                  <Skeleton variant="text" width="50%" height={16} animation="wave" />
+                  <Skeleton variant="text" width="30%" height={14} sx={{ mt: 0.5 }} animation="wave" />
                 </Paper>
               ))}
             </Paper>
