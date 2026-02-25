@@ -9,6 +9,7 @@ import {
 import ResumeBuilder from '../components/resume/ResumeBuilder';
 import { useResume } from '../hooks/useResumes';
 import type { Resume } from '../services/resumes';
+import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';
 
 export default function BuildResumePage() {
   const [searchParams] = useSearchParams();
@@ -29,6 +30,11 @@ export default function BuildResumePage() {
     setSavedResume(newResume);
   };
 
+  const breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Dashboard', to: '/dashboard' },
+    { label: 'Resume Builder' },
+  ];
+
   if (loading) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -41,6 +47,8 @@ export default function BuildResumePage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
+      <BreadcrumbsNav items={breadcrumbs} />
+
       <Box sx={{ mb: 3 }}>
         <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
           Build Resume

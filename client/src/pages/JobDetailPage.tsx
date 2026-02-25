@@ -24,6 +24,7 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import JobForm from '../components/jobs/JobForm';
 import { useJob, useUpdateJob, useDeleteJob } from '../hooks/useJobs';
 import type { UpdateJobDto } from '../services/jobs';
+import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';
 
 const remoteStatusColors: Record<string, 'success' | 'warning' | 'default'> = {
   REMOTE: 'success',
@@ -91,8 +92,16 @@ export default function JobDetailPage() {
     );
   }
 
+  const breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Dashboard', to: '/dashboard' },
+    { label: 'Jobs', to: '/jobs' },
+    { label: loading ? 'Loading...' : job?.title || 'Job Details' },
+  ];
+
   return (
     <Box sx={{ p: 3, maxWidth: 900, mx: 'auto' }}>
+      <BreadcrumbsNav items={breadcrumbs} loading={loading} />
+
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
         <Button
           startIcon={<ArrowBackIcon />}
