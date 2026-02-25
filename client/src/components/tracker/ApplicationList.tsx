@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
-import { Application } from '../../services/applications';
+import type { Application } from '../../services/applications';
 
 interface ApplicationListProps {
   applications: Application[];

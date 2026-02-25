@@ -5,9 +5,9 @@ import {
   createApplication,
   updateApplication,
   deleteApplication,
-  Application,
-  CreateApplicationDto,
-  UpdateApplicationDto,
+  type CreateApplicationDto,
+  type UpdateApplicationDto,
+  type Application,
 } from '../services/applications';
 
 export const useApplications = (stage?: string) => {

@@ -16,13 +16,11 @@ import {
   useUpdateApplication,
   useDeleteApplication,
   useUpdateApplicationStage,
-  Application,
-  CreateApplicationDto,
-  UpdateApplicationDto,
 } from '../hooks/useApplications';
 import { ApplicationKanban } from '../components/tracker/ApplicationKanban';
 import { ApplicationList } from '../components/tracker/ApplicationList';
 import { ApplicationForm } from '../components/tracker/ApplicationForm';
+import type { Application, CreateApplicationDto, UpdateApplicationDto } from '../services/applications';
 
 export function ApplicationsPage() {
   const [view, setView] = useState<'kanban' | 'list'>('kanban');
