@@ -1,9 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material'
 import App from './App.tsx'
-import LandingPage from './components/ui/LandingPage.tsx'
 
 const theme = createTheme({
   palette: {
@@ -17,10 +16,7 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<App />} />
-          <Route path="/landing" element={<LandingPage />} />
-        </Routes>
+        <App />
       </BrowserRouter>
     </ThemeProvider>
   </StrictMode>,
