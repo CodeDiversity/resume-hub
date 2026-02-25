@@ -145,7 +145,7 @@ Plans:
 2. Client auth service, hooks, and components have tests
 3. All critical user flows have integration test coverage
 
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 
 Plans:
 - [x] 01.4-01-PLAN.md — Client Vitest setup + Auth tests
@@ -164,7 +164,7 @@ Plans:
 | 1.1 - Auth & Bullet Library | Auth + Bullet CRUD & filtering | 11 | ✓ Complete |
 | 1.2 - Job Capture & JD Parser | Jobs + JD parsing + guided intake | 14 | ✓ Complete |
 | 1.3 - Resume & Tracker | Resume assembly + application tracking | Complete    | 2026-02-25 |
-| 1.4 - Testing | Unit + integration tests | 16 | 2/4 Complete |
+| 1.4 - Testing | 4/4 | Complete   | 2026-02-25 |
 
 ## Coverage
 
