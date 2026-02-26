@@ -9,11 +9,14 @@ import {
   Paper,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { useLoginMutation } from '../../features/auth/authApi';
-import { getOnboardingCompleted } from '../../hooks/useOnboarding';
+import { useLoginMutation } from '../authApi';
+import { getOnboardingCompleted } from '../../../hooks/useOnboarding';
+import { useAppDispatch } from '../../../app/hooks';
+import { showSnackbar } from '../../ui/uiSlice';
 
 export default function LoginForm() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const [login, { isLoading, error }] = useLoginMutation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -56,6 +59,7 @@ export default function LoginForm() {
 
     try {
       await login({ email, password }).unwrap();
+      dispatch(showSnackbar({ message: 'Login successful!', severity: 'success' }));
       // Check onboarding status and redirect accordingly
       const storedUser = localStorage.getItem('auth_user');
       if (storedUser) {
