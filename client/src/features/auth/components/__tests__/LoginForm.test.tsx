@@ -5,7 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import LoginForm from '../LoginForm';
 
 // Mock useLoginMutation hook
-vi.mock('../../../features/auth/authApi', () => ({
+vi.mock('../../authApi', () => ({
   useLoginMutation: vi.fn(() => [
     vi.fn(),
     { isLoading: false, error: null },

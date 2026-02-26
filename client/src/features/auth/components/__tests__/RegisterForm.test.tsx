@@ -5,7 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import RegisterForm from '../RegisterForm';
 
 // Mock useRegisterMutation hook
-vi.mock('../../../features/auth/authApi', () => ({
+vi.mock('../../authApi', () => ({
   useRegisterMutation: vi.fn(() => [
     vi.fn(),
     { isLoading: false, error: null },

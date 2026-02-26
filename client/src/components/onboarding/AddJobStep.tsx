@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import JobForm from '../jobs/JobForm';
+import JobForm from '../../features/jobs/components/JobForm';
 import { createJob } from '../../services/jobs';
 import type { CreateJobDto } from '../../services/jobs';
 

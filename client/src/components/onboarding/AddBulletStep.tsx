@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import BulletForm from '../bullets/BulletForm';
+import BulletForm from '../../features/bullets/components/BulletForm';
 import { createBullet } from '../../services/bullets';
 import type { CreateBulletDto } from '../../services/bullets';
 
