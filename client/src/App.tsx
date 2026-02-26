@@ -11,7 +11,7 @@ import JobsPage from './pages/JobsPage';
 import JobDetailPage from './pages/JobDetailPage';
 import ParseJDPage from './pages/ParseJDPage';
 import BuildResumePage from './pages/BuildResumePage';
-import ProtectedRoute from './components/auth/ProtectedRoute';
+import ProtectedRoute from './features/auth/components/ProtectedRoute';
 import { ApplicationsPage } from './pages/ApplicationsPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import OnboardingPage from './pages/OnboardingPage';

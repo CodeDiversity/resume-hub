@@ -1,7 +1,7 @@
 import { Container, Typography, Button, Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import BulletLibrary from '../components/bullets/BulletLibrary';
-import ProtectedRoute from '../components/auth/ProtectedRoute';
+import ProtectedRoute from '../features/auth/components/ProtectedRoute';
 
 export default function BulletLibraryPage() {
   const navigate = useNavigate();
