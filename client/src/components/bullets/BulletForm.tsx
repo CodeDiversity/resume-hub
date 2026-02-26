@@ -22,6 +22,7 @@ interface BulletFormProps {
 }
 
 const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
+const MAX_BULLET_LENGTH = 500;
 
 export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFormProps) {
   const [text, setText] = useState('');
@@ -29,6 +30,17 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [textError, setTextError] = useState('');
+
+  const validateText = (value: string): string => {
+    if (!value.trim()) return 'Content is required';
+    if (value.length > MAX_BULLET_LENGTH) return 'Max 500 characters exceeded';
+    return '';
+  };
+
+  const handleTextBlur = () => {
+    setTextError(validateText(text));
+  };
 
   useEffect(() => {
     if (bullet) {
@@ -44,7 +56,12 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
   }, [bullet, open]);
 
   const handleSubmit = async () => {
-    if (!text.trim()) return;
+    const textValidation = validateText(text);
+    setTextError(textValidation);
+
+    if (textValidation) {
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -82,7 +99,10 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
             rows={3}
             fullWidth
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => { setText(e.target.value); if (textError) setTextError(''); }}
+            onBlur={handleTextBlur}
+            error={!!textError}
+            helperText={textError || `${text.length}/${MAX_BULLET_LENGTH}`}
             placeholder="e.g., Led a team of 5 engineers to deliver..."
             sx={{ mb: 3 }}
           />
