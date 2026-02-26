@@ -67,4 +67,5 @@ Requirements for navigation milestone - persistent navigation bar.
 - Unmapped: 0 ✓
 
 ---
+
 *Requirements defined: 2026-02-26*
