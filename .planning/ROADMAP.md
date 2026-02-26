@@ -92,7 +92,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 5. All validation errors display below the input field using MUI helperText
 6. Form prevents submission until validation passes
 
-**Plans:** TBD
+**Plans:** 1/1 (08-01 complete)
 
 ---
 
@@ -164,7 +164,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 |-------|----------------|--------|-----------|
 | 6. Error Handling & Loading States | 2/2 | Complete | 2026-02-25 |
 | 7. Navigation & Breadcrumbs | 1/1 | Complete | 2026-02-25 |
-| 8. Form Validation | 0/1 | Not started | - |
+| 8. Form Validation | 1/1 | Complete | 2026-02-26 |
 | 9. Onboarding Flow | 0/1 | Not started | - |
 | 10. Success Feedback | 0/1 | Not started | - |
 | 11. Polish & Integration | 0/1 | Not started | - |

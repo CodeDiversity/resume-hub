@@ -23,11 +23,11 @@ Requirements for v1.1 - V1 Completion. Each maps to roadmap phases.
 
 ### Form Validation
 
-- [ ] **VAL-01**: User receives inline validation errors on login form (email format, password required)
-- [ ] **VAL-02**: User receives inline validation errors on registration form (email format, password match)
-- [ ] **VAL-03**: User receives inline validation errors on bullet creation form (content required, max length)
-- [ ] **VAL-04**: User receives inline validation errors on job creation form (company required, title required)
-- [ ] **VAL-05**: Validation errors display below field using MUI helperText
+- [x] **VAL-01**: User receives inline validation errors on login form (email format, password required)
+- [x] **VAL-02**: User receives inline validation errors on registration form (email format, password match)
+- [x] **VAL-03**: User receives inline validation errors on bullet creation form (content required, max length)
+- [x] **VAL-04**: User receives inline validation errors on job creation form (company required, title required)
+- [x] **VAL-05**: Validation errors display below field using MUI helperText
 
 ### Success Feedback
 
@@ -102,11 +102,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LOAD-02 | Phase 6 | Complete |
 | LOAD-03 | Phase 6 | Complete |
 | LOAD-04 | Phase 6 | Complete |
-| VAL-01 | Phase 8 | Pending |
-| VAL-02 | Phase 8 | Pending |
-| VAL-03 | Phase 8 | Pending |
-| VAL-04 | Phase 8 | Pending |
-| VAL-05 | Phase 8 | Pending |
+| VAL-01 | Phase 8 | Complete |
+| VAL-02 | Phase 8 | Complete |
+| VAL-03 | Phase 8 | Complete |
+| VAL-04 | Phase 8 | Complete |
+| VAL-05 | Phase 8 | Complete |
 | SNACK-01 | Phase 10 | Pending |
 | SNACK-02 | Phase 10 | Pending |
 | SNACK-03 | Phase 10 | Pending |
