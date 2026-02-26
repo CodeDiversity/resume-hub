@@ -16,7 +16,7 @@ import {
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { Link as RouterLink } from 'react-router-dom';
 import { Breadcrumbs, Link } from '@mui/material';
-import { useBullet, useUpdateBullet } from '../hooks/useBullets';
+import { useGetBulletQuery, useUpdateBulletMutation } from '../features/bullets/bulletsApi';
 import type { Bullet } from '../services/bullets';
 
 const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
@@ -24,8 +24,8 @@ const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'com
 export function EditBulletPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { bullet, loading, error } = useBullet(id || '');
-  const { update, loading: updating } = useUpdateBullet();
+  const { data: bullet, isLoading: loading, error } = useGetBulletQuery(id || '', { skip: !id });
+  const [updateBulletApi, { isLoading: updating }] = useUpdateBulletMutation();
 
   const [text, setText] = useState('');
   const [strength, setStrength] = useState(3);
@@ -44,15 +44,15 @@ export function EditBulletPage() {
   const handleSave = async () => {
     if (!text.trim() || !bullet) return;
 
-    const updated = await update(bullet.id, {
-      text,
-      strength,
-      tags: selectedTags,
-    });
-
-    if (updated) {
+    try {
+      await updateBulletApi({
+        id: bullet.id,
+        data: { text, strength, tags: selectedTags },
+      }).unwrap();
       setSuccess(true);
       setTimeout(() => navigate('/bullets'), 1500);
+    } catch {
+      // Error handling
     }
   };
 

@@ -1,8 +1,14 @@
 import { Box, Typography, Button, AppBar, Toolbar } from '@mui/material';
-import { useAuth } from '../hooks/useAuth';
+import { useAppSelector } from '../app/hooks';
+import { logout as logoutAction } from '../features/auth/authSlice';
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAppSelector((state) => state.auth);
+
+  const handleLogout = () => {
+    logoutAction();
+    window.location.href = '/login';
+  };
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -14,7 +20,7 @@ export default function Dashboard() {
           <Typography variant="body2" sx={{ mr: 2 }}>
             {user?.email}
           </Typography>
-          <Button color="inherit" onClick={logout}>
+          <Button color="inherit" onClick={handleLogout}>
             Logout
           </Button>
         </Toolbar>

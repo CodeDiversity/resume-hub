@@ -22,7 +22,7 @@ import WorkIcon from '@mui/icons-material/Work';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
 import DescriptionIcon from '@mui/icons-material/Description';
 import JobForm from '../components/jobs/JobForm';
-import { useJob, useUpdateJob, useDeleteJob } from '../hooks/useJobs';
+import { useGetJobQuery, useUpdateJobMutation, useDeleteJobMutation } from '../features/jobs/jobsApi';
 import type { UpdateJobDto } from '../services/jobs';
 import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';
 
@@ -35,9 +35,9 @@ const remoteStatusColors: Record<string, 'success' | 'warning' | 'default'> = {
 export default function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { job, loading, error, refetch } = useJob(id || '');
-  const { update } = useUpdateJob();
-  const { remove } = useDeleteJob();
+  const { data: job, isLoading: loading, error } = useGetJobQuery(id || '', { skip: !id });
+  const [updateJobApi] = useUpdateJobMutation();
+  const [deleteJobApi] = useDeleteJobMutation();
 
   const [formOpen, setFormOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -56,18 +56,22 @@ export default function JobDetailPage() {
     if (!job || !window.confirm('Are you sure you want to delete this job?')) return;
 
     setDeleteLoading(true);
-    const success = await remove(job.id);
-    if (success) {
+    try {
+      await deleteJobApi(job.id).unwrap();
       navigate('/jobs');
+    } catch {
+      // Error handling
     }
     setDeleteLoading(false);
   };
 
   const handleSubmit = async (data: UpdateJobDto) => {
     if (!job) return;
-    const updated = await update(job.id, data);
-    if (updated) {
-      refetch();
+    try {
+      await updateJobApi({ id: job.id, data }).unwrap();
+      setFormOpen(false);
+    } catch {
+      // Error handling
     }
   };
 

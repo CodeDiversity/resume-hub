@@ -7,7 +7,7 @@ import {
   Alert,
 } from '@mui/material';
 import ResumeBuilder from '../components/resume/ResumeBuilder';
-import { useResume } from '../hooks/useResumes';
+import { useGetResumeQuery } from '../features/resumes/resumesApi';
 import type { Resume } from '../services/resumes';
 import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';
 
@@ -16,7 +16,7 @@ export default function BuildResumePage() {
   const jobId = searchParams.get('job');
 
   const resumeId = searchParams.get('resume');
-  const { resume, loading, error } = useResume(resumeId || undefined);
+  const { data: resume, isLoading: loading, error } = useGetResumeQuery(resumeId || '', { skip: !resumeId });
 
   const [savedResume, setSavedResume] = useState<Resume | undefined>(resume ?? undefined);
 

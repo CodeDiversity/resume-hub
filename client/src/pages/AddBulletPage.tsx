@@ -11,13 +11,13 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { BulletTemplateForm } from '../components/bullets/BulletTemplateForm';
 import { BulletPreview } from '../components/bullets/BulletPreview';
-import { useBulletTemplates, useCreateFromTemplate } from '../hooks/useBullets';
+import { useGetTemplatesQuery, useCreateFromTemplateMutation } from '../features/bullets/bulletsApi';
 import type { BulletTemplate } from '../services/bullets';
 
 export function AddBulletPage() {
   const navigate = useNavigate();
-  const { templates, loading: templatesLoading, error: templatesError } = useBulletTemplates();
-  const { create, loading: creating, error: createError } = useCreateFromTemplate();
+  const { data: templates = [], isLoading: templatesLoading, error: templatesError } = useGetTemplatesQuery();
+  const [createFromTemplate, { isLoading: creating, error: createError }] = useCreateFromTemplateMutation();
 
   const [selectedTemplate, setSelectedTemplate] = useState<BulletTemplate | null>(null);
   const [action, setAction] = useState('');
@@ -29,19 +29,20 @@ export function AddBulletPage() {
   const handleSave = async () => {
     if (!selectedTemplate) return;
 
-    const bullet = await create({
-      templateId: selectedTemplate.id,
-      action,
-      result,
-      metrics: metrics || undefined,
-      tags: tags ? tags.split(',').map((t) => t.trim()).filter(Boolean) : undefined,
-    });
-
-    if (bullet) {
+    try {
+      await createFromTemplate({
+        templateId: selectedTemplate.id,
+        action,
+        result,
+        metrics: metrics || undefined,
+        tags: tags ? tags.split(',').map((t) => t.trim()).filter(Boolean) : undefined,
+      }).unwrap();
       setSuccess(true);
       setTimeout(() => {
         navigate('/bullets');
       }, 1500);
+    } catch {
+      // Error handling
     }
   };
 

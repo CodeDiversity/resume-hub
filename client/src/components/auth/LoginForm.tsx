@@ -9,12 +9,12 @@ import {
   Paper,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { useLogin } from '../../hooks/useAuth';
+import { useLoginMutation } from '../../features/auth/authApi';
 import { getOnboardingCompleted } from '../../hooks/useOnboarding';
 
 export default function LoginForm() {
   const navigate = useNavigate();
-  const { login, isLoading, error } = useLogin();
+  const [login, { isLoading, error }] = useLoginMutation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
@@ -55,7 +55,7 @@ export default function LoginForm() {
     }
 
     try {
-      await login({ email, password });
+      await login({ email, password }).unwrap();
       // Check onboarding status and redirect accordingly
       const storedUser = localStorage.getItem('auth_user');
       if (storedUser) {

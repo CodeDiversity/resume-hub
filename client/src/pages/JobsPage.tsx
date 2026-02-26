@@ -4,15 +4,15 @@ import { Box, Typography, Alert, Snackbar, Button } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import JobList from '../components/jobs/JobList';
 import JobForm from '../components/jobs/JobForm';
-import { useJobs, useCreateJob, useUpdateJob, useDeleteJob } from '../hooks/useJobs';
+import { useGetJobsQuery, useCreateJobMutation, useUpdateJobMutation, useDeleteJobMutation } from '../features/jobs/jobsApi';
 import type { Job, CreateJobDto, UpdateJobDto } from '../services/jobs';
 
 export default function JobsPage() {
   const navigate = useNavigate();
-  const { jobs, loading, error, refetch } = useJobs();
-  const { create } = useCreateJob();
-  const { update } = useUpdateJob();
-  const { remove } = useDeleteJob();
+  const { data: jobs = [], isLoading: loading, error } = useGetJobsQuery();
+  const [createJob] = useCreateJobMutation();
+  const [updateJob] = useUpdateJobMutation();
+  const [deleteJob] = useDeleteJobMutation();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
@@ -39,32 +39,26 @@ export default function JobsPage() {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this job?')) return;
 
-    const success = await remove(id);
-    if (success) {
+    try {
+      await deleteJob(id).unwrap();
       setSnackbar({ open: true, message: 'Job deleted successfully', severity: 'success' });
-      refetch();
-    } else {
+    } catch {
       setSnackbar({ open: true, message: 'Failed to delete job', severity: 'error' });
     }
   };
 
   const handleSubmit = async (data: CreateJobDto | UpdateJobDto) => {
-    if (editingJob) {
-      const job = await update(editingJob.id, data);
-      if (job) {
+    try {
+      if (editingJob) {
+        await updateJob({ id: editingJob.id, data }).unwrap();
         setSnackbar({ open: true, message: 'Job updated successfully', severity: 'success' });
-        refetch();
       } else {
-        setSnackbar({ open: true, message: 'Failed to update job', severity: 'error' });
-      }
-    } else {
-      const job = await create(data as CreateJobDto);
-      if (job) {
+        await createJob(data as CreateJobDto).unwrap();
         setSnackbar({ open: true, message: 'Job created successfully', severity: 'success' });
-        refetch();
-      } else {
-        setSnackbar({ open: true, message: 'Failed to create job', severity: 'error' });
       }
+      setFormOpen(false);
+    } catch {
+      setSnackbar({ open: true, message: editingJob ? 'Failed to update job' : 'Failed to create job', severity: 'error' });
     }
   };
 

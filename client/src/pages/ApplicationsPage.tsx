@@ -13,12 +13,12 @@ import ViewKanbanIcon from '@mui/icons-material/ViewKanban';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import AddIcon from '@mui/icons-material/Add';
 import {
-  useApplications,
-  useCreateApplication,
-  useUpdateApplication,
-  useDeleteApplication,
-  useUpdateApplicationStage,
-} from '../hooks/useApplications';
+  useGetApplicationsQuery,
+  useCreateApplicationMutation,
+  useUpdateApplicationMutation,
+  useDeleteApplicationMutation,
+  useUpdateStageMutation,
+} from '../features/applications/applicationsApi';
 import { ApplicationKanban } from '../components/tracker/ApplicationKanban';
 import { ApplicationList } from '../components/tracker/ApplicationList';
 import { ApplicationForm } from '../components/tracker/ApplicationForm';
@@ -29,11 +29,11 @@ export function ApplicationsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingApplication, setEditingApplication] = useState<Application | undefined>();
 
-  const { data: applications = [], isLoading, error } = useApplications();
-  const createMutation = useCreateApplication();
-  const updateMutation = useUpdateApplication();
-  const deleteMutation = useDeleteApplication();
-  const updateStageMutation = useUpdateApplicationStage();
+  const { data: applications = [], isLoading, error } = useGetApplicationsQuery();
+  const [createApplication] = useCreateApplicationMutation();
+  const [updateApplication] = useUpdateApplicationMutation();
+  const [deleteApplication] = useDeleteApplicationMutation();
+  const [updateStage] = useUpdateStageMutation();
 
   const handleViewChange = (_: React.MouseEvent<HTMLElement>, newView: 'kanban' | 'list') => {
     if (newView) {
@@ -52,24 +52,37 @@ export function ApplicationsPage() {
   };
 
   const handleSubmit = async (data: CreateApplicationDto | UpdateApplicationDto) => {
-    if (editingApplication) {
-      await updateMutation.mutateAsync({
-        id: editingApplication.id,
-        data: data as UpdateApplicationDto,
-      });
-    } else {
-      await createMutation.mutateAsync(data as CreateApplicationDto);
+    try {
+      if (editingApplication) {
+        await updateApplication({
+          id: editingApplication.id,
+          data: data as UpdateApplicationDto,
+        }).unwrap();
+      } else {
+        await createApplication(data as CreateApplicationDto).unwrap();
+      }
+      setFormOpen(false);
+    } catch {
+      // Error handling
     }
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this application?')) {
-      await deleteMutation.mutateAsync(id);
+      try {
+        await deleteApplication(id).unwrap();
+      } catch {
+        // Error handling
+      }
     }
   };
 
   const handleUpdateStage = async (id: string, stage: Application['stage']) => {
-    await updateStageMutation.mutateAsync({ id, stage });
+    try {
+      await updateStage({ id, stage }).unwrap();
+    } catch {
+      // Error handling
+    }
   };
 
   if (isLoading) {

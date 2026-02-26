@@ -17,7 +17,7 @@ import {
   DialogActions,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { useBullets, useCreateBullet, useUpdateBullet, useDeleteBullet } from '../../hooks/useBullets';
+import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../../features/bullets/bulletsApi';
 import BulletCard from './BulletCard';
 import BulletForm from './BulletForm';
 import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../services/bullets';
@@ -32,10 +32,10 @@ export default function BulletLibrary() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const tagFilters = selectedTags.length > 0 ? selectedTags : undefined;
-  const { bullets, loading, error, refetch } = useBullets(tagFilters);
-  const { create } = useCreateBullet();
-  const { update } = useUpdateBullet();
-  const { remove, loading: deleting } = useDeleteBullet();
+  const { data: bullets = [], isLoading: loading, error } = useGetBulletsQuery(tagFilters);
+  const [createBullet] = useCreateBulletMutation();
+  const [updateBullet] = useUpdateBulletMutation();
+  const [deleteBullet, { isLoading: deleting }] = useDeleteBulletMutation();
 
   const handleTagChange = (tag: string) => {
     setSelectedTags((prev) =>
@@ -44,13 +44,16 @@ export default function BulletLibrary() {
   };
 
   const handleSubmit = async (data: CreateBulletDto | UpdateBulletDto) => {
-    if (editingBullet) {
-      await update(editingBullet.id, data);
-    } else {
-      await create(data as CreateBulletDto);
+    try {
+      if (editingBullet) {
+        await updateBullet({ id: editingBullet.id, data }).unwrap();
+      } else {
+        await createBullet(data as CreateBulletDto).unwrap();
+      }
+      setEditingBullet(null);
+    } catch {
+      // Error handling
     }
-    refetch();
-    setEditingBullet(null);
   };
 
   const handleEdit = (bullet: Bullet) => {
@@ -65,8 +68,11 @@ export default function BulletLibrary() {
 
   const handleDeleteConfirm = async () => {
     if (deletingId) {
-      await remove(deletingId);
-      refetch();
+      try {
+        await deleteBullet(deletingId).unwrap();
+      } catch {
+        // Error handling
+      }
     }
     setDeleteDialogOpen(false);
     setDeletingId(null);

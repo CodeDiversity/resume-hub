@@ -9,12 +9,12 @@ import {
   Paper,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { useRegister } from '../../hooks/useAuth';
+import { useRegisterMutation } from '../../features/auth/authApi';
 import { getOnboardingCompleted } from '../../hooks/useOnboarding';
 
 export default function RegisterForm() {
   const navigate = useNavigate();
-  const { register, isLoading, error } = useRegister();
+  const [register, { isLoading, error }] = useRegisterMutation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -74,7 +74,7 @@ export default function RegisterForm() {
     }
 
     try {
-      await register({ email, password });
+      await register({ email, password }).unwrap();
       // New users always go to onboarding after registration
       const storedUser = localStorage.getItem('auth_user');
       if (storedUser) {
