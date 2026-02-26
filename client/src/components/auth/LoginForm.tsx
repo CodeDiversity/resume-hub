@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useLogin } from '../../hooks/useAuth';
+import { getOnboardingCompleted } from '../../hooks/useOnboarding';
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -55,7 +56,15 @@ export default function LoginForm() {
 
     try {
       await login({ email, password });
-      navigate('/dashboard');
+      // Check onboarding status and redirect accordingly
+      const storedUser = localStorage.getItem('auth_user');
+      if (storedUser) {
+        const user = JSON.parse(storedUser);
+        const completed = getOnboardingCompleted(user.id);
+        navigate(completed ? '/dashboard' : '/onboarding');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : 'Login failed');
     }
