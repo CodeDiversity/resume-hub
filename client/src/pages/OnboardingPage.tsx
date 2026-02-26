@@ -5,16 +5,15 @@ import OnboardingStepper from '../components/onboarding/OnboardingStepper';
 import WelcomeStep from '../components/onboarding/WelcomeStep';
 import AddBulletStep from '../components/onboarding/AddBulletStep';
 import AddJobStep from '../components/onboarding/AddJobStep';
-import { useOnboarding } from '../hooks/useOnboarding';
+import { setOnboardingCompleted } from '../hooks/useOnboarding';
 
 export default function OnboardingPage() {
   const navigate = useNavigate();
   const [activeStep, setActiveStep] = useState(0);
-  const { setOnboardingCompleted } = useOnboarding();
 
   // Get user ID from localStorage (set by auth service)
   const getUserId = (): string | null => {
-    const userStr = localStorage.getItem('user');
+    const userStr = localStorage.getItem('auth_user');
     if (!userStr) return null;
     try {
       const user = JSON.parse(userStr);
