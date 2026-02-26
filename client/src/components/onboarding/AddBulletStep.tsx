@@ -1,4 +1,5 @@
-import { Box, Typography } from '@mui/material';
+import { useState } from 'react';
+import { Box, Typography, Alert } from '@mui/material';
 import BulletForm from '../../features/bullets/components/BulletForm';
 import { createBullet } from '../../services/bullets';
 import type { CreateBulletDto } from '../../services/bullets';
@@ -9,9 +10,16 @@ interface AddBulletStepProps {
 }
 
 export default function AddBulletStep({ onNext, onSkip }: AddBulletStepProps) {
+  const [error, setError] = useState<string | null>(null);
+
   const handleSubmit = async (data: CreateBulletDto) => {
-    await createBullet(data);
-    onNext();
+    try {
+      setError(null);
+      await createBullet(data);
+      onNext();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create bullet');
+    }
   };
 
   const handleClose = () => {
@@ -30,6 +38,12 @@ export default function AddBulletStep({ onNext, onSkip }: AddBulletStepProps) {
         accomplishment, skill, or responsibility. Start with one that showcases
         something you're proud of!
       </Typography>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
 
       <BulletForm
         open={true}

@@ -1,4 +1,5 @@
-import { Box, Typography } from '@mui/material';
+import { useState } from 'react';
+import { Box, Typography, Alert } from '@mui/material';
 import JobForm from '../../features/jobs/components/JobForm';
 import { createJob } from '../../services/jobs';
 import type { CreateJobDto } from '../../services/jobs';
@@ -9,9 +10,16 @@ interface AddJobStepProps {
 }
 
 export default function AddJobStep({ onComplete, onSkip }: AddJobStepProps) {
+  const [error, setError] = useState<string | null>(null);
+
   const handleSubmit = async (data: CreateJobDto) => {
-    await createJob(data);
-    onComplete();
+    try {
+      setError(null);
+      await createJob(data);
+      onComplete();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create job');
+    }
   };
 
   const handleClose = () => {
@@ -29,6 +37,12 @@ export default function AddJobStep({ onComplete, onSkip }: AddJobStepProps) {
         Track your work experience to build a comprehensive resume. Add your current
         or most recent job to get started.
       </Typography>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
 
       <JobForm
         open={true}
