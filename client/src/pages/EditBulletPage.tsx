@@ -13,10 +13,8 @@ import {
   Stack,
   Paper,
 } from '@mui/material';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import { Link as RouterLink } from 'react-router-dom';
-import { Breadcrumbs, Link } from '@mui/material';
 import { useGetBulletQuery, useUpdateBulletMutation } from '../features/bullets/bulletsApi';
+import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';
 
 const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
 
@@ -88,22 +86,16 @@ export function EditBulletPage() {
     );
   }
 
+  const breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Dashboard', to: '/dashboard' },
+    { label: 'Bullets', to: '/bullets' },
+    { label: 'Edit Bullet' },
+  ];
+
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       {/* Breadcrumbs */}
-      <Breadcrumbs
-        separator={<NavigateNextIcon fontSize="small" />}
-        aria-label="breadcrumb"
-        sx={{ mb: 2 }}
-      >
-        <Link component={RouterLink} to="/dashboard" underline="hover" color="inherit">
-          Dashboard
-        </Link>
-        <Link component={RouterLink} to="/bullets" underline="hover" color="inherit">
-          Bullets
-        </Link>
-        <Typography color="text.primary">Edit Bullet</Typography>
-      </Breadcrumbs>
+      <BreadcrumbsNav items={breadcrumbs} />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4">Edit Bullet</Typography>
