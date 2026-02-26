@@ -5,6 +5,7 @@ wave: 1
 depends_on: []
 type: implementation
 autonomous: true
+files_modified: 4
 requirements:
   - VAL-01
   - VAL-02
@@ -28,9 +29,10 @@ Users receive immediate, clear validation feedback on all forms using MUI helper
 
 ## Tasks
 
-### Wave 1: Auth Forms (Login & Register)
+### Auth Forms (Login & Register)
 
-<task id="1.1" name="Add validation to LoginForm" requirement="VAL-01">
+<task id="1.1" requirement="VAL-01">
+<name>Add validation to LoginForm</name>
 <files>
   - client/src/components/auth/LoginForm.tsx
 </files>
@@ -58,7 +60,8 @@ Add inline validation to the login form:
 </done>
 </task>
 
-<task id="1.2" name="Add validation to RegisterForm" requirement="VAL-02">
+<task id="1.2" requirement="VAL-02">
+<name>Add validation to RegisterForm</name>
 <files>
   - client/src/components/auth/RegisterForm.tsx
 </files>
@@ -86,9 +89,10 @@ Add inline validation to the registration form:
 </done>
 </task>
 
-### Wave 2: Content Forms (Job & Bullet)
+### Content Forms (Job & Bullet)
 
-<task id="2.1" name="Add validation to JobForm" requirement="VAL-04">
+<task id="2.1" requirement="VAL-04">
+<name>Add validation to JobForm</name>
 <files>
   - client/src/components/jobs/JobForm.tsx
 </files>
@@ -116,7 +120,8 @@ Add inline validation to the job creation form:
 </done>
 </task>
 
-<task id="2.2" name="Add validation to BulletForm" requirement="VAL-03">
+<task id="2.2" requirement="VAL-03">
+<name>Add validation to BulletForm</name>
 <files>
   - client/src/components/bullets/BulletForm.tsx
 </files>
