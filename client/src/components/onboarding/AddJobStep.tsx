@@ -1,0 +1,51 @@
+import { Box, Typography } from '@mui/material';
+import JobForm from '../jobs/JobForm';
+import { createJob } from '../../services/jobs';
+import type { CreateJobDto } from '../../services/jobs';
+
+interface AddJobStepProps {
+  onComplete: () => void;
+  onSkip: () => void;
+}
+
+export default function AddJobStep({ onComplete, onSkip }: AddJobStepProps) {
+  const handleSubmit = async (data: CreateJobDto) => {
+    await createJob(data);
+    onComplete();
+  };
+
+  const handleClose = () => {
+    // Treat close as completing
+    onComplete();
+  };
+
+  return (
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h5" component="h2" gutterBottom sx={{ fontWeight: 600, mb: 1 }}>
+        Add Your First Job
+      </Typography>
+
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 600 }}>
+        Track your work experience to build a comprehensive resume. Add your current
+        or most recent job to get started.
+      </Typography>
+
+      <JobForm
+        open={true}
+        onClose={handleClose}
+        onSubmit={handleSubmit}
+      />
+
+      <Box sx={{ mt: 2, textAlign: 'center' }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+          onClick={onSkip}
+        >
+          Skip this step
+        </Typography>
+      </Box>
+    </Box>
+  );
+}
