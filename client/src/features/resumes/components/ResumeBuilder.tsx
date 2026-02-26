@@ -38,11 +38,13 @@ import { CSS } from '@dnd-kit/utilities';
 import BulletSelector from './BulletSelector';
 import ResumePreview from './ResumePreview';
 import ResumePDF from './ResumePDF';
-import { useGetJobsQuery } from '../../features/jobs/jobsApi';
-import { useGetBulletsQuery } from '../../features/bullets/bulletsApi';
-import { useCreateResumeMutation, useUpdateResumeMutation } from '../../features/resumes/resumesApi';
-import type { Resume } from '../../services/resumes';
+import { useGetJobsQuery } from '../../../features/jobs/jobsApi';
+import { useGetBulletsQuery } from '../../../features/bullets/bulletsApi';
+import { useCreateResumeMutation, useUpdateResumeMutation } from '../../../features/resumes/resumesApi';
+import type { Resume } from '../../../services/resumes';
 import { pdf } from '@react-pdf/renderer';
+import { useAppDispatch } from '../../../app/hooks';
+import { showSnackbar } from '../../../features/ui/uiSlice';
 
 interface SortableSectionProps {
   section: { title: string; bulletIds: string[] };
@@ -125,6 +127,7 @@ interface ResumeBuilderProps {
 }
 
 export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeBuilderProps) {
+  const dispatch = useAppDispatch();
   const [name, setName] = useState(resume?.name || '');
   const [selectedJobId, setSelectedJobId] = useState<string>(
     resume?.jobId || initialJobId || ''
@@ -193,6 +196,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
     } else {
       saved = await createResume(data).unwrap();
     }
+    dispatch(showSnackbar({ message: 'Resume saved successfully!', severity: 'success' }));
     if (saved && onSaved) {
       onSaved(saved);
     }
