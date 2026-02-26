@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Alert, Snackbar, Button } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import JobList from '../components/jobs/JobList';
-import JobForm from '../components/jobs/JobForm';
+import JobList from '../features/jobs/components/JobList';
+import JobForm from '../features/jobs/components/JobForm';
 import { useGetJobsQuery, useCreateJobMutation, useUpdateJobMutation, useDeleteJobMutation } from '../features/jobs/jobsApi';
 import type { Job, CreateJobDto, UpdateJobDto } from '../services/jobs';
 
