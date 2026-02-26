@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import {
   Box,
   Typography,
@@ -22,9 +23,11 @@ import {
 import { ApplicationKanban } from '../features/applications/components/ApplicationKanban';
 import { ApplicationList } from '../features/applications/components/ApplicationList';
 import { ApplicationForm } from '../features/applications/components/ApplicationForm';
+import { showSnackbar } from '../features/ui/uiSlice';
 import type { Application, CreateApplicationDto, UpdateApplicationDto } from '../services/applications';
 
 export function ApplicationsPage() {
+  const dispatch = useDispatch();
   const [view, setView] = useState<'kanban' | 'list'>('kanban');
   const [formOpen, setFormOpen] = useState(false);
   const [editingApplication, setEditingApplication] = useState<Application | undefined>();
@@ -58,12 +61,14 @@ export function ApplicationsPage() {
           id: editingApplication.id,
           data: data as UpdateApplicationDto,
         }).unwrap();
+        dispatch(showSnackbar({ message: 'Application updated successfully', severity: 'success' }));
       } else {
         await createApplication(data as CreateApplicationDto).unwrap();
+        dispatch(showSnackbar({ message: 'Application created successfully', severity: 'success' }));
       }
       setFormOpen(false);
     } catch {
-      // Error handling
+      dispatch(showSnackbar({ message: editingApplication ? 'Failed to update application' : 'Failed to create application', severity: 'error' }));
     }
   };
 
@@ -71,8 +76,9 @@ export function ApplicationsPage() {
     if (window.confirm('Are you sure you want to delete this application?')) {
       try {
         await deleteApplication(id).unwrap();
+        dispatch(showSnackbar({ message: 'Application deleted successfully', severity: 'success' }));
       } catch {
-        // Error handling
+        dispatch(showSnackbar({ message: 'Failed to delete application', severity: 'error' }));
       }
     }
   };
@@ -80,8 +86,9 @@ export function ApplicationsPage() {
   const handleUpdateStage = async (id: string, stage: Application['stage']) => {
     try {
       await updateStage({ id, stage }).unwrap();
+      dispatch(showSnackbar({ message: 'Application stage updated', severity: 'success' }));
     } catch {
-      // Error handling
+      dispatch(showSnackbar({ message: 'Failed to update stage', severity: 'error' }));
     }
   };
 
