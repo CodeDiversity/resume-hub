@@ -49,9 +49,9 @@ Requirements for v1.1 - V1 Completion. Each maps to roadmap phases.
 
 ### Error Handling
 
-- [ ] **ERR-01**: User sees error boundary UI when component crashes (not white screen)
-- [ ] **ERR-02**: User can retry from error boundary
-- [ ] **ERR-03**: Error boundary logs error details for debugging
+- [x] **ERR-01**: User sees error boundary UI when component crashes (not white screen)
+- [x] **ERR-02**: User can retry from error boundary
+- [x] **ERR-03**: Error boundary logs error details for debugging
 
 ## v2 Requirements
 
@@ -119,9 +119,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ONBOARD-04 | Phase 9 | Complete |
 | ONBOARD-05 | Phase 9 | Complete |
 | ONBOARD-06 | Phase 9 | Complete |
-| ERR-01 | Phase 6 | Pending |
-| ERR-02 | Phase 6 | Pending |
-| ERR-03 | Phase 6 | Pending |
+| ERR-01 | Phase 6 | Complete |
+| ERR-02 | Phase 6 | Complete |
+| ERR-03 | Phase 6 | Complete |
 
 ### Architecture
 
