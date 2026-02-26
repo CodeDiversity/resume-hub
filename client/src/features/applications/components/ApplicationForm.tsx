@@ -11,14 +11,15 @@ import {
   Select,
   MenuItem,
   Box,
+  Typography,
 } from "@mui/material";
-import { useGetJobsQuery } from "../../features/jobs/jobsApi";
-import { useGetResumesQuery } from "../../features/resumes/resumesApi";
+import { useGetJobsQuery } from "../../../features/jobs/jobsApi";
+import { useGetResumesQuery } from "../../../features/resumes/resumesApi";
 import type {
   CreateApplicationDto,
   UpdateApplicationDto,
   Application,
-} from "../../services/applications";
+} from "../../../services/applications";
 
 interface ApplicationFormProps {
   open: boolean;
@@ -48,8 +49,15 @@ export function ApplicationForm({
   const [stage, setStage] = useState<string>("APPLIED");
   const [notes, setNotes] = useState("");
   const [appliedDate, setAppliedDate] = useState("");
+  const [errors, setErrors] = useState<{
+    jobId?: string;
+    appliedDate?: string;
+  }>({});
 
   useEffect(() => {
+    // Clear errors when form opens
+    setErrors({});
+
     if (application) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setJobId(application.jobId);
@@ -66,8 +74,21 @@ export function ApplicationForm({
     }
   }, [application, open]);
 
+  const validate = (): boolean => {
+    const newErrors: typeof errors = {};
+    if (!jobId.trim()) {
+      newErrors.jobId = 'Job is required';
+    }
+    if (!appliedDate.trim()) {
+      newErrors.appliedDate = 'Applied date is required';
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validate()) return;
 
     const data = application
       ? {
@@ -97,7 +118,7 @@ export function ApplicationForm({
       <form onSubmit={handleSubmit}>
         <DialogContent>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
-            <FormControl fullWidth required>
+            <FormControl fullWidth required error={!!errors.jobId}>
               <InputLabel>Job</InputLabel>
               <Select
                 value={jobId}
@@ -110,6 +131,7 @@ export function ApplicationForm({
                   </MenuItem>
                 ))}
               </Select>
+              {errors.jobId && <Typography color="error" variant="caption">{errors.jobId}</Typography>}
             </FormControl>
 
             <FormControl fullWidth>
@@ -151,6 +173,8 @@ export function ApplicationForm({
               InputLabelProps={{ shrink: true }}
               fullWidth
               required
+              error={!!errors.appliedDate}
+              helperText={errors.appliedDate || ''}
             />
 
             <TextField
