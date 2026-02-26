@@ -17,10 +17,41 @@ export default function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+
+  const validateEmail = (value: string): string => {
+    if (!value.trim()) return 'Email is required';
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(value)) return 'Invalid email format';
+    return '';
+  };
+
+  const validatePassword = (value: string): string => {
+    if (!value) return 'Password is required';
+    return '';
+  };
+
+  const handleEmailBlur = () => {
+    setEmailError(validateEmail(email));
+  };
+
+  const handlePasswordBlur = () => {
+    setPasswordError(validatePassword(password));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
+
+    const emailValidation = validateEmail(email);
+    const passwordValidation = validatePassword(password);
+    setEmailError(emailValidation);
+    setPasswordError(passwordValidation);
+
+    if (emailValidation || passwordValidation) {
+      return;
+    }
 
     try {
       await login({ email, password });
@@ -49,7 +80,10 @@ export default function LoginForm() {
           fullWidth
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
+          onBlur={handleEmailBlur}
+          error={!!emailError}
+          helperText={emailError}
           margin="normal"
           autoComplete="email"
         />
@@ -60,7 +94,10 @@ export default function LoginForm() {
           fullWidth
           required
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError(''); }}
+          onBlur={handlePasswordBlur}
+          error={!!passwordError}
+          helperText={passwordError}
           margin="normal"
           autoComplete="current-password"
         />
