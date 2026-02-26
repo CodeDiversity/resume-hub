@@ -17,14 +17,17 @@ import {
   DialogActions,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../../features/bullets/bulletsApi';
+import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../bulletsApi';
 import BulletCard from './BulletCard';
 import BulletForm from './BulletForm';
-import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../services/bullets';
+import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../../services/bullets';
+import { useAppDispatch } from '../../../app/hooks';
+import { showSnackbar } from '../../ui/uiSlice';
 
 const ALL_TAGS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
 
 export default function BulletLibrary() {
+  const dispatch = useAppDispatch();
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [editingBullet, setEditingBullet] = useState<Bullet | null>(null);
@@ -49,6 +52,7 @@ export default function BulletLibrary() {
         await updateBullet({ id: editingBullet.id, data }).unwrap();
       } else {
         await createBullet(data as CreateBulletDto).unwrap();
+        dispatch(showSnackbar({ message: 'Bullet created successfully!', severity: 'success' }));
       }
       setEditingBullet(null);
     } catch {
