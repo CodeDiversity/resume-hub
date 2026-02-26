@@ -9,8 +9,8 @@ import {
   TextField,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { BulletTemplateForm } from '../components/bullets/BulletTemplateForm';
-import { BulletPreview } from '../components/bullets/BulletPreview';
+import { BulletTemplateForm } from '../features/bullets/components/BulletTemplateForm';
+import { BulletPreview } from '../features/bullets/components/BulletPreview';
 import { useGetTemplatesQuery, useCreateFromTemplateMutation } from '../features/bullets/bulletsApi';
 import type { BulletTemplate } from '../services/bullets';
 

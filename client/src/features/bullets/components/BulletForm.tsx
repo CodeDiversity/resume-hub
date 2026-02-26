@@ -1,0 +1,180 @@
+import { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Button,
+  Slider,
+  Box,
+  Typography,
+  Chip,
+  Stack,
+} from '@mui/material';
+import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../services/bullets';
+
+interface BulletFormProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (data: CreateBulletDto | UpdateBulletDto) => Promise<void>;
+  bullet?: Bullet | null;
+}
+
+const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
+const MAX_BULLET_LENGTH = 500;
+
+export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFormProps) {
+  const [text, setText] = useState('');
+  const [strength, setStrength] = useState(3);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [textError, setTextError] = useState('');
+
+  const validateText = (value: string): string => {
+    if (!value.trim()) return 'Content is required';
+    if (value.length > MAX_BULLET_LENGTH) return 'Max 500 characters exceeded';
+    return '';
+  };
+
+  const handleTextBlur = () => {
+    setTextError(validateText(text));
+  };
+
+  useEffect(() => {
+    if (bullet) {
+      setText(bullet.text);
+      setStrength(bullet.strength || 3);
+      setSelectedTags(bullet.tags?.map((t) => t.name) || []);
+    } else {
+      setText('');
+      setStrength(3);
+      setSelectedTags([]);
+    }
+    setNewTag('');
+  }, [bullet, open]);
+
+  const handleSubmit = async () => {
+    const textValidation = validateText(text);
+    setTextError(textValidation);
+
+    if (textValidation) {
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const data = bullet
+        ? { text, strength, tags: selectedTags }
+        : { text, strength, tags: selectedTags };
+      await onSubmit(data);
+      onClose();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
+
+  const addCustomTag = () => {
+    if (newTag.trim() && !selectedTags.includes(newTag.trim())) {
+      setSelectedTags((prev) => [...prev, newTag.trim()]);
+      setNewTag('');
+    }
+  };
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{bullet ? 'Edit Bullet' : 'Add New Bullet'}</DialogTitle>
+      <DialogContent>
+        <Box sx={{ mt: 1 }}>
+          <TextField
+            label="Bullet Text"
+            multiline
+            rows={3}
+            fullWidth
+            value={text}
+            onChange={(e) => { setText(e.target.value); if (textError) setTextError(''); }}
+            onBlur={handleTextBlur}
+            error={!!textError}
+            helperText={textError || `${text.length}/${MAX_BULLET_LENGTH}`}
+            placeholder="e.g., Led a team of 5 engineers to deliver..."
+            sx={{ mb: 3 }}
+          />
+
+          <Typography gutterBottom>Strength Rating: {strength}</Typography>
+          <Slider
+            value={strength}
+            onChange={(_, value) => setStrength(value as number)}
+            min={1}
+            max={5}
+            step={1}
+            marks={[
+              { value: 1, label: '1' },
+              { value: 2, label: '2' },
+              { value: 3, label: '3' },
+              { value: 4, label: '4' },
+              { value: 5, label: '5' },
+            ]}
+            sx={{ mb: 3 }}
+          />
+
+          <Typography gutterBottom>Tags</Typography>
+          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}>
+            {TAG_OPTIONS.map((tag) => (
+              <Chip
+                key={tag}
+                label={tag}
+                onClick={() => toggleTag(tag)}
+                color={selectedTags.includes(tag) ? 'primary' : 'default'}
+                variant={selectedTags.includes(tag) ? 'filled' : 'outlined'}
+                sx={{ cursor: 'pointer' }}
+              />
+            ))}
+          </Stack>
+
+          <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+            <TextField
+              size="small"
+              label="Custom tag"
+              value={newTag}
+              onChange={(e) => setNewTag(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomTag())}
+            />
+            <Button variant="outlined" onClick={addCustomTag} disabled={!newTag.trim()}>
+              Add
+            </Button>
+          </Box>
+
+          {selectedTags.length > 0 && (
+            <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+              {selectedTags.map((tag) => (
+                <Chip
+                  key={tag}
+                  label={tag}
+                  onDelete={() => toggleTag(tag)}
+                  size="small"
+                />
+              ))}
+            </Stack>
+          )}
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          onClick={handleSubmit}
+          variant="contained"
+          disabled={!text.trim() || submitting}
+        >
+          {submitting ? 'Saving...' : bullet ? 'Update' : 'Create'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
