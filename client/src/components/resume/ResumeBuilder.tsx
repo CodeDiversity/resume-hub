@@ -38,9 +38,9 @@ import { CSS } from '@dnd-kit/utilities';
 import BulletSelector from './BulletSelector';
 import ResumePreview from './ResumePreview';
 import ResumePDF from './ResumePDF';
-import { useSaveResume } from '../../hooks/useResumes';
-import { useBullets } from '../../hooks/useBullets';
-import { useJobs } from '../../hooks/useJobs';
+import { useGetJobsQuery } from '../../features/jobs/jobsApi';
+import { useGetBulletsQuery } from '../../features/bullets/bulletsApi';
+import { useCreateResumeMutation, useUpdateResumeMutation } from '../../features/resumes/resumesApi';
 import type { Resume } from '../../services/resumes';
 import { pdf } from '@react-pdf/renderer';
 
@@ -141,9 +141,11 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
   );
   const [previewOpen, setPreviewOpen] = useState(false);
 
-  const { bullets, loading: bulletsLoading } = useBullets();
-  const { jobs, refetch: fetchJobs } = useJobs();
-  const { save, loading: saveLoading } = useSaveResume();
+  const { data: bullets = [], isLoading: bulletsLoading } = useGetBulletsQuery();
+  const { data: jobs = [] } = useGetJobsQuery();
+  const [createResume, { isLoading: createLoading }] = useCreateResumeMutation();
+  const [updateResume, { isLoading: updateLoading }] = useUpdateResumeMutation();
+  const saveLoading = createLoading || updateLoading;
 
   // Sensors for drag and drop
   const sensors = useSensors(
@@ -152,10 +154,6 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
-
-  useEffect(() => {
-    fetchJobs();
-  }, [fetchJobs]);
 
   useEffect(() => {
     if (resume) {
@@ -189,7 +187,12 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
       sections,
     };
 
-    const saved = await save(resume?.id, data);
+    let saved: Resume | undefined;
+    if (resume?.id) {
+      saved = await updateResume({ id: resume.id, data }).unwrap();
+    } else {
+      saved = await createResume(data).unwrap();
+    }
     if (saved && onSaved) {
       onSaved(saved);
     }

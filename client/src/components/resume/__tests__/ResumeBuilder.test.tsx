@@ -7,28 +7,31 @@ import type { Job } from '../../../services/jobs';
 import type { Bullet } from '../../../services/bullets';
 
 // Mock the hooks before importing the component
-vi.mock('../../../hooks/useBullets', () => ({
-  useBullets: vi.fn(() => ({
-    bullets: [mockBullet],
-    loading: false,
+vi.mock('../../../features/bullets/bulletsApi', () => ({
+  useGetBulletsQuery: vi.fn(() => ({
+    data: [mockBullet],
+    isLoading: false,
     error: null,
   })),
 }));
 
-vi.mock('../../../hooks/useJobs', () => ({
-  useJobs: vi.fn(() => ({
-    jobs: [mockJob],
-    loading: false,
+vi.mock('../../../features/jobs/jobsApi', () => ({
+  useGetJobsQuery: vi.fn(() => ({
+    data: [mockJob],
+    isLoading: false,
     error: null,
-    refetch: vi.fn(),
   })),
 }));
 
-vi.mock('../../../hooks/useResumes', () => ({
-  useSaveResume: vi.fn(() => ({
-    save: vi.fn().mockResolvedValue(mockResume),
-    loading: false,
-  })),
+vi.mock('../../../features/resumes/resumesApi', () => ({
+  useCreateResumeMutation: vi.fn(() => [
+    vi.fn().mockResolvedValue(mockResume),
+    { isLoading: false, error: null },
+  ]),
+  useUpdateResumeMutation: vi.fn(() => [
+    vi.fn().mockResolvedValue(mockResume),
+    { isLoading: false, error: null },
+  ]),
 }));
 
 vi.mock('@react-pdf/renderer', () => ({

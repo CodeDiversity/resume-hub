@@ -4,13 +4,17 @@ import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
 import LoginForm from '../LoginForm';
 
-// Mock useLogin hook - always returns fresh mock
-vi.mock('../../../hooks/useAuth', () => ({
-  useLogin: vi.fn(() => ({
-    login: vi.fn(),
-    isLoading: false,
-    error: null,
-  })),
+// Mock useLoginMutation hook
+vi.mock('../../../features/auth/authApi', () => ({
+  useLoginMutation: vi.fn(() => [
+    vi.fn(),
+    { isLoading: false, error: null },
+  ]),
+}));
+
+// Mock useOnboarding hook
+vi.mock('../../../hooks/useOnboarding', () => ({
+  getOnboardingCompleted: vi.fn(() => true),
 }));
 
 const renderWithRouter = (component: React.ReactElement) => {

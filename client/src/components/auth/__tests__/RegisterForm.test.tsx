@@ -4,12 +4,17 @@ import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
 import RegisterForm from '../RegisterForm';
 
-vi.mock('../../../hooks/useAuth', () => ({
-  useRegister: vi.fn(() => ({
-    register: vi.fn(),
-    isLoading: false,
-    error: null,
-  })),
+// Mock useRegisterMutation hook
+vi.mock('../../../features/auth/authApi', () => ({
+  useRegisterMutation: vi.fn(() => [
+    vi.fn(),
+    { isLoading: false, error: null },
+  ]),
+}));
+
+// Mock useOnboarding hook
+vi.mock('../../../hooks/useOnboarding', () => ({
+  getOnboardingCompleted: vi.fn(() => true),
 }));
 
 const renderWithRouter = (component: React.ReactElement) => {

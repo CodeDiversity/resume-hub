@@ -3,10 +3,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router';
 import BulletLibrary from '../BulletLibrary';
 import * as bulletsModule from '../../../services/bullets';
-import { useBullets, useCreateBullet, useUpdateBullet, useDeleteBullet } from '../../../hooks/useBullets';
+import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../../../features/bullets/bulletsApi';
 
 vi.mock('../../../services/bullets');
-vi.mock('../../../hooks/useBullets');
+vi.mock('../../../features/bullets/bulletsApi');
 
 const mockBullet = {
   id: 'bullet-123',
@@ -24,32 +24,29 @@ describe('BulletLibrary', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Mock useBullets
-    vi.mocked(useBullets).mockReturnValue({
-      bullets: mockBullets,
-      loading: false,
+    // Mock useGetBulletsQuery
+    vi.mocked(useGetBulletsQuery).mockReturnValue({
+      data: mockBullets,
+      isLoading: false,
       error: null,
       refetch: vi.fn(),
-    });
+    } as ReturnType<typeof useGetBulletsQuery>);
 
     // Mock other hooks
-    vi.mocked(useCreateBullet).mockReturnValue({
-      create: vi.fn().mockResolvedValue(mockBullet),
-      loading: false,
-      error: null,
-    });
+    vi.mocked(useCreateBulletMutation).mockReturnValue([
+      vi.fn().mockResolvedValue(mockBullet),
+      { isLoading: false, error: null },
+    ]);
 
-    vi.mocked(useUpdateBullet).mockReturnValue({
-      update: vi.fn().mockResolvedValue(mockBullet),
-      loading: false,
-      error: null,
-    });
+    vi.mocked(useUpdateBulletMutation).mockReturnValue([
+      vi.fn().mockResolvedValue(mockBullet),
+      { isLoading: false, error: null },
+    ]);
 
-    vi.mocked(useDeleteBullet).mockReturnValue({
-      remove: vi.fn().mockResolvedValue(true),
-      loading: false,
-      error: null,
-    });
+    vi.mocked(useDeleteBulletMutation).mockReturnValue([
+      vi.fn().mockResolvedValue(true),
+      { isLoading: false, error: null },
+    ]);
   });
 
   const renderWithRouter = (component: React.ReactElement) => {
@@ -101,12 +98,12 @@ describe('BulletLibrary', () => {
   });
 
   it('should show loading state', () => {
-    vi.mocked(useBullets).mockReturnValue({
-      bullets: [],
-      loading: true,
+    vi.mocked(useGetBulletsQuery).mockReturnValue({
+      data: undefined,
+      isLoading: true,
       error: null,
       refetch: vi.fn(),
-    });
+    } as ReturnType<typeof useGetBulletsQuery>);
 
     renderWithRouter(<BulletLibrary />);
 
@@ -115,25 +112,25 @@ describe('BulletLibrary', () => {
   });
 
   it('should show error alert when there is an error', () => {
-    vi.mocked(useBullets).mockReturnValue({
-      bullets: [],
-      loading: false,
-      error: 'Failed to load bullets',
+    vi.mocked(useGetBulletsQuery).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: { status: 500, data: 'Failed to load bullets' },
       refetch: vi.fn(),
-    });
+    } as ReturnType<typeof useGetBulletsQuery>);
 
     renderWithRouter(<BulletLibrary />);
 
-    expect(screen.getByText('Failed to load bullets')).toBeDefined();
+    expect(screen.getByText(/Failed to load bullets/)).toBeDefined();
   });
 
   it('should show empty state when no bullets', () => {
-    vi.mocked(useBullets).mockReturnValue({
-      bullets: [],
-      loading: false,
+    vi.mocked(useGetBulletsQuery).mockReturnValue({
+      data: [],
+      isLoading: false,
       error: null,
       refetch: vi.fn(),
-    });
+    } as ReturnType<typeof useGetBulletsQuery>);
 
     renderWithRouter(<BulletLibrary />);
 
@@ -141,12 +138,12 @@ describe('BulletLibrary', () => {
   });
 
   it('should show filtered empty state when no bullets match filters', async () => {
-    vi.mocked(useBullets).mockReturnValue({
-      bullets: [],
-      loading: false,
+    vi.mocked(useGetBulletsQuery).mockReturnValue({
+      data: [],
+      isLoading: false,
       error: null,
       refetch: vi.fn(),
-    });
+    } as ReturnType<typeof useGetBulletsQuery>);
 
     const { container } = renderWithRouter(<BulletLibrary />);
 
@@ -161,12 +158,12 @@ describe('BulletLibrary', () => {
   });
 
   it('should show clear filters button when filters are active', () => {
-    vi.mocked(useBullets).mockReturnValue({
-      bullets: mockBullets,
-      loading: false,
+    vi.mocked(useGetBulletsQuery).mockReturnValue({
+      data: mockBullets,
+      isLoading: false,
       error: null,
       refetch: vi.fn(),
-    });
+    } as ReturnType<typeof useGetBulletsQuery>);
 
     renderWithRouter(<BulletLibrary />);
 

@@ -12,8 +12,8 @@ import {
   MenuItem,
   Box,
 } from "@mui/material";
-import { useJobs } from "../../hooks/useJobs";
-import { useResumes } from "../../hooks/useResumes";
+import { useGetJobsQuery } from "../../features/jobs/jobsApi";
+import { useGetResumesQuery } from "../../features/resumes/resumesApi";
 import type {
   CreateApplicationDto,
   UpdateApplicationDto,
@@ -41,20 +41,13 @@ export function ApplicationForm({
   onSubmit,
   application,
 }: ApplicationFormProps) {
-  const { jobs } = useJobs();
-  const { resumes, fetchResumes } = useResumes();
+  const { data: jobs = [] } = useGetJobsQuery();
+  const { data: resumes = [] } = useGetResumesQuery();
   const [jobId, setJobId] = useState("");
   const [resumeId, setResumeId] = useState("");
   const [stage, setStage] = useState<string>("APPLIED");
   const [notes, setNotes] = useState("");
   const [appliedDate, setAppliedDate] = useState("");
-
-  // Fetch resumes when form opens
-  useEffect(() => {
-    if (open) {
-      fetchResumes();
-    }
-  }, [open, fetchResumes]);
 
   useEffect(() => {
     if (application) {

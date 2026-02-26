@@ -32,7 +32,7 @@ import { CSS } from '@dnd-kit/utilities';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import StarIcon from '@mui/icons-material/Star';
 import type { Bullet } from '../../services/bullets';
-import { useJobs } from '../../hooks/useJobs';
+import { useGetJobsQuery } from '../../features/jobs/jobsApi';
 import { extractKeywords, scoreBulletByKeywords } from '../../utils/keywordMatcher';
 
 interface SortableBulletItemProps {
@@ -128,7 +128,7 @@ export default function BulletSelector({
   jobId,
 }: BulletSelectorProps) {
   const [localSelected, setLocalSelected] = useState<string[]>(selectedIds);
-  const { jobs } = useJobs();
+  const { data: jobs = [] } = useGetJobsQuery();
 
   // Get job keywords when jobId is provided
   const jobKeywords = useMemo(() => {
