@@ -14,6 +14,7 @@ import BuildResumePage from './pages/BuildResumePage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import { ApplicationsPage } from './pages/ApplicationsPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import OnboardingPage from './pages/OnboardingPage';
 
 function App() {
   const [retryKey, setRetryKey] = useState(0);
@@ -99,6 +100,14 @@ function App() {
           element={
             <ProtectedRoute>
               <BuildResumePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute>
+              <OnboardingPage />
             </ProtectedRoute>
           }
         />
