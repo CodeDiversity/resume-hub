@@ -123,9 +123,24 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ERR-02 | Phase 6 | Pending |
 | ERR-03 | Phase 6 | Pending |
 
+### Architecture
+
+- [x] **ARCH-01**: Components organized by feature where each feature has its own directory with state + UI
+- [x] **ARCH-02**: No duplicate feature presence - each feature exists in only one location
+- [x] **ARCH-03**: Shared components (common/, forms/, ui/) clearly distinguished from feature components
+
+**Traceability:**
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| ARCH-01 | Phase 09.1.1 | Complete |
+| ARCH-02 | Phase 09.1.1 | Complete |
+| ARCH-03 | Phase 09.1.1 | Complete |
+
 **Coverage:**
 - v1 requirements: 27 total
-- Mapped to phases: 27
+- Architecture requirements: 3 total
+- Mapped to phases: 30
 - Unmapped: 0
 
 ---

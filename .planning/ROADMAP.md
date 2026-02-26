@@ -129,6 +129,16 @@ Plans:
 - [x] 09.1-01: Redux Toolkit Migration (complete)
 - [x] 09.1-02: Redux Gap Closure (complete)
 
+### Phase 09.1.1: Organize components by feature (INSERTED)
+
+**Goal:** Reorganize client components from type-based to feature-based structure, co-locating UI components with their Redux slices in features/ directories
+**Requirements**: ARCH-01, ARCH-02, ARCH-03
+**Depends on:** Phase 9.1
+**Plans:** 1/1 plans complete
+
+Plans:
+- [x] TBD (run /gsd:plan-phase 09.1.1 to break down) (completed 2026-02-26)
+
 ### Phase 10: Success Feedback
 
 **Goal:** Users receive confirmation after completing actions
