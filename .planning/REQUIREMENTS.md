@@ -31,12 +31,12 @@ Requirements for v1.1 - V1 Completion. Each maps to roadmap phases.
 
 ### Success Feedback
 
-- [ ] **SNACK-01**: User sees success snackbar after successful login
-- [ ] **SNACK-02**: User sees success snackbar after successful registration
-- [ ] **SNACK-03**: User sees success snackbar after bullet creation
-- [ ] **SNACK-04**: User sees success snackbar after job creation
-- [ ] **SNACK-05**: User sees success snackbar after resume save
-- [ ] **SNACK-06**: Snackbar auto-dismisses after 4 seconds
+- [x] **SNACK-01**: User sees success snackbar after successful login
+- [x] **SNACK-02**: User sees success snackbar after successful registration
+- [x] **SNACK-03**: User sees success snackbar after bullet creation
+- [x] **SNACK-04**: User sees success snackbar after job creation
+- [x] **SNACK-05**: User sees success snackbar after resume save
+- [x] **SNACK-06**: Snackbar auto-dismisses after 4 seconds
 
 ### Onboarding
 
@@ -107,12 +107,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VAL-03 | Phase 8 | Complete |
 | VAL-04 | Phase 8 | Complete |
 | VAL-05 | Phase 8 | Complete |
-| SNACK-01 | Phase 10 | Pending |
-| SNACK-02 | Phase 10 | Pending |
-| SNACK-03 | Phase 10 | Pending |
-| SNACK-04 | Phase 10 | Pending |
-| SNACK-05 | Phase 10 | Pending |
-| SNACK-06 | Phase 10 | Pending |
+| SNACK-01 | Phase 10 | Complete |
+| SNACK-02 | Phase 10 | Complete |
+| SNACK-03 | Phase 10 | Complete |
+| SNACK-04 | Phase 10 | Complete |
+| SNACK-05 | Phase 10 | Complete |
+| SNACK-06 | Phase 10 | Complete |
 | ONBOARD-01 | Phase 9 | Complete |
 | ONBOARD-02 | Phase 9 | Complete |
 | ONBOARD-03 | Phase 9 | Complete |
