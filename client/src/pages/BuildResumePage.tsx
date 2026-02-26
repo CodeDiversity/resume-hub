@@ -60,7 +60,7 @@ export default function BuildResumePage() {
 
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
+          {(error as Error)?.message || 'Failed to load resume'}
         </Alert>
       )}
 

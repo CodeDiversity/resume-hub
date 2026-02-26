@@ -78,7 +78,7 @@ export default function LoginForm() {
 
       {(error || localError) && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error || localError}
+          {error ? (error as Error)?.message || 'Login failed' : localError}
         </Alert>
       )}
 

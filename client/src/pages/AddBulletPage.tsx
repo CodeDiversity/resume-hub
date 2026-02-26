@@ -58,7 +58,7 @@ export function AddBulletPage() {
   if (templatesError) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">{templatesError}</Alert>
+        <Alert severity="error">{(templatesError as Error)?.message || 'Failed to load templates'}</Alert>
       </Container>
     );
   }
@@ -80,7 +80,7 @@ export function AddBulletPage() {
 
       {createError && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {createError}
+          {(createError as Error)?.message || 'Failed to create bullet'}
         </Alert>
       )}
 

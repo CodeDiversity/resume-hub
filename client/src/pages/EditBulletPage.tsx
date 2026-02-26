@@ -17,7 +17,6 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { Link as RouterLink } from 'react-router-dom';
 import { Breadcrumbs, Link } from '@mui/material';
 import { useGetBulletQuery, useUpdateBulletMutation } from '../features/bullets/bulletsApi';
-import type { Bullet } from '../services/bullets';
 
 const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
 
@@ -81,7 +80,7 @@ export function EditBulletPage() {
   if (error || !bullet) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">{error || 'Bullet not found'}</Alert>
+        <Alert severity="error">{(error as Error)?.message || 'Bullet not found'}</Alert>
         <Button onClick={() => navigate('/bullets')} sx={{ mt: 2 }}>
           Back to Library
         </Button>

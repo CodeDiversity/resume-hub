@@ -87,7 +87,7 @@ export default function JobDetailPage() {
     return (
       <Box sx={{ p: 3, maxWidth: 900, mx: 'auto' }}>
         <Alert severity="error">
-          {error || 'Job not found'}
+          {(error as Error)?.message || 'Job not found'}
         </Alert>
         <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/jobs')} sx={{ mt: 2 }}>
           Back to Jobs

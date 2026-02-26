@@ -83,7 +83,7 @@ export default function JobsPage() {
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
+          {(error as Error)?.message || 'Failed to load jobs'}
         </Alert>
       )}
 

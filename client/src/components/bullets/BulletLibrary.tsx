@@ -159,7 +159,7 @@ export default function BulletLibrary() {
 
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
+            {(error as Error)?.message || 'Failed to load bullets'}
           </Alert>
         )}
 

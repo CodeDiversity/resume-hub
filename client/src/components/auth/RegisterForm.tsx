@@ -97,7 +97,7 @@ export default function RegisterForm() {
 
       {(error || localError) && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error || localError}
+          {error ? (error as Error)?.message || 'Registration failed' : localError}
         </Alert>
       )}
 
