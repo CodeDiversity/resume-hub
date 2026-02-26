@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useRegister } from '../../hooks/useAuth';
+import { getOnboardingCompleted } from '../../hooks/useOnboarding';
 
 export default function RegisterForm() {
   const navigate = useNavigate();
@@ -74,7 +75,15 @@ export default function RegisterForm() {
 
     try {
       await register({ email, password });
-      navigate('/dashboard');
+      // New users always go to onboarding after registration
+      const storedUser = localStorage.getItem('auth_user');
+      if (storedUser) {
+        const user = JSON.parse(storedUser);
+        const completed = getOnboardingCompleted(user.id);
+        navigate(completed ? '/dashboard' : '/onboarding');
+      } else {
+        navigate('/onboarding');
+      }
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : 'Registration failed');
     }
