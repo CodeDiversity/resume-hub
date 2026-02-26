@@ -5,6 +5,8 @@ import {
   Typography,
   Container,
   Alert,
+  Skeleton,
+  Paper,
 } from '@mui/material';
 import ResumeBuilder from '../features/resumes/components/ResumeBuilder';
 import { useGetResumeQuery } from '../features/resumes/resumesApi';
@@ -38,9 +40,13 @@ export default function BuildResumePage() {
   if (loading) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Box sx={{ textAlign: 'center', py: 8 }}>
-          <Typography>Loading...</Typography>
-        </Box>
+        <Skeleton variant="text" width={200} height={40} animation="wave" sx={{ mb: 2 }} />
+        <Skeleton variant="text" width={300} height={24} animation="wave" sx={{ mb: 4 }} />
+        <Paper sx={{ p: 3 }}>
+          <Skeleton variant="text" width="30%" height={32} animation="wave" sx={{ mb: 2 }} />
+          <Skeleton variant="rectangular" height={200} animation="wave" sx={{ mb: 2 }} />
+          <Skeleton variant="text" width="60%" height={24} animation="wave" />
+        </Paper>
       </Container>
     );
   }
