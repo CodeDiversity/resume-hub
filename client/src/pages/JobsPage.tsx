@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Typography, Alert, Snackbar, Button } from '@mui/material';
+import { Box, Typography, Alert, Button } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import JobList from '../features/jobs/components/JobList';
 import JobForm from '../features/jobs/components/JobForm';
 import { useGetJobsQuery, useCreateJobMutation, useUpdateJobMutation, useDeleteJobMutation } from '../features/jobs/jobsApi';
 import type { Job, CreateJobDto, UpdateJobDto } from '../services/jobs';
+import { useAppDispatch } from '../app/hooks';
+import { showSnackbar } from '../features/ui/uiSlice';
 
 export default function JobsPage() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const { data: jobs = [], isLoading: loading, error } = useGetJobsQuery();
   const [createJob] = useCreateJobMutation();
   const [updateJob] = useUpdateJobMutation();
@@ -16,11 +19,6 @@ export default function JobsPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
-  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
-    open: false,
-    message: '',
-    severity: 'success',
-  });
 
   const handleAddNew = () => {
     setEditingJob(null);
@@ -41,9 +39,9 @@ export default function JobsPage() {
 
     try {
       await deleteJob(id).unwrap();
-      setSnackbar({ open: true, message: 'Job deleted successfully', severity: 'success' });
+      dispatch(showSnackbar({ message: 'Job deleted successfully', severity: 'success' }));
     } catch {
-      setSnackbar({ open: true, message: 'Failed to delete job', severity: 'error' });
+      dispatch(showSnackbar({ message: 'Failed to delete job', severity: 'error' }));
     }
   };
 
@@ -51,19 +49,15 @@ export default function JobsPage() {
     try {
       if (editingJob) {
         await updateJob({ id: editingJob.id, data }).unwrap();
-        setSnackbar({ open: true, message: 'Job updated successfully', severity: 'success' });
+        dispatch(showSnackbar({ message: 'Job updated successfully', severity: 'success' }));
       } else {
         await createJob(data as CreateJobDto).unwrap();
-        setSnackbar({ open: true, message: 'Job created successfully', severity: 'success' });
+        dispatch(showSnackbar({ message: 'Job created successfully', severity: 'success' }));
       }
       setFormOpen(false);
     } catch {
-      setSnackbar({ open: true, message: editingJob ? 'Failed to update job' : 'Failed to create job', severity: 'error' });
+      dispatch(showSnackbar({ message: editingJob ? 'Failed to update job' : 'Failed to create job', severity: 'error' }));
     }
-  };
-
-  const handleCloseSnackbar = () => {
-    setSnackbar((prev) => ({ ...prev, open: false }));
   };
 
   return (
@@ -103,17 +97,6 @@ export default function JobsPage() {
         onSubmit={handleSubmit}
         job={editingJob}
       />
-
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert onClose={handleCloseSnackbar} severity={snackbar.severity} variant="filled">
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
     </Box>
   );
 }
