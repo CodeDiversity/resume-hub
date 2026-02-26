@@ -19,9 +19,9 @@ import {
   useDeleteApplicationMutation,
   useUpdateStageMutation,
 } from '../features/applications/applicationsApi';
-import { ApplicationKanban } from '../components/tracker/ApplicationKanban';
-import { ApplicationList } from '../components/tracker/ApplicationList';
-import { ApplicationForm } from '../components/tracker/ApplicationForm';
+import { ApplicationKanban } from '../features/applications/components/ApplicationKanban';
+import { ApplicationList } from '../features/applications/components/ApplicationList';
+import { ApplicationForm } from '../features/applications/components/ApplicationForm';
 import type { Application, CreateApplicationDto, UpdateApplicationDto } from '../services/applications';
 
 export function ApplicationsPage() {
