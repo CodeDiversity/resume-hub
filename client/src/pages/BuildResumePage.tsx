@@ -6,7 +6,7 @@ import {
   Container,
   Alert,
 } from '@mui/material';
-import ResumeBuilder from '../components/resume/ResumeBuilder';
+import ResumeBuilder from '../features/resumes/components/ResumeBuilder';
 import { useGetResumeQuery } from '../features/resumes/resumesApi';
 import type { Resume } from '../services/resumes';
 import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';

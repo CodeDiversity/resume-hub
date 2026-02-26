@@ -1,0 +1,403 @@
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Box,
+  Typography,
+  Button,
+  TextField,
+  Grid,
+  Paper,
+  MenuItem,
+  Stack,
+  Alert,
+  Skeleton,
+  IconButton,
+} from '@mui/material';
+import SaveIcon from '@mui/icons-material/Save';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import DownloadIcon from '@mui/icons-material/Download';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import BulletSelector from './BulletSelector';
+import ResumePreview from './ResumePreview';
+import ResumePDF from './ResumePDF';
+import { useGetJobsQuery } from '../../features/jobs/jobsApi';
+import { useGetBulletsQuery } from '../../features/bullets/bulletsApi';
+import { useCreateResumeMutation, useUpdateResumeMutation } from '../../features/resumes/resumesApi';
+import type { Resume } from '../../services/resumes';
+import { pdf } from '@react-pdf/renderer';
+
+interface SortableSectionProps {
+  section: { title: string; bulletIds: string[] };
+  index: number;
+  totalSections: number;
+  onMoveUp: (index: number) => void;
+  onMoveDown: (index: number) => void;
+}
+
+function SortableSection({ section, index, totalSections, onMoveUp, onMoveDown }: SortableSectionProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: `section-${index}` });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <Box
+      ref={setNodeRef}
+      style={style}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1,
+        mb: 1,
+        p: 1,
+        bgcolor: 'action.hover',
+        borderRadius: 1,
+        border: '1px solid',
+        borderColor: 'divider',
+      }}
+    >
+      <IconButton
+        size="small"
+        {...attributes}
+        {...listeners}
+        sx={{ cursor: 'grab', mr: 1 }}
+      >
+        <DragIndicatorIcon />
+      </IconButton>
+      <Typography variant="subtitle2" color="primary" sx={{ flex: 1 }}>
+        {section.title}
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mr: 1 }}>
+        {section.bulletIds.length} bullets
+      </Typography>
+      <IconButton
+        size="small"
+        onClick={() => onMoveUp(index)}
+        disabled={index === 0}
+        sx={{ color: index === 0 ? 'disabled' : 'action.active' }}
+      >
+        <ArrowUpwardIcon fontSize="small" />
+      </IconButton>
+      <IconButton
+        size="small"
+        onClick={() => onMoveDown(index)}
+        disabled={index === totalSections - 1}
+        sx={{ color: index === totalSections - 1 ? 'disabled' : 'action.active' }}
+      >
+        <ArrowDownwardIcon fontSize="small" />
+      </IconButton>
+    </Box>
+  );
+}
+
+interface ResumeBuilderProps {
+  resume?: Resume;
+  initialJobId?: string;
+  onSaved?: (resume: Resume) => void;
+}
+
+export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeBuilderProps) {
+  const [name, setName] = useState(resume?.name || '');
+  const [selectedJobId, setSelectedJobId] = useState<string>(
+    resume?.jobId || initialJobId || ''
+  );
+  const [selectedBulletIds, setSelectedBulletIds] = useState<string[]>(
+    resume?.selectedBullets || []
+  );
+  const [sections, setSections] = useState<Array<{ title: string; bulletIds: string[] }>>(
+    resume?.sections || [
+      { title: 'Experience', bulletIds: [] },
+      { title: 'Projects', bulletIds: [] },
+      { title: 'Skills', bulletIds: [] },
+    ]
+  );
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const { data: bullets = [], isLoading: bulletsLoading } = useGetBulletsQuery();
+  const { data: jobs = [] } = useGetJobsQuery();
+  const [createResume, { isLoading: createLoading }] = useCreateResumeMutation();
+  const [updateResume, { isLoading: updateLoading }] = useUpdateResumeMutation();
+  const saveLoading = createLoading || updateLoading;
+
+  // Sensors for drag and drop
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  useEffect(() => {
+    if (resume) {
+      setName(resume.name);
+      setSelectedJobId(resume.jobId || '');
+      setSelectedBulletIds(resume.selectedBullets);
+      setSections(
+        resume.sections.length > 0
+          ? resume.sections
+          : [
+              { title: 'Experience', bulletIds: [] },
+              { title: 'Projects', bulletIds: [] },
+              { title: 'Skills', bulletIds: [] },
+            ]
+      );
+    }
+  }, [resume]);
+
+  const selectedJob = jobs.find((j) => j.id === selectedJobId);
+  const selectedBullets = bullets.filter((b) => selectedBulletIds.includes(b.id));
+
+  const handleSave = async () => {
+    if (!name.trim()) {
+      return;
+    }
+
+    const data = {
+      name: name.trim(),
+      jobId: selectedJobId || undefined,
+      selectedBullets: selectedBulletIds,
+      sections,
+    };
+
+    let saved: Resume | undefined;
+    if (resume?.id) {
+      saved = await updateResume({ id: resume.id, data }).unwrap();
+    } else {
+      saved = await createResume(data).unwrap();
+    }
+    if (saved && onSaved) {
+      onSaved(saved);
+    }
+  };
+
+  const handleBulletSelectionChange = (ids: string[]) => {
+    setSelectedBulletIds(ids);
+    // Auto-distribute bullets to sections
+    const len = ids.length;
+    const experienceBullets = ids.slice(0, Math.ceil(len / 2));
+    const projectBullets = ids.slice(Math.ceil(len / 2), Math.ceil(len * 0.75));
+    const skillsBullets = ids.slice(Math.ceil(len * 0.75));
+
+    setSections([
+      { title: 'Experience', bulletIds: experienceBullets },
+      { title: 'Projects', bulletIds: projectBullets },
+      { title: 'Skills', bulletIds: skillsBullets },
+    ]);
+  };
+
+  // Handle section drag-drop reordering
+  const handleSectionDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = sections.findIndex((_, i) => `section-${i}` === active.id);
+      const newIndex = sections.findIndex((_, i) => `section-${i}` === over.id);
+      if (oldIndex !== -1 && newIndex !== -1) {
+        setSections((prev) => arrayMove(prev, oldIndex, newIndex));
+      }
+    }
+  }, [sections]);
+
+  // Move section up
+  const handleMoveUp = useCallback((index: number) => {
+    if (index > 0) {
+      setSections((prev) => arrayMove(prev, index, index - 1));
+    }
+  }, []);
+
+  // Move section down
+  const handleMoveDown = useCallback((index: number) => {
+    if (index < sections.length - 1) {
+      setSections((prev) => arrayMove(prev, index, index + 1));
+    }
+  }, [sections]);
+
+  const handleExportPDF = async () => {
+    const doc = (
+      <ResumePDF
+        name={name}
+        job={selectedJob}
+        bullets={selectedBullets}
+        sections={sections}
+      />
+    );
+    const blob = await pdf(doc).toBlob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${name.replace(/\s+/g, '-').toLowerCase() || 'resume'}.pdf`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <Box sx={{ height: '100%' }}>
+      <Grid container spacing={3} sx={{ height: '100%' }}>
+        {/* Left Panel: Bullet Selector */}
+        <Grid size={{ xs: 12, md: 6 }} sx={{ height: '100%', minHeight: 500 }}>
+          {bulletsLoading ? (
+            <Paper sx={{ p: 2, height: '100%' }}>
+              <Skeleton variant="text" width="30%" height={32} sx={{ mb: 2 }} animation="wave" />
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <Box key={n} sx={{ mb: 2 }}>
+                  <Skeleton variant="text" width="80%" height={24} animation="wave" />
+                  <Skeleton variant="text" width="60%" height={18} animation="wave" />
+                </Box>
+              ))}
+            </Paper>
+          ) : (
+            <BulletSelector
+              bullets={bullets}
+              selectedIds={selectedBulletIds}
+              onSelectionChange={handleBulletSelectionChange}
+              jobId={selectedJobId || undefined}
+            />
+          )}
+        </Grid>
+
+        {/* Right Panel: Resume Config */}
+        <Grid size={{ xs: 12, md: 6 }} sx={{ height: '100%' }}>
+          <Stack spacing={2}>
+            <Paper variant="outlined" sx={{ p: 2 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                Resume Details
+              </Typography>
+
+              <TextField
+                label="Resume Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                fullWidth
+                required
+                sx={{ mb: 2 }}
+                placeholder="e.g., Software Engineer - Google"
+              />
+
+              <TextField
+                select
+                label="Target Job (optional)"
+                value={selectedJobId}
+                onChange={(e) => setSelectedJobId(e.target.value)}
+                fullWidth
+                sx={{ mb: 2 }}
+              >
+                <MenuItem value="">No specific job</MenuItem>
+                {jobs.map((job) => (
+                  <MenuItem key={job.id} value={job.id}>
+                    {job.title} at {job.company}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              {selectedJob && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                  Building resume for: {selectedJob.title} at {selectedJob.company}
+                </Alert>
+              )}
+
+              <Stack direction="row" spacing={2}>
+                <Button
+                  variant="outlined"
+                  startIcon={<PictureAsPdfIcon />}
+                  onClick={() => setPreviewOpen(true)}
+                  disabled={selectedBulletIds.length === 0}
+                >
+                  Preview
+                </Button>
+                <Button
+                  variant="outlined"
+                  startIcon={<DownloadIcon />}
+                  onClick={handleExportPDF}
+                  disabled={selectedBulletIds.length === 0 || !name.trim()}
+                >
+                  Export PDF
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<SaveIcon />}
+                  onClick={handleSave}
+                  disabled={!name.trim() || saveLoading}
+                >
+                  {saveLoading ? 'Saving...' : 'Save Resume'}
+                </Button>
+              </Stack>
+            </Paper>
+
+            {/* Sections Preview with drag-drop reordering */}
+            <Paper variant="outlined" sx={{ p: 2 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+                Sections
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Drag to reorder or use arrow buttons
+              </Typography>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleSectionDragEnd}
+              >
+                <SortableContext
+                  items={sections.map((_, i) => `section-${i}`)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {sections.map((section, index) => (
+                    <SortableSection
+                      key={`section-${index}`}
+                      section={section}
+                      index={index}
+                      totalSections={sections.length}
+                      onMoveUp={handleMoveUp}
+                      onMoveDown={handleMoveDown}
+                    />
+                  ))}
+                </SortableContext>
+              </DndContext>
+              {selectedBulletIds.length === 0 && (
+                <Typography color="text.secondary">
+                  Select bullets to add to your resume
+                </Typography>
+              )}
+            </Paper>
+          </Stack>
+        </Grid>
+      </Grid>
+
+      {/* Preview Dialog */}
+      <ResumePreview
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        name={name}
+        job={selectedJob}
+        bullets={selectedBullets}
+        sections={sections}
+      />
+    </Box>
+  );
+}
