@@ -2,7 +2,7 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: V1 Completion
-current_phase: 9.1
+current_phase: "10"
 current_plan: 2
 total_plans: 2
 status: completed
