@@ -2,14 +2,14 @@ import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Container, Typography, Paper, Button, CircularProgress } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { useJob } from '../hooks/useJobs';
+import { useGetJobQuery } from '../features/jobs/jobsApi';
 import { useJDParser } from '../hooks/useJDParser';
 import JDParser from '../components/parser/JDParser';
 
 export default function ParseJDPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { job, loading: jobLoading, error: jobError } = useJob(id || '');
+  const { data: job, isLoading: jobLoading, error: jobError } = useGetJobQuery(id || '', { skip: !id });
   const { analysis, loading: analysisLoading, error: analysisError, analyze, reset } = useJDParser();
 
   useEffect(() => {
