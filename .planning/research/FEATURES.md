@@ -148,7 +148,7 @@ These are the minimum UX improvements to complete V1.
   - Why essential: Users need confirmation actions succeeded
   - Dependency: None
 
-- [ ] **Onboarding Stepper** — Simple 3-step: Welcome → Add Bullet → Add Job
+- [ ] **Onboarding Stepper** — Simple 3-step: Welcome -> Add Bullet -> Add Job
   - Why essential: First-time users need guidance
   - Dependency: Navigation Shell (to know where to send them)
 
@@ -194,6 +194,181 @@ Features to defer until product-market fit is established.
 - P1: Must have for V1 completion
 - P2: Should have, add when possible
 - P3: Nice to have, future consideration
+
+---
+
+## PERSISTENT NAVIGATION BAR: Detailed Feature Research
+
+*Specific research for Resume Hub v1.2 milestone*
+
+### Core Features (Table Stakes)
+
+| Feature | Why Expected | Complexity | Implementation Notes |
+|---------|--------------|------------|---------------------|
+| **AppBar Container** | Standard SaaS pattern | LOW | MUI AppBar with position="sticky" or "fixed" |
+| **Navigation Links** | Users need to reach all sections | LOW | Dashboard, Bullets, Jobs, Applications, Resume Builder. Based on App.tsx routes |
+| **Active State Indication** | Users must know current location | LOW | Use React Router's useLocation() + path matching. Bold text or underline |
+| **User Identity Display** | Confirm logged-in state | LOW | Show user email from Redux auth state |
+| **Logout Action** | Secure session end | LOW | Button triggers auth logout, redirects to login |
+| **Mobile Drawer** | 50%+ mobile traffic | MEDIUM | MUI Drawer + IconButton hamburger. useMediaQuery for breakpoint |
+| **Layout Padding** | Prevent content overlap | LOW | Add top padding (64px for AppBar height) to main content |
+
+### Enhanced Features (Differentiators)
+
+| Feature | Value Proposition | Complexity | Implementation Notes |
+|---------|-------------------|------------|---------------------|
+| **User Avatar** | Professional, polished feel | LOW | Show initials from email (e.g., "JD" for john.doe@email.com) |
+| **Quick Actions Menu** | Faster access to common tasks | LOW | "New Bullet", "New Job" shortcuts in user dropdown |
+| **Collapsed Sidebar** | More content space on desktop | MEDIUM | Sidebar collapses to icons. Defer to v2 |
+
+### Navigation-Specific Anti-Patterns
+
+| Pattern | Why Problematic | Recommended Alternative |
+|---------|-----------------|-------------------------|
+| **Bottom Navigation** | Unusual for web SaaS, conflicts with AppBar | Use drawer/hamburger for mobile |
+| **Multi-level Nested Nav** | Complex, hard to maintain | Keep flat structure |
+| **Contextual Nav (changes per page)** | Inconsistent UX | Persistent across all pages |
+| **Full-width Hero Nav** | Reduces content space | Compact AppBar |
+
+### Routes to Support
+
+Based on App.tsx analysis:
+- `/dashboard` - Dashboard
+- `/bullets` - Bullet Library
+- `/bullets/add` - Add Bullet
+- `/bullets/:id` - Edit Bullet
+- `/jobs` - Jobs List
+- `/jobs/:id` - Job Detail
+- `/jobs/:id/parse` - JD Parser
+- `/applications` - Application Tracker
+- `/resumes/build` - Resume Builder
+- `/onboarding` - Onboarding (new users only)
+
+### Recommended Implementation
+
+**AppBar (Top Navigation)** - Recommended for v1.2
+
+```tsx
+import { AppBar, Toolbar, Typography, Button, Box, IconButton, Drawer, List, ListItem, ListItemButton, ListItemText, useMediaQuery, useTheme } from '@mui/material';
+import { Link, useLocation } from 'react-router-dom';
+import MenuIcon from '@mui/icons-material/Menu';
+import { useState } from 'react';
+import { useAppSelector } from '../app/hooks';
+
+const navItems = [
+  { label: 'Dashboard', path: '/dashboard' },
+  { label: 'Bullets', path: '/bullets' },
+  { label: 'Jobs', path: '/jobs' },
+  { label: 'Applications', path: '/applications' },
+  { label: 'Resume', path: '/resumes/build' },
+];
+
+export default function NavigationBar() {
+  const location = useLocation();
+  const { user } = useAppSelector((state) => state.auth);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen);
+  };
+
+  const handleLogout = () => {
+    // logout logic
+  };
+
+  const drawer = (
+    <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
+      <List>
+        {navItems.map((item) => (
+          <ListItem key={item.path} disablePadding>
+            <ListItemButton
+              component={Link}
+              to={item.path}
+              selected={location.pathname.startsWith(item.path)}
+            >
+              <ListItemText primary={item.label} />
+            </ListItemButton>
+          </ListItem>
+        ))}
+      </List>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: 'flex' }}>
+      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <Toolbar>
+          {isMobile && (
+            <IconButton
+              color="inherit"
+              edge="start"
+              onClick={handleDrawerToggle}
+              sx={{ mr: 2 }}
+            >
+              <MenuIcon />
+            </IconButton>
+          )}
+          <Typography
+            variant="h6"
+            component={Link}
+            to="/dashboard"
+            sx={{ flexGrow: 0, mr: 4, textDecoration: 'none', color: 'inherit' }}
+          >
+            Resume Hub
+          </Typography>
+
+          {!isMobile && (
+            <Box sx={{ display: 'flex', gap: 1, flexGrow: 1 }}>
+              {navItems.map((item) => (
+                <Button
+                  key={item.path}
+                  component={Link}
+                  to={item.path}
+                  color="inherit"
+                  sx={{
+                    fontWeight: location.pathname.startsWith(item.path) ? 'bold' : 'normal',
+                    borderBottom: location.pathname.startsWith(item.path) ? '2px solid' : 'none',
+                  }}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </Box>
+          )}
+
+          <Box sx={{ flexGrow: isMobile ? 1 : 0 }} />
+
+          <Typography variant="body2" sx={{ mr: 2 }}>
+            {user?.email}
+          </Typography>
+          <Button color="inherit" onClick={handleLogout}>
+            Logout
+          </Button>
+        </Toolbar>
+      </AppBar>
+
+      <Drawer
+        variant="temporary"
+        open={mobileOpen}
+        onClose={handleDrawerToggle}
+        ModalProps={{ keepMounted: true }}
+        sx={{
+          display: { xs: 'block', md: 'none' },
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: 240 },
+        }}
+      >
+        {drawer}
+      </Drawer>
+
+      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 8 }}>
+        {/* Page content renders here */}
+      </Box>
+    </Box>
+  );
+}
+```
 
 ---
 

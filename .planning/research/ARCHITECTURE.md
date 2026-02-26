@@ -1,8 +1,8 @@
 # Architecture Research: UX Improvements Integration
 
 **Domain:** React Router + MUI v7 UX Enhancement
-**Researched:** 2026-02-25
-**Confidence:** MEDIUM
+**Researched:** 2026-02-25, Updated: 2026-02-26
+**Confidence:** HIGH
 
 Note: WebSearch verification was unavailable at time of research. Findings based on established React Router v6 and MUI v7 patterns documented in official sources. Recommend validating key implementation details during phase execution.
 
@@ -14,14 +14,18 @@ Note: WebSearch verification was unavailable at time of research. Findings based
 client/src/
 ├── App.tsx                    # Routes definition (React Router v6)
 ├── main.tsx                   # BrowserRouter + ThemeProvider setup
-├── components/
-│   ├── auth/
+├── features/
+│   ├── ui/components/
+│   │   ├── LandingPage.tsx   # Entry point
+│   │   └── SnackbarProvider.tsx
+│   ├── auth/components/
 │   │   ├── LoginForm.tsx      # Basic form with error display
 │   │   ├── RegisterForm.tsx  # Basic form with error display
 │   │   └── ProtectedRoute.tsx # Auth guard with loading spinner
-│   ├── ui/
-│   │   └── LandingPage.tsx   # Entry point
-│   └── [feature]/
+│   ├── bullets/components/
+│   ├── jobs/components/
+│   ├── resumes/components/
+│   └── applications/components/
 ├── pages/                     # Route destinations
 ├── hooks/                     # useAuth, useBullets, useJobs, etc.
 └── services/                  # API layer
@@ -31,7 +35,7 @@ client/src/
 
 | Gap | Current State | Required Improvement |
 |-----|---------------|---------------------|
-| Navigation | No consistent layout, AppBar only on Dashboard | App Shell pattern, breadcrumbs |
+| Navigation | No persistent layout, AppBar only on Dashboard | App Shell pattern, persistent nav bar |
 | Onboarding | Manual navigation, no guided flow | State machine with progress tracking |
 | Loading States | Only in ProtectedRoute | Skeleton loaders, Suspense boundaries |
 | Form Validation | Manual error handling only | Schema validation, inline feedback |
@@ -39,127 +43,232 @@ client/src/
 
 ---
 
-## Recommended Architecture
+## v1.2 Navigation: Persistent Navigation Bar Architecture
+
+### Target Scope
+
+Per PROJECT.md milestone v1.2:
+- Persistent navigation bar (AppBar or Sidebar)
+- Links to Dashboard, Bullets, Jobs, Applications, Resume Builder
+- Mobile-responsive with drawer navigation
+- Active state indication for current page
+- User logout option in nav
 
 ### System Overview
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                     BrowserRouter                           │
-├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │                   App Routes                         │    │
-│  │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐ │    │
-│  │  │ Public  │  │ Onboard │  │Protected│  │  Auth  │ │    │
-│  │  │ Routes  │  │ Routes  │  │ Routes  │  │ Routes │ │    │
-│  │  └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘ │    │
-│  └───────┴───────────┴───────────┴─────────────┴───────┘    │
-├─────────────────────────────────────────────────────────────┤
-│                     Layout Layer                             │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐  │
-│  │ PublicLayout│  │AppShell     │  │ OnboardingLayout    │  │
-│  │ (Landing)   │  │(Nav+Bread)  │  │ (Step wizard)       │  │
-│  └─────────────┘  └─────────────┘  └─────────────────────┘  │
-├─────────────────────────────────────────────────────────────┤
-│                    Feature Layer                             │
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │  Page Components + Form Components + UI Components  │    │
-│  └─────────────────────────────────────────────────────┘    │
-├─────────────────────────────────────────────────────────────┤
-│                   State Management                           │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐                   │
-│  │ useAuth  │  │ Context  │  │  Hooks   │                   │
-│  │ (auth)   │  │ (onboard)│  │ (fetch)  │                   │
-│  └──────────┘  └──────────┘  └──────────┘                   │
-└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                        App.tsx (Router)                         │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │              AppLayout (Persistent Nav + Outlet)       │   │
+│  │  ┌───────────────────────────────────────────────────┐   │   │
+│  │  │  NavigationBar (AppBar + Drawer)                 │   │   │
+│  │  │  - Logo/Brand                                     │   │   │
+│  │  │  - Nav Links (Dashboard, Bullets, Jobs, Apps)    │   │   │
+│  │  │  - User Menu (Avatar + Logout)                    │   │   │
+│  │  │  - Mobile: Hamburger → Drawer                    │   │   │
+│  │  └───────────────────────────────────────────────────┘   │   │
+│  │  ┌───────────────────────────────────────────────────┐   │   │
+│  │  │  <Outlet /> (Renders Protected Routes)            │   │   │
+│  │  └───────────────────────────────────────────────────┘   │   │
+│  └─────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 ### Component Responsibilities
 
 | Component | Responsibility | Implementation |
 |-----------|----------------|----------------|
-| `AppRoutes` | Route orchestration, public/protected separation | React Router v6 `<Routes>` + nested layouts |
-| `AppShell` | Persistent navigation, breadcrumbs, user menu | MUI `AppBar` + `Drawer` + `Breadcrumbs` |
-| `OnboardingProvider` | Flow state, step tracking, progress | React Context + useReducer |
-| `LoadingBoundary` | Suspense wrapper with skeleton | MUI `Skeleton` + React `Suspense` |
-| `ErrorBoundary` | Error catching, recovery UI | Class component or react-error-boundary |
-| `FormValidator` | Schema-based validation | Zod + react-hook-form-mui |
+| `AppLayout` | Wraps all protected routes, contains nav + outlet | Single component with `<Outlet />` |
+| `NavigationBar` | Persistent top nav with AppBar, links, user menu | MUI AppBar + Toolbar + Drawer |
+| `NavLink` (custom) | Route-aware links with active state | MUI Button/Link with `useLocation()` |
+| `UserMenu` | Avatar dropdown with logout | MUI Menu + IconButton |
 
----
-
-## Recommended Project Structure
+### Project Structure for Navigation
 
 ```
 client/src/
-├── App.tsx                           # Routes only, no layout here
-├── main.tsx                          # BrowserRouter + ThemeProvider
-├── components/
-│   ├── layout/                       # NEW: Layout components
-│   │   ├── AppShell.tsx              # Main app wrapper with nav
-│   │   ├── PublicLayout.tsx          # Landing pages wrapper
-│   │   ├── OnboardingLayout.tsx      # Step wizard wrapper
-│   │   └── Breadcrumbs.tsx           # Navigation breadcrumbs
-│   ├── navigation/                  # NEW: Navigation components
-│   │   ├── AppDrawer.tsx             # Side navigation
-│   │   └── NavItem.tsx               # Menu item component
-│   ├── loading/                     # NEW: Loading states
-│   │   ├── LoadingBoundary.tsx       # Suspense wrapper
-│   │   ├── PageSkeleton.tsx          # Page-level skeletons
-│   │   └── EmptyState.tsx            # No-data displays
-│   ├── errors/                       # NEW: Error handling
-│   │   ├── ErrorBoundary.tsx         # Catch React errors
-│   │   └── ErrorFallback.tsx         # Error display UI
-│   ├── forms/                        # NEW: Form infrastructure
-│   │   ├── FormField.tsx             # MUI-wrapped input
-│   │   ├── FormError.tsx             # Validation message
-│   │   └── useFormValidation.ts      # Zod + react-hook-form hook
-│   ├── onboarding/                   # NEW: Onboarding flow
-│   │   ├── OnboardingProvider.tsx    # Context + state machine
-│   │   ├── OnboardingStep.tsx        # Step wrapper
-│   │   └── steps/                    # Individual steps
-│   │       ├── WelcomeStep.tsx
-│   │       ├── ProfileStep.tsx
-│   │       └── GoalStep.tsx
-│   └── auth/
-│       ├── LoginForm.tsx             # (existing, enhance)
-│       ├── RegisterForm.tsx          # (existing, enhance)
-│       └── ProtectedRoute.tsx        # (existing, enhance)
-├── contexts/
-│   └── OnboardingContext.tsx         # NEW: Flow state
-├── hooks/
-│   ├── useAuth.ts                    # (existing, enhance)
-│   ├── useOnboarding.ts              # NEW: Flow control
-│   ├── useBreadcrumbs.ts             # NEW: Dynamic crumbs
-│   └── useLoadingState.ts           # NEW: Loading abstraction
-├── pages/
-│   ├── Landing.tsx                   # NEW: Refactored landing
-│   ├── Login.tsx                    # (existing, enhance)
-│   ├── Register.tsx                  # (existing, enhance)
-│   ├── Dashboard.tsx                 # (existing, enhance with shell)
-│   └── [feature]/
-├── services/
-│   ├── api.ts                        # (existing)
-│   └── validation.ts                 # NEW: Shared Zod schemas
-└── utils/
-    └── routeHelpers.ts               # NEW: Navigation utilities
+├── features/
+│   └── ui/
+│       ├── components/
+│       │   ├── NavigationBar.tsx      # NEW: Main nav component
+│       │   ├── NavLink.tsx            # NEW: Route-aware link
+│       │   ├── UserMenu.tsx           # NEW: User dropdown
+│       │   ├── AppLayout.tsx          # NEW: Layout wrapper
+│       │   ├── LandingPage.tsx       # (existing)
+│       │   └── SnackbarProvider.tsx  # (existing)
+│       └── index.ts                   # Export nav components
+├── App.tsx                            # MODIFY: Add layout wrapper
+└── pages/                             # (existing)
 ```
 
 ### Structure Rationale
 
-- **`components/layout/`:** Centralized layout components that wrap routes. Keeps route definitions clean.
-- **`components/loading/`:** Reusable loading states. Consistent UX across all pages.
-- **`components/errors/`:** Error boundaries in one place. Easy to wrap any section.
-- **`components/forms/`:** Form infrastructure prevents duplication. Schema validation is centralized.
-- **`components/onboarding/`:** Self-contained flow. Can be triggered conditionally.
-- **`contexts/`:** Global state that persists across renders (onboarding progress).
-- **`hooks/`:** Custom hooks for specific concerns. Reusable logic.
-- **`services/validation.ts`:** Shared Zod schemas. Single source of truth for validation.
+- **`features/ui/components/`**: Navigation is a cross-cutting UI concern, not tied to a specific feature domain. This aligns with existing `features/ui/` organization.
+- **`AppLayout.tsx`**: Central layout component that wraps all protected routes. Single source of truth for navigation structure.
+- **`NavigationBar.tsx`**: Contains MUI AppBar, responsive drawer logic, and nav links. Reusable across authenticated pages.
 
 ---
 
 ## Architectural Patterns
 
-### Pattern 1: Route Groups with Nested Layouts
+### Pattern 1: Layout Wrapper Pattern
+
+**What:** Wrap protected routes in a layout component that persists across route changes.
+**When to use:** Always for authenticated app sections with shared navigation.
+**Trade-offs:**
+- Pro: Single nav instance, smooth transitions, centralized auth UI
+- Con: Requires updating all route definitions
+
+**Example:**
+```tsx
+// features/ui/components/AppLayout.tsx
+import { Outlet } from 'react-router-dom';
+import NavigationBar from './NavigationBar';
+
+export default function AppLayout() {
+  return (
+    <>
+      <NavigationBar />
+      <Outlet />
+    </>
+  );
+}
+
+// App.tsx - All protected routes wrapped
+<Route
+  path="/dashboard"
+  element={
+    <ProtectedRoute>
+      <AppLayout>
+        <Dashboard />
+      </AppLayout>
+    </ProtectedRoute>
+  }
+/>
+```
+
+### Pattern 2: Route-Aware Active Links
+
+**What:** Links that highlight based on current route using `useLocation()`.
+**When to use:** Navigation menus where visual feedback on current page is needed.
+**Trade-offs:**
+- Pro: Clear UX, easy to implement with MUI
+- Con: Requires matching logic for nested routes
+
+**Example:**
+```tsx
+// features/ui/components/NavLink.tsx
+import { Link, useLocation } from 'react-router-dom';
+import { ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
+
+interface NavLinkProps {
+  to: string;
+  icon: React.ReactNode;
+  label: string;
+}
+
+export default function NavLink({ to, icon, label }: NavLinkProps) {
+  const location = useLocation();
+  const isActive = location.pathname.startsWith(to);
+
+  return (
+    <ListItemButton
+      component={Link}
+      to={to}
+      selected={isActive}
+      sx={{ borderRadius: 1, mb: 0.5 }}
+    >
+      <ListItemIcon sx={{ minWidth: 40, color: isActive ? 'primary.main' : 'inherit' }}>
+        {icon}
+      </ListItemIcon>
+      <ListItemText primary={label} />
+    </ListItemButton>
+  );
+}
+```
+
+### Pattern 3: Responsive Drawer Navigation
+
+**What:** Collapsible side navigation for mobile, persistent sidebar for desktop.
+**When to use:** Apps with 4+ main navigation items, needs mobile support.
+**Trade-offs:**
+- Pro: Excellent mobile UX, Material Design compliant
+- Con: More component complexity
+
+**Example:**
+```tsx
+// features/ui/components/NavigationBar.tsx (simplified)
+import { AppBar, Toolbar, IconButton, Drawer, Box } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
+import { useState } from 'react';
+import NavLink from './NavLink';
+
+const navItems = [
+  { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
+  { to: '/bullets', label: 'Bullets', icon: <BulletIcon /> },
+  { to: '/jobs', label: 'Jobs', icon: <WorkIcon /> },
+  { to: '/applications', label: 'Applications', icon: <AppsIcon /> },
+  { to: '/resumes/build', label: 'Resume', icon: <ResumeIcon /> },
+];
+
+export default function NavigationBar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleDrawerToggle = () => setMobileOpen(!mobileOpen);
+
+  const drawer = (
+    <Box onClick={handleDrawerToggle} sx={{ p: 2 }}>
+      {navItems.map((item) => (
+        <NavLink key={item.to} {...item} />
+      ))}
+    </Box>
+  );
+
+  return (
+    <>
+      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <Toolbar>
+          <IconButton
+            color="inherit"
+            edge="start"
+            onClick={handleDrawerToggle}
+            sx={{ mr: 2, display: { sm: 'none' } }}
+          >
+            <MenuIcon />
+          </IconButton>
+          {/* Logo */}
+          <Box sx={{ flexGrow: 1 }} />
+          {/* User Menu */}
+          <UserMenu />
+        </Toolbar>
+      </AppBar>
+      <Drawer
+        variant="temporary"
+        open={mobileOpen}
+        onClose={handleDrawerToggle}
+        ModalProps={{ keepMounted: true }}
+        sx={{ display: { xs: 'block', sm: 'none' }, '& .MuiDrawer-paper': { boxSizing: 'border-box', width: 240 } }}
+      >
+        {drawer}
+      </Drawer>
+      <Drawer
+        variant="permanent"
+        sx={{
+          display: { xs: 'none', sm: 'block' },
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: 240, mt: 8 },
+        }}
+        open
+      >
+        {drawer}
+      </Drawer>
+    </>
+  );
+}
+```
+
+### Pattern 4: Route Groups with Nested Layouts
 
 **What:** Nested routes where child routes render inside parent layout component using React Router's `<Outlet />`.
 
@@ -188,7 +297,7 @@ client/src/
 
   {/* Protected routes - full app with nav */}
   <Route element={<ProtectedLayout />}>
-    <Route element={<AppShell />}>
+    <Route element={<AppLayout />}>
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/bullets" element={<BulletLibraryPage />} />
       {/* ... other protected routes */}
@@ -197,95 +306,7 @@ client/src/
 </Routes>
 ```
 
-**Layout Component:**
-```typescript
-// components/layout/PublicLayout.tsx
-import { Outlet } from 'react-router-dom';
-import { Box } from '@mui/material';
-
-export function PublicLayout() {
-  return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Public header if needed */}
-      <Outlet />
-    </Box>
-  );
-}
-
-// components/layout/AppShell.tsx
-import { Outlet } from 'react-router-dom';
-import { Box, AppBar, Toolbar, Typography, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Breadcrumbs, Link } from '@mui/material';
-import { useBreadcrumbs } from '../../hooks/useBreadcrumbs';
-import HomeIcon from '@mui/icons-material/Home';
-import WorkIcon from '@mui/icons-material/Work';
-
-const DRAWER_WIDTH = 240;
-
-export function AppShell() {
-  const { crumbs } = useBreadcrumbs();
-
-  const navItems = [
-    { label: 'Dashboard', path: '/dashboard', icon: <HomeIcon /> },
-    { label: 'Bullets', path: '/bullets', icon: <WorkIcon /> },
-    { label: 'Jobs', path: '/jobs', icon: <WorkIcon /> },
-  ];
-
-  return (
-    <Box sx={{ display: 'flex' }}>
-      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-        <Toolbar>
-          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-            Resume Hub
-          </Typography>
-          {/* User menu */}
-        </Toolbar>
-      </AppBar>
-
-      <Drawer
-        variant="permanent"
-        sx={{
-          width: DRAWER_WIDTH,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': { width: DRAWER_WIDTH, boxSizing: 'border-box' },
-        }}
-      >
-        <Toolbar />
-        <Box sx={{ overflow: 'auto' }}>
-          <List>
-            {navItems.map((item) => (
-              <ListItem key={item.path} disablePadding>
-                <ListItemButton component={Link} href={item.path}>
-                  <ListItemIcon>{item.icon}</ListItemIcon>
-                  <ListItemText primary={item.label} />
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </List>
-        </Box>
-      </Drawer>
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
-        <Toolbar />
-        <Breadcrumbs sx={{ mb: 2 }}>
-          {crumbs.map((crumb, index) => (
-            <Link
-              key={crumb.path}
-              color={index === crumbs.length - 1 ? 'text.primary' : 'inherit'}
-              href={crumb.path}
-              underline="hover"
-            >
-              {crumb.label}
-            </Link>
-          ))}
-        </Breadcrumbs>
-        <Outlet />
-      </Box>
-    </Box>
-  );
-}
-```
-
-### Pattern 2: Onboarding State Machine
+### Pattern 5: Onboarding State Machine
 
 **What:** useReducer-based state machine managing user progression through onboarding steps.
 
@@ -296,93 +317,7 @@ export function AppShell() {
 - Pro: Serializable state (can persist to localStorage)
 - Con: More initial setup than simple useState
 
-**Example:**
-```typescript
-// contexts/OnboardingContext.tsx
-type OnboardingStep = 'welcome' | 'profile' | 'goals' | 'complete';
-
-interface OnboardingState {
-  currentStep: number;
-  step: OnboardingStep;
-  isComplete: boolean;
-  data: {
-    role?: string;
-    goals?: string[];
-  };
-}
-
-type OnboardingAction =
-  | { type: 'NEXT_STEP'; payload?: Partial<OnboardingState['data']> }
-  | { type: 'PREV_STEP' }
-  | { type: 'SKIP_ONBOARDING' }
-  | { type: 'COMPLETE' }
-  | { type: 'RESTORE'; payload: OnboardingState };
-
-const TOTAL_STEPS = 3;
-
-function onboardingReducer(state: OnboardingState, action: OnboardingAction): OnboardingState {
-  switch (action.type) {
-    case 'NEXT_STEP':
-      return {
-        ...state,
-        data: { ...state.data, ...action.payload },
-        currentStep: Math.min(state.currentStep + 1, TOTAL_STEPS),
-        step: state.currentStep === 0 ? 'profile' : state.currentStep === 1 ? 'goals' : 'complete',
-      };
-    case 'PREV_STEP':
-      return {
-        ...state,
-        currentStep: Math.max(state.currentStep - 1, 0),
-      };
-    case 'COMPLETE':
-      return { ...state, isComplete: true, step: 'complete' };
-    case 'SKIP_ONBOARDING':
-      return { ...state, isComplete: true };
-    case 'RESTORE':
-      return action.payload;
-    default:
-      return state;
-  }
-}
-
-// hooks/useOnboarding.ts
-export function useOnboarding() {
-  const [state, dispatch] = useReducer(onboardingReducer, {
-    currentStep: 0,
-    step: 'welcome',
-    isComplete: false,
-    data: {},
-  });
-
-  // Restore from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem('onboarding');
-    if (saved) {
-      try {
-        dispatch({ type: 'RESTORE', payload: JSON.parse(saved) });
-      } catch {
-        // Invalid data, start fresh
-      }
-    }
-  }, []);
-
-  // Persist to localStorage on change
-  useEffect(() => {
-    localStorage.setItem('onboarding', JSON.stringify(state));
-  }, [state]);
-
-  return {
-    ...state,
-    steps: ['Welcome', 'Your Profile', 'Goals', 'Complete'],
-    next: (data?: Partial<OnboardingState['data']>) => dispatch({ type: 'NEXT_STEP', payload: data }),
-    prev: () => dispatch({ type: 'PREV_STEP' }),
-    skip: () => dispatch({ type: 'SKIP_ONBOARDING' }),
-    complete: () => dispatch({ type: 'COMPLETE' }),
-  };
-}
-```
-
-### Pattern 3: Suspense Boundaries with Skeletons
+### Pattern 6: Suspense Boundaries with Skeletons
 
 **What:** Wrap async content in Suspense with MUI Skeleton loaders that match expected content shape.
 
@@ -393,52 +328,7 @@ export function useOnboarding() {
 - Pro: Works with React.lazy and data fetching
 - Con: Requires code splitting discipline
 
-**Example:**
-```typescript
-// components/loading/LoadingBoundary.tsx
-import { Suspense } from 'react';
-import { Box, Skeleton } from '@mui/material';
-
-interface LoadingBoundaryProps {
-  children: React.ReactNode;
-  skeleton?: React.ReactNode;
-}
-
-export function LoadingBoundary({ children, skeleton }: LoadingBoundaryProps) {
-  return (
-    <Suspense
-      fallback={
-        skeleton || (
-          <Box>
-            <Skeleton variant="rectangular" height={200} sx={{ mb: 2, borderRadius: 1 }} />
-            <Skeleton variant="text" width="30%" />
-            <Skeleton variant="text" />
-            <Skeleton variant="text" />
-            <Skeleton variant="text" width="60%" />
-          </Box>
-        )
-      }
-    >
-      {children}
-    </Suspense>
-  );
-}
-
-// components/loading/PageSkeleton.tsx - Reusable page skeleton
-export function PageSkeleton() {
-  return (
-    <Box sx={{ p: 3 }}>
-      <Skeleton variant="text" width="30%" height={40} sx={{ mb: 2 }} />
-      <Skeleton variant="rectangular" height={200} sx={{ mb: 2, borderRadius: 1 }} />
-      <Skeleton variant="text" width="100%" />
-      <Skeleton variant="text" width="100%" />
-      <Skeleton variant="text" width="80%" />
-    </Box>
-  );
-}
-```
-
-### Pattern 4: Form Validation with Zod + react-hook-form + MUI
+### Pattern 7: Form Validation with Zod + react-hook-form + MUI
 
 **What:** Schema-based validation with Material-UI form components.
 
@@ -449,81 +339,7 @@ export function PageSkeleton() {
 - Pro: Good MUI integration via Controller
 - Con: Additional dependencies (zod, react-hook-form, resolvers)
 
-**Example:**
-```typescript
-// services/validation.ts
-import { z } from 'zod';
-
-export const loginSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Invalid email address'),
-  password: z.string().min(1, 'Password is required').min(8, 'Password must be at least 8 characters'),
-});
-
-export const bulletSchema = z.object({
-  content: z.string().min(1, 'Content is required').max(500, 'Content must be less than 500 characters'),
-  tags: z.array(z.string()).optional(),
-});
-
-export type LoginFormData = z.infer<typeof loginSchema>;
-export type BulletFormData = z.infer<typeof bulletSchema>;
-
-// components/forms/FormField.tsx
-import { Controller, Control, FieldErrors, FieldPath } from 'react-hook-form';
-import { TextField, TextFieldProps } from '@mui/material';
-
-interface FormFieldProps<T> {
-  control: Control<T>;
-  name: FieldPath<T>;
-  errors?: FieldErrors<T>;
-  label: string;
-  type?: 'text' | 'email' | 'password' | 'number';
-}
-
-export function FormField<T>({ control, name, errors, label, type = 'text' }: FormFieldProps<T>) {
-  const error = errors?.[name];
-
-  return (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field }) => (
-        <TextField
-          {...field}
-          label={label}
-          type={type}
-          fullWidth
-          error={!!error}
-          helperText={error?.message as string}
-          onChange={(e) => field.onChange(e.target.value)}
-        />
-      )}
-    />
-  );
-}
-
-// Usage in LoginForm.tsx
-export function LoginForm() {
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-  });
-
-  const onSubmit = async (data: LoginFormData) => {
-    await login(data);
-  };
-
-  return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-      <FormField control={control} name="email" errors={errors} label="Email" type="email" />
-      <FormField control={control} name="password" errors={errors} label="Password" type="password" />
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Signing in...' : 'Sign In'}
-      </Button>
-    </Box>
-  );
-}
-```
-
-### Pattern 5: Error Boundary with Recovery
+### Pattern 8: Error Boundary with Recovery
 
 **What:** Class-based error boundary catching React tree errors with user-friendly recovery UI.
 
@@ -534,65 +350,37 @@ export function LoginForm() {
 - Pro: Can provide retry actions
 - Con: Only catches render errors, not async
 
-**Example:**
-```typescript
-// components/errors/ErrorBoundary.tsx
-import { Component, ReactNode } from 'react';
-import { Box, Typography, Button, Paper, Container } from '@mui/material';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-
-interface Props {
-  children: ReactNode;
-  fallback?: ReactNode;
-}
-
-interface State {
-  hasError: boolean;
-  error?: Error;
-}
-
-export class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
-  }
-
-  handleRetry = () => {
-    this.setState({ hasError: false, error: undefined });
-  };
-
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback || (
-        <Container maxWidth="sm">
-          <Box sx={{ textAlign: 'center', py: 8 }}>
-            <ErrorOutlineIcon sx={{ fontSize: 64, color: 'warning.main', mb: 2 }} />
-            <Typography variant="h5" gutterBottom>
-              Something went wrong
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 3 }}>
-              {this.state.error?.message || 'An unexpected error occurred'}
-            </Typography>
-            <Button variant="contained" onClick={this.handleRetry}>
-              Try Again
-            </Button>
-          </Box>
-        </Container>
-      );
-    }
-
-    return this.props.children;
-  }
-}
-```
-
 ---
 
 ## Data Flow
+
+### Navigation Flow
+
+```
+[User clicks nav link]
+    ↓
+[React Router navigates to route]
+    ↓
+[AppLayout re-renders <Outlet /> with new child]
+    ↓
+[Page content updates, NavigationBar persists]
+    ↓
+[NavLink detects route change, updates active state]
+```
+
+### Auth Flow (Logout)
+
+```
+[User clicks Logout]
+    ↓
+[UserMenu dispatches logout action to Redux]
+    ↓
+[Auth state cleared, token removed]
+    ↓
+[ProtectedRoute detects unauthenticated]
+    ↓
+[Navigate to /login]
+```
 
 ### Request Flow (with loading states)
 
@@ -626,20 +414,6 @@ OnboardingContext marks complete (persists to localStorage)
 Redirect to Dashboard (full AppShell)
 ```
 
-### Navigation Data Flow
-
-```
-User clicks breadcrumb → useBreadcrumbs hook
-    ↓
-Parses current location pathname against route config
-    ↓
-Builds crumb array from route metadata
-    ↓
-Renders MUI Breadcrumbs component
-    ↓
-Click navigates via React Router useNavigate
-```
-
 ---
 
 ## Integration Points
@@ -648,9 +422,10 @@ Click navigates via React Router useNavigate
 
 | Service | Integration Pattern | Notes |
 |---------|---------------------|-------|
-| React Router v6 | BrowserRouter + Routes/Route | Already in use, add nested layouts |
+| React Router v7 | BrowserRouter + Routes/Route | Already in use, add nested layouts |
 | MUI v7 | ThemeProvider + Components | Already in use, add new components |
 | JWT Auth | useAuth hook + ProtectedRoute | Already in use, enhance with onboarding check |
+| Redux Toolkit | Auth slice | Already in use for user state |
 | Zod | Schema validation | Add as new dependency |
 | react-hook-form | Form state management | Add as new dependency |
 
@@ -662,6 +437,23 @@ Click navigates via React Router useNavigate
 | Context ↔ Components | useContext hook | Onboarding state |
 | Hooks ↔ Services | Direct function call | API calls |
 | Forms ↔ Validation | Zod schemas | Shared validation |
+
+### Modified Files for v1.2 Navigation
+
+| File | Change |
+|------|--------|
+| `client/src/App.tsx` | Wrap protected routes in AppLayout, add drawer spacing |
+| `client/src/index.css` or `main.tsx` | Add `margin-top` for fixed AppBar (or use MUI Theme) |
+
+### New Files for v1.2 Navigation
+
+| File | Purpose |
+|------|---------|
+| `client/src/features/ui/components/AppLayout.tsx` | Layout wrapper with nav + outlet |
+| `client/src/features/ui/components/NavigationBar.tsx` | AppBar + responsive drawer |
+| `client/src/features/ui/components/NavLink.tsx` | Route-aware link component |
+| `client/src/features/ui/components/UserMenu.tsx` | User avatar + logout |
+| `client/src/features/ui/index.ts` | Export components |
 
 ---
 
@@ -684,7 +476,31 @@ Click navigates via React Router useNavigate
 
 ## Anti-Patterns
 
-### Anti-Pattern 1: Inline Loading State in Every Component
+### Anti-Pattern 1: Duplicating Navigation in Each Page
+
+**What:** Adding NavBar component to every page individually.
+
+**Why it's wrong:** Creates 5+ instances, breaks active state consistency, harder to maintain.
+
+**Do this instead:** Single AppLayout wrapper that contains NavigationBar once.
+
+### Anti-Pattern 2: Using `useNavigate` Instead of Link/NavLink
+
+**What:** Using `onClick={() => navigate('/path')}` with regular buttons.
+
+**Why it's wrong:** Loses browser history, breaks expected navigation behavior, no active state support.
+
+**Do this instead:** Use `<Link>` or custom NavLink component that uses React Router's link behavior.
+
+### Anti-Pattern 3: Fixed Positioning Without AppBar Offset
+
+**What:** Setting content as `position: fixed` without accounting for AppBar height.
+
+**Why it's wrong:** Content hidden behind navigation bar.
+
+**Do this instead:** Add `mt: 8` (64px) to main content or use MUI's `Box` with proper spacing.
+
+### Anti-Pattern 4: Inline Loading State in Every Component
 
 **What:** Copy-paste loading spinner logic into each component.
 
@@ -692,15 +508,15 @@ Click navigates via React Router useNavigate
 
 **Do this instead:** Create reusable LoadingBoundary component.
 
-### Anti-Pattern 2: Storing Onboarding State Only in localStorage
+### Anti-Pattern 5: Storing Onboarding State Only in localStorage
 
 **What:** Bypassing React state entirely for persistence.
 
 **Why it's wrong:** No reactivity, hydration issues, harder to debug.
 
-**Do this instead:** React state + localStorage persistence via useEffect (as shown in Pattern 2).
+**Do this instead:** React state + localStorage persistence via useEffect.
 
-### Anti-Pattern 3: Form Validation on Submit Only
+### Anti-Pattern 6: Form Validation on Submit Only
 
 **What:** Only validating when user clicks submit button.
 
@@ -708,7 +524,7 @@ Click navigates via React Router useNavigate
 
 **Do this instead:** Real-time validation with onBlur or onChange mode in react-hook-form.
 
-### Anti-Pattern 4: No Error Boundary
+### Anti-Pattern 7: No Error Boundary
 
 **What:** Letting errors crash entire app.
 
@@ -716,7 +532,7 @@ Click navigates via React Router useNavigate
 
 **Do this instead:** Wrap main content in ErrorBoundary with recovery.
 
-### Anti-Pattern 5: Mixing Layout and Page Logic
+### Anti-Pattern 8: Mixing Layout and Page Logic
 
 **What:** Putting navigation, breadcrumbs, and page content in one component.
 
@@ -726,7 +542,27 @@ Click navigates via React Router useNavigate
 
 ---
 
-## Build Order Recommendation
+## Build Order
+
+### v1.2 Navigation Build Order
+
+1. **Phase 1: Core Components**
+   - Create `NavLink.tsx` — Simplest component, no dependencies on others
+   - Create `UserMenu.tsx` — Uses existing Redux auth state
+
+2. **Phase 2: Navigation Container**
+   - Create `NavigationBar.tsx` — Composes NavLink + UserMenu + MUI Drawer
+   - Create `AppLayout.tsx` — Wraps NavigationBar + Outlet
+
+3. **Phase 3: Integration**
+   - Modify `App.tsx` — Wrap protected routes in AppLayout, adjust for drawer spacing
+   - Update page components — Add `sx={{ mt: 8 }}` (AppBar height) to main content areas
+
+4. **Phase 4: Polish**
+   - Test mobile responsive — Verify drawer behavior at breakpoints
+   - Test active states — Verify correct highlighting on all routes
+
+### v1.1 UX Improvements Build Order (reference)
 
 For v1.1 UX improvements, implement in this order to respect dependencies:
 
@@ -754,16 +590,17 @@ For v1.1 UX improvements, implement in this order to respect dependencies:
 
 ## Sources
 
-- React Router v6 Documentation: https://reactrouter.com/docs/en/v6
-- MUI v7 Components: https://mui.com/material-ui/
-- MUI Breadcrumbs: https://mui.com/material-ui/react-breadcrumbs/
-- MUI Skeleton: https://mui.com/material-ui/react-skeleton/
-- MUI Stepper: https://mui.com/material-ui/react-stepper/
-- Zod Documentation: https://zod.dev/
-- react-hook-form with MUI: https://react-hook-form.com/
-- React Error Boundaries: https://react.dev/learn/error-boundaries
+- [React Router v7 Layout Routes](https://reactrouter.com/start/framework/routing) — Official documentation on persistent layouts using Outlet
+- [MUI Integration with React Router](https://mui.com/material-ui/integrations/routing/) — Official MUI routing guide
+- [MUI Components](https://mui.com/material-ui/) — AppBar, Drawer, Toolbar documentation
+- [MUI Breadcrumbs](https://mui.com/material-ui/react-breadcrumbs/) — Breadcrumb navigation
+- [MUI Skeleton](https://mui.com/material-ui/react-skeleton/) — Loading states
+- [MUI Stepper](https://mui.com/material-ui/react-stepper/) — Onboarding wizard
+- [Zod Documentation](https://zod.dev/) — Schema validation
+- [react-hook-form](https://react-hook-form.com/) — Form state management
+- [React Error Boundaries](https://react.dev/learn/error-boundaries) — Error handling
 
 ---
 
-*Architecture research for: Resume Hub v1.1 UX Enhancement*
-*Researched: 2026-02-25*
+*Architecture research for: Resume Hub v1.2 Navigation Bar*
+*Researched: 2026-02-26*

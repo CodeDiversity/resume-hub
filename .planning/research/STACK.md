@@ -2,8 +2,110 @@
 
 **Domain:** Resume Builder + Job Tracker SaaS
 **Researched:** 2026-02-22
-**Updated:** 2026-02-25 (v1.1 UX improvements)
+**Updated:** 2026-02-26 (v1.2 Persistent Navigation)
 **Confidence:** HIGH
+
+---
+
+## v1.2 Navigation Bar - Required Stack
+
+**No new packages needed.** The navigation bar can be built entirely with existing dependencies.
+
+### Navigation Components (Already Installed)
+
+| Component | Package | Purpose | Why |
+|-----------|---------|---------|-----|
+| AppBar | @mui/material | Top navigation bar | Official MUI component, fixed positioning |
+| Toolbar | @mui/material | AppBar content container | Standard MUI layout component |
+| Drawer | @mui/material | Side navigation (mobile) | Official MUI drawer with responsive variants |
+| IconButton | @mui/material | Menu toggle button | For hamburger menu on mobile |
+| List, ListItem, ListItemButton | @mui/material | Navigation links | Material Design navigation patterns |
+| useMediaQuery | @mui/material | Responsive breakpoints | Detect screen size for drawer behavior |
+| Box | @mui/material | Layout container | Flexbox layouts |
+| Avatar | @mui/material | User profile display | Show user avatar in nav |
+| Menu, MenuItem | @mui/material | User dropdown | Logout option |
+
+### Icons (Already Installed)
+
+| Icon | Package | Purpose |
+|------|---------|---------|
+| MenuIcon | @mui/icons-material | Hamburger menu for mobile |
+| DashboardIcon | @mui/icons-material | Dashboard link |
+| LibraryBooksIcon | @mui/icons-material | Bullet library link |
+| WorkIcon | @mui/icons-material | Jobs link |
+| AssignmentIcon | @mui/icons-material | Applications link |
+| DescriptionIcon | @mui/icons-material | Resume builder link |
+| LogoutIcon | @mui/icons-material | Logout action |
+
+### State Management (Already Available)
+
+| Technology | Purpose | Why |
+|------------|---------|-----|
+| Redux Toolkit | Access auth state | Already handles user state and logout action |
+| useSelector | Read user from store | Get current user for nav display |
+| useDispatch | Dispatch logout action | Trigger logout from nav |
+
+### React Router Integration (Already Installed)
+
+| Hook | Purpose |
+|------|---------|
+| useNavigate | Programmatic navigation |
+| useLocation | Get current path for active state |
+| Outlet | Nested route rendering in layout |
+
+---
+
+## Integration Approach
+
+### 1. Create Layout Component
+Create `client/src/components/layout/Layout.tsx` containing:
+- AppBar with logo, menu button (mobile), user menu
+- Drawer with navigation links
+- Main content area with `Outlet` for nested routes
+
+### 2. Wrap Protected Routes
+Modify App.tsx to use the Layout component for authenticated routes:
+
+```tsx
+// App.tsx pattern
+<Route path="/dashboard" element={
+  <ProtectedRoute>
+    <Layout>
+      <Dashboard />
+    </Layout>
+  </ProtectedRoute>
+} />
+```
+
+### 3. Active Route Highlighting
+Use `useLocation()` to determine current path and apply active styling:
+
+```tsx
+const location = useLocation();
+const isActive = (path: string) => location.pathname.startsWith(path);
+<ListItemButton selected={isActive('/dashboard')}>
+```
+
+### 4. Responsive Behavior
+Use MUI's `useMediaQuery` hook:
+
+```tsx
+const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+// Show Drawer (temporary) on mobile
+// Show Drawer (permanent) on desktop
+```
+
+### Navigation Routes Mapping
+
+| Route | Path | Icon | Component |
+|-------|------|------|-----------|
+| Dashboard | /dashboard | DashboardIcon | DashboardPage |
+| Bullets | /bullets | LibraryBooksIcon | BulletLibraryPage |
+| Jobs | /jobs | WorkIcon | JobsPage |
+| Applications | /applications | AssignmentIcon | ApplicationsPage |
+| Resume Builder | /resumes/build | DescriptionIcon | BuildResumePage |
+
+---
 
 ## Recommended Stack (v1.1 UX Improvements)
 
@@ -248,16 +350,19 @@ function LoginForm() {
 
 ## Sources
 
+- [MUI AppBar Documentation](https://mui.com/material-ui/react-app-bar/) — Official MUI v7 documentation
+- [MUI Drawer Documentation](https://mui.com/material-ui/react-drawer/) — Drawer component with responsive variants
+- [MUI useMediaQuery](https://mui.com/material-ui/react-use-media-query/) — Responsive breakpoint detection
+- [React Router Documentation](https://reactrouter.com/) — useNavigate, useLocation hooks
 - MUI Skeleton Documentation — https://mui.com/material-ui/react-skeleton/
 - MUI Stepper Documentation — https://mui.com/material-ui/react-stepper/
 - MUI Breadcrumbs Documentation — https://mui.com/material-ui/react-breadcrumbs/
 - React Hook Form Documentation — https://react-hook-form.com/docs/useform
 - Zod Documentation — https://zod.dev/
-- React Router Documentation — https://reactrouter.com/docs
 - Current project package.json — React 19, MUI 7.3.8, React Router 7.13.0
 
 ---
 
 *Stack research for: Resume Builder + Job Tracker SaaS*
 *Researched: 2026-02-22*
-*Updated: 2026-02-25 (v1.1 UX improvements)*
+*Updated: 2026-02-26 (v1.2 Persistent Navigation)*

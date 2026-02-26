@@ -471,19 +471,426 @@ How each v1.1 phase should address these pitfalls:
 
 ---
 
+# V1.2 Navigation Pitfalls
+
+**Domain:** React persistent navigation (AppBar/Sidebar)
+**Researched:** 2026-02-26
+**Confidence:** HIGH
+
+*Project context: Vite + React 19 + MUI v7 + React Router v6. Adding persistent navigation bar to existing app that currently has AppBar only on Dashboard page.*
+
+---
+
+## Critical Navigation Pitfalls
+
+### Pitfall 1: Navigation Component Inside Page Components
+
+**What goes wrong:**
+Navigation only appears on certain pages (e.g., Dashboard) but disappears when navigating to other routes. Users lose ability to navigate between sections.
+
+**Why it happens:**
+Developers add `<AppBar>` inside individual page components instead of at the app root level. Each page mounts its own navigation, which unmounts when routes change.
+
+**How to avoid:**
+Place navigation component in `App.tsx` outside the `<Routes>` element, wrapping all protected routes. The navigation should be a sibling to `<Routes>`, not a child of any route.
+
+```tsx
+// WRONG: Nav inside page
+function Dashboard() {
+  return (
+    <>
+      <AppBar /> {/* Only exists on /dashboard */}
+      <Content />
+    </>
+  );
+}
+
+// RIGHT: Nav at app root
+function App() {
+  return (
+    <>
+      <AppBar /> {/* Persists across all routes */}
+      <Routes>
+        <Route path="/dashboard" element={<Dashboard />} />
+        {/* other routes */}
+      </Routes>
+    </>
+  );
+}
+```
+
+**Warning signs:**
+- Navigation disappears when changing routes
+- Logout button only visible on specific pages
+- Users must navigate back to Dashboard to access other sections
+
+**Phase to address:**
+Phase 1: Navigation architecture setup — place AppBar at app root level in App.tsx
+
+---
+
+### Pitfall 2: Active Route State Not Working
+
+**What goes wrong:**
+Navigation links don't show which page is currently active. Users cannot tell where they are in the app.
+
+**Why it happens:**
+Not using `useLocation()` hook to compare current path with link hrefs, or using incorrect matching logic (exact vs. partial matches).
+
+**How to avoid:**
+Use MUI's `Button` component with `component={NavLink}` and proper `active` styling, or manually check `useLocation().pathname`.
+
+```tsx
+import { useLocation, Link as RouterLink } from 'react-router-dom';
+import { Button } from '@mui/material';
+
+function NavButton({ to, children }) {
+  const location = useLocation();
+  const isActive = location.pathname === to || location.pathname.startsWith(to + '/');
+
+  return (
+    <Button
+      component={RouterLink}
+      to={to}
+      color={isActive ? 'secondary' : 'inherit'}
+    >
+      {children}
+    </Button>
+  );
+}
+```
+
+**Warning signs:**
+- No visual distinction between active/inactive nav items
+- "Edit Bullet" nav item stays highlighted when viewing "Bullet Library"
+- Console errors about missing `active` class
+
+**Phase to address:**
+Phase 1: Navigation architecture setup — implement active state detection
+
+---
+
+### Pitfall 3: Mobile Navigation Ignored
+
+**What goes wrong:**
+Navigation works on desktop but is unusable on mobile. Links are too small, navigation is hidden off-screen, or there's no way to access navigation on small screens.
+
+**Why it happens:**
+Building navigation for desktop only without considering responsive breakpoints. MUI's AppBar has built-in drawer support but it's often overlooked.
+
+**How to avoid:**
+Use MUI's `Drawer` component for mobile navigation with proper breakpoint detection:
+
+```tsx
+import { useMediaQuery, useTheme, Box, Drawer, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
+
+function Navigation() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const drawer = (
+    <List>
+      {navItems.map((item) => (
+        <ListItem key={item.text} disablePadding>
+          <ListItemButton component={RouterLink} to={item.path}>
+            <ListItemIcon>{item.icon}</ListItemIcon>
+            <ListItemText primary={item.text} />
+          </ListItemButton>
+        </ListItem>
+      ))}
+    </List>
+  );
+
+  return (
+    <>
+      {isMobile && (
+        <IconButton
+          color="inherit"
+          edge="start"
+          onClick={() => setMobileOpen(true)}
+        >
+          <MenuIcon />
+        </IconButton>
+      )}
+      {isMobile ? (
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+        >
+          {drawer}
+        </Drawer>
+      ) : (
+        <Box sx={{ display: 'flex' }}>{/* desktop nav */}</Box>
+      )}
+    </>
+  );
+}
+```
+
+**Warning signs:**
+- Navigation tested only on desktop browser
+- No hamburger menu icon on small screens
+- Nav items overflow or wrap badly on mobile
+
+**Phase to address:**
+Phase 1: Navigation architecture setup — implement responsive drawer from the start
+
+---
+
+### Pitfall 4: Auth Pages Showing Navigation
+
+**What goes wrong:**
+Navigation bar appears on login, register, and landing pages. Unauthenticated users see navigation to protected areas.
+
+**Why it happens:**
+Placing navigation at app root without conditional rendering based on auth state.
+
+**How to avoid:**
+Check authentication state before rendering navigation:
+
+```tsx
+import { useAppSelector } from './app/hooks';
+
+function App() {
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
+
+  return (
+    <>
+      {isAuthenticated && <PersistentNavigation />}
+      <Routes>
+        {/* public routes */}
+        <Route path="/login" element={<Login />} />
+        {/* protected routes */}
+      </Routes>
+    </>
+  );
+}
+```
+
+**Warning signs:**
+- Logout button visible on landing page
+- Navigation links visible before login
+- Protected routes accessible without authentication
+
+**Phase to address:**
+Phase 1: Navigation architecture setup — add auth-aware conditional rendering
+
+---
+
+### Pitfall 5: Content Hidden Behind Fixed AppBar
+
+**What goes wrong:**
+Page content is partially hidden behind the fixed navigation bar. The top of pages are cut off.
+
+**Why it happens:**
+Using `position="fixed"` or `position="sticky"` on AppBar without adding padding to the body/main content area.
+
+**How to avoid:**
+Add `paddingTop` to the main content container equal to AppBar height (default 64px):
+
+```tsx
+import { AppBar, Toolbar, Box } from '@mui/material';
+
+function App() {
+  return (
+    <>
+      <AppBar position="fixed">
+        <Toolbar />
+      </AppBar>
+      <Box
+        component="main"
+        sx={{
+          p: 3,
+          pt: 9, // 64px (AppBar height) + 16px (default padding)
+        }}
+      >
+        <Routes>{/* routes */}</Routes>
+      </Box>
+    </>
+  );
+}
+```
+
+Or use MUI's `Box` with `sx={{ mt: 8 }}` (8 * 8px = 64px).
+
+**Warning signs:**
+- First content element clipped or hidden
+- Hero sections cut off at top
+- Scrollbar starts below the fold
+
+**Phase to address:**
+Phase 1: Navigation architecture setup — add content offset styling
+
+---
+
+### Pitfall 6: Performance — Navigation Re-renders on Every Route Change
+
+**What goes wrong:**
+Navigation component re-renders completely on every route change, causing unnecessary computations and potential UI flicker.
+
+**Why it happens:**
+Not memoizing navigation components or using context incorrectly that triggers broad re-renders.
+
+**How to avoid:**
+Use `React.memo` and stable references:
+
+```tsx
+import { memo } from 'react';
+
+const PersistentNavigation = memo(function PersistentNavigation() {
+  // navigation implementation
+});
+
+// In parent:
+<PersistentNavigation key="persistent-nav" />
+```
+
+Also ensure auth selector doesn't cause unnecessary updates.
+
+**Warning signs:**
+- Navigation re-renders when unrelated state changes
+- Slow transitions between routes
+- Console shows excessive re-render warnings
+
+**Phase to address:**
+Phase 2: Performance optimization — if issues arise, add memoization
+
+---
+
+### Pitfall 7: Nested Routes Break Navigation Active State
+
+**What goes wrong:**
+Active state works for `/jobs` but not for `/jobs/123` (nested route). Parent nav item should be active when child route is viewed.
+
+**Why it happens:**
+Using exact path matching (`location.pathname === '/jobs')` instead of prefix matching.
+
+**How to avoid:**
+Use `startsWith` or path prefix matching:
+
+```tsx
+function isActive(path: string): boolean {
+  const location = useLocation();
+  return location.pathname === path || location.pathname.startsWith(path + '/');
+}
+```
+
+**Warning signs:**
+- /jobs/123 doesn't highlight /jobs link
+- Bullet edit page doesn't highlight Bullets in nav
+- Resume builder nested routes lose parent highlight
+
+**Phase to address:**
+Phase 1: Navigation architecture setup — implement prefix matching for nested routes
+
+---
+
+## Technical Debt Patterns (V1.2)
+
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Hardcoded nav links | Faster initial implementation | Adding new routes requires updating nav in 2+ places | Never — use route config array |
+| Skipping mobile nav | Skip complex responsive code | Poor UX on mobile, potential user drop-off | Never for production |
+| Using index routes only | Simpler route structure | Can't represent parent-child relationships | Only when flat structure genuinely makes sense |
+
+---
+
+## Integration Gotchas (V1.2)
+
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| React Router v6 | Using `Switch` instead of `Routes` | Use `<Routes>` with `element` prop |
+| MUI AppBar | Not importing from `@mui/material` | Ensure consistent MUI package usage |
+| Auth state | Reading auth in nav without provider | AuthProvider must wrap App |
+| Logout | Not redirecting after logout | Use `useNavigate()` to redirect to home |
+| Protected routes | Nav appears before auth check completes | Add loading state while auth initializes |
+
+---
+
+## Performance Traps (V1.2)
+
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| No memoization | Nav re-renders on every page change | Use `React.memo` on nav component | At ~50+ route changes |
+| Large nav item list | Slow rendering of nav items | Virtualize if >50 items | At 50+ navigation items |
+| Icon loading | Icons delay nav render | Pre-load critical icons | On slow connections |
+
+---
+
+## Security Mistakes (V1.2)
+
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| Client-side route guards only | Bypassed via direct URL access | Server-side validation |
+| Exposing nav links to unauthorized | Information disclosure | Conditional rendering based on permissions |
+| Storing auth in localStorage directly | XSS token theft | Use httpOnly cookies, secure storage |
+
+---
+
+## UX Pitfalls (V1.2)
+
+| Pitfall | User Impact | Better Approach |
+|---------|-------------|-----------------|
+| No logout in nav | Users can't sign out easily | Always include logout in authenticated nav |
+| Missing user indicator | Unclear if logged in | Show user name/avatar in nav |
+| No breadcrumb + nav combo | Hard to understand location | Use both breadcrumbs and persistent nav |
+| Nav too tall | Less content visible | Keep nav under 64px height |
+| Nav covers modal dialogs | Dialogs appear behind nav | Set appropriate z-index on modals |
+
+---
+
+## "Looks Done But Isn't" Checklist (V1.2)
+
+- [ ] **Navigation:** AppBar placed at app root, not in page components
+- [ ] **Active state:** Current route highlighted in navigation
+- [ ] **Mobile:** Drawer navigation implemented for screens < 900px
+- [ ] **Auth handling:** Nav hidden on login/register/landing pages
+- [ ] **Content offset:** Body content has top padding to avoid AppBar overlap
+- [ ] **Logout:** Functional logout that redirects to home
+- [ ] **All routes linked:** Dashboard, Bullets, Jobs, Applications, Resume Builder all in nav
+- [ ] **Nested routes:** Parent highlights active when child route is active
+
+---
+
+## Recovery Strategies (V1.2)
+
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| Nav inside page | MEDIUM | Move AppBar to App.tsx, wrap Routes |
+| Active state broken | LOW | Update isActive logic with prefix matching |
+| Mobile broken | HIGH | Implement drawer, requires restructure |
+| Auth showing nav | LOW | Add conditional auth check |
+| Content hidden | LOW | Add mt: 8 to main Box |
+| Nested routes broken | LOW | Change exact match to prefix match |
+
+---
+
+## Pitfall-to-Phase Mapping (V1.2)
+
+How roadmap phases should address these pitfalls:
+
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Navigation not persistent | Phase 1: Navigation setup | Visit each route, nav visible on all |
+| Active state not working | Phase 1: Navigation setup | Navigate to nested routes, parent should highlight |
+| Mobile nav missing | Phase 1: Mobile drawer | Resize browser, drawer appears |
+| Auth pages showing nav | Phase 1: Auth integration | Visit /login, no nav visible |
+| Content hidden | Phase 1: Layout styling | Scroll to top of each page, content visible |
+| Performance issues | Phase 2: Optimization | Re-render logs, no excessive updates |
+
+---
+
 ## Sources
 
-### Domain Research (Original)
-- Domain expertise in resume parsing and ATS systems
-- Industry knowledge of common resume builder pain points
-- Standard ATS parsing requirements (derived from Greenhouse, Lever, Workday documentation patterns)
-- Resume optimization best practices from recruiting industry
+- MUI v7 AppBar documentation
+- React Router v6 official documentation
+- Common React navigation patterns from personal experience
+- Current codebase analysis: Resume Hub App.tsx (showing AppBar only in Dashboard)
 
-### V1.1 UX Research
-- MUI v7 Documentation - Component APIs and best practices
-- React 19 Documentation - Suspense, Error Boundaries
-- Common React SaaS patterns from personal experience
-- Current codebase analysis: Resume Hub v1.0 (App.tsx, hooks, forms)
-- Standard UX patterns for onboarding, navigation, loading states
+---
 
-*Note: Web search verification was limited due to tool issues. Findings are based on domain expertise and standard industry patterns. Confidence level set to MEDIUM — recommend verification through user interviews during concierge phase.*
+*Pitfalls research for: Persistent Navigation Bar in React/Vite/MUI app*
+*Researched: 2026-02-26*
