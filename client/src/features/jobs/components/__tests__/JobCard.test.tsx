@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import JobCard from '../JobCard';
-import type { Job } from '../../../services/jobs';
+import type { Job } from '../../../../services/jobs';
 
 const mockJob: Job = {
   id: 'job-123',

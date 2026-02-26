@@ -31,9 +31,9 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import StarIcon from '@mui/icons-material/Star';
-import type { Bullet } from '../../services/bullets';
-import { useGetJobsQuery } from '../../features/jobs/jobsApi';
-import { extractKeywords, scoreBulletByKeywords } from '../../utils/keywordMatcher';
+import type { Bullet } from '../../../services/bullets';
+import { useGetJobsQuery } from '../../../features/jobs/jobsApi';
+import { extractKeywords, scoreBulletByKeywords } from '../../../utils/keywordMatcher';
 
 interface SortableBulletItemProps {
   bullet: Bullet;

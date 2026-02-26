@@ -3,7 +3,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
-import type { Bullet } from '../../services/bullets';
+import type { Bullet } from '../../../services/bullets';
 
 interface BulletCardProps {
   bullet: Bullet;

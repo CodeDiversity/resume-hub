@@ -21,9 +21,6 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ JD Parser (extract keywords, show coverage score) — v1.0
 - ✓ Resume Assembler (selection, ordering, export to PDF) — v1.0
 - ✓ Application Tracker (stages: applied → screened → rounds → offer/reject) — v1.0
-
-### v1.1 Validated (V1 Completion)
-
 - ✓ Error boundaries with retry functionality — v1.1
 - ✓ Skeleton loaders on all data pages — v1.1
 - ✓ Breadcrumb navigation on key pages — v1.1
@@ -36,11 +33,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ### Active
 
+- [ ] Persistent navigation bar with links to all main pages
+- [ ] Mobile-responsive navigation with drawer for smaller screens
 - [ ] Concierge test with 5-10 users (guided bullet intake + tracker)
 - [ ] Resume versioning (multiple versions per application)
 - [ ] Analytics (screen rate, interview rate, response time, ghost rate)
-- [ ] Nudges (follow-up reminders, outcome prompts)
-- [ ] Mobile-responsive navigation
 
 ### Out of Scope
 
@@ -54,10 +51,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 ## Context
 
 - **Tech Stack:** Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL
-- **Lines of Code:** ~20,000+ TypeScript (v1.0 + v1.1 combined)
+- **Lines of Code:** ~20,000+ TypeScript
 - **Tests:** 266+ tests passing
-- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26)
-- **Status:** V1 Complete — all core features functional with proper UX
+- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (in progress)
+- **Status:** V1 Complete — adding navigation improvements
 
 ## Constraints
 
@@ -69,20 +66,27 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Start with landing page + concierge test | Validate before coding | ✓ Built landing page, concierge test deferred |
-| PDF export to implement | ✓ Implemented with @ first | Simplerreact-pdf/renderer |
+| PDF export first | Simpler to implement | ✓ Implemented with @react-pdf/renderer |
 | No AI generation | Trust/privacy positioning | ✓ User-authored only |
-| Stack: Vite + React + NestJS | ✓ Migrated from Better developer experience | Next.js mid-project |
+| Stack: Vite + React + NestJS | Better developer experience | ✓ Migrated from Next.js mid-project |
 | Database: PostgreSQL + Prisma | Standard ORM, type-safe | ✓ Working with PrismaClient |
-| MUI for UI | MUI v7 installed |
-| Redux Toolkit for state | Rapid development | ✓ Global state management | ✓ RTK Query implemented |
+| MUI for UI | Rapid development | ✓ MUI v7 installed |
+| Redux Toolkit for state | Global state management | ✓ RTK Query implemented |
 | Feature-based organization | Co-locate state + UI | ✓ Features directories created |
 
 ---
 
-## Current Milestone: Planning Next
+## Current Milestone: v1.2 Navigation
 
-V1 is complete. All UX improvements from v1.1 shipped.
+**Goal:** Add persistent navigation bar so users can easily move between pages.
+
+**Target features:**
+- Persistent navigation bar (AppBar or Sidebar)
+- Links to Dashboard, Bullets, Jobs, Applications, Resume Builder
+- Mobile-responsive with drawer navigation
+- Active state indication for current page
+- User logout option in nav
 
 ---
 
-*Last updated: 2026-02-26 after v1.1 milestone completion*
+*Last updated: 2026-02-26*

@@ -1,6 +1,6 @@
 import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer';
-import type { Bullet } from '../../services/bullets';
-import type { Job } from '../../services/jobs';
+import type { Bullet } from '../../../services/bullets';
+import type { Job } from '../../../services/jobs';
 
 // Register fonts
 Font.register({

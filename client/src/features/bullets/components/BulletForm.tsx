@@ -12,7 +12,7 @@ import {
   Chip,
   Stack,
 } from '@mui/material';
-import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../services/bullets';
+import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../../services/bullets';
 
 interface BulletFormProps {
   open: boolean;

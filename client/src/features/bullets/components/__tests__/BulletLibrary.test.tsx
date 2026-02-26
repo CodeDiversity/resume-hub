@@ -2,11 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router';
 import BulletLibrary from '../BulletLibrary';
-import * as bulletsModule from '../../../services/bullets';
-import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../../../features/bullets/bulletsApi';
+import * as bulletsModule from '../../../../services/bullets';
+import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../../../../features/bullets/bulletsApi';
 
-vi.mock('../../../services/bullets');
-vi.mock('../../../features/bullets/bulletsApi');
+vi.mock('../../../../services/bullets');
+vi.mock('../../../../features/bullets/bulletsApi');
 
 const mockBullet = {
   id: 'bullet-123',

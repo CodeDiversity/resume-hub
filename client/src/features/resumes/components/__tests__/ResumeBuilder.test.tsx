@@ -2,12 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ResumeBuilder from '../ResumeBuilder';
-import type { Resume } from '../../../services/resumes';
-import type { Job } from '../../../services/jobs';
-import type { Bullet } from '../../../services/bullets';
+import type { Resume } from '../../../../services/resumes';
+import type { Job } from '../../../../services/jobs';
+import type { Bullet } from '../../../../services/bullets';
 
 // Mock the hooks before importing the component
-vi.mock('../../../features/bullets/bulletsApi', () => ({
+vi.mock('../../../../features/bullets/bulletsApi', () => ({
   useGetBulletsQuery: vi.fn(() => ({
     data: [mockBullet],
     isLoading: false,
@@ -15,7 +15,7 @@ vi.mock('../../../features/bullets/bulletsApi', () => ({
   })),
 }));
 
-vi.mock('../../../features/jobs/jobsApi', () => ({
+vi.mock('../../../../features/jobs/jobsApi', () => ({
   useGetJobsQuery: vi.fn(() => ({
     data: [mockJob],
     isLoading: false,
@@ -23,7 +23,7 @@ vi.mock('../../../features/jobs/jobsApi', () => ({
   })),
 }));
 
-vi.mock('../../../features/resumes/resumesApi', () => ({
+vi.mock('../../../../features/resumes/resumesApi', () => ({
   useCreateResumeMutation: vi.fn(() => [
     vi.fn().mockResolvedValue(mockResume),
     { isLoading: false, error: null },

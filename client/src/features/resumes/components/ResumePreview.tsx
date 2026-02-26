@@ -11,8 +11,8 @@ import {
   ListItemText,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import type { Job } from '../../services/jobs';
-import type { Bullet } from '../../services/bullets';
+import type { Job } from '../../../services/jobs';
+import type { Bullet } from '../../../services/bullets';
 
 interface ResumePreviewProps {
   open: boolean;
