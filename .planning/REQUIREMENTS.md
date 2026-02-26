@@ -40,12 +40,12 @@ Requirements for v1.1 - V1 Completion. Each maps to roadmap phases.
 
 ### Onboarding
 
-- [ ] **ONBOARD-01**: New user sees welcome screen after first login
-- [ ] **ONBOARD-02**: User can progress through 3-step onboarding (Welcome → Add Bullet → Add Job)
-- [ ] **ONBOARD-03**: User can skip onboarding at any time
-- [ ] **ONBOARD-04**: Onboarding stepper guides user to create first bullet
-- [ ] **ONBOARD-05**: Onboarding stepper guides user to add first job
-- [ ] **ONBOARD-06**: User is directed to dashboard after completing onboarding
+- [x] **ONBOARD-01**: New user sees welcome screen after first login
+- [x] **ONBOARD-02**: User can progress through 3-step onboarding (Welcome → Add Bullet → Add Job)
+- [x] **ONBOARD-03**: User can skip onboarding at any time
+- [x] **ONBOARD-04**: Onboarding stepper guides user to create first bullet
+- [x] **ONBOARD-05**: Onboarding stepper guides user to add first job
+- [x] **ONBOARD-06**: User is directed to dashboard after completing onboarding
 
 ### Error Handling
 
@@ -113,12 +113,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SNACK-04 | Phase 10 | Pending |
 | SNACK-05 | Phase 10 | Pending |
 | SNACK-06 | Phase 10 | Pending |
-| ONBOARD-01 | Phase 9 | Pending |
-| ONBOARD-02 | Phase 9 | Pending |
-| ONBOARD-03 | Phase 9 | Pending |
-| ONBOARD-04 | Phase 9 | Pending |
-| ONBOARD-05 | Phase 9 | Pending |
-| ONBOARD-06 | Phase 9 | Pending |
+| ONBOARD-01 | Phase 9 | Complete |
+| ONBOARD-02 | Phase 9 | Complete |
+| ONBOARD-03 | Phase 9 | Complete |
+| ONBOARD-04 | Phase 9 | Complete |
+| ONBOARD-05 | Phase 9 | Complete |
+| ONBOARD-06 | Phase 9 | Complete |
 | ERR-01 | Phase 6 | Pending |
 | ERR-02 | Phase 6 | Pending |
 | ERR-03 | Phase 6 | Pending |

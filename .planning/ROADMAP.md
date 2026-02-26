@@ -28,7 +28,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 - [x] **Phase 6: Error Handling & Loading States** - Implement error boundaries and skeleton loaders
 - [x] **Phase 7: Navigation & Breadcrumbs** - Add breadcrumbs to key pages
 - [ ] **Phase 8: Form Validation** - Add inline validation to all forms
-- [ ] **Phase 9: Onboarding Flow** - Implement 3-step onboarding for new users
+- [x] **Phase 9: Onboarding Flow** - Implement 3-step onboarding for new users
 - [ ] **Phase 10: Success Feedback** - Add success snackbars to form submissions
 - [ ] **Phase 11: Polish & Integration** - Final integration and UX improvements
 
@@ -114,7 +114,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 7. User is redirected to dashboard after completing onboarding
 8. User skips to dashboard if they choose to skip
 
-**Plans:** TBD
+**Plans:** 1/1 (09-01 complete)
 
 ---
 
@@ -165,7 +165,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 | 6. Error Handling & Loading States | 2/2 | Complete | 2026-02-25 |
 | 7. Navigation & Breadcrumbs | 1/1 | Complete | 2026-02-25 |
 | 8. Form Validation | 1/1 | Complete | 2026-02-26 |
-| 9. Onboarding Flow | 0/1 | Not started | - |
+| 9. Onboarding Flow | 1/1 | Complete | 2026-02-26 |
 | 10. Success Feedback | 0/1 | Not started | - |
 | 11. Polish & Integration | 0/1 | Not started | - |
 
