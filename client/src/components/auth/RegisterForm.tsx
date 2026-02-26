@@ -18,18 +18,57 @@ export default function RegisterForm() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [confirmError, setConfirmError] = useState('');
+
+  const validateEmail = (value: string): string => {
+    if (!value.trim()) return 'Email is required';
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(value)) return 'Invalid email format';
+    return '';
+  };
+
+  const validatePassword = (value: string): string => {
+    if (!value) return 'Password is required';
+    if (value.length < 6) return 'Password must be at least 6 characters';
+    return '';
+  };
+
+  const handleEmailBlur = () => {
+    setEmailError(validateEmail(email));
+  };
+
+  const handlePasswordBlur = () => {
+    setPasswordError(validatePassword(password));
+  };
+
+  const handleConfirmBlur = () => {
+    if (!confirmPassword) {
+      setConfirmError('Please confirm your password');
+    } else if (password !== confirmPassword) {
+      setConfirmError('Passwords do not match');
+    } else {
+      setConfirmError('');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
 
+    const emailValidation = validateEmail(email);
+    const passwordValidation = validatePassword(password);
+    setEmailError(emailValidation);
+    setPasswordError(passwordValidation);
+
     if (password !== confirmPassword) {
-      setLocalError('Passwords do not match');
-      return;
+      setConfirmError('Passwords do not match');
+    } else {
+      setConfirmError('');
     }
 
-    if (password.length < 6) {
-      setLocalError('Password must be at least 6 characters');
+    if (emailValidation || passwordValidation || (password !== confirmPassword)) {
       return;
     }
 
@@ -60,7 +99,10 @@ export default function RegisterForm() {
           fullWidth
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
+          onBlur={handleEmailBlur}
+          error={!!emailError}
+          helperText={emailError}
           margin="normal"
           autoComplete="email"
         />
@@ -71,10 +113,12 @@ export default function RegisterForm() {
           fullWidth
           required
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError(''); }}
+          onBlur={handlePasswordBlur}
+          error={!!passwordError}
+          helperText={passwordError || 'Minimum 6 characters'}
           margin="normal"
           autoComplete="new-password"
-          helperText="Minimum 6 characters"
         />
 
         <TextField
@@ -83,7 +127,10 @@ export default function RegisterForm() {
           fullWidth
           required
           value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
+          onChange={(e) => { setConfirmPassword(e.target.value); if (confirmError) setConfirmError(''); }}
+          onBlur={handleConfirmBlur}
+          error={!!confirmError}
+          helperText={confirmError}
           margin="normal"
           autoComplete="new-password"
         />
