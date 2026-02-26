@@ -32,6 +32,26 @@ export default function JobForm({ open, onClose, onSubmit, job }: JobFormProps) 
   const [jobUrl, setJobUrl] = useState('');
   const [dateFound, setDateFound] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [titleError, setTitleError] = useState('');
+  const [companyError, setCompanyError] = useState('');
+
+  const validateTitle = (value: string): string => {
+    if (!value.trim()) return 'Title is required';
+    return '';
+  };
+
+  const validateCompany = (value: string): string => {
+    if (!value.trim()) return 'Company is required';
+    return '';
+  };
+
+  const handleTitleBlur = () => {
+    setTitleError(validateTitle(title));
+  };
+
+  const handleCompanyBlur = () => {
+    setCompanyError(validateCompany(company));
+  };
 
   useEffect(() => {
     if (job) {
@@ -54,7 +74,14 @@ export default function JobForm({ open, onClose, onSubmit, job }: JobFormProps) 
   }, [job, open]);
 
   const handleSubmit = async () => {
-    if (!company.trim() || !title.trim()) return;
+    const titleValidation = validateTitle(title);
+    const companyValidation = validateCompany(company);
+    setTitleError(titleValidation);
+    setCompanyError(companyValidation);
+
+    if (titleValidation || companyValidation) {
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -84,7 +111,10 @@ export default function JobForm({ open, onClose, onSubmit, job }: JobFormProps) 
             fullWidth
             required
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => { setTitle(e.target.value); if (titleError) setTitleError(''); }}
+            onBlur={handleTitleBlur}
+            error={!!titleError}
+            helperText={titleError}
             placeholder="e.g., Senior Software Engineer"
           />
 
@@ -93,7 +123,10 @@ export default function JobForm({ open, onClose, onSubmit, job }: JobFormProps) 
             fullWidth
             required
             value={company}
-            onChange={(e) => setCompany(e.target.value)}
+            onChange={(e) => { setCompany(e.target.value); if (companyError) setCompanyError(''); }}
+            onBlur={handleCompanyBlur}
+            error={!!companyError}
+            helperText={companyError}
             placeholder="e.g., Acme Corp"
           />
 
