@@ -114,7 +114,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 7. User is redirected to dashboard after completing onboarding
 8. User skips to dashboard if they choose to skip
 
-**Plans:** 1/1 (09-01 complete)
+**Plans:** 2/2 (09-01, 09-02 complete)
 
 ---
 
@@ -165,7 +165,7 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 | 6. Error Handling & Loading States | 2/2 | Complete | 2026-02-25 |
 | 7. Navigation & Breadcrumbs | 1/1 | Complete | 2026-02-25 |
 | 8. Form Validation | 1/1 | Complete | 2026-02-26 |
-| 9. Onboarding Flow | 1/1 | Complete | 2026-02-26 |
+| 9. Onboarding Flow | 2/2 | Complete | 2026-02-26 |
 | 10. Success Feedback | 0/1 | Not started | - |
 | 11. Polish & Integration | 0/1 | Not started | - |
 
