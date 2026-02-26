@@ -15,6 +15,7 @@ import ProtectedRoute from './features/auth/components/ProtectedRoute';
 import { ApplicationsPage } from './pages/ApplicationsPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import OnboardingPage from './pages/OnboardingPage';
+import { SnackbarProvider } from './features/ui/components/SnackbarProvider';
 
 function App() {
   const [retryKey, setRetryKey] = useState(0);
@@ -113,6 +114,7 @@ function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <SnackbarProvider />
     </ErrorBoundary>
   );
 }
