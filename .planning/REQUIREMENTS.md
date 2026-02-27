@@ -9,15 +9,15 @@ Requirements for navigation milestone - persistent navigation bar.
 
 ### Navigation
 
-- [ ] **NAV-05**: User sees persistent navigation bar on all authenticated pages
-- [ ] **NAV-06**: Navigation bar shows links to Dashboard, Bullets, Jobs, Applications, Resume Builder
-- [ ] **NAV-07**: Navigation bar highlights the current page (active state)
-- [ ] **NAV-08**: User can click nav links to navigate between pages
-- [ ] **NAV-09**: Navigation bar displays user email from auth state
-- [ ] **NAV-10**: User can click logout to sign out
-- [ ] **NAV-11**: On mobile, navigation shows hamburger icon that opens drawer
-- [ ] **NAV-12**: Drawer closes when user clicks a link
-- [ ] **NAV-13**: Content below nav bar has proper spacing (no overlap)
+- [x] **NAV-05**: User sees persistent navigation bar on all authenticated pages
+- [x] **NAV-06**: Navigation bar shows links to Dashboard, Bullets, Jobs, Applications, Resume Builder
+- [x] **NAV-07**: Navigation bar highlights the current page (active state)
+- [x] **NAV-08**: User can click nav links to navigate between pages
+- [x] **NAV-09**: Navigation bar displays user email from auth state
+- [x] **NAV-10**: User can click logout to sign out
+- [x] **NAV-11**: On mobile, navigation shows hamburger icon that opens drawer
+- [x] **NAV-12**: Drawer closes when user clicks a link
+- [x] **NAV-13**: Content below nav bar has proper spacing (no overlap)
 
 ## v2 Requirements
 
@@ -51,15 +51,15 @@ Requirements for navigation milestone - persistent navigation bar.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| NAV-05 | Phase 12 | Pending |
-| NAV-06 | Phase 12 | Pending |
-| NAV-07 | Phase 12 | Pending |
-| NAV-08 | Phase 12 | Pending |
-| NAV-09 | Phase 12 | Pending |
-| NAV-10 | Phase 12 | Pending |
-| NAV-11 | Phase 12 | Pending |
-| NAV-12 | Phase 12 | Pending |
-| NAV-13 | Phase 12 | Pending |
+| NAV-05 | Phase 12 | Complete |
+| NAV-06 | Phase 12 | Complete |
+| NAV-07 | Phase 12 | Complete |
+| NAV-08 | Phase 12 | Complete |
+| NAV-09 | Phase 12 | Complete |
+| NAV-10 | Phase 12 | Complete |
+| NAV-11 | Phase 12 | Complete |
+| NAV-12 | Phase 12 | Complete |
+| NAV-13 | Phase 12 | Complete |
 
 **Coverage:**
 - v1.2 requirements: 9 total

@@ -32,7 +32,7 @@
 
 **Plans:**
 
-- [x] Plan 01: Persistent Navigation Bar (completed 2026-02-27)
+1/1 plans complete
 
 ---
 
