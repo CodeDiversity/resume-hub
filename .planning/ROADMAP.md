@@ -81,7 +81,7 @@
 1. User can enter LinkedIn profile URL and system extracts work history
 2. User can paste resume text and system parses into work history entries
 
-**Plans:** 1/1 plans
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 15-01-PLAN.md — Work history import (parser + API + UI)
