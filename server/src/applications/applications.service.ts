@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
@@ -8,6 +8,17 @@ export class ApplicationsService {
   constructor(private prisma: PrismaService) {}
 
   async create(userId: string, createApplicationDto: CreateApplicationDto) {
+    const { jobId } = createApplicationDto;
+
+    // Verify job exists and belongs to authenticated user
+    const job = await this.prisma.job.findFirst({
+      where: { id: jobId, userId },
+    });
+
+    if (!job) {
+      throw new BadRequestException('Job not found or does not belong to user');
+    }
+
     return this.prisma.application.create({
       data: {
         ...createApplicationDto,
