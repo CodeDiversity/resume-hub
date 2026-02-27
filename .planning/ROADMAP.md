@@ -13,7 +13,7 @@
 
 - [x] **Phase 13: Database Foundation** - Prisma schema, backend CRUD, bullet associations (1/1 plans complete)
 - [x] **Phase 14: Work History UI** - Frontend work history management (1/1 plans complete)
-- [ ] **Phase 15: Work History Import** - LinkedIn import and text parsing
+- [x] **Phase 15: Work History Import** - LinkedIn import and text parsing (1/1 plans complete)
 - [ ] **Phase 16: Projects Section** - Project entries CRUD
 - [ ] **Phase 17: Skills Section** - Skills management
 - [ ] **Phase 18: Education Section** - Education entries CRUD
@@ -81,7 +81,10 @@
 1. User can enter LinkedIn profile URL and system extracts work history
 2. User can paste resume text and system parses into work history entries
 
-**Plans:** TBD
+**Plans:** 1/1 plans
+
+Plans:
+- [ ] 15-01-PLAN.md — Work history import (parser + API + UI)
 
 ---
 
@@ -181,7 +184,7 @@
 |-------|----------------|--------|-----------|
 | 13 - Database Foundation | 1/1 | Complete    | 2026-02-27 |
 | 14 - Work History UI | 1/1 | Complete    | 2026-02-27 |
-| 15 - Work History Import | 0/1 | Not started | - |
+| 15 - Work History Import | 1/1 | Complete    | 2026-02-27 |
 | 16 - Projects Section | 0/1 | Not started | - |
 | 17 - Skills Section | 0/1 | Not started | - |
 | 18 - Education Section | 0/1 | Not started | - |
@@ -191,4 +194,4 @@
 ---
 
 *Roadmap created: 2026-02-27*
-*Last updated: 2026-02-27 - Plan 13-01 complete*
+*Last updated: 2026-02-27 - Plan 15-01 complete*
