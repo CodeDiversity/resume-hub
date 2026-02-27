@@ -106,3 +106,49 @@ export async function deleteWorkHistory(id: string): Promise<void> {
     throw new Error(error.message || 'Failed to delete work history');
   }
 }
+
+// Parse and import types
+export interface ParsedWorkHistoryEntry {
+  company: string;
+  title: string;
+  startDate: string;
+  endDate?: string | null;
+  location?: string;
+  rawText: string;
+  confidence: number;
+}
+
+export async function parseWorkHistory(text: string): Promise<{ entries: ParsedWorkHistoryEntry[] }> {
+  const response = await fetch(`${API_BASE}/work-history/parse`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ text }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to parse work history' }));
+    throw new Error(error.message || 'Failed to parse work history');
+  }
+
+  return response.json();
+}
+
+export interface ImportResult {
+  imported: WorkHistory[];
+  skipped: { entry: CreateWorkHistoryDto; reason: string }[];
+}
+
+export async function importWorkHistory(entries: CreateWorkHistoryDto[]): Promise<ImportResult> {
+  const response = await fetch(`${API_BASE}/work-history/import`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ entries }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to import work history' }));
+    throw new Error(error.message || 'Failed to import work history');
+  }
+
+  return response.json();
+}

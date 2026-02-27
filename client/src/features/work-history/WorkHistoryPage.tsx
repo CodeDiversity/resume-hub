@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, CircularProgress, Alert } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert, Button } from '@mui/material';
 import {
   getWorkHistoryList,
   createWorkHistory,
@@ -10,6 +10,7 @@ import {
 } from '../../services/workHistory';
 import WorkHistoryList from './components/WorkHistoryList';
 import WorkHistoryForm from './components/WorkHistoryForm';
+import ImportDialog from './components/ImportDialog';
 
 export default function WorkHistoryPage() {
   const [workHistory, setWorkHistory] = useState<WorkHistory[]>([]);
@@ -18,6 +19,7 @@ export default function WorkHistoryPage() {
   const [formError, setFormError] = useState<string | undefined>();
   const [formOpen, setFormOpen] = useState(false);
   const [editingWorkHistory, setEditingWorkHistory] = useState<WorkHistory | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const fetchWorkHistory = async () => {
     try {
@@ -86,6 +88,10 @@ export default function WorkHistoryPage() {
     }
   };
 
+  const handleImportComplete = (importedCount: number, skippedCount: number) => {
+    fetchWorkHistory();
+  };
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
@@ -104,9 +110,14 @@ export default function WorkHistoryPage() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" gutterBottom sx={{ mb: 3 }}>
-        Work History
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4" component="h1">
+          Work History
+        </Typography>
+        <Button variant="outlined" onClick={() => setImportOpen(true)}>
+          Import
+        </Button>
+      </Box>
       <WorkHistoryList
         workHistory={workHistory}
         onEdit={handleEdit}
@@ -119,6 +130,11 @@ export default function WorkHistoryPage() {
         onSubmit={handleSubmit}
         editingWorkHistory={editingWorkHistory}
         error={formError}
+      />
+      <ImportDialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImportComplete={handleImportComplete}
       />
     </Box>
   );
