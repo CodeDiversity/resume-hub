@@ -5,8 +5,8 @@ import {
   createWorkHistory,
   updateWorkHistory,
   deleteWorkHistory,
-  WorkHistory,
-  CreateWorkHistoryDto,
+  type WorkHistory,
+  type CreateWorkHistoryDto,
 } from '../../services/workHistory';
 import WorkHistoryList from './components/WorkHistoryList';
 import WorkHistoryForm from './components/WorkHistoryForm';
