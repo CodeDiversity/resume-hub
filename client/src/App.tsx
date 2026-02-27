@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { Box } from '@mui/material';
 import LandingPage from './features/ui/components/LandingPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -16,6 +17,13 @@ import { ApplicationsPage } from './pages/ApplicationsPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import OnboardingPage from './pages/OnboardingPage';
 import { SnackbarProvider } from './features/ui/components/SnackbarProvider';
+import NavigationBar from './components/navigation/NavigationBar';
+
+// AuthenticatedLayout wraps protected content with 48px top spacing
+// to prevent overlap with the fixed NavigationBar
+function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
+  return <Box sx={{ pt: '48px' }}>{children}</Box>;
+}
 
 function App() {
   const [retryKey, setRetryKey] = useState(0);
@@ -27,6 +35,7 @@ function App() {
 
   return (
     <ErrorBoundary key={retryKey} onRetry={handleRetry}>
+      <NavigationBar />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/landing" element={<LandingPage />} />
@@ -36,7 +45,9 @@ function App() {
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <Dashboard />
+              <AuthenticatedLayout>
+                <Dashboard />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -44,7 +55,9 @@ function App() {
           path="/bullets"
           element={
             <ProtectedRoute>
-              <BulletLibraryPage />
+              <AuthenticatedLayout>
+                <BulletLibraryPage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -52,7 +65,9 @@ function App() {
           path="/bullets/add"
           element={
             <ProtectedRoute>
-              <AddBulletPage />
+              <AuthenticatedLayout>
+                <AddBulletPage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -60,7 +75,9 @@ function App() {
           path="/bullets/:id"
           element={
             <ProtectedRoute>
-              <EditBulletPage />
+              <AuthenticatedLayout>
+                <EditBulletPage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -68,7 +85,9 @@ function App() {
           path="/jobs"
           element={
             <ProtectedRoute>
-              <JobsPage />
+              <AuthenticatedLayout>
+                <JobsPage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -76,7 +95,9 @@ function App() {
           path="/jobs/:id"
           element={
             <ProtectedRoute>
-              <JobDetailPage />
+              <AuthenticatedLayout>
+                <JobDetailPage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -84,7 +105,9 @@ function App() {
           path="/jobs/:id/parse"
           element={
             <ProtectedRoute>
-              <ParseJDPage />
+              <AuthenticatedLayout>
+                <ParseJDPage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -92,7 +115,9 @@ function App() {
           path="/applications"
           element={
             <ProtectedRoute>
-              <ApplicationsPage />
+              <AuthenticatedLayout>
+                <ApplicationsPage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -100,7 +125,9 @@ function App() {
           path="/resumes/build"
           element={
             <ProtectedRoute>
-              <BuildResumePage />
+              <AuthenticatedLayout>
+                <BuildResumePage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
@@ -108,7 +135,9 @@ function App() {
           path="/onboarding"
           element={
             <ProtectedRoute>
-              <OnboardingPage />
+              <AuthenticatedLayout>
+                <OnboardingPage />
+              </AuthenticatedLayout>
             </ProtectedRoute>
           }
         />
