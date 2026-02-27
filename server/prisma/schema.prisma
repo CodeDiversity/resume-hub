@@ -30,6 +30,7 @@ model User {
   applications Application[]
   resumes   Resume[]
   workHistories WorkHistory[]
+  projects     Project[]
 
   @@index([email])
 }
@@ -131,6 +132,22 @@ model WorkHistory {
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   bullets     Bullet[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String?  @db.Text
+  startDate   DateTime
+  endDate     DateTime?
+  url         String?
+  highlights  String[]
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

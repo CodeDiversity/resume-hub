@@ -9,9 +9,10 @@ import { ParserModule } from './parser/parser.module';
 import { ApplicationsModule } from './applications/applications.module';
 import { ResumesModule } from './resumes/resumes.module';
 import { WorkHistoryModule } from './work-history/work-history.module';
+import { ProjectsModule } from './projects/projects.module';
 
 @Module({
-  imports: [PrismaModule, LeadsModule, AuthModule, UsersModule, BulletsModule, JobsModule, ParserModule, ApplicationsModule, ResumesModule, WorkHistoryModule],
+  imports: [PrismaModule, LeadsModule, AuthModule, UsersModule, BulletsModule, JobsModule, ParserModule, ApplicationsModule, ResumesModule, WorkHistoryModule, ProjectsModule],
   controllers: [],
   providers: [],
 })
