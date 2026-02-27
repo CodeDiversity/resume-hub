@@ -20,12 +20,6 @@ export default function BulletLibraryPage() {
             >
               Create from Template
             </Button>
-            <Button
-              variant="contained"
-              onClick={() => navigate('/bullets/new')}
-            >
-              Add Bullet
-            </Button>
           </Box>
         </Box>
         <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
