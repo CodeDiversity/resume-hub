@@ -95,15 +95,49 @@ export class ApplicationsService {
   }
 
   async update(id: string, userId: string, updateApplicationDto: UpdateApplicationDto) {
-    await this.findOne(id, userId); // Verify ownership
+    const { jobId, resumeId } = updateApplicationDto;
 
-    return this.prisma.application.update({
-      where: { id },
-      data: updateApplicationDto,
-      include: {
-        job: true,
-      },
-    });
+    // Verify ownership first
+    await this.findOne(id, userId);
+
+    // Verify job belongs to user if being updated
+    if (jobId) {
+      const job = await this.prisma.job.findFirst({
+        where: { id: jobId, userId },
+      });
+      if (!job) {
+        throw new BadRequestException('Job not found or does not belong to user');
+      }
+    }
+
+    // Verify resume belongs to user if being updated
+    if (resumeId) {
+      const resume = await this.prisma.resume.findFirst({
+        where: { id: resumeId, userId },
+      });
+      if (!resume) {
+        throw new BadRequestException('Resume not found or does not belong to user');
+      }
+    }
+
+    try {
+      // Convert appliedDate to Date object if provided
+      const data = { ...updateApplicationDto };
+      if (data.appliedDate) {
+        data.appliedDate = new Date(data.appliedDate);
+      }
+
+      return await this.prisma.application.update({
+        where: { id },
+        data,
+        include: {
+          job: true,
+        },
+      });
+    } catch (error) {
+      this.logger.error(`Failed to update application: ${error.message}`, error.stack);
+      throw new InternalServerErrorException(`Failed to update application: ${error.message}`);
+    }
   }
 
   async remove(id: string, userId: string) {
