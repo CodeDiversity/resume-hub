@@ -61,39 +61,39 @@ Requirements for Resume Builder Enhancement milestone - work history and resume 
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| WORK-01 | TBD | Pending |
-| WORK-02 | TBD | Pending |
-| WORK-03 | TBD | Pending |
-| WORK-04 | TBD | Pending |
-| WORK-05 | TBD | Pending |
-| WORK-06 | TBD | Pending |
-| WORK-07 | TBD | Pending |
-| JBA-01 | TBD | Pending |
-| JBA-02 | TBD | Pending |
-| JBA-03 | TBD | Pending |
-| JBA-04 | TBD | Pending |
-| PROJ-01 | TBD | Pending |
-| PROJ-02 | TBD | Pending |
-| PROJ-03 | TBD | Pending |
-| SKIL-01 | TBD | Pending |
-| SKIL-02 | TBD | Pending |
-| SKIL-03 | TBD | Pending |
-| EDUC-01 | TBD | Pending |
-| EDUC-02 | TBD | Pending |
-| EDUC-03 | TBD | Pending |
-| TRAN-01 | TBD | Pending |
-| TRAN-02 | TBD | Pending |
-| TRAN-03 | TBD | Pending |
-| SECT-01 | TBD | Pending |
-| SECT-02 | TBD | Pending |
-| SECT-03 | TBD | Pending |
+| WORK-01 | Phase 13 | Pending |
+| WORK-02 | Phase 13 | Pending |
+| WORK-03 | Phase 13 | Pending |
+| WORK-04 | Phase 13 | Pending |
+| WORK-05 | Phase 13 | Pending |
+| WORK-06 | Phase 15 | Pending |
+| WORK-07 | Phase 15 | Pending |
+| JBA-01 | Phase 13 | Pending |
+| JBA-02 | Phase 13 | Pending |
+| JBA-03 | Phase 13 | Pending |
+| JBA-04 | Phase 13 | Pending |
+| PROJ-01 | Phase 16 | Pending |
+| PROJ-02 | Phase 16 | Pending |
+| PROJ-03 | Phase 16 | Pending |
+| SKIL-01 | Phase 17 | Pending |
+| SKIL-02 | Phase 17 | Pending |
+| SKIL-03 | Phase 17 | Pending |
+| EDUC-01 | Phase 18 | Pending |
+| EDUC-02 | Phase 18 | Pending |
+| EDUC-03 | Phase 18 | Pending |
+| TRAN-01 | Phase 19 | Pending |
+| TRAN-02 | Phase 19 | Pending |
+| TRAN-03 | Phase 19 | Pending |
+| SECT-01 | Phase 20 | Pending |
+| SECT-02 | Phase 20 | Pending |
+| SECT-03 | Phase 20 | Pending |
 
 **Coverage:**
 - v2.0 requirements: 26 total
-- Mapped to phases: 0
-- Unmapped: 26 ⚠️
+- Mapped to phases: 26
+- Unmapped: 0
 
 ---
 
 *Requirements defined: 2026-02-27*
-*Last updated: 2026-02-27 after v1.2 milestone*
+*Last updated: 2026-02-27 - roadmap created*

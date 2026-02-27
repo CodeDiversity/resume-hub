@@ -1,68 +1,194 @@
-# Roadmap: Resume Hub
+# Roadmap: Resume Hub v2.0
 
 ## Milestones
 
 - ✅ **v1.0 MVP** — Phases 0-1.4 (shipped 2026-02-25)
 - ✅ **v1.1 V1 Completion** — Phases 6-11 (shipped 2026-02-26)
 - ✅ **v1.2 Navigation** — Phase 12 (shipped 2026-02-27)
-- 🚧 **Next Milestone** — TBD
+- 🚧 **v2.0 Resume Builder Enhancement** — Phases 13-20 (in progress)
 
 ---
 
-## Next Milestone
+## Phases
 
-Work begins with `/gsd:new-milestone`
+- [ ] **Phase 13: Database Foundation** - Prisma schema, backend CRUD, bullet associations
+- [ ] **Phase 14: Work History UI** - Frontend work history management
+- [ ] **Phase 15: Work History Import** - LinkedIn import and text parsing
+- [ ] **Phase 16: Projects Section** - Project entries CRUD
+- [ ] **Phase 17: Skills Section** - Skills management
+- [ ] **Phase 18: Education Section** - Education entries CRUD
+- [ ] **Phase 19: Training Section** - Training entries CRUD
+- [ ] **Phase 20: Section Management** - PDF export, reordering, visibility toggles
+
+---
+
+## Phase Details
+
+### Phase 13: Database Foundation
+
+**Goal:** Establish data models and backend APIs for work history and bullet associations
+
+**Depends on:** Phase 12 (previous milestone)
+
+**Requirements:** WORK-01, WORK-02, WORK-03, WORK-04, WORK-05, JBA-01, JBA-02, JBA-03, JBA-04
+
+**Success Criteria** (what must be TRUE):
+
+1. User can create work history entries via API (company, title, start date, end date, location)
+2. User can retrieve all work history entries via API
+3. User can update existing work history entries via API
+4. User can delete work history entries via API
+5. System rejects overlapping work history dates with error message
+6. User can link bullets to work history entries via API
+7. User can retrieve bullets filtered by work history entry via API
+8. User can unlink bullets from work history entries via API
+9. User can update bullet work history association via API
+
+**Plans:** TBD
+
+---
+
+### Phase 14: Work History UI
+
+**Goal:** Users can manage work history entries through the frontend interface
+
+**Depends on:** Phase 13 (Database Foundation)
+
+**Requirements:** (Frontend UI for WORK-01, WORK-02, WORK-03, WORK-04)
+
+**Success Criteria** (what must be TRUE):
+
+1. User can view a list of all work history entries on a dedicated page
+2. User can create new work history entries with all required fields
+3. User can edit existing work history entries
+4. User can delete work history entries
+5. User sees validation error when dates overlap with existing entries
+
+**Plans:** TBD
+
+---
+
+### Phase 15: Work History Import
+
+**Goal:** Users can import work history from external sources
+
+**Depends on:** Phase 14 (Work History UI)
+
+**Requirements:** WORK-06, WORK-07
+
+**Success Criteria** (what must be TRUE):
+
+1. User can enter LinkedIn profile URL and system extracts work history
+2. User can paste resume text and system parses into work history entries
+
+**Plans:** TBD
+
+---
+
+### Phase 16: Projects Section
+
+**Goal:** Users can add, edit, and delete project entries on their resumes
+
+**Depends on:** Phase 13 (Database Foundation)
+
+**Requirements:** PROJ-01, PROJ-02, PROJ-03
+
+**Success Criteria** (what must be TRUE):
+
+1. User can add project entry with name, description, dates, URL, highlights
+2. User can edit existing project entries
+3. User can delete project entries
+
+**Plans:** TBD
+
+---
+
+### Phase 17: Skills Section
+
+**Goal:** Users can manage skills on their resumes with categorization
+
+**Depends on:** Phase 13 (Database Foundation)
+
+**Requirements:** SKIL-01, SKIL-02, SKIL-03
+
+**Success Criteria** (what must be TRUE):
+
+1. User can add skill with name and category (Technical, Soft, Language, Tool)
+2. User can edit existing skills
+3. User can delete skills
+
+**Plans:** TBD
+
+---
+
+### Phase 18: Education Section
+
+**Goal:** Users can add, edit, and delete education entries on their resumes
+
+**Depends on:** Phase 13 (Database Foundation)
+
+**Requirements:** EDUC-01, EDUC-02, EDUC-03
+
+**Success Criteria** (what must be TRUE):
+
+1. User can add education entry with institution, degree, field of study, dates, GPA
+2. User can edit existing education entries
+3. User can delete education entries
+
+**Plans:** TBD
+
+---
+
+### Phase 19: Training Section
+
+**Goal:** Users can add, edit, and delete training/certification entries on their resumes
+
+**Depends on:** Phase 13 (Database Foundation)
+
+**Requirements:** TRAN-01, TRAN-02, TRAN-03
+
+**Success Criteria** (what must be TRUE):
+
+1. User can add training entry with course name, provider, date, credential/certificate
+2. User can edit existing training entries
+3. User can delete training entries
+
+**Plans:** TBD
+
+---
+
+### Phase 20: Section Management
+
+**Goal:** Users can control how resume sections appear in exports and customize layout
+
+**Depends on:** Phases 16, 17, 18, 19 (all section types implemented)
+
+**Requirements:** SECT-01, SECT-02, SECT-03
+
+**Success Criteria** (what must be TRUE):
+
+1. All resume sections (Projects, Skills, Education, Training) appear in PDF export
+2. User can reorder resume sections via drag-drop
+3. User can show/hide sections per resume using visibility toggle
+
+**Plans:** TBD
 
 ---
 
 ## Progress
 
-| Milestone | Phases | Plans | Status | Shipped |
-|-----------|--------|-------|--------|---------|
-| v1.0 MVP | 6 | 17 | Complete | 2026-02-25 |
-| v1.1 V1 Completion | 8 | 13 | Complete | 2026-02-26 |
-| v1.2 Navigation | 1 | 1 | Complete | 2026-02-27 |
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 13 - Database Foundation | 0/1 | Not started | - |
+| 14 - Work History UI | 0/1 | Not started | - |
+| 15 - Work History Import | 0/1 | Not started | - |
+| 16 - Projects Section | 0/1 | Not started | - |
+| 17 - Skills Section | 0/1 | Not started | - |
+| 18 - Education Section | 0/1 | Not started | - |
+| 19 - Training Section | 0/1 | Not started | - |
+| 20 - Section Management | 0/1 | Not started | - |
 
 ---
 
-<details>
-<summary>✅ v1.2 Navigation (Phase 12) — SHIPPED 2026-02-27</summary>
-
-- [x] Phase 12: Persistent Navigation Bar (1/1 plan) — completed 2026-02-27
-
-</details>
-
-<details>
-<summary>✅ v1.1 V1 Completion (Phases 6-11) — SHIPPED 2026-02-26</summary>
-
-- [x] Phase 6: Error Handling & Loading States (2/2 plans) — completed 2026-02-25
-- [x] Phase 7: Navigation & Breadcrumbs (1/1 plan) — completed 2026-02-25
-- [x] Phase 8: Form Validation (1/1 plan) — completed 2026-02-26
-- [x] Phase 9: Onboarding Flow (3/3 plans) — completed 2026-02-26
-- [x] Phase 09.1: Redux Toolkit Migration (2/2 plans) — completed 2026-02-26
-- [x] Phase 09.1.1: Component Reorganization (1/1 plan) — completed 2026-02-26
-- [x] Phase 10: Success Feedback (2/2 plans) — completed 2026-02-26
-- [x] Phase 11: Polish & Integration (1/1 plan) — completed 2026-02-26
-
-See [.planning/milestones/v1.1-ROADMAP.md](./milestones/v1.1-ROADMAP.md) for full details.
-
-</details>
-
-<details>
-<summary>✅ v1.0 MVP (Phases 0-1.4) — SHIPPED 2026-02-25</summary>
-
-- [x] Phase 0: Validation (1/1 plan) — completed 2026-02-22
-- [x] Phase 00.1: Stack Migration (5/5 plans) — completed 2026-02-22
-- [x] Phase 1.1: Auth & Bullet Library (4/4 plans) — completed 2026-02-22
-- [x] Phase 1.2: Job Capture & JD Parser (4/4 plans) — completed 2026-02-22
-- [x] Phase 1.3: Resume & Tracker (3/3 plans) — completed 2026-02-25
-- [x] Phase 1.4: Testing (4/4 plans) — completed 2026-02-25
-
-See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for full details.
-
-</details>
-
----
-
-*Roadmap created: 2026-02-25*
-*Last updated: 2026-02-27 for v1.2 completion*
+*Roadmap created: 2026-02-27*
+*Last updated: 2026-02-27 for v2.0*

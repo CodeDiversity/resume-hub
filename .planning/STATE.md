@@ -4,10 +4,10 @@ milestone: v2.0
 milestone_name: Resume Builder Enhancement
 current_phase: null
 current_plan: null
-status: defining_requirements
-last_updated: "2026-02-27T16:00:00.000Z"
+status: roadmap_defined
+last_updated: "2026-02-27T16:30:00.000Z"
 progress:
-  total_phases: 0
+  total_phases: 8
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,33 +20,48 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-27)
 
 **Core value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current focus:** Defining requirements for v2.0
+**Current focus:** v2.0 Resume Builder Enhancement - Roadmap defined
 
 ## Position
 
 **Milestone:** v2.0 Resume Builder Enhancement
-**Current phase:** Not started (defining requirements)
-**Status:** Defining requirements
+**Current phase:** Not started (roadmap defined)
+**Status:** Ready for planning
 
 ## Session Log
 
 - 2026-02-27: Milestone v1.2 Navigation completed
-- 2026-02-27: Started v2.0 Resume Builder Enhancement
+- 2026-02-27: v2.0 requirements defined (26 requirements)
+- 2026-02-27: v2.0 roadmap created (8 phases, 13-20)
 
 ## Accumulated Context
 
 ### Roadmap Evolution
 
-- v1.2 adds persistent navigation bar with mobile-responsive drawer
-- Uses Layout Wrapper Pattern (AppLayout wraps Outlet)
-- No new dependencies required - uses existing MUI + React Router + Redux
+- v2.0 adds Work History tracking (CRUD + date validation + import)
+- v2.0 adds Job-Bullet Association (link bullets to work history)
+- v2.0 adds Resume Sections (Projects, Skills, Education, Training)
+- v2.0 adds Section Management (PDF export, reordering, visibility)
+
+### Phase Structure
+
+| Phase | Goal | Requirements |
+|-------|------|--------------|
+| 13 | Database Foundation | WORK-01-05, JBA-01-04 |
+| 14 | Work History UI | (Frontend for WORK-01-04) |
+| 15 | Work History Import | WORK-06, WORK-07 |
+| 16 | Projects Section | PROJ-01-03 |
+| 17 | Skills Section | SKIL-01-03 |
+| 18 | Education Section | EDUC-01-03 |
+| 19 | Training Section | TRAN-01-03 |
+| 20 | Section Management | SECT-01-03 |
 
 ### Key Decisions
 
-- Navigation at app root level (App.tsx outside Routes) to persist across route changes
-- Active route highlighting uses startsWith() for nested route support
-- Mobile drawer uses MUI Drawer + useMediaQuery hook
-- Content offset (mt: 8 / 64px) prevents overlap with fixed AppBar
+- Work history stored as separate model (not to be confused with Job applications)
+- Bullet associations via join table pattern
+- Resume sections stored as JSON in existing Resume model (MVP approach)
+- Phase numbering starts at 13 (continues from v1.2)
 
 ### Quick Tasks Completed
 
@@ -54,4 +69,4 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 |---|-------------|------|--------|-----------|
 | 1 | when I create an application on the kanban board, I get a 500 error | 2026-02-27 | b3c84c2f | [1-when-i-create-an-application-on-the-kanb](./quick/1-when-i-create-an-application-on-the-kanb/) |
 
-Last activity: 2026-02-27 - Completed quick task 1: when I create an application on the kanban board, I get a 500 error
+Last activity: 2026-02-27 - v2.0 roadmap defined with 8 phases (13-20)
