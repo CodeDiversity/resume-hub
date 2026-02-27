@@ -122,14 +122,14 @@ export class ApplicationsService {
 
     try {
       // Convert appliedDate to Date object if provided
-      const data = { ...updateApplicationDto };
-      if (data.appliedDate) {
-        data.appliedDate = new Date(data.appliedDate);
+      const updateData: any = { ...updateApplicationDto };
+      if (updateData.appliedDate) {
+        updateData.appliedDate = new Date(updateData.appliedDate);
       }
 
       return await this.prisma.application.update({
         where: { id },
-        data,
+        data: updateData,
         include: {
           job: true,
         },
