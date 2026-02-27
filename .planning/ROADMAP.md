@@ -14,7 +14,7 @@
 - [x] **Phase 13: Database Foundation** - Prisma schema, backend CRUD, bullet associations (1/1 plans complete)
 - [x] **Phase 14: Work History UI** - Frontend work history management (1/1 plans complete)
 - [x] **Phase 15: Work History Import** - LinkedIn import and text parsing (1/1 plans complete)
-- [ ] **Phase 16: Projects Section** - Project entries CRUD
+- [x] **Phase 16: Projects Section** - Project entries CRUD (1/1 plans complete)
 - [ ] **Phase 17: Skills Section** - Skills management
 - [ ] **Phase 18: Education Section** - Education entries CRUD
 - [ ] **Phase 19: Training Section** - Training entries CRUD
@@ -102,7 +102,7 @@ Plans:
 2. User can edit existing project entries
 3. User can delete project entries
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -185,7 +185,7 @@ Plans:
 | 13 - Database Foundation | 1/1 | Complete    | 2026-02-27 |
 | 14 - Work History UI | 1/1 | Complete    | 2026-02-27 |
 | 15 - Work History Import | 1/1 | Complete    | 2026-02-27 |
-| 16 - Projects Section | 0/1 | Not started | - |
+| 16 - Projects Section | 1/1 | Complete    | 2026-02-27 |
 | 17 - Skills Section | 0/1 | Not started | - |
 | 18 - Education Section | 0/1 | Not started | - |
 | 19 - Training Section | 0/1 | Not started | - |
@@ -194,4 +194,4 @@ Plans:
 ---
 
 *Roadmap created: 2026-02-27*
-*Last updated: 2026-02-27 - Plan 15-01 complete*
+*Last updated: 2026-02-27 - Plan 16-01 complete*
