@@ -12,7 +12,7 @@
 ## Phases
 
 - [x] **Phase 13: Database Foundation** - Prisma schema, backend CRUD, bullet associations (1/1 plans complete)
-- [ ] **Phase 14: Work History UI** - Frontend work history management
+- [x] **Phase 14: Work History UI** - Frontend work history management (1/1 plans complete)
 - [ ] **Phase 15: Work History Import** - LinkedIn import and text parsing
 - [ ] **Phase 16: Projects Section** - Project entries CRUD
 - [ ] **Phase 17: Skills Section** - Skills management
@@ -64,7 +64,7 @@
 4. User can delete work history entries
 5. User sees validation error when dates overlap with existing entries
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
