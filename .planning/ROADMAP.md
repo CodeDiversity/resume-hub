@@ -180,7 +180,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 13 - Database Foundation | 1/1 | Complete    | 2026-02-27 |
-| 14 - Work History UI | 0/1 | Not started | - |
+| 14 - Work History UI | 1/1 | Complete    | 2026-02-27 |
 | 15 - Work History Import | 0/1 | Not started | - |
 | 16 - Projects Section | 0/1 | Not started | - |
 | 17 - Skills Section | 0/1 | Not started | - |
