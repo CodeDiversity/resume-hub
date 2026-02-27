@@ -1,0 +1,108 @@
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
+export interface WorkHistory {
+  id: string;
+  company: string;
+  title: string;
+  startDate: string;
+  endDate: string | null;
+  location?: string;
+  description?: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateWorkHistoryDto {
+  company: string;
+  title: string;
+  startDate: string;
+  endDate?: string | null;
+  location?: string;
+  description?: string;
+}
+
+export interface UpdateWorkHistoryDto {
+  company?: string;
+  title?: string;
+  startDate?: string;
+  endDate?: string | null;
+  location?: string;
+  description?: string;
+}
+
+function getAuthHeaders(): HeadersInit {
+  const token = localStorage.getItem('auth_token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+export async function getWorkHistoryList(): Promise<WorkHistory[]> {
+  const response = await fetch(`${API_BASE}/work-history`, {
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to fetch work history' }));
+    throw new Error(error.message || 'Failed to fetch work history');
+  }
+
+  return response.json();
+}
+
+export async function getWorkHistory(id: string): Promise<WorkHistory> {
+  const response = await fetch(`${API_BASE}/work-history/${id}`, {
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to fetch work history' }));
+    throw new Error(error.message || 'Failed to fetch work history');
+  }
+
+  return response.json();
+}
+
+export async function createWorkHistory(data: CreateWorkHistoryDto): Promise<WorkHistory> {
+  const response = await fetch(`${API_BASE}/work-history`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to create work history' }));
+    throw new Error(error.message || 'Failed to create work history');
+  }
+
+  return response.json();
+}
+
+export async function updateWorkHistory(id: string, data: UpdateWorkHistoryDto): Promise<WorkHistory> {
+  const response = await fetch(`${API_BASE}/work-history/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to update work history' }));
+    throw new Error(error.message || 'Failed to update work history');
+  }
+
+  return response.json();
+}
+
+export async function deleteWorkHistory(id: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/work-history/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to delete work history' }));
+    throw new Error(error.message || 'Failed to delete work history');
+  }
+}
