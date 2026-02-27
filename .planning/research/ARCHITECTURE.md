@@ -588,6 +588,433 @@ For v1.1 UX improvements, implement in this order to respect dependencies:
 
 ---
 
+## v2.0 Work History & Resume Sections Architecture
+
+**Domain:** Resume Hub v2.0 - Work History & Resume Sections
+**Researched:** 2026-02-27
+**Confidence:** HIGH
+
+### Executive Summary
+
+The v2.0 architecture extends the existing Resume Hub with work history tracking and resume sections. The key architectural decision is the **separation of concerns** between `Job` (target job applications) and `WorkHistory` (user's employment history). The bullet library integration follows a **many-to-many association pattern** via a join table, enabling bullets to be reused across work history entries while maintaining the existing bullet CRUD system unchanged.
+
+### Current Architecture Overview
+
+The current system follows a **feature-based architecture** with clear boundaries:
+
+```
+client/src/features/
+  ├── auth/          # Authentication (login, register, protected routes)
+  ├── bullets/       # Bullet Library CRUD
+  ├── jobs/         # Job listings (target positions)
+  ├── applications/ # Application tracking (Kanban)
+  ├── resumes/      # Resume assembly & PDF export
+  └── ui/           # Shared UI components (landing, snackbar)
+```
+
+### Backend Pattern
+
+Each feature has a consistent NestJS module structure:
+- `*.controller.ts` - REST endpoints with JWT auth guards
+- `*.service.ts` - Business logic with Prisma operations
+- `dto/` - Data transfer objects with validation
+- `*.module.ts` - NestJS module registration
+
+### State Management
+
+Redux Toolkit with RTK Query for server state:
+```typescript
+// Feature API pattern
+features/{feature}/ {feature}Api.ts  // RTK Query endpoints
+features/{feature}/{feature}Slice.ts // Local UI state
+```
+
+---
+
+## Recommended Architecture for v2.0
+
+### Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         FRONTEND (React + Redux)                        │
+│                                                                          │
+│  ┌─────────────┐  ┌──────────────┐  ┌─────────────┐  ┌──────────────┐ │
+│  │  Work      │  │  WorkHistory │  │  Resume     │  │  Navigation  │ │
+│  │  History   │──│  - Bullet    │──│  Sections   │──│  Bar         │ │
+│  │  Page      │  │  Association │  │  Editor     │  │  (Add nav)   │ │
+│  └─────────────┘  └──────────────┘  └─────────────┘  └──────────────┘ │
+│         │                 │                 │                           │
+│         ▼                 ▼                 ▼                           │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │                    Redux Toolkit Store                          │   │
+│  │  workHistoryApi  +  workHistorySlice  (NEW)                    │   │
+│  │  bulletsApi (existing, extended with workHistoryId filter)      │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────┘
+                                   │
+                                   ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         BACKEND (NestJS + Prisma)                       │
+│                                                                          │
+│  ┌────────────────┐  ┌─────────────────┐  ┌────────────────────────┐    │
+│  │  WorkHistory  │  │  WorkHistory    │  │  Resume Sections      │    │
+│  │  Controller   │  │  Bullet         │  │  (JSON in Resume)     │    │
+│  │  + Service    │  │  Controller     │  │                        │    │
+│  └────────────────┘  └─────────────────┘  └────────────────────────┘    │
+│         │                 │                 │                           │
+│         └─────────────────┼─────────────────┘                           │
+│                           ▼                                             │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │                    Prisma ORM + PostgreSQL                      │   │
+│  │  WorkHistory  ◄──── WorkHistoryBullet ───► Bullet             │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Data Model Changes
+
+### Prisma Schema Extensions
+
+```prisma
+// NEW MODELS - Add to schema.prisma
+
+model WorkHistory {
+  id          String   @id @default(cuid())
+  company     String
+  title       String
+  startDate   DateTime
+  endDate     DateTime?
+  isCurrent   Boolean  @default(false)
+  location    String?
+  description String?  @db.Text
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bulletLinks WorkHistoryBullet[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// Join table for Bullet-WorkHistory association
+model WorkHistoryBullet {
+  id              String      @id @default(cuid())
+  bulletId        String
+  bullet          Bullet      @relation(fields: [bulletId], references: [id], onDelete: Cascade)
+  workHistoryId   String
+  workHistory     WorkHistory @relation(fields: [workHistoryId], references: [id], onDelete: Cascade)
+  isDefault       Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+
+  @@unique([bulletId, workHistoryId])
+  @@index([workHistoryId])
+}
+
+// Update User model to include:
+// workHistories WorkHistory[]
+```
+
+### Resume Model Enhancement
+
+The existing `Resume` model has a `sections: Json` field. Extend the JSON structure:
+
+```typescript
+type ResumeSection =
+  | { type: 'experience'; workHistoryId: string; bulletIds: string[] }
+  | { type: 'project'; id: string; name: string; description?: string; highlights: string[]; url?: string }
+  | { type: 'skills'; keywords: string[] }
+  | { type: 'education'; entries: EducationEntry[] }
+  | { type: 'training'; entries: TrainingEntry[] };
+
+type EducationEntry = {
+  institution: string;
+  area: string;
+  studyType: string;
+  startDate?: string;
+  endDate?: string;
+  score?: string;
+};
+
+type TrainingEntry = {
+  name: string;
+  provider: string;
+  date?: string;
+  credential?: string;
+};
+```
+
+---
+
+## Component Boundaries
+
+### New Frontend Components
+
+| Component | Location | Responsibility | Communicates With |
+|-----------|----------|----------------|-------------------|
+| `WorkHistoryList` | `features/workHistory/components/` | Display user's work history entries | workHistoryApi, WorkHistoryForm |
+| `WorkHistoryForm` | `features/workHistory/components/` | Create/edit work history entry | workHistoryApi |
+| `WorkHistoryDetail` | `features/workHistory/components/` | View work history with associated bullets | workHistoryApi, bulletsApi |
+| `BulletAssociation` | `features/workHistory/components/` | Link/unlink bullets to work history | workHistoryApi, bulletsApi |
+| `SectionEditor` | `features/resumes/components/` | Edit resume sections (projects, skills, etc.) | resumesApi |
+| `SkillsEditor` | `features/resumes/components/` | Edit skills section | resumesApi |
+| `EducationEditor` | `features/resumes/components/` | Edit education entries | resumesApi |
+| `TrainingEditor` | `features/resumes/components/` | Edit training/certification entries | resumesApi |
+
+### Modified Existing Components
+
+| Component | Modification | Purpose |
+|-----------|--------------|---------|
+| `ResumeBuilder` | Extend to include new section types | Support projects, skills, education, training sections |
+| `BulletSelector` | Add `workHistoryId` filter | Filter bullets by work history for context |
+| `NavigationBar` | Add Work History nav item | New top-level navigation |
+| `BulletCard` | Show work history association badge | Visual indicator of bullet-job link |
+
+### New Backend Components
+
+| Component | Location | Responsibility |
+|-----------|----------|----------------|
+| `WorkHistoryController` | `server/src/workHistory/` | REST endpoints for CRUD + bullet association |
+| `WorkHistoryService` | `server/src/workHistory/` | Business logic for work history operations |
+| `WorkHistoryModule` | `server/src/workHistory/` | NestJS module registration |
+
+---
+
+## Data Flow
+
+### Flow 1: Creating Work History with Bullets
+
+```
+User fills WorkHistoryForm
+         │
+         ▼
+workHistoryApi.createWorkHistory()
+         │
+         ▼
+WorkHistoryController.create()
+         │
+         ▼
+WorkHistoryService.create(userId, dto)
+         │
+         ├──────────────────┐
+         ▼                  ▼
+Prisma.workHistory    Returns WorkHistory
+.create()
+```
+
+### Flow 2: Associating Bullets with Work History
+
+```
+User views WorkHistoryDetail
+         │
+         ▼
+bulletsApi.getBullets() with workHistoryId filter
+         │
+         ▼
+WorkHistoryController.getBulletsForWorkHistory()
+         │
+         ▼
+WorkHistoryService.getBulletsWithLinks(workHistoryId)
+         │
+         ▼
+Returns bullets with isDefault flag from WorkHistoryBullet join
+```
+
+### Flow 3: Building Resume with Work History Sections
+
+```
+User opens ResumeBuilder
+         │
+         ▼
+ResumeBuilder fetches: jobs, bullets, workHistory
+         │
+         ▼
+User selects work history entries for Experience section
+         │
+         ▼
+sections: [{ type: 'experience', workHistoryId: '...', bulletIds: [...] }]
+         │
+         ▼
+resumesApi.updateResume() saves to Resume.sections JSON
+         │
+         ▼
+ResumePDF renders sections with WorkHistory data + Bullet text
+```
+
+---
+
+## Integration Points
+
+### Integration Point 1: Bullet Library Extension
+
+**Existing:** `Bullet` model with `userId` relation
+**Extension:** Add `WorkHistoryBullet` join table, no changes to Bullet model
+
+```typescript
+// Extend bulletsApi query
+useGetBulletsQuery(?: { workHistoryId?: string } | void)
+
+// Backend endpoint enhancement
+GET /bullets?workHistoryId=xxx
+// Returns bullets filtered by work history association
+```
+
+**Build Order:** 1 (prerequisite for work history)
+
+### Integration Point 2: Resume Assembler Enhancement
+
+**Existing:** ResumeBuilder with sections array
+**Extension:** Section types expand to include workHistory references
+
+```typescript
+// Enhanced section type
+interface ResumeSection {
+  type: 'experience' | 'project' | 'skills' | 'education' | 'training';
+  // ... type-specific fields
+}
+```
+
+**Build Order:** 3 (depends on work history data model)
+
+### Integration Point 3: PDF Export Enhancement
+
+**Existing:** ResumePDF renders bullets by section
+**Extension:** Fetch WorkHistory data for experience section rendering
+
+```tsx
+// ResumePDF.tsx enhancement
+{selectedSections.experience && (
+  <WorkHistorySection
+    workHistory={workHistoryData}
+    bullets={bullets}
+  />
+)}
+```
+
+**Build Order:** 4 (depends on Resume Assembler enhancement)
+
+### Integration Point 4: Navigation
+
+**Existing:** NavigationBar with navItems array
+**Extension:** Add Work History route
+
+```typescript
+const navItems = [
+  // ... existing
+  { label: 'Work History', path: '/work-history' },
+];
+```
+
+**Build Order:** 5 (can be done anytime, add last)
+
+---
+
+## Suggested Build Order
+
+### Phase 1: Foundation (Week 1)
+
+1. **Prisma Schema** - Add WorkHistory and WorkHistoryBullet models
+2. **Backend WorkHistory Module** - Controller, Service, Module
+3. **Database Migration** - Run `npx prisma db push`
+
+### Phase 2: Core Features (Week 2)
+
+4. **Frontend WorkHistory Feature** - API, Slice, Components
+5. **Bullet-WorkHistory Association** - UI for linking bullets
+6. **Bullet Filter Enhancement** - Filter bullets by workHistoryId
+
+### Phase 3: Resume Sections (Week 3)
+
+7. **Resume Section Editor** - Projects, Skills, Education, Training
+8. **Resume Assembler Integration** - Section selection in ResumeBuilder
+9. **PDF Export Enhancement** - Render new section types
+
+### Phase 4: Polish (Week 4)
+
+10. **Navigation Update** - Add Work History to nav
+11. **Default Bullet Assignment** - Auto-suggest feature
+12. **Testing & Bug Fixes**
+
+---
+
+## Key Design Decisions
+
+### Decision 1: Separate WorkHistory from Job Model
+
+**Rationale:** The existing `Job` model represents target job positions (companies user is applying to). `WorkHistory` represents user's employment history. These are fundamentally different entities with different lifecycles.
+
+**Outcome:** Clean separation, no confusion between "jobs I'm applying to" vs "where I've worked"
+
+### Decision 2: Join Table for Bullet-WorkHistory Association
+
+**Rationale:** Bullets should be reusable across multiple work history entries. A bullet from a previous job might apply to a new role.
+
+**Outcome:** `WorkHistoryBullet` join table with:
+- `bulletId` - Reference to Bullet
+- `workHistoryId` - Reference to WorkHistory
+- `isDefault` - Flag for auto-suggestion in resume building
+
+### Decision 3: JSON Storage for Resume Sections (MVP)
+
+**Rationale:** The existing Resume model already uses JSON for `sections`. Keep this pattern for projects, skills, education, training to minimize schema changes.
+
+**Outcome:** Flexible schema, easy to evolve. Migrate to separate tables only if complex queries require it.
+
+---
+
+## Anti-Patterns to Avoid
+
+### Anti-Pattern 1: Duplicating Bullet Data
+
+**What:** Copying bullet text into work history entries
+**Why Bad:** Creates data inconsistency, bullets in library won't update
+**Instead:** Always reference bullets via join table
+
+### Anti-Pattern 2: Mixing Job (Application Target) with WorkHistory
+
+**What:** Using existing Job model for employment history
+**Why Bad:** Job has fields for jobDescription, jobUrl, remoteStatus that don't apply to user's past employment
+**Instead:** Separate WorkHistory model with appropriate fields
+
+### Anti-Pattern 3: Hardcoding Section Order
+
+**What:** Enforcing fixed section order in resume
+**Why Bad:** Different roles need different section ordering
+**Instead:** Store section order in Resume.sections JSON, allow drag-drop reordering
+
+---
+
+## Scaling Considerations
+
+| Concern | At 100 Users | At 10K Users | At 1M Users |
+|---------|--------------|--------------|-------------|
+| WorkHistory queries | Simple Prisma findMany | Add userId index | Partition by userId |
+| Bullet associations | Join table works | Add compound index | Consider caching |
+| Resume PDF generation | Client-side | Client-side | Consider server-side PDF |
+| Section JSON queries | Native JSON query | JSON path optimization | Consider document store |
+
+---
+
+## Testing Strategy
+
+### Unit Tests
+- WorkHistoryService CRUD operations
+- WorkHistoryBullet association logic
+- Resume section serialization
+
+### Integration Tests
+- Full flow: Create work history -> Add bullets -> Build resume -> Export PDF
+- Bullet reusability across multiple work history entries
+
+### E2E Tests
+- Work history CRUD from UI
+- Resume builder with all section types
+- PDF export verification
+
+---
+
 ## Sources
 
 - [React Router v7 Layout Routes](https://reactrouter.com/start/framework/routing) — Official documentation on persistent layouts using Outlet
@@ -599,8 +1026,15 @@ For v1.1 UX improvements, implement in this order to respect dependencies:
 - [Zod Documentation](https://zod.dev/) — Schema validation
 - [react-hook-form](https://react-hook-form.com/) — Form state management
 - [React Error Boundaries](https://react.dev/learn/error-boundaries) — Error handling
+- Existing Resume Hub codebase — Current Bullet, Job, Resume models
+- JSON Resume Schema (https://jsonresume.org/schema/) — Standard resume data structures
 
 ---
 
 *Architecture research for: Resume Hub v1.2 Navigation Bar*
 *Researched: 2026-02-26*
+
+---
+
+*Architecture research for: Resume Hub v2.0 Work History & Resume Sections*
+*Researched: 2026-02-27*

@@ -2,8 +2,130 @@
 
 **Domain:** Resume Builder + Job Tracker SaaS
 **Researched:** 2026-02-22
-**Updated:** 2026-02-26 (v1.2 Persistent Navigation)
+**Updated:** 2026-02-27 (v2.0 Work History + Resume Sections)
 **Confidence:** HIGH
+
+---
+
+## v2.0 Work History + Resume Sections - Required Stack
+
+**No new npm packages required.** The existing stack fully supports the new features.
+
+### Database Schema Changes (Prisma)
+
+The main stack addition is **Prisma schema modeling** - not new npm packages.
+
+| Model | Purpose | Fields |
+|-------|---------|--------|
+| `WorkHistory` | User's past employment | company, title, startDate, endDate, isCurrent, location, description |
+| `WorkHistoryBullet` | Links bullets to work history | bulletId, workHistoryId, isDefault (for auto-suggestion) |
+
+**Resume Sections (Projects, Skills, Education, Training):** Store as structured JSON in existing Resume model (similar to existing `sections` field). Only create separate tables if complex querying needed.
+
+### Frontend Changes
+
+| Pattern | Implementation | Notes |
+|---------|---------------|-------|
+| RTK Query | New workHistoryApi.ts | CRUD endpoints for work history |
+| Feature slice | New workHistorySlice.ts | Co-locate with API, following existing pattern |
+| MUI Components | Autocomplete, DatePicker, Card | For work history entry forms |
+
+---
+
+### Integration with Existing Bullet System
+
+The key integration point is **linking Bullets to WorkHistory**:
+
+```prisma
+// WorkHistoryBullet - join table for bullet-workhistory association
+model WorkHistoryBullet {
+  id              String      @id @default(cuid())
+  bulletId        String
+  bullet          Bullet      @relation(fields: [bulletId], references: [id], onDelete: Cascade)
+  workHistoryId   String
+  workHistory     WorkHistory @relation(fields: [workHistoryId], references: [id], onDelete: Cascade)
+  isDefault       Boolean     @default(false)  // auto-suggest for resume
+  createdAt       DateTime    @default(now())
+
+  @@unique([bulletId, workHistoryId])
+  @@index([workHistoryId])
+}
+```
+
+**Benefits:**
+- Bullets can be reused across multiple work history entries
+- `isDefault` flag enables auto-suggestion when building resumes
+- Maintains existing Bullet model integrity
+
+### Recommended Prisma Schema Changes
+
+```prisma
+// Add to schema.prisma
+
+model WorkHistory {
+  id          String   @id @default(cuid())
+  company     String
+  title       String
+  startDate   DateTime
+  endDate     DateTime?
+  isCurrent   Boolean  @default(false)
+  location    String?
+  description String?  @db.Text
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bullets     WorkHistoryBullet[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model WorkHistoryBullet {
+  id              String      @id @default(cuid())
+  bulletId        String
+  bullet          Bullet      @relation(fields: [bulletId], references: [id], onDelete: Cascade)
+  workHistoryId   String
+  workHistory     WorkHistory @relation(fields: [workHistoryId], references: [id], onDelete: Cascade)
+  isDefault       Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+
+  @@unique([bulletId, workHistoryId])
+  @@index([workHistoryId])
+}
+
+// Update User model to add:
+// workHistories WorkHistory[]
+```
+
+### Resume Sections Data Model
+
+Two approaches for storing resume sections:
+
+#### Approach 1: Extended JSON (Recommended for MVP)
+
+The existing Resume model already has:
+```prisma
+sections Json @default("[]")  // { title: string, bulletIds: string[] }[]
+```
+
+Extend to support structured sections:
+```typescript
+type ResumeSection =
+  | { type: 'experience'; workHistoryId: string; bulletIds: string[] }
+  | { type: 'project'; name: string; bulletIds: string[]; description?: string }
+  | { type: 'skills'; skillIds: string[] }
+  | { type: 'education'; entries: EducationEntry[] }
+  | { type: 'training'; entries: TrainingEntry[] };
+```
+
+#### Approach 2: Separate Models (If Complex Queries Needed)
+
+Only needed if you need to:
+- Search/filter by skill name across resumes
+- Generate skill analytics
+- Complex education history management
+
+**Recommendation:** Start with JSON approach. Create separate models only when MVP proves need.
 
 ---
 
@@ -212,6 +334,12 @@ const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 ## Installation
 
 ```bash
+# v2.0 - No new packages needed
+# Just Prisma schema changes:
+cd server
+npx prisma generate
+npx prisma db push
+
 # Form validation (NEW for v1.1)
 npm install react-hook-form@^7.60.0 @hookform/resolvers@^2.10.0 zod@^3.25.0
 ```
@@ -225,6 +353,8 @@ npm install react-hook-form@^7.60.0 @hookform/resolvers@^2.10.0 zod@^3.25.0
 | react-hook-form + Zod | Yup + Yup resolver | Only if team prefers Yup API |
 | MUI Stepper | react-joyride | Only if need guided walkthrough overlays |
 | MUI Skeleton | Custom loaders | Only if MUI skeleton insufficient |
+| JSON for resume sections | Separate database tables | Only if complex querying/filtering needed per section |
+| WorkHistory model | Reuse existing Job model | Don't - Job is for target jobs, WorkHistory is for user's employment history (different concepts) |
 
 ---
 
@@ -236,6 +366,9 @@ npm install react-hook-form@^7.60.0 @hookform/resolvers@^2.10.0 zod@^3.25.0
 | Redux Form | Unnecessary complexity | react-hook-form |
 | react-joyride | Overkill for simple onboarding | MUI Stepper + Dialog |
 | Custom loading components | MUI already provides | MUI Skeleton, CircularProgress |
+| Separate packages for form validation | MUI v7 + existing patterns sufficient | Use existing validation patterns |
+| New state management | Redux Toolkit already configured | Extend with new feature slices |
+| Document databases (MongoDB) | PostgreSQL + Prisma working well | Keep existing relational schema |
 
 ---
 
@@ -323,6 +456,7 @@ function LoginForm() {
 | @hookform/resolvers | ^2.10.0 | react-hook-form 7.x | Built-in Zod resolver |
 | @mui/material | ^7.3.8 | React 19, Emotion 11.x | Current project |
 | react-router-dom | ^7.13.0 | React 19 | Current project |
+| Prisma 6.x | PostgreSQL, NestJS | Current server uses Prisma |
 
 ---
 
@@ -360,9 +494,11 @@ function LoginForm() {
 - React Hook Form Documentation — https://react-hook-form.com/docs/useform
 - Zod Documentation — https://zod.dev/
 - Current project package.json — React 19, MUI 7.3.8, React Router 7.13.0
+- Existing Prisma schema — `/Users/michaelrobert/Documents/GitHub/resume-hub/server/prisma/schema.prisma`
+- Existing feature structure — `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/`
 
 ---
 
 *Stack research for: Resume Builder + Job Tracker SaaS*
 *Researched: 2026-02-22*
-*Updated: 2026-02-26 (v1.2 Persistent Navigation)*
+*Updated: 2026-02-27 (v2.0 Work History + Resume Sections)*

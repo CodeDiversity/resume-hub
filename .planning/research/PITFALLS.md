@@ -17,8 +17,8 @@ Resumes look perfect in the builder but fail to parse correctly when uploaded to
 Developers prioritize visual appeal and modern design over ATS parsing compatibility. Complex layouts, tables, graphics, columns, and custom fonts all break ATS parsing. The builder produces beautiful PDFs that are essentially unreadable toATS software used by 90% of Fortune 500 companies.
 
 **How to avoid:**
-- Build ATS-friendly templates as the default option
-- Include an "ATS Preview" mode that shows how the resume will look when parsed
+- Build ATS-friendly option
+- Include templates as the default an "ATS Preview" mode that shows how the resume will look when parsed
 - Test exports against common ATS parsers (Greenhouse, Lever, Workday)
 - Provide guidance on which elements break ATS parsing (tables, text boxes, headers/footers with graphics)
 - Consider offering two export modes: "Visual" (for direct human review) and "ATS-Optimized" (simple text flow)
@@ -858,7 +858,7 @@ Phase 1: Navigation architecture setup — implement prefix matching for nested 
 ## Recovery Strategies (V1.2)
 
 | Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|----------------|
+|---------|---------------|-----------------|
 | Nav inside page | MEDIUM | Move AppBar to App.tsx, wrap Routes |
 | Active state broken | LOW | Update isActive logic with prefix matching |
 | Mobile broken | HIGH | Implement drawer, requires restructure |
@@ -883,14 +883,468 @@ How roadmap phases should address these pitfalls:
 
 ---
 
-## Sources
+# V2.0 Resume Builder Enhancement Pitfalls
 
-- MUI v7 AppBar documentation
-- React Router v6 official documentation
-- Common React navigation patterns from personal experience
-- Current codebase analysis: Resume Hub App.tsx (showing AppBar only in Dashboard)
+**Domain:** Work History Tracking and Resume Sections (Projects, Skills, Education, Training)
+**Researched:** 2026-02-27
+**Confidence:** MEDIUM
+
+*Project context: Adding work history tracking and resume sections to existing Resume Hub app. Existing stack: Vite + React 19, NestJS + Prisma, PostgreSQL, Redux Toolkit, MUI v7.*
+
+*Note: Web search was unavailable during research. Findings based on domain expertise and existing codebase analysis.*
 
 ---
 
-*Pitfalls research for: Persistent Navigation Bar in React/Vite/MUI app*
-*Researched: 2026-02-26*
+## Critical Pitfalls
+
+### Pitfall 1: Storing Work History as Unstructured JSON
+
+**What goes wrong:**
+The Resume model already uses `sections Json @default("[]")` - treating work history, projects, skills, education, and training as generic JSON blobs. This approach becomes unmanageable as complexity grows: no type safety, no queryability, no validation, and difficult to maintain data integrity.
+
+**Why it happens:**
+It seems faster initially - no schema changes needed. The existing Resume model took this path for sections. However, each resume section (work history, projects, skills, education, training) has distinct, well-defined structures that benefit from proper relational modeling.
+
+**How to avoid:**
+Create explicit Prisma models for each resume section type:
+
+```prisma
+model WorkExperience {
+  id          String   @id @default(cuid())
+  company     String
+  title       String
+  startDate   DateTime
+  endDate     DateTime?
+  isCurrent   Boolean  @default(false)
+  location    String?
+  description String?  @db.Text
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bullets     Bullet[] // Job-Bullet association
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Education {
+  id          String   @id @default(cuid())
+  institution String
+  degree      String
+  fieldOfStudy String?
+  startDate   DateTime?
+  endDate     DateTime?
+  gpa         Float?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Skill {
+  id        String       @id @default(cuid())
+  name      String
+  category  SkillCategory
+  level     SkillLevel?
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String?  @db.Text
+  url         String?
+  startDate   DateTime?
+  endDate     DateTime?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Training {
+  id          String   @id @default(cuid())
+  provider    String
+  name        String
+  completedAt DateTime?
+  credential  String?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum SkillCategory {
+  TECHNICAL
+  SOFT
+  LANGUAGE
+  TOOL
+  OTHER
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+```
+
+**Warning signs:**
+- Writing complex JSON parsing/validation logic in the frontend
+- Needing to filter bullets by job but having no way to query the JSON
+- Adding "type" fields inside JSON to distinguish section types
+- Creating migration after migration to handle new fields
+
+**Phase to address:**
+Phase 1: Database Schema Design - Create proper models before any UI work begins.
+
+---
+
+### Pitfall 2: Forgetting Date Validation for Employment History
+
+**What goes wrong:**
+Employment dates are deceptively complex. Users enter: "2020 - 2023", "Jan 2020", "01/2020", "Present", "Current", empty end dates for current jobs. Without rigorous validation: resume displays wrong timelines, PDF export shows invalid date ranges, sorting by date produces incorrect order, and calculations (years of experience) are wrong.
+
+**Why it happens:**
+Date handling seems simple until you encounter real user data. The existing Job model has `dateFound` but employment history needs `startDate`, `endDate`, and `isCurrent` handling with multiple input formats.
+
+**How to avoid:**
+1. Standardize on ISO 8601 (YYYY-MM) in database
+2. Create a robust date input component that accepts multiple formats
+3. Implement validation rules:
+   - Start date cannot be in the future
+   - End date must be after start date (or null for current)
+   - If isCurrent is true, endDate must be null
+   - Employment periods should not overlap for the same user
+4. Handle display formatting separately from storage
+
+```typescript
+// Example validation in DTO
+function validateEmploymentDates(startDate: Date, endDate?: Date, isCurrent?: boolean) {
+  const now = new Date();
+  if (startDate > now) {
+    throw new Error('Start date cannot be in the future');
+  }
+  if (isCurrent && endDate) {
+    throw new Error('Current job cannot have an end date');
+  }
+  if (!isCurrent && !endDate) {
+    throw new Error('Past jobs must have an end date');
+  }
+  if (endDate && endDate < startDate) {
+    throw new Error('End date must be after start date');
+  }
+}
+```
+
+**Warning signs:**
+- Users complaining about incorrect date display
+- PDF resume showing "2020 - Present" when job ended
+- Overlapping job dates in resume preview
+- "Years of experience" calculation is wrong
+
+**Phase to address:**
+Phase 2: Work History CRUD - Include date validation in initial implementation, not as an afterthought.
+
+---
+
+### Pitfall 3: Missing Bullet-to-Job Association
+
+**What goes wrong:**
+The existing Bullet model has no link to WorkExperience. Users create bullets in the Bullet Library but have no way to associate them with specific jobs. When building a resume, they must manually remember which bullets came from which job. This breaks the core value proposition of organizing work history.
+
+**Why it happens:**
+The existing Job model is used for "jobs user is applying to" (from JD capture), not "jobs user has worked at". The v2.0 requirement explicitly calls for "Job-Bullet Association" but this wasn't part of the original schema.
+
+**How to avoid:**
+Add explicit relationship in Prisma:
+
+```prisma
+model Bullet {
+  id          String   @id @default(cuid())
+  text        String
+  strength    Int      @default(3)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workExperienceId String?  // NEW: Link to work experience
+  workExperience WorkExperience? @relation(fields: [workExperienceId], references: [id], onDelete: SetNull)
+  tags        BulletTag[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([workExperienceId])  // NEW: Index for querying bullets by job
+}
+```
+
+Then implement default assignment: when creating a bullet from within a work experience context, auto-populate the workExperienceId.
+
+**Warning signs:**
+- Users asking "which job does this bullet belong to?"
+- Manual re-selection of bullets for each resume
+- Can't filter bullet library by job/company
+- Resume shows bullets out of chronological job order
+
+**Phase to address:**
+Phase 2: Job-Bullet Association - Add the relationship to schema first, then update bullet creation flow.
+
+---
+
+### Pitfall 4: Not Handling Skill Categories and Levels Consistently
+
+**What goes wrong:**
+Skills seem simple ("React", "Python", "Leadership") but users expect different behavior: technical skills vs. soft skills have different display formats, proficiency levels matter for some resumes but not others, skill groups (frontend, backend, tools) help organization, and some skills need keywords for ATS parsing.
+
+**Why it happens:**
+The "just store strings" approach leads to inconsistent data: "React" vs "react" vs "React.js", "Leadership" as both skill and category, no way to filter "all my Python-related skills".
+
+**How to avoid:**
+1. Define explicit SkillCategory enum (TECHNICAL, SOFT, LANGUAGE, TOOL, OTHER)
+2. Optional SkillLevel enum (BEGINNER, INTERMEDIATE, ADVANCED, EXPERT) - make it optional since not all resumes need it
+3. Implement skill normalization (lowercase for deduping, preserve display format)
+4. Allow skill tags for additional organization
+
+```prisma
+model Skill {
+  id        String       @id @default(cuid())
+  name      String       // Display: "React"
+  normalizedName String  // Index: "react" for deduping
+  category  SkillCategory
+  level     SkillLevel?
+  keywords  String[]    // For ATS: ["javascript", "frontend", "ui"]
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, normalizedName])  // Prevent duplicates
+}
+```
+
+**Warning signs:**
+- Duplicate skills: "React" and "react"
+- Can't filter skills by category
+- No way to know if "Leadership" is a skill or soft skill
+- ATS resume parse misses skill variations
+
+**Phase to address:**
+Phase 3: Resume Sections (Skills) - Implement with proper categorization from the start.
+
+---
+
+### Pitfall 5: Treating All Resume Sections as Equal
+
+**What goes wrong:**
+Projects, Education, Training, and Skills have fundamentally different structures, display requirements, and edit patterns. Treating them the same leads to poor UX: education needs degree/field/institution but projects need description/URL/dates, skills are often just a list but education has structured fields.
+
+**Why it happens:**
+The existing sections JSON in Resume treats all sections generically. Extending this pattern to v2.0 would mean every section type has the same edit form, which doesn't fit any of them well.
+
+**How to avoid:**
+Create dedicated components for each section type:
+
+- **WorkExperience:** Company, title, dates (with current flag), location, description, bullets
+- **Project:** Name, description, URL, dates, technologies (tags)
+- **Education:** Institution, degree, field, dates, GPA (optional), honors (optional)
+- **Training:** Provider, name, date, credential URL
+- **Skill:** Name, category, level (optional)
+
+Each should have its own:
+- Create/Edit form with appropriate fields
+- Display component for resume preview
+- Sort order (typically: work history first, then projects, education, skills, training)
+
+**Warning signs:**
+- One form trying to handle all section types
+- "Other" fields that don't fit any category
+- Users asking for different fields for different sections
+- Inconsistent ordering across resume preview
+
+**Phase to address:**
+Phase 3: Resume Sections - Build dedicated components per section type, not a generic "section" component.
+
+---
+
+### Pitfall 6: Reusing "Job" Model for Work Experience
+
+**What goes wrong:**
+The existing Job model (company, title, location, remoteStatus, jobDescription, jobUrl, dateFound) was designed for "jobs user is applying to" (captured from JDs). Reusing it for "jobs user has worked at" creates conceptual confusion and stores irrelevant fields.
+
+**Why it happens:**
+It's tempting to reuse existing models to avoid schema changes. But work experience needs: employment dates (start/end), isCurrent flag, description of role/achievements, and bullet associations. The Job model has: dateFound (when user found the listing), jobDescription (the JD), jobUrl (link to posting), remoteStatus (work arrangement) - all wrong for employment history.
+
+**How to avoid:**
+Keep Job model for its original purpose (captured job postings/applications), create new WorkExperience model for employment history:
+
+```prisma
+// Existing: Jobs user is targeting/has applied to
+model Job {
+  id             String      @id @default(cuid())
+  company        String
+  title          String
+  location       String?
+  remoteStatus   RemoteStatus @default(ONSITE)
+  jobDescription String?     @db.Text  // The JD they captured
+  jobUrl         String?     // Link to job posting
+  dateFound      DateTime    @default(now())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications   Application[]
+  resumes        Resume[]
+  // NO bullets - these are job postings, not employment
+}
+
+// NEW: Work experience (employment history)
+model WorkExperience {
+  id          String   @id @default(cuid())
+  company     String
+  title       String
+  startDate   DateTime
+  endDate     DateTime?
+  isCurrent   Boolean  @default(false)
+  location    String?
+  description String?  @db.Text  // User's description of their role
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bullets     Bullet[]
+  // NO jobUrl - this isn't a job posting
+}
+```
+
+**Warning signs:**
+- Work experience showing "remote status" dropdown
+- Employment history asking for "job URL" (link to posting)
+- "Date found" being used for employment start date
+- Resume preview mixing job applications with work history
+
+**Phase to address:**
+Phase 1: Database Schema Design - Create separate WorkExperience model, don't repurpose Job.
+
+---
+
+## Technical Debt Patterns (V2.0)
+
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Store sections as JSON | No schema changes | No queryability, no validation, hard to maintain | Only for MVP quick iteration, plan migration to models |
+| Single "date" field for employment | Simpler form | Can't filter by year range, no career timeline | Never - separate start/end with current flag |
+| Skills as simple string array | Easy implementation | No categories, duplicates, no ATS keywords | Only if skills feature is v2.0 MVP scope |
+| One form for all section types | Reusable component | Poor UX for each type | Never - dedicate forms per section |
+| Reuse Job for work experience | Avoid schema changes | Conceptual confusion, wrong fields | Never - separate models for separate concepts |
+| Skip bullet-job linking | Simpler bullet creation | No work history organization | Never - core v2.0 requirement |
+
+---
+
+## Integration Gotchas (V2.0)
+
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Bullet Library + Work History | Creating bullets in isolation without job context | Add "Add to Work Experience" option in bullet creation, default to current/last job |
+| Resume Builder + Sections | Not pulling sections into resume preview | Ensure sections are loaded and available in ResumeBuilder component |
+| PDF Export + New Sections | PDF template doesn't include new sections | Update @react-pdf/renderer template to map all new section types |
+| Job Application + Work History | No connection between "jobs applied to" and "jobs worked at" | Keep conceptually separate but allow linking: "This application is for similar role to my job at X" |
+| Onboarding + Work History | New users asked to add jobs but no work experience yet | Use Job model for JD capture (existing), add WorkExperience as separate flow for building profile |
+| Redux + New Entities | Not creating Redux slices for new models | Add RTK Query endpoints and selectors for WorkExperience, Education, Skills, etc. |
+
+---
+
+## Performance Traps (V2.0)
+
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| Loading all bullets for every resume build | Slow resume builder page | Implement pagination or lazy loading for bullet library | At 500+ bullets |
+| N+1 query when loading work experience with bullets | Each job makes separate bullet query | Use Prisma `include` with nested select | At 10+ work experiences |
+| Re-rendering entire resume preview on each bullet toggle | Choppy UI when selecting bullets | Memoize bullet selection, use RTK selector caching | At 20+ bullets in resume |
+| No indexing on userId for new models | Slow queries as data grows | Add `@@index([userId])` to all new models | At 1000+ records |
+| Loading all skills on every page | Unnecessary data transfer | Lazy load skills only where needed | At 100+ skills |
+
+---
+
+## Security Mistakes (V2.0)
+
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| No ownership validation on work experience | User A can modify User B's job history | Ensure all queries include `userId` from authenticated session |
+| Exposing internal work experience IDs in URLs | Enumeration attacks | Use UUIDs (Prisma default), validate ownership in controller |
+| Allowing HTML in description fields | XSS in PDF export | Sanitize HTML, use plain text or markdown rendering |
+| No rate limiting on work experience creation | Data pollution attacks | Add throttling to create endpoints |
+
+---
+
+## UX Pitfalls (V2.0)
+
+| Pitfall | User Impact | Better Approach |
+|---------|-------------|-----------------|
+| No way to reorder work experience | Wrong chronological order on resume | Add drag-and-drop or explicit ordering field |
+| Bullets not following work experience order | Bullets appear in random order on resume | Default bullet sort by associated job dates |
+| Skills require re-entry per resume | Tedious when updating skill levels | Store once in profile, include in all resumes |
+| No "current job" indicator | Confusion about ongoing employment | Visual indicator + "Present" as end date option |
+| Long descriptions truncated in preview | Can't see full content before saving | Expandable preview or "edit" modal |
+| No duplicate detection for skills | "JavaScript" and "JS" both appear | Normalize and warn on similar skills |
+| Projects can't link to work experience | No context for project timing | Allow optional workExperienceId on projects |
+| Education/Training with no dates | Unclear when credentials earned | Make dates required or clearly optional |
+
+---
+
+## "Looks Done But Isn't" Checklist (V2.0)
+
+- [ ] **Work History:** Has dates but validation doesn't check start > end - verify with test cases
+- [ ] **Work History:** Can save without company or title - verify required fields
+- [ ] **Bullet Association:** Bullets show in work experience but not saved to DB - verify relationship exists
+- [ ] **Skills:** Can add duplicate skills (React, react, React.js) - verify unique constraint
+- [ ] **Education:** Can have end date before start date - verify date validation
+- [ ] **Resume Preview:** New sections don't appear in PDF - verify template includes all section types
+- [ ] **Job-Bullet:** No way to filter bullets by work experience - verify filter works
+- [ ] **Training:** Credential URL not validated - verify URL format check exists
+- [ ] **Projects:** No way to link to work experience - verify optional relationship exists
+- [ ] **Work Experience:** Reusing Job model fields that don't apply - verify separate models
+- [ ] **Redux:** New entities not in Redux state - verify RTK Query endpoints created
+
+---
+
+## Recovery Strategies (V2.0)
+
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| JSON sections approach taken | HIGH | Plan migration: create models, write migration script, update all references, verify data integrity |
+| Missing date validation | MEDIUM | Add validation layer, run data fix for existing bad dates, add frontend validation |
+| No bullet-job association | MEDIUM | Add column to Bullet model, run update to set workExperienceId where applicable |
+| Duplicate skills | LOW | Run deduplication script, add unique constraint, normalize on input |
+| Section form UX poor | MEDIUM | Refactor to dedicated forms per type, test with users |
+| Reused Job model | MEDIUM | Create WorkExperience migration, migrate data, update all references |
+
+---
+
+## Pitfall-to-Phase Mapping (V2.0)
+
+How roadmap phases should address these pitfalls:
+
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Storing Work History as Unstructured JSON | Phase 1: Database Schema Design | Verify all new section types have dedicated Prisma models |
+| Reusing Job for Work Experience | Phase 1: Database Schema Design | Verify separate WorkExperience model exists |
+| Missing Date Validation | Phase 2: Work History CRUD | Test: start > end, current = no end date, future start rejected |
+| Missing Bullet-Job Association | Phase 2: Job-Bullet Association | Verify bullets can be filtered by workExperienceId |
+| Inconsistent Skill Handling | Phase 3: Skills Section | Verify categories, levels, and uniqueness constraint |
+| Generic Section Forms | Phase 3: All Resume Sections | Verify each section type has dedicated form component |
+| Section Ordering in Resume | Phase 3: Resume Preview Integration | Verify sections appear in correct order in PDF |
+| Performance: N+1 queries | Phase 2: Backend API | Verify include/nested select used for work experience + bullets |
+
+---
+
+## Sources
+
+- Existing Resume Hub codebase analysis (v1.2)
+- Prisma schema patterns for multi-tenant applications
+- Resume builder UX best practices
+- ATS (Applicant Tracking System) resume format requirements
+- Date handling in JavaScript/TypeScript common pitfalls
+
+*Note: Web search was unavailable during this research. Confidence is MEDIUM - findings should be validated against actual user needs during implementation.*
+
+---
+
+*Pitfalls research for: Resume Builder Enhancement - Work History & Resume Sections*
+*Researched: 2026-02-27*

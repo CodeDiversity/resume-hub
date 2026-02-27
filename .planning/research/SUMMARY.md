@@ -1,205 +1,156 @@
 # Project Research Summary
 
-**Project:** Resume Hub (Resume Builder + Job Tracker SaaS)
-**Domain:** SaaS Web Application (React + MUI + NestJS)
-**Researched:** 2026-02-26
+**Project:** Resume Hub
+**Domain:** Resume Builder + Job Tracker SaaS
+**Researched:** 2026-02-27
 **Confidence:** HIGH
 
 ## Executive Summary
 
-Resume Hub is a full-stack SaaS application combining resume building with job application tracking. The current codebase (v1.0) has core functionality but lacks essential UX improvements. Research for v1.1 and v1.2 identifies required UX enhancements: persistent navigation, onboarding flows, loading states, and form validation.
+Resume Hub is a SaaS application combining a resume builder with job application tracking. Research for v2.0 (Work History + Resume Sections) confirms the existing stack (React 19, MUI 7, NestJS, Prisma, PostgreSQL) is fully capable - no new npm packages required, only Prisma schema changes. The key architectural decision is the clear separation between `Job` (target positions being applied to) and `WorkHistory` (user's employment history), implemented via a join table pattern for bullet associations.
 
-The recommended approach prioritizes UX improvements through five phases. Key stack changes needed: add react-hook-form + Zod for form validation (currently using manual useState). No new packages required for navigation - uses existing MUI + React Router. Critical pitfalls to avoid include ATS incompatibility in resume exports, navigation without context (missing breadcrumbs), and loading states without skeleton screens.
-
-The architecture uses the Layout Wrapper Pattern where navigation lives at the app root level, wrapping all protected routes with React Router's `<Outlet />`. This ensures navigation persists across route changes and enables proper active state highlighting.
+The recommended approach prioritizes MVP features: Work History CRUD, bullet-work history associations, and four resume sections (Projects, Skills, Education, Training) stored as JSON in the existing Resume model. Critical pitfalls include ATS incompatibility (resumes must parse correctly in applicant tracking systems), feature creep, and neglecting the bullet library (the core differentiator). Phase structure follows: Foundation (database schema), Core Features (frontend + associations), Resume Sections (editor + PDF), then Navigation + Polish.
 
 ## Key Findings
 
 ### Recommended Stack
 
-**New dependencies for v1.1:**
-- `react-hook-form` (^7.60.0) — Form state management with minimal re-renders (reduces by 90%+ vs controlled components)
-- `@hookform/resolvers` (^2.10.0) — Zod integration for type-safe schema validation
-- `zod` (^3.25.0) — TypeScript-first schema validation
-
-**v1.2 Navigation - No new packages needed:**
-- Uses existing MUI AppBar, Drawer, Toolbar, useMediaQuery
-- Uses existing React Router hooks (useNavigate, useLocation, Outlet)
-- Uses existing Redux Toolkit for auth state
+**No new packages for v2.0** - Only Prisma schema changes required.
 
 **Existing stack (confirmed working):**
-- Vite 7.x + TypeScript 5.x + React 19.x
-- Material UI (MUI) 7.x — UI components
+- Vite 7.x + TypeScript 5.x + React 19.x — Build tool + UI
+- Material UI (MUI) 7.x — UI components (AppBar, Drawer, DatePicker, Autocomplete)
 - TanStack Query 5.x — Server state management
-- React Router 7.x — Routing
-- NestJS + Prisma + PostgreSQL — Backend
+- React Router 7.x — Routing with nested layout support
+- NestJS + Prisma 6.x + PostgreSQL — Backend framework + ORM
+- @react-pdf/renderer 4.x — PDF generation (existing)
+
+**v1.1 additions (UX improvements):**
+- react-hook-form 7.x + Zod 3.x — Form validation
 
 ### Expected Features
 
 **Must have (table stakes):**
-- Navigation Shell — Persistent AppBar with links (Dashboard, Bullets, Jobs, Applications, Resume Builder)
-- Breadcrumbs — On job detail, resume builder, bullet edit pages
-- Loading Skeletons — Replace CircularProgress with MUI Skeleton on list pages
-- Empty State Components — Custom empty states with CTAs (not just Alert)
-- Form Validation — Real-time validation with helperText errors
-- Success Snackbar — Toast notifications after form submissions
-- Onboarding Stepper — Simple 3-step: Welcome -> Add Bullet -> Add Job
+- Work History CRUD — Create, read, update, delete employment entries with standard fields (company, title, dates, location, description)
+- Work History-Bullet Association — Link bullets to work history entries (many-to-many via join table)
+- Projects Section — Name, description, dates, URL, highlights
+- Skills Section — Keywords, optional level
+- Education Section — Institution, degree, field, dates, GPA
+- Training Section — Course name, provider, date, credential
+- Section Integration with Resume Export — Sections appear in PDF
 
 **Should have (competitive):**
-- Feature Tour — Tooltip-based tour after onboarding completion
-- Keyboard Shortcuts — Quick navigation (g d, g b)
-- Error Boundary — Catch React errors gracefully
+- Section Reordering — Drag-drop or explicit order control
+- Default Bullet Assignment — Auto-link new bullets to current work history
+- Section Visibility Toggle — Per-resume include/exclude
 
 **Defer (v2+):**
-- Onboarding Analytics
-- Personalized Recommendations
-- Undo/Delete with recovery
+- Skills Gap Analysis — Compare JD skills to user skills
+- Work History Import — Parse pasted resume text
+- Section Templates — Role-based presets
 
 ### Architecture Approach
 
-The architecture introduces the **Layout Wrapper Pattern** where navigation lives at the app root level (not inside page components), wrapping all protected routes with React Router's `<Outlet />`.
+The system uses a **feature-based architecture** with clear boundaries:
+- Frontend: Redux Toolkit with RTK Query for server state
+- Backend: NestJS modules with Controller-Service-Prisma pattern
+- Navigation: Layout wrapper pattern with React Router Outlet
+- Data: JSON storage for resume sections (MVP), join table for bullet associations
 
 **Major components:**
-1. **AppLayout** — Wrapper component containing NavigationBar + Outlet for nested routes
-2. **NavigationBar** — MUI AppBar with responsive drawer for mobile, navigation links, user menu
-3. **NavLink** — Custom route-aware link component with active state using useLocation()
-4. **UserMenu** — Avatar dropdown with logout action from Redux
-5. **OnboardingProvider** — Context + useReducer managing user progression
-6. **ErrorBoundary** — Class component catching React tree errors
-
-**Build order for v1.2:**
-1. Create NavLink.tsx (simplest, no dependencies)
-2. Create UserMenu.tsx (uses existing Redux auth state)
-3. Create NavigationBar.tsx (composes NavLink + UserMenu + MUI Drawer)
-4. Create AppLayout.tsx (wraps NavigationBar + Outlet)
-5. Modify App.tsx (wrap protected routes, add content offset)
+1. **WorkHistory Feature** — CRUD for employment history, bullet associations via WorkHistoryBullet join table
+2. **Resume Section Editor** — Projects, Skills, Education, Training management stored in Resume.sections JSON
+3. **Navigation Bar** — Persistent app shell with MUI AppBar + Drawer (existing v1.2 work)
 
 ### Critical Pitfalls
 
-1. **Navigation not at app root** — Placing AppBar inside page components causes it to disappear on route changes. Avoid by placing at root in App.tsx outside Routes.
+1. **ATS Incompatibility** — Resumes must parse correctly in applicant tracking systems. Avoid multi-column layouts, tables, graphics. Provide ATS Preview mode and two export modes: "Visual" and "ATS-Optimized".
 
-2. **Active route state not working** — Using exact path matching instead of prefix matching breaks nested routes (/jobs/123 doesn't highlight /jobs). Avoid with startsWith() logic.
+2. **One-Size-Fits-All Resume Generation** — Different roles require different formats. Allow section customization, reordering, and visibility toggles.
 
-3. **Mobile navigation ignored** — Building for desktop only breaks on mobile. Avoid with MUI Drawer + useMediaQuery.
+3. **Feature Creep** — v2.0 scope should remain focused on MVP. Additional features dilute team focus and delay launch.
 
-4. **Content hidden behind fixed AppBar** — Using position="fixed" without padding cuts off content. Avoid with mt: 8 (64px) on main content.
+4. **Bullet Library Neglect** — The bullet library is the core differentiator (user-authored, not AI-generated). All features should enhance, not replace, manual bullet creation.
 
-5. **Form validation only on server** — Server-only validation creates poor UX. Avoid with Zod + react-hook-form.
-
-6. **No onboarding = User Abandonment** — Users land on empty dashboard with no guidance.
-
-7. **Empty states without CTA** — Empty lists show blank pages, users don't know first action.
+5. **Privacy and Data Security** — User resume data is sensitive. Ensure secure storage, no public data scraping.
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 1: Foundation (Error Boundaries + Loading Skeletons)
-**Rationale:** No dependencies on other work, creates safety net for subsequent implementation.
+### Phase 1: Foundation
+**Rationale:** Database schema must precede all frontend work. This establishes the core data model.
+**Delivers:** Prisma schema with WorkHistory and WorkHistoryBullet models, backend module with CRUD endpoints
+**Addresses:** FEATURES.md - Work History CRUD (P1)
+**Avoids:** ARCHITECTURE.md - Anti-pattern: Mixing Job with WorkHistory (separate concepts)
 
-**Delivers:**
-- ErrorBoundary component with recovery UI
-- LoadingBoundary with Suspense + Skeleton
-- PageSkeleton reusable component
+### Phase 2: Work History UI + Bullet Associations
+**Rationale:** Frontend work depends on backend API. Bullet associations depend on Work History existing.
+**Delivers:** WorkHistory page, bullet association UI, filter bullets by workHistoryId
+**Addresses:** FEATURES.md - Job-Bullet Association (P1), Default Bullet Assignment (P2)
+**Avoids:** ARCHITECTURE.md - Anti-pattern: Duplicating Bullet Data (use join table)
 
-**Avoids:** White screen crashes, jarring content loading
+### Phase 3: Resume Sections
+**Rationale:** Depends on work history data for experience section. JSON storage approach minimizes backend changes.
+**Delivers:** Section editor for Projects, Skills, Education, Training; integration with Resume Builder
+**Addresses:** FEATURES.md - All four section types (P1), Section in Resume Export (P1)
+**Avoids:** PITFALLS.md - One-Size-Fits-All (provide customization)
 
-### Phase 2: Navigation Structure
-**Rationale:** Users currently have no persistent navigation after login. Must build AppShell before onboarding can guide users.
-
-**Delivers:**
-- AppLayout wrapper with persistent NavigationBar
-- Responsive drawer for mobile
-- Active route highlighting with prefix matching
-- User menu with logout
-- Content offset (mt: 8) to avoid AppBar overlap
-
-**Uses:** MUI AppBar, Drawer, useMediaQuery, React Router Outlet
-**Implements:** Layout Wrapper Pattern
-
-### Phase 3: Form Validation Infrastructure
-**Rationale:** Forms currently use manual useState with no client validation. Adding react-hook-form + Zod improves UX.
-
-**Delivers:**
-- Zod schemas for all forms (Login, Register, BulletForm, JobForm)
-- FormField component with error display
-- Validation on blur (not every keystroke)
-
-**Uses:** react-hook-form, @hookform/resolvers, zod
-
-### Phase 4: Onboarding Flow
-**Rationale:** Users land on empty dashboard with no guidance. Onboarding must wait for navigation to exist.
-
-**Delivers:**
-- Welcome/onboarding screen after first login
-- 3-step stepper: Welcome -> Add Bullet -> Add Job
-- Progress tracking in localStorage
-
-**Depends on:** Phase 2 (navigation), Phase 3 (forms)
-
-### Phase 5: Integration + Polish
-**Rationale:** Connect all flows, add success feedback, final UX touches.
-
-**Delivers:**
-- Success Snackbars after form submissions
-- Breadcrumbs on job detail and resume builder
-- Integration test all flows
-- EmptyState components for BulletLibrary, Jobs, Applications
+### Phase 4: Navigation + Polish
+**Rationale:** Navigation update can be done anytime. Final polish depends on all features working.
+**Delivers:** Persistent navigation bar with Work History link, section reordering, visibility toggle
+**Addresses:** FEATURES.md - Section Reordering (P2), Section Visibility Toggle (P2)
+**Avoids:** PITFALLS.md - Feature Creep (stay within v2.0 scope), ATS Incompatibility (test PDF exports)
 
 ### Phase Ordering Rationale
 
-- Phase 1 (Error Boundaries + Skeletons) comes first because foundational - no dependencies
-- Phase 2 (Navigation) comes second because onboarding (Phase 4) needs nav links
-- Phase 3 (Forms) comes third because onboarding stepper needs forms
-- Phase 4 (Onboarding) depends on both navigation and forms
-- Phase 5 (Polish) wraps everything together
+- **Database before UI:** Phase 1 establishes the data model that all subsequent phases depend on
+- **Associations after CRUD:** Phase 2 adds bullet associations only after work history entries exist
+- **Sections after Experience:** Phase 3 builds on work history data for experience section, then adds standalone sections
+- **Navigation last:** Adding nav item is trivial; focus resources on core features first
+- **Avoids ATS pitfall:** Reserve time in Phase 4 for ATS testing and any needed template fixes
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 4 (Onboarding):** May need research on progressive disclosure patterns
-- **Resume Export Phase (future):** ATS compatibility testing - needs actual ATS parser testing
+- **Phase 3 (Resume Sections):** May need research on @react-pdf/renderer section rendering if issues arise
+- **Phase 4 (Polish):** ATS compatibility testing - verify PDF exports parse correctly in common ATS systems (Greenhouse, Lever, Workday)
 
 Phases with standard patterns (skip research-phase):
-- **Phase 1-3:** Well-documented MUI + React Router patterns, no research needed
+- **Phase 1 (Foundation):** Standard Prisma schema patterns, well-documented
+- **Phase 2 (Work History UI):** Follows existing feature patterns (bullets, jobs)
+- **Phase 4 (Navigation):** Standard MUI AppBar + Drawer, documented in ARCHITECTURE.md
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Uses established MUI v7 + React Router v7 + Vite stack. Form validation libraries are industry standard. |
-| Features | MEDIUM | UX features based on industry standards. Web search was unavailable during research. |
-| Architecture | HIGH | Layout Wrapper Pattern and routing patterns well-documented in React Router and MUI official docs. |
-| Pitfalls | HIGH | Domain pitfalls (ATS, resume tailoring) from expertise. UX pitfalls based on common React/MUI mistakes. |
+| Stack | HIGH | Existing stack verified, v2.0 requires only schema changes |
+| Features | HIGH | Based on JSON Resume schema standard and existing codebase patterns |
+| Architecture | HIGH | Feature-based architecture documented, join table pattern clear |
+| Pitfalls | MEDIUM | Domain expertise, tool limitations prevented live ATS verification |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-1. **ATS Testing** - No live verification of resume PDF exports against actual ATS parsers. Will need testing before production release.
-
-2. **Web Search Unavailable** - Feature research couldn't verify with live sources. Recommend validating during implementation.
-
-3. **Onboarding Analytics** - Not covered in research. May need to add analytics tracking later.
+- **ATS Testing:** No live verification of PDF export compatibility with ATS systems. Recommend testing with sample exports before Phase 4 completion.
+- **Skills Gap Analysis:** Deferred to v3, but JD Parser integration needs verification when revisited.
+- **Work History Import:** Deferred to v3, may need research on text parsing libraries at that time.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- MUI v7 Official Documentation — AppBar, Drawer, Skeleton, Stepper
-- React Router v7 Official Documentation — Outlet, useLocation, useNavigate
-- Zod Documentation — Schema validation
-- react-hook-form Documentation — Form state management
-- Current project package.json — React 19, MUI 7.3.8, React Router 7.13.0
+- STACK.md - Current project package.json, existing Prisma schema
+- FEATURES.md - JSON Resume Schema (https://jsonresume.org/schema/)
+- ARCHITECTURE.md - React Router v7 documentation, MUI v7 components
+- PITFALLS.md - Domain expertise, industry patterns
 
 ### Secondary (MEDIUM confidence)
-- SaaS UX Best Practices — Industry standards
-- Nielsen Norman Group — Onboarding UX Guidelines
-- Baymard Institute — Form Validation Best Practices
-
-### Tertiary (LOW confidence)
-- ATS Compatibility — Domain expertise, would benefit from live testing
+- PITFALLS.md - ATS compatibility testing recommendations (needs live verification)
+- FEATURES.md - Competitor feature comparison (ResumeBuilder.com)
 
 ---
 
-*Research completed: 2026-02-26*
+*Research completed: 2026-02-27*
 *Ready for roadmap: yes*
