@@ -11,7 +11,7 @@ import {
   Checkbox,
   FormHelperText,
 } from '@mui/material';
-import { WorkHistory, CreateWorkHistoryDto } from '../../services/workHistory';
+import type { WorkHistory, CreateWorkHistoryDto } from '../../../services/workHistory';
 
 interface WorkHistoryFormProps {
   open: boolean;
