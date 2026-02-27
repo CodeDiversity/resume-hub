@@ -25,6 +25,7 @@ const navItems = [
   { label: 'Jobs', path: '/jobs' },
   { label: 'Applications', path: '/applications' },
   { label: 'Work History', path: '/work-history' },
+  { label: 'Projects', path: '/projects' },
   { label: 'Resume Builder', path: '/resumes/build' },
 ];
 
