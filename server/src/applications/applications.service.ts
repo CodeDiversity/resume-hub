@@ -33,9 +33,13 @@ export class ApplicationsService {
     }
 
     try {
+      // Convert date string to ISO-8601 DateTime if needed
+      const appliedDate = new Date(createApplicationDto.appliedDate);
+
       return await this.prisma.application.create({
         data: {
           ...createApplicationDto,
+          appliedDate,
           userId,
         },
         include: {
