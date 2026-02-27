@@ -76,9 +76,14 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-## Current Milestone: v2.0 (Planning)
+## Current Milestone: v2.0 Resume Builder Enhancement
 
-**Goal:** Next milestone to be defined.
+**Goal:** Add work history tracking and additional resume sections (projects, skills, education, training).
+
+**Target features:**
+- Work History: Track prior jobs with company, title, dates, location
+- Job-Bullet Association: Link bullets to jobs, with default assignment
+- Resume Sections: Projects, Skills, Education, Training
 
 ---
 
