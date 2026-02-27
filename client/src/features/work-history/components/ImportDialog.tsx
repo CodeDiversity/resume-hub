@@ -23,7 +23,7 @@ import {
   importWorkHistory,
   type ParsedWorkHistoryEntry,
   type CreateWorkHistoryDto,
-} from '../../services/workHistory';
+} from '../../../services/workHistory';
 
 interface TabPanelProps {
   children?: React.ReactNode;
