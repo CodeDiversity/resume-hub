@@ -30,11 +30,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ Feature-based component organization — v1.1
 - ✓ Success snackbar feedback system — v1.1
 - ✓ Polish and integration fixes — v1.1
+- ✓ Persistent navigation bar with links to all main pages — v1.2
+- ✓ Mobile-responsive navigation with drawer for smaller screens — v1.2
 
 ### Active
 
-- [ ] Persistent navigation bar with links to all main pages
-- [ ] Mobile-responsive navigation with drawer for smaller screens
 - [ ] Concierge test with 5-10 users (guided bullet intake + tracker)
 - [ ] Resume versioning (multiple versions per application)
 - [ ] Analytics (screen rate, interview rate, response time, ghost rate)
@@ -53,8 +53,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **Tech Stack:** Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL
 - **Lines of Code:** ~20,000+ TypeScript
 - **Tests:** 266+ tests passing
-- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (in progress)
-- **Status:** V1 Complete — adding navigation improvements
+- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27)
+- **Status:** v1.2 shipped — Ready for next milestone
 
 ## Constraints
 
@@ -76,17 +76,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-## Current Milestone: v1.2 Navigation
+## Current Milestone: v2.0 (Planning)
 
-**Goal:** Add persistent navigation bar so users can easily move between pages.
-
-**Target features:**
-- Persistent navigation bar (AppBar or Sidebar)
-- Links to Dashboard, Bullets, Jobs, Applications, Resume Builder
-- Mobile-responsive with drawer navigation
-- Active state indication for current page
-- User logout option in nav
+**Goal:** Next milestone to be defined.
 
 ---
 
-*Last updated: 2026-02-26*
+*Last updated: 2026-02-27 after v1.2 milestone*

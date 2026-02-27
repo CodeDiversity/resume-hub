@@ -4,35 +4,14 @@
 
 - ✅ **v1.0 MVP** — Phases 0-1.4 (shipped 2026-02-25)
 - ✅ **v1.1 V1 Completion** — Phases 6-11 (shipped 2026-02-26)
-- [x] **v1.2 Navigation** — Phase 12 (in progress)
+- ✅ **v1.2 Navigation** — Phase 12 (shipped 2026-02-27)
+- 🚧 **Next Milestone** — TBD
 
 ---
 
-## v1.2 Navigation (Active)
+## Next Milestone
 
-### Phase 12: Persistent Navigation Bar
-
-**Goal:** Users see a persistent navigation bar on all authenticated pages with links to all main sections, active state highlighting, mobile-responsive drawer, and user account menu.
-
-**Depends on:** Phase 11 (v1.1 completion)
-
-**Requirements:** NAV-05, NAV-06, NAV-07, NAV-08, NAV-09, NAV-10, NAV-11, NAV-12, NAV-13
-
-**Success Criteria** (what must be TRUE):
-
-1. User sees a persistent navigation bar at the top of the screen when viewing any authenticated page (Dashboard, Bullets, Jobs, Applications, Resume Builder)
-2. Navigation bar displays clickable links labeled "Dashboard", "Bullets", "Jobs", "Applications", and "Resume Builder"
-3. The link corresponding to the current page is visually highlighted (different color or underline)
-4. Clicking any navigation link navigates the user to that page without full page reload
-5. Navigation bar displays the user's email address from the authentication state
-6. Navigation bar includes a logout button that signs the user out when clicked
-7. On mobile screens (narrow viewport), navigation shows a hamburger icon that opens a drawer menu when tapped
-8. When user clicks a link in the mobile drawer, the drawer closes and navigates to that page
-9. Content area below the navigation bar has proper top spacing so content is not hidden behind the fixed navigation bar
-
-**Plans:**
-
-1/1 plans complete
+Work begins with `/gsd:new-milestone`
 
 ---
 

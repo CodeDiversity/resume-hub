@@ -19,3 +19,13 @@
 
 ---
 
+
+## v1.2 Navigation (Shipped: 2026-02-27)
+
+**Phases completed:** 9 phases, 12 plans, 15 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
