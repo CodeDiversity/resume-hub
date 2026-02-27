@@ -15,12 +15,15 @@ import {
 import { WorkHistoryService } from './work-history.service';
 import { CreateWorkHistoryDto } from './dto/create-work-history.dto';
 import { UpdateWorkHistoryDto } from './dto/update-work-history.dto';
+import { ParseWorkHistoryDto } from './dto/parse-work-history.dto';
+import { WorkHistoryParser, ParsedWorkHistoryEntry } from './parsers/work-history.parser';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('work-history')
 @UseGuards(JwtAuthGuard)
 export class WorkHistoryController {
   constructor(private readonly workHistoryService: WorkHistoryService) {}
+  private parser = new WorkHistoryParser();
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -38,6 +41,32 @@ export class WorkHistoryController {
   @Get()
   async findAll(@Request() req: any) {
     return this.workHistoryService.findAll(req.user.id);
+  }
+
+  @Post('parse')
+  @HttpCode(HttpStatus.OK)
+  async parseWorkHistory(@Body() parseDto: ParseWorkHistoryDto) {
+    const entries = this.parser.parse(parseDto.text);
+    return { entries };
+  }
+
+  @Post('import')
+  @HttpCode(HttpStatus.CREATED)
+  async importWorkHistory(
+    @Request() req: any,
+    @Body() body: { entries: CreateWorkHistoryDto[] },
+  ) {
+    try {
+      return await this.workHistoryService.importWorkHistory(
+        req.user.id,
+        body.entries,
+      );
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      }
+      throw error;
+    }
   }
 
   @Get(':id')

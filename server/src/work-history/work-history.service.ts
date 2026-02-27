@@ -308,4 +308,67 @@ export class WorkHistoryService {
 
     return bullets;
   }
+
+  /**
+   * Import multiple work history entries with overlap validation
+   */
+  async importWorkHistory(
+    userId: string,
+    entries: CreateWorkHistoryDto[],
+  ): Promise<{
+    imported: any[];
+    skipped: { entry: CreateWorkHistoryDto; reason: string }[];
+  }> {
+    // Get existing entries for overlap checking
+    const existingEntries = await this.prisma.workHistory.findMany({
+      where: { userId },
+    });
+
+    const imported: any[] = [];
+    const skipped: { entry: CreateWorkHistoryDto; reason: string }[] = [];
+
+    for (const entry of entries) {
+      const startDate = new Date(entry.startDate);
+      const endDate = entry.endDate ? new Date(entry.endDate) : null;
+
+      // Check for overlap with existing entries
+      const overlaps = existingEntries.filter((existing) => {
+        const existingStart = new Date(existing.startDate);
+        const existingEnd = existing.endDate ? new Date(existing.endDate) : null;
+        return this.doDatesOverlap(startDate, endDate, existingStart, existingEnd);
+      });
+
+      // Also check against entries we just imported
+      const importedOverlaps = imported.filter((imp) => {
+        const impStart = new Date(imp.startDate);
+        const impEnd = imp.endDate ? new Date(imp.endDate) : null;
+        return this.doDatesOverlap(startDate, endDate, impStart, impEnd);
+      });
+
+      if (overlaps.length > 0 || importedOverlaps.length > 0) {
+        skipped.push({
+          entry,
+          reason: 'Date overlap with existing entry',
+        });
+        continue;
+      }
+
+      // Create the entry
+      const created = await this.prisma.workHistory.create({
+        data: {
+          company: entry.company,
+          title: entry.title,
+          startDate,
+          endDate,
+          location: entry.location,
+          description: entry.description,
+          userId,
+        },
+      });
+
+      imported.push(created);
+    }
+
+    return { imported, skipped };
+  }
 }
