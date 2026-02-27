@@ -71,5 +71,6 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 1 | when I create an application on the kanban board, I get a 500 error | 2026-02-27 | b3c84c2f | [1-when-i-create-an-application-on-the-kanb](./quick/1-when-i-create-an-application-on-the-kanb/) |
+| 2 | There are two "Add Bullet" buttons but only one works | 2026-02-27 | a057ae37 | [2-there-are-two-add-bullet-buttons-and-the](./quick/2-there-are-two-add-bullet-buttons-and-the/) |
 
-Last activity: 2026-02-27 - Plan 15-01 complete (Work History Import)
+Last activity: 2026-02-27 - Quick task 2 complete (Remove broken Add Bullet button)
