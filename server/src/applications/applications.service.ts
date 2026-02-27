@@ -1,14 +1,16 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 
 @Injectable()
 export class ApplicationsService {
+  private readonly logger = new Logger(ApplicationsService.name);
+
   constructor(private prisma: PrismaService) {}
 
   async create(userId: string, createApplicationDto: CreateApplicationDto) {
-    const { jobId } = createApplicationDto;
+    const { jobId, resumeId } = createApplicationDto;
 
     // Verify job exists and belongs to authenticated user
     const job = await this.prisma.job.findFirst({
@@ -19,15 +21,31 @@ export class ApplicationsService {
       throw new BadRequestException('Job not found or does not belong to user');
     }
 
-    return this.prisma.application.create({
-      data: {
-        ...createApplicationDto,
-        userId,
-      },
-      include: {
-        job: true,
-      },
-    });
+    // Verify resume exists and belongs to authenticated user (if provided)
+    if (resumeId) {
+      const resume = await this.prisma.resume.findFirst({
+        where: { id: resumeId, userId },
+      });
+
+      if (!resume) {
+        throw new BadRequestException('Resume not found or does not belong to user');
+      }
+    }
+
+    try {
+      return await this.prisma.application.create({
+        data: {
+          ...createApplicationDto,
+          userId,
+        },
+        include: {
+          job: true,
+        },
+      });
+    } catch (error) {
+      this.logger.error(`Failed to create application: ${error.message}`, error.stack);
+      throw new InternalServerErrorException(`Failed to create application: ${error.message}`);
+    }
   }
 
   async findAll(userId: string) {
