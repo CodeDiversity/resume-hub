@@ -16,6 +16,7 @@ import ProtectedRoute from './features/auth/components/ProtectedRoute';
 import { ApplicationsPage } from './pages/ApplicationsPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import OnboardingPage from './pages/OnboardingPage';
+import WorkHistoryPage from './features/work-history/WorkHistoryPage';
 import { SnackbarProvider } from './features/ui/components/SnackbarProvider';
 import NavigationBar from './components/navigation/NavigationBar';
 
@@ -137,6 +138,16 @@ function App() {
             <ProtectedRoute>
               <AuthenticatedLayout>
                 <OnboardingPage />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/work-history"
+          element={
+            <ProtectedRoute>
+              <AuthenticatedLayout>
+                <WorkHistoryPage />
               </AuthenticatedLayout>
             </ProtectedRoute>
           }
