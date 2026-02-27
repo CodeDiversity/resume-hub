@@ -4,7 +4,7 @@
 
 - ✅ **v1.0 MVP** — Phases 0-1.4 (shipped 2026-02-25)
 - ✅ **v1.1 V1 Completion** — Phases 6-11 (shipped 2026-02-26)
-- [ ] **v1.2 Navigation** — Phase 12 (in progress)
+- [x] **v1.2 Navigation** — Phase 12 (in progress)
 
 ---
 
@@ -30,7 +30,9 @@
 8. When user clicks a link in the mobile drawer, the drawer closes and navigates to that page
 9. Content area below the navigation bar has proper top spacing so content is not hidden behind the fixed navigation bar
 
-**Plans:** TBD
+**Plans:**
+
+- [x] Plan 01: Persistent Navigation Bar (completed 2026-02-27)
 
 ---
 
@@ -40,9 +42,16 @@
 |-----------|--------|-------|--------|---------|
 | v1.0 MVP | 6 | 17 | Complete | 2026-02-25 |
 | v1.1 V1 Completion | 8 | 13 | Complete | 2026-02-26 |
-| v1.2 Navigation | 1 | 0 | In progress | - |
+| v1.2 Navigation | 1 | 1 | Complete | 2026-02-27 |
 
 ---
+
+<details>
+<summary>✅ v1.2 Navigation (Phase 12) — SHIPPED 2026-02-27</summary>
+
+- [x] Phase 12: Persistent Navigation Bar (1/1 plan) — completed 2026-02-27
+
+</details>
 
 <details>
 <summary>✅ v1.1 V1 Completion (Phases 6-11) — SHIPPED 2026-02-26</summary>
@@ -77,4 +86,4 @@ See [.planning/milestones/v1.0-ROADMAP.md](./milestones/v1.0-ROADMAP.md) for ful
 ---
 
 *Roadmap created: 2026-02-25*
-*Last updated: 2026-02-26 for v1.2*
+*Last updated: 2026-02-27 for v1.2 completion*
