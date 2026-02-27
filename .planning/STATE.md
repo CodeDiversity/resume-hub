@@ -46,3 +46,11 @@ See: .planning/PROJECT.md
 - Active route highlighting uses startsWith() for nested route support
 - Mobile drawer uses MUI Drawer + useMediaQuery hook
 - Content offset (mt: 8 / 64px) prevents overlap with fixed AppBar
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 1 | when I create an application on the kanban board, I get a 500 error | 2026-02-27 | b3c84c2f | [1-when-i-create-an-application-on-the-kanb](./quick/1-when-i-create-an-application-on-the-kanb/) |
+
+Last activity: 2026-02-27 - Completed quick task 1: when I create an application on the kanban board, I get a 500 error
