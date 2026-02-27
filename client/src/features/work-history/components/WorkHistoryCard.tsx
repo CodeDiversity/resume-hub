@@ -12,7 +12,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import { WorkHistory } from '../../services/workHistory';
+import type { WorkHistory } from '../../../services/workHistory';
 
 interface WorkHistoryCardProps {
   workHistory: WorkHistory;
