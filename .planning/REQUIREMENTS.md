@@ -1,71 +1,99 @@
-# Requirements: Resume Hub v1.2
+# Requirements: Resume Hub v2.0
 
-**Defined:** 2026-02-26
+**Defined:** 2026-02-27
 **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## v1.2 Requirements
+## v2.0 Requirements
 
-Requirements for navigation milestone - persistent navigation bar.
+Requirements for Resume Builder Enhancement milestone - work history and resume sections.
 
-### Navigation
+### Work History
 
-- [x] **NAV-05**: User sees persistent navigation bar on all authenticated pages
-- [x] **NAV-06**: Navigation bar shows links to Dashboard, Bullets, Jobs, Applications, Resume Builder
-- [x] **NAV-07**: Navigation bar highlights the current page (active state)
-- [x] **NAV-08**: User can click nav links to navigate between pages
-- [x] **NAV-09**: Navigation bar displays user email from auth state
-- [x] **NAV-10**: User can click logout to sign out
-- [x] **NAV-11**: On mobile, navigation shows hamburger icon that opens drawer
-- [x] **NAV-12**: Drawer closes when user clicks a link
-- [x] **NAV-13**: Content below nav bar has proper spacing (no overlap)
+- [ ] **WORK-01**: User can create work history entry with company name, job title, start date, end date (or "Present"), location
+- [ ] **WORK-02**: User can edit existing work history entries
+- [ ] **WORK-03**: User can delete work history entries
+- [ ] **WORK-04**: User can view list of all work history entries
+- [ ] **WORK-05**: System validates that work history dates don't overlap (error if overlap detected)
+- [ ] **WORK-06**: User can import work history from LinkedIn profile URL
+- [ ] **WORK-07**: User can paste text and parse into work history entries
 
-## v2 Requirements
+### Job-Bullet Association
 
-### Analytics
+- [ ] **JBA-01**: User can link a bullet to a specific work history entry
+- [ ] **JBA-02**: User can view bullets filtered by work history entry
+- [ ] **JBA-03**: User can unlink a bullet from a work history entry
+- [ ] **JBA-04**: When editing a bullet, user can select which work history to associate it with
 
-- **AN-01**: User sees dashboard with screen rate metrics
-- **AN-02**: User sees interview rate tracking
-- **AN-03**: User sees response time analytics
+### Resume Sections
 
-### Resume Versioning
+- [ ] **PROJ-01**: User can add projects section to resume with project name, description, dates, URL, highlights
+- [ ] **PROJ-02**: User can edit project entries
+- [ ] **PROJ-03**: User can delete project entries
+- [ ] **SKIL-01**: User can add skills section with skill name and category (Technical, Soft, Language, Tool)
+- [ ] **SKIL-02**: User can edit skills
+- [ ] **SKIL-03**: User can delete skills
+- [ ] **EDUC-01**: User can add education section with institution, degree, field of study, dates, GPA
+- [ ] **EDUC-02**: User can edit education entries
+- [ ] **EDUC-03**: User can delete education entries
+- [ ] **TRAN-01**: User can add training section with course name, provider, date, credential/certificate
+- [ ] **TRAN-02**: User can edit training entries
+- [ ] **TRAN-03**: User can delete training entries
+- [ ] **SECT-01**: Resume sections appear in PDF export
+- [ ] **SECT-02**: User can reorder resume sections via drag-drop
+- [ ] **SECT-03**: User can show/hide sections per resume (visibility toggle)
 
-- **RES-01**: User can create multiple resume versions per application
-- **RES-02**: User can switch between resume versions
+## v3 Requirements (Deferred)
 
-### User Engagement
+### Skills Gap Analysis
 
-- **NUD-01**: User receives follow-up reminders for applied jobs
-- **NUD-02**: User prompted to update outcome when job status changes
+- **SGAP-01**: User sees skills from JD compared to their skill list
+- **SGAP-02**: User gets suggestions for missing skills
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| DOCX export | PDF sufficient for v1 |
-| AI-generated content | User-authored only |
-| Chrome extension | Phase 2+ |
-| LinkedIn integration | API restrictions |
+| AI-generated bullets | Core value is user-authored content |
 | ATS integration | Phase 2+ |
+| Work history import from PDF | Complexity too high for v2.0 |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| NAV-05 | Phase 12 | Complete |
-| NAV-06 | Phase 12 | Complete |
-| NAV-07 | Phase 12 | Complete |
-| NAV-08 | Phase 12 | Complete |
-| NAV-09 | Phase 12 | Complete |
-| NAV-10 | Phase 12 | Complete |
-| NAV-11 | Phase 12 | Complete |
-| NAV-12 | Phase 12 | Complete |
-| NAV-13 | Phase 12 | Complete |
+| WORK-01 | TBD | Pending |
+| WORK-02 | TBD | Pending |
+| WORK-03 | TBD | Pending |
+| WORK-04 | TBD | Pending |
+| WORK-05 | TBD | Pending |
+| WORK-06 | TBD | Pending |
+| WORK-07 | TBD | Pending |
+| JBA-01 | TBD | Pending |
+| JBA-02 | TBD | Pending |
+| JBA-03 | TBD | Pending |
+| JBA-04 | TBD | Pending |
+| PROJ-01 | TBD | Pending |
+| PROJ-02 | TBD | Pending |
+| PROJ-03 | TBD | Pending |
+| SKIL-01 | TBD | Pending |
+| SKIL-02 | TBD | Pending |
+| SKIL-03 | TBD | Pending |
+| EDUC-01 | TBD | Pending |
+| EDUC-02 | TBD | Pending |
+| EDUC-03 | TBD | Pending |
+| TRAN-01 | TBD | Pending |
+| TRAN-02 | TBD | Pending |
+| TRAN-03 | TBD | Pending |
+| SECT-01 | TBD | Pending |
+| SECT-02 | TBD | Pending |
+| SECT-03 | TBD | Pending |
 
 **Coverage:**
-- v1.2 requirements: 9 total
-- Mapped to phases: 9
-- Unmapped: 0 ✓
+- v2.0 requirements: 26 total
+- Mapped to phases: 0
+- Unmapped: 26 ⚠️
 
 ---
 
-*Requirements defined: 2026-02-26*
+*Requirements defined: 2026-02-27*
+*Last updated: 2026-02-27 after v1.2 milestone*
