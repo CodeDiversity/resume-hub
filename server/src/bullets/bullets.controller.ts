@@ -16,7 +16,6 @@ import { BulletsService } from './bullets.service';
 import { CreateBulletDto, CreateFromTemplateDto } from './dto/create-bullet.dto';
 import { UpdateBulletDto } from './dto/update-bullet.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { PaginationQueryDto } from '../common/pagination.dto';
 
 @Controller('bullets')
 export class BulletsController {
@@ -46,13 +45,9 @@ export class BulletsController {
 
   @UseGuards(JwtAuthGuard)
   @Get()
-  async findAll(
-    @Request() req: any,
-    @Query('tags') tags?: string,
-    @Query() pagination?: PaginationQueryDto,
-  ) {
+  async findAll(@Request() req: any, @Query('tags') tags?: string) {
     const tagFilters = tags ? tags.split(',') : undefined;
-    return this.bulletsService.findAll(req.user.id, tagFilters, pagination?.page, pagination?.limit);
+    return this.bulletsService.findAll(req.user.id, tagFilters);
   }
 
   @UseGuards(JwtAuthGuard)

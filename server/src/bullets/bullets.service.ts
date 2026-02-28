@@ -2,7 +2,6 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBulletDto, CreateFromTemplateDto } from './dto/create-bullet.dto';
 import { UpdateBulletDto } from './dto/update-bullet.dto';
-import { PaginatedResult } from '../common/pagination.dto';
 
 @Injectable()
 export class BulletsService {
@@ -79,7 +78,7 @@ export class BulletsService {
     return bullet;
   }
 
-  async findAll(userId: string, tagFilters?: string[], page = 1, limit = 20): Promise<PaginatedResult<any>> {
+  async findAll(userId: string, tagFilters?: string[]) {
     const where: any = { userId };
 
     if (tagFilters && tagFilters.length > 0) {
@@ -90,25 +89,17 @@ export class BulletsService {
       };
     }
 
-    const [bullets, total] = await Promise.all([
-      this.prisma.bullet.findMany({
-        where,
-        include: {
-          tags: true,
-        },
-        orderBy: {
-          createdAt: 'desc',
-        },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.bullet.count({ where }),
-    ]);
+    const bullets = await this.prisma.bullet.findMany({
+      where,
+      include: {
+        tags: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
 
-    return {
-      data: bullets,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
-    };
+    return bullets;
   }
 
   async findOne(id: string, userId: string) {

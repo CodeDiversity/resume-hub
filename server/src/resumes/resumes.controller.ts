@@ -6,14 +6,12 @@ import {
   Delete,
   Body,
   Param,
-  Query,
   UseGuards,
   Request,
 } from '@nestjs/common';
 import { ResumesService } from './resumes.service';
 import { CreateResumeDto, UpdateResumeDto } from './resumes.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { PaginationQueryDto } from '../common/pagination.dto';
 
 
 interface RequestWithUser extends Request {
@@ -26,8 +24,8 @@ export class ResumesController {
   constructor(private resumesService: ResumesService) { }
 
   @Get()
-  findAll(@Request() req: RequestWithUser, @Query() pagination: PaginationQueryDto) {
-    return this.resumesService.findAll(req.user.id, pagination.page, pagination.limit);
+  findAll(@Request() req: RequestWithUser) {
+    return this.resumesService.findAll(req.user.id);
   }
 
   @Get(':id')

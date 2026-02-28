@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
-import { PaginatedResult } from '../common/pagination.dto';
 
 @Injectable()
 export class ProjectsService {
@@ -24,24 +23,13 @@ export class ProjectsService {
     return project;
   }
 
-  async findAll(userId: string, page = 1, limit = 20): Promise<PaginatedResult<any>> {
-    const where = { userId };
-    const [projects, total] = await Promise.all([
-      this.prisma.project.findMany({
-        where,
-        orderBy: {
-          startDate: 'desc',
-        },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.project.count({ where }),
-    ]);
-
-    return {
-      data: projects,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
-    };
+  async findAll(userId: string) {
+    return this.prisma.project.findMany({
+      where: { userId },
+      orderBy: {
+        startDate: 'desc',
+      },
+    });
   }
 
   async findOne(id: string, userId: string) {

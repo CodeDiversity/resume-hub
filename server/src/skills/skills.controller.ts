@@ -6,7 +6,6 @@ import {
   Delete,
   Body,
   Param,
-  Query,
   UseGuards,
   Request,
   HttpCode,
@@ -18,7 +17,6 @@ import { CreateSkillDto } from './dto/create-skill.dto';
 import { UpdateSkillDto } from './dto/update-skill.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { SkillCategory } from '@prisma/client';
-import { PaginationQueryDto } from '../common/pagination.dto';
 
 @Controller('skills')
 @UseGuards(JwtAuthGuard)
@@ -39,21 +37,20 @@ export class SkillsController {
   }
 
   @Get()
-  async findAll(@Request() req: any, @Query() pagination: PaginationQueryDto) {
-    return this.skillsService.findAll(req.user.id, pagination.page, pagination.limit);
+  async findAll(@Request() req: any) {
+    return this.skillsService.findAll(req.user.id);
   }
 
   @Get('category/:category')
   async findByCategory(
     @Request() req: any,
     @Param('category') category: string,
-    @Query() pagination: PaginationQueryDto,
   ) {
     const validCategories: SkillCategory[] = ['TECHNICAL', 'SOFT', 'LANGUAGE', 'TOOL'];
     if (!validCategories.includes(category as SkillCategory)) {
       throw new HttpException('Invalid category', HttpStatus.BAD_REQUEST);
     }
-    return this.skillsService.findByCategory(req.user.id, category as SkillCategory, pagination.page, pagination.limit);
+    return this.skillsService.findByCategory(req.user.id, category as SkillCategory);
   }
 
   @Get(':id')

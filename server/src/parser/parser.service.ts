@@ -98,10 +98,10 @@ export class ParserService {
    * Extract keywords from user's bullet library
    */
   async extractBulletKeywords(userId: string): Promise<string[]> {
-    const result = await this.bulletsService.findAll(userId, undefined, 1, 1000);
+    const bullets = await this.bulletsService.findAll(userId);
     const allKeywords: string[] = [];
 
-    for (const bullet of result.data) {
+    for (const bullet of bullets) {
       const keywords = this.extractKeywords(bullet.text);
       allKeywords.push(...keywords);
     }

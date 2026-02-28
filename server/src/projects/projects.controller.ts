@@ -6,7 +6,6 @@ import {
   Delete,
   Body,
   Param,
-  Query,
   UseGuards,
   Request,
   HttpCode,
@@ -17,7 +16,6 @@ import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { PaginationQueryDto } from '../common/pagination.dto';
 
 @Controller('projects')
 @UseGuards(JwtAuthGuard)
@@ -38,8 +36,8 @@ export class ProjectsController {
   }
 
   @Get()
-  async findAll(@Request() req: any, @Query() pagination: PaginationQueryDto) {
-    return this.projectsService.findAll(req.user.id, pagination.page, pagination.limit);
+  async findAll(@Request() req: any) {
+    return this.projectsService.findAll(req.user.id);
   }
 
   @Get(':id')
