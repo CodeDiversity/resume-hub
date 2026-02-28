@@ -18,6 +18,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import OnboardingPage from './pages/OnboardingPage';
 import WorkHistoryPage from './features/work-history/WorkHistoryPage';
 import ProjectsPage from './features/projects/ProjectsPage';
+import SkillsPage from './features/skills/SkillsPage';
 import { SnackbarProvider } from './features/ui/components/SnackbarProvider';
 import NavigationBar from './components/navigation/NavigationBar';
 
@@ -159,6 +160,16 @@ function App() {
             <ProtectedRoute>
               <AuthenticatedLayout>
                 <ProjectsPage />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/skills"
+          element={
+            <ProtectedRoute>
+              <AuthenticatedLayout>
+                <SkillsPage />
               </AuthenticatedLayout>
             </ProtectedRoute>
           }
