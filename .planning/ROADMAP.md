@@ -15,7 +15,7 @@
 - [x] **Phase 14: Work History UI** - Frontend work history management (1/1 plans complete)
 - [x] **Phase 15: Work History Import** - LinkedIn import and text parsing (1/1 plans complete)
 - [x] **Phase 16: Projects Section** - Project entries CRUD (1/1 plans complete)
-- [ ] **Phase 17: Skills Section** - Skills management
+- [x] **Phase 17: Skills Section** - Skills management (completed 2026-02-28)
 - [ ] **Phase 18: Education Section** - Education entries CRUD
 - [ ] **Phase 19: Training Section** - Training entries CRUD
 - [ ] **Phase 20: Section Management** - PDF export, reordering, visibility toggles
