@@ -1,7 +1,20 @@
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
-export type SkillCategory = 'TECHNICAL' | 'SOFT' | 'LANGUAGE' | 'TOOL';
-export type Proficiency = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT';
+export const SkillCategory = {
+  TECHNICAL: 'TECHNICAL',
+  SOFT: 'SOFT',
+  LANGUAGE: 'LANGUAGE',
+  TOOL: 'TOOL'
+} as const;
+export type SkillCategory = typeof SkillCategory[keyof typeof SkillCategory];
+
+export const Proficiency = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED',
+  EXPERT: 'EXPERT'
+} as const;
+export type Proficiency = typeof Proficiency[keyof typeof Proficiency];
 
 export interface Skill {
   id: string;
