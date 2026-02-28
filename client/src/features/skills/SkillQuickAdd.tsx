@@ -1,5 +1,5 @@
-import { useState, KeyboardEvent } from 'react';
-import { Box, TextField, MenuItem, Select, FormControl, InputLabel, SelectChangeEvent } from '@mui/material';
+import { useState, type KeyboardEvent, type ChangeEvent } from 'react';
+import { Box, TextField, MenuItem, Select, FormControl, InputLabel } from '@mui/material';
 import type { CreateSkillDto } from '../../services/skills';
 import { SkillCategory, Proficiency } from '../../services/skills';
 
@@ -9,15 +9,15 @@ interface SkillQuickAddProps {
 }
 
 const proficiencyOptions: { value: Proficiency; label: string }[] = [
-  { value: 'BEGINNER', label: 'Beginner' },
-  { value: 'INTERMEDIATE', label: 'Intermediate' },
-  { value: 'ADVANCED', label: 'Advanced' },
-  { value: 'EXPERT', label: 'Expert' },
+  { value: Proficiency.BEGINNER, label: 'Beginner' },
+  { value: Proficiency.INTERMEDIATE, label: 'Intermediate' },
+  { value: Proficiency.ADVANCED, label: 'Advanced' },
+  { value: Proficiency.EXPERT, label: 'Expert' },
 ];
 
 export default function SkillQuickAdd({ category, onAdd }: SkillQuickAddProps) {
   const [name, setName] = useState('');
-  const [proficiency, setProficiency] = useState<Proficiency>('INTERMEDIATE');
+  const [proficiency, setProficiency] = useState<Proficiency>(Proficiency.INTERMEDIATE);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && name.trim()) {
@@ -27,12 +27,12 @@ export default function SkillQuickAdd({ category, onAdd }: SkillQuickAddProps) {
         proficiency,
       });
       setName('');
-      setProficiency('INTERMEDIATE');
+      setProficiency(Proficiency.INTERMEDIATE);
     }
   };
 
-  const handleProficiencyChange = (event: SelectChangeEvent<Proficiency>) => {
-    setProficiency(event.target.value as Proficiency);
+  const handleProficiencyChange = (e: { target: { value: string } }) => {
+    setProficiency(e.target.value as Proficiency);
   };
 
   return (
