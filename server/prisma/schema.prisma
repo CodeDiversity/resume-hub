@@ -31,6 +31,7 @@ model User {
   resumes   Resume[]
   workHistories WorkHistory[]
   projects     Project[]
+  skills    Skill[]
 
   @@index([email])
 }
@@ -152,6 +153,34 @@ model Project {
   updatedAt   DateTime @updatedAt
 
   @@index([userId])
+}
+
+model Skill {
+  id          String         @id @default(cuid())
+  name        String
+  category    SkillCategory
+  proficiency Proficiency
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([name, category, userId])
+  @@index([userId])
+}
+
+enum SkillCategory {
+  TECHNICAL
+  SOFT
+  LANGUAGE
+  TOOL
+}
+
+enum Proficiency {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
 }
 
 enum RemoteStatus {
