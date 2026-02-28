@@ -9,10 +9,12 @@ interface ProjectListProps {
 }
 
 export default function ProjectList({
-  projects,
+  projects: projectsProp,
   onEdit,
   onDelete,
 }: ProjectListProps) {
+  const projects = Array.isArray(projectsProp) ? projectsProp : [];
+
   if (projects.length === 0) {
     return (
       <Box
