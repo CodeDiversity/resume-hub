@@ -16,6 +16,7 @@ import { WorkHistoryService } from './work-history.service';
 import { CreateWorkHistoryDto } from './dto/create-work-history.dto';
 import { UpdateWorkHistoryDto } from './dto/update-work-history.dto';
 import { ParseWorkHistoryDto } from './dto/parse-work-history.dto';
+import { ImportWorkHistoryDto } from './dto/import-work-history.dto';
 import { WorkHistoryParser, ParsedWorkHistoryEntry } from './parsers/work-history.parser';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
@@ -54,7 +55,7 @@ export class WorkHistoryController {
   @HttpCode(HttpStatus.CREATED)
   async importWorkHistory(
     @Request() req: any,
-    @Body() body: { entries: CreateWorkHistoryDto[] },
+    @Body() body: ImportWorkHistoryDto,
   ) {
     try {
       return await this.workHistoryService.importWorkHistory(

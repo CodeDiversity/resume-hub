@@ -1,8 +1,11 @@
 import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
 import { ParserService } from './parser.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { IsString, MaxLength } from 'class-validator';
 
-interface AnalyzeJobDescriptionDto {
+class AnalyzeJobDescriptionDto {
+  @IsString()
+  @MaxLength(255)
   jobId: string;
 }
 

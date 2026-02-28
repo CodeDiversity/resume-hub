@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateResumeDto, UpdateResumeDto } from './resumes.dto';
 
@@ -28,7 +29,7 @@ export class ResumesService {
         userId,
         jobId: data.jobId || null,
         selectedBullets: data.selectedBullets || [],
-        sections: data.sections || [],
+        sections: (data.sections || []) as unknown as Prisma.InputJsonValue,
       },
       include: { job: true },
     });
@@ -41,7 +42,7 @@ export class ResumesService {
         name: data.name,
         jobId: data.jobId,
         selectedBullets: data.selectedBullets,
-        sections: data.sections,
+        sections: data.sections as unknown as Prisma.InputJsonValue,
       },
       include: { job: true },
     });

@@ -1,4 +1,4 @@
-import { IsEmail, IsString, IsNotEmpty } from 'class-validator';
+import { IsEmail, IsString, IsNotEmpty, MaxLength } from 'class-validator';
 
 export class CreateLeadDto {
   @IsEmail()
@@ -6,13 +6,16 @@ export class CreateLeadDto {
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   roleSeeking: string;
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   volume: string;
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   currentTool: string;
 }

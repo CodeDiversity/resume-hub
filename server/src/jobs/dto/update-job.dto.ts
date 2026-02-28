@@ -1,16 +1,19 @@
-import { IsString, IsOptional, IsEnum, IsDateString } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsDateString, MaxLength, IsUrl } from 'class-validator';
 
 export class UpdateJobDto {
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   company?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   title?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   location?: string;
 
   @IsOptional()
@@ -19,10 +22,12 @@ export class UpdateJobDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(50000)
   jobDescription?: string;
 
   @IsOptional()
-  @IsString()
+  @IsUrl()
+  @MaxLength(2000)
   jobUrl?: string;
 
   @IsOptional()

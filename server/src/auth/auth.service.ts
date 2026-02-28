@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcryptjs';
@@ -7,6 +7,8 @@ import { LoginDto } from './dto/login.dto';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
@@ -21,6 +23,7 @@ export class AuthService {
     });
 
     if (existingUser) {
+      this.logger.warn(`Registration failed: email already exists - ${email}`);
       throw new ConflictException('User with this email already exists');
     }
 
@@ -37,6 +40,7 @@ export class AuthService {
     });
 
     // Generate JWT
+    this.logger.log(`User registered successfully: ${email}`);
     const payload = { sub: user.id, email: user.email };
     return {
       access_token: this.jwtService.sign(payload),
@@ -56,6 +60,7 @@ export class AuthService {
     });
 
     if (!user) {
+      this.logger.warn(`Login failed: no account found for email - ${email}`);
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -63,10 +68,12 @@ export class AuthService {
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
+      this.logger.warn(`Login failed: invalid password for email - ${email}`);
       throw new UnauthorizedException('Invalid credentials');
     }
 
     // Generate JWT
+    this.logger.log(`User logged in successfully: ${email}`);
     const payload = { sub: user.id, email: user.email };
     return {
       access_token: this.jwtService.sign(payload),
