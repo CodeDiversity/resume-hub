@@ -2,12 +2,13 @@ import { Injectable, NotFoundException, BadRequestException, InternalServerError
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
+import { PaginatedResult } from '../common/pagination.dto';
 
 @Injectable()
 export class ApplicationsService {
   private readonly logger = new Logger(ApplicationsService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async create(userId: string, createApplicationDto: CreateApplicationDto) {
     const { jobId, resumeId } = createApplicationDto;
@@ -52,31 +53,53 @@ export class ApplicationsService {
     }
   }
 
-  async findAll(userId: string) {
-    return this.prisma.application.findMany({
-      where: { userId },
-      include: {
-        job: true,
-      },
-      orderBy: {
-        appliedDate: 'desc',
-      },
-    });
+  async findAll(userId: string, page = 1, limit = 20): Promise<PaginatedResult<any>> {
+    const where = { userId };
+    const [data, total] = await Promise.all([
+      this.prisma.application.findMany({
+        where,
+        include: {
+          job: true,
+        },
+        orderBy: {
+          appliedDate: 'desc',
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.application.count({ where }),
+    ]);
+
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
-  async findByStage(userId: string, stage: string) {
-    return this.prisma.application.findMany({
-      where: {
-        userId,
-        stage: stage as any,
-      },
-      include: {
-        job: true,
-      },
-      orderBy: {
-        appliedDate: 'desc',
-      },
-    });
+  async findByStage(userId: string, stage: string, page = 1, limit = 20): Promise<PaginatedResult<any>> {
+    const where = {
+      userId,
+      stage: stage as any,
+    };
+    const [data, total] = await Promise.all([
+      this.prisma.application.findMany({
+        where,
+        include: {
+          job: true,
+        },
+        orderBy: {
+          appliedDate: 'desc',
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.application.count({ where }),
+    ]);
+
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async findOne(id: string, userId: string) {

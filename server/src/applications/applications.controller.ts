@@ -3,11 +3,12 @@ import { ApplicationsService } from './applications.service';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PaginationQueryDto } from '../common/pagination.dto';
 
 @Controller('applications')
 @UseGuards(JwtAuthGuard)
 export class ApplicationsController {
-  constructor(private readonly applicationsService: ApplicationsService) {}
+  constructor(private readonly applicationsService: ApplicationsService) { }
 
   @Post()
   create(@Request() req, @Body() createApplicationDto: CreateApplicationDto) {
@@ -15,11 +16,11 @@ export class ApplicationsController {
   }
 
   @Get()
-  findAll(@Request() req, @Query('stage') stage?: string) {
+  findAll(@Request() req, @Query('stage') stage?: string, @Query() pagination?: PaginationQueryDto) {
     if (stage) {
-      return this.applicationsService.findByStage(req.user.id, stage);
+      return this.applicationsService.findByStage(req.user.id, stage, pagination?.page, pagination?.limit);
     }
-    return this.applicationsService.findAll(req.user.id);
+    return this.applicationsService.findAll(req.user.id, pagination?.page, pagination?.limit);
   }
 
   @Get(':id')

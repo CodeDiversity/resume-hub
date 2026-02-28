@@ -1,5 +1,7 @@
-import { Module } from '@nestjs/common';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { APP_INTERCEPTOR, APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { LeadsModule } from './leads/leads.module';
 import { AuthModule } from './auth/auth.module';
@@ -12,16 +14,45 @@ import { ResumesModule } from './resumes/resumes.module';
 import { WorkHistoryModule } from './work-history/work-history.module';
 import { ProjectsModule } from './projects/projects.module';
 import { SkillsModule } from './skills/skills.module';
+import { HealthModule } from './health/health.module';
 import { LoggingInterceptor } from './common/logging.interceptor';
+import { CorrelationIdMiddleware } from './common/correlation-id.middleware';
 
 @Module({
-  imports: [PrismaModule, LeadsModule, AuthModule, UsersModule, BulletsModule, JobsModule, ParserModule, ApplicationsModule, ResumesModule, WorkHistoryModule, ProjectsModule, SkillsModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot([{
+      ttl: 60000,
+      limit: 60,
+    }]),
+    PrismaModule,
+    HealthModule,
+    LeadsModule,
+    AuthModule,
+    UsersModule,
+    BulletsModule,
+    JobsModule,
+    ParserModule,
+    ApplicationsModule,
+    ResumesModule,
+    WorkHistoryModule,
+    ProjectsModule,
+    SkillsModule,
+  ],
   controllers: [],
   providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
     {
       provide: APP_INTERCEPTOR,
       useClass: LoggingInterceptor,
     },
   ],
 })
-export class AppModule { }
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(CorrelationIdMiddleware).forRoutes('*');
+  }
+}

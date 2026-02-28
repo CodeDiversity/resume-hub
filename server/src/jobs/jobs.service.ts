@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateJobDto } from './dto/create-job.dto';
 import { UpdateJobDto } from './dto/update-job.dto';
+import { PaginatedResult } from '../common/pagination.dto';
 
 @Injectable()
 export class JobsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async create(userId: string, createJobDto: CreateJobDto) {
     const job = await this.prisma.job.create({
@@ -19,17 +20,24 @@ export class JobsService {
     return job;
   }
 
-  async findAll(userId: string) {
-    const jobs = await this.prisma.job.findMany({
-      where: {
-        userId,
-      },
-      orderBy: {
-        dateFound: 'desc',
-      },
-    });
+  async findAll(userId: string, page = 1, limit = 20): Promise<PaginatedResult<any>> {
+    const where = { userId };
+    const [jobs, total] = await Promise.all([
+      this.prisma.job.findMany({
+        where,
+        orderBy: {
+          dateFound: 'desc',
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.job.count({ where }),
+    ]);
 
-    return jobs;
+    return {
+      data: jobs,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async findOne(id: string, userId: string) {

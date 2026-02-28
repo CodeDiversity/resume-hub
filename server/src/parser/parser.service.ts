@@ -50,7 +50,7 @@ export class ParserService {
   constructor(
     private bulletsService: BulletsService,
     private jobsService: JobsService,
-  ) {}
+  ) { }
 
   /**
    * Tokenize text and extract keywords by removing stopwords
@@ -98,10 +98,10 @@ export class ParserService {
    * Extract keywords from user's bullet library
    */
   async extractBulletKeywords(userId: string): Promise<string[]> {
-    const bullets = await this.bulletsService.findAll(userId);
+    const result = await this.bulletsService.findAll(userId, undefined, 1, 1000);
     const allKeywords: string[] = [];
 
-    for (const bullet of bullets) {
+    for (const bullet of result.data) {
       const keywords = this.extractKeywords(bullet.text);
       allKeywords.push(...keywords);
     }

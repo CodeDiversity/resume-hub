@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   UseGuards,
   Request,
   HttpCode,
@@ -19,6 +20,7 @@ import { ParseWorkHistoryDto } from './dto/parse-work-history.dto';
 import { ImportWorkHistoryDto } from './dto/import-work-history.dto';
 import { WorkHistoryParser, ParsedWorkHistoryEntry } from './parsers/work-history.parser';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PaginationQueryDto } from '../common/pagination.dto';
 
 @Controller('work-history')
 @UseGuards(JwtAuthGuard)
@@ -40,8 +42,8 @@ export class WorkHistoryController {
   }
 
   @Get()
-  async findAll(@Request() req: any) {
-    return this.workHistoryService.findAll(req.user.id);
+  async findAll(@Request() req: any, @Query() pagination: PaginationQueryDto) {
+    return this.workHistoryService.findAll(req.user.id, pagination.page, pagination.limit);
   }
 
   @Post('parse')

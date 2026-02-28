@@ -2,10 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBulletDto, CreateFromTemplateDto } from './dto/create-bullet.dto';
 import { UpdateBulletDto } from './dto/update-bullet.dto';
+import { PaginatedResult } from '../common/pagination.dto';
 
 @Injectable()
 export class BulletsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async getTemplates() {
     return this.prisma.bulletTemplate.findMany({
@@ -66,8 +67,8 @@ export class BulletsService {
         userId,
         tags: tags
           ? {
-              create: tags.map((name) => ({ name })),
-            }
+            create: tags.map((name) => ({ name })),
+          }
           : undefined,
       },
       include: {
@@ -78,7 +79,7 @@ export class BulletsService {
     return bullet;
   }
 
-  async findAll(userId: string, tagFilters?: string[]) {
+  async findAll(userId: string, tagFilters?: string[], page = 1, limit = 20): Promise<PaginatedResult<any>> {
     const where: any = { userId };
 
     if (tagFilters && tagFilters.length > 0) {
@@ -89,17 +90,25 @@ export class BulletsService {
       };
     }
 
-    const bullets = await this.prisma.bullet.findMany({
-      where,
-      include: {
-        tags: true,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+    const [bullets, total] = await Promise.all([
+      this.prisma.bullet.findMany({
+        where,
+        include: {
+          tags: true,
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.bullet.count({ where }),
+    ]);
 
-    return bullets;
+    return {
+      data: bullets,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async findOne(id: string, userId: string) {

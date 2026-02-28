@@ -18,13 +18,14 @@ export class LoggingInterceptor implements NestInterceptor {
     const { method, url, body, ip } = request;
     const userAgent = request.get('user-agent') || '';
     const userId = request.user?.id || 'anonymous';
+    const correlationId = request.headers['x-correlation-id'] || '-';
     const controller = context.getClass().name;
     const handler = context.getHandler().name;
 
     const now = Date.now();
 
     this.logger.log(
-      `→ ${method} ${url} | User: ${userId} | ${controller}.${handler}`,
+      `→ ${method} ${url} | User: ${userId} | ${correlationId} | ${controller}.${handler}`,
     );
 
     if (method !== 'GET' && Object.keys(body || {}).length > 0) {
@@ -37,13 +38,13 @@ export class LoggingInterceptor implements NestInterceptor {
       tap(() => {
         const responseTime = Date.now() - now;
         this.logger.log(
-          `← ${method} ${url} | ${responseTime}ms | User: ${userId}`,
+          `← ${method} ${url} | ${responseTime}ms | User: ${userId} | ${correlationId}`,
         );
       }),
       catchError((error) => {
         const responseTime = Date.now() - now;
         this.logger.warn(
-          `✗ ${method} ${url} | ${responseTime}ms | ${error.status || 500} | ${error.message}`,
+          `✗ ${method} ${url} | ${responseTime}ms | ${error.status || 500} | ${correlationId} | ${error.message}`,
         );
         return throwError(() => error);
       }),

@@ -3,10 +3,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateWorkHistoryDto } from './dto/create-work-history.dto';
 import { UpdateWorkHistoryDto } from './dto/update-work-history.dto';
 import { Prisma } from '@prisma/client';
+import { PaginatedResult } from '../common/pagination.dto';
 
 @Injectable()
 export class WorkHistoryService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   /**
    * Check if dates overlap (exclusive - adjacent dates don't count as overlap)
@@ -89,26 +90,33 @@ export class WorkHistoryService {
     return workHistory;
   }
 
-  async findAll(userId: string) {
-    const workHistories = await this.prisma.workHistory.findMany({
-      where: {
-        userId,
-      },
-      orderBy: {
-        startDate: 'desc',
-      },
-      include: {
-        bullets: {
-          select: {
-            id: true,
-            text: true,
-            strength: true,
+  async findAll(userId: string, page = 1, limit = 20): Promise<PaginatedResult<any>> {
+    const where = { userId };
+    const [workHistories, total] = await Promise.all([
+      this.prisma.workHistory.findMany({
+        where,
+        orderBy: {
+          startDate: 'desc',
+        },
+        include: {
+          bullets: {
+            select: {
+              id: true,
+              text: true,
+              strength: true,
+            },
           },
         },
-      },
-    });
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.workHistory.count({ where }),
+    ]);
 
-    return workHistories;
+    return {
+      data: workHistories,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async findOne(id: string, userId: string) {

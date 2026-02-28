@@ -3,10 +3,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateSkillDto } from './dto/create-skill.dto';
 import { UpdateSkillDto } from './dto/update-skill.dto';
 import { SkillCategory } from '@prisma/client';
+import { PaginatedResult } from '../common/pagination.dto';
 
 @Injectable()
 export class SkillsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async create(userId: string, createDto: CreateSkillDto) {
     const skill = await this.prisma.skill.create({
@@ -21,31 +22,44 @@ export class SkillsService {
     return skill;
   }
 
-  async findAll(userId: string) {
-    const skills = await this.prisma.skill.findMany({
-      where: {
-        userId,
-      },
-      orderBy: {
-        name: 'asc',
-      },
-    });
+  async findAll(userId: string, page = 1, limit = 20): Promise<PaginatedResult<any>> {
+    const where = { userId };
+    const [skills, total] = await Promise.all([
+      this.prisma.skill.findMany({
+        where,
+        orderBy: {
+          name: 'asc',
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.skill.count({ where }),
+    ]);
 
-    return skills;
+    return {
+      data: skills,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
-  async findByCategory(userId: string, category: SkillCategory) {
-    const skills = await this.prisma.skill.findMany({
-      where: {
-        userId,
-        category,
-      },
-      orderBy: {
-        name: 'asc',
-      },
-    });
+  async findByCategory(userId: string, category: SkillCategory, page = 1, limit = 20): Promise<PaginatedResult<any>> {
+    const where = { userId, category };
+    const [skills, total] = await Promise.all([
+      this.prisma.skill.findMany({
+        where,
+        orderBy: {
+          name: 'asc',
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.skill.count({ where }),
+    ]);
 
-    return skills;
+    return {
+      data: skills,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async findOne(id: string, userId: string) {
