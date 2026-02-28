@@ -120,7 +120,7 @@ Plans:
 2. User can edit existing skills
 3. User can delete skills
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -186,7 +186,7 @@ Plans:
 | 14 - Work History UI | 1/1 | Complete    | 2026-02-27 |
 | 15 - Work History Import | 1/1 | Complete    | 2026-02-27 |
 | 16 - Projects Section | 1/1 | Complete    | 2026-02-27 |
-| 17 - Skills Section | 0/1 | Not started | - |
+| 17 - Skills Section | 1/1 | Complete    | 2026-02-28 |
 | 18 - Education Section | 0/1 | Not started | - |
 | 19 - Training Section | 0/1 | Not started | - |
 | 20 - Section Management | 0/1 | Not started | - |
@@ -194,4 +194,4 @@ Plans:
 ---
 
 *Roadmap created: 2026-02-27*
-*Last updated: 2026-02-27 - Plan 16-01 complete*
+*Last updated: 2026-02-28 - Plan 17-01 complete*
