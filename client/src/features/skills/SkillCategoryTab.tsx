@@ -1,6 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import SkillPill from './SkillPill';
-import { Skill, SkillCategory } from '../../services/skills';
+import type { Skill } from '../../services/skills';
+import { SkillCategory } from '../../services/skills';
 
 interface SkillCategoryTabProps {
   category: SkillCategory;

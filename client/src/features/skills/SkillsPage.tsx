@@ -9,11 +9,9 @@ import {
   createSkill,
   updateSkill,
   deleteSkill,
-  Skill,
-  SkillCategory,
-  CreateSkillDto,
-  UpdateSkillDto,
 } from '../../services/skills';
+import type { Skill, CreateSkillDto, UpdateSkillDto } from '../../services/skills';
+import { SkillCategory } from '../../services/skills';
 
 type TabValue = 'TECHNICAL' | 'SOFT' | 'LANGUAGE' | 'TOOL';
 

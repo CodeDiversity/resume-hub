@@ -13,7 +13,8 @@ import {
   Box,
   FormHelperText,
 } from '@mui/material';
-import { Skill, SkillCategory, Proficiency, CreateSkillDto, UpdateSkillDto } from '../../services/skills';
+import type { Skill, CreateSkillDto, UpdateSkillDto } from '../../services/skills';
+import { SkillCategory, Proficiency } from '../../services/skills';
 
 interface SkillEditModalProps {
   skill?: Skill;

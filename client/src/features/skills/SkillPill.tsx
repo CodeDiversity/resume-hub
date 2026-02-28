@@ -1,6 +1,7 @@
 import { Chip, Box } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { Skill, Proficiency } from '../../services/skills';
+import type { Skill } from '../../services/skills';
+import { Proficiency } from '../../services/skills';
 
 interface SkillPillProps {
   skill: Skill;

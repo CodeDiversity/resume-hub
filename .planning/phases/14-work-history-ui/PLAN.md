@@ -1,182 +1,147 @@
 ---
 wave: 1
-depends_on:
-  - phase-13-database-foundation
+depends_on: []
 files_modified:
   - client/src/features/work-history/components/WorkHistoryCard.tsx
   - client/src/features/work-history/components/WorkHistoryForm.tsx
   - client/src/features/work-history/components/WorkHistoryList.tsx
   - client/src/features/work-history/WorkHistoryPage.tsx
-  - client/src/services/workHistory.ts
-  - client/src/App.tsx
 autonomous: true
 ---
 
-# Plan 14-01: Work History UI
+# Plan 14-01: Work History UI (Gap Closure)
 
 **Phase:** 14 - Work History UI
 **Created:** 2026-02-27
+**Mode:** Gap Closure
 
 ## Overview
 
-Build the frontend UI layer for work history management. This plan creates a complete CRUD interface following the existing patterns in the codebase (jobs feature). The UI communicates with the Phase 13 backend APIs.
+This plan fixes import path errors in the work history components that are blocking the build. The components are located in `client/src/features/work-history/components/` but incorrectly import from `../../services/workHistory` instead of `../../../services/workHistory` (components are one directory level deeper than the page).
 
-## Context
+## Gap Summary
 
-Phase 13 already implemented:
-- WorkHistory Prisma model
-- CRUD API endpoints (GET/POST/PATCH/DELETE /work-history)
-- Date overlap validation on server
+The phase cannot achieve its goal because of import path errors in three component files:
 
-Phase 14 must build:
-- Service layer to call these APIs
-- UI components (card, form, list)
-- Page with routing
-
-## Requirements Coverage
-
-| Requirement | Description | Implementation |
-|-------------|-------------|----------------|
-| WORK-01 | Create work history entry | WorkHistoryForm component with modal |
-| WORK-02 | Edit existing entries | Same form, populated in edit mode |
-| WORK-03 | Delete entries | Delete button on WorkHistoryCard |
-| WORK-04 | View list of entries | WorkHistoryList + WorkHistoryPage |
-| WORK-05 | Date overlap error display | API error shown in form helperText |
-
-## User Decisions (Locked)
-
-- Card-based layout with shadow and rounded corners
-- Single column, full-width cards
-- Entries ordered chronologically (most recent first)
-- Cards collapsed by default, expandable for full details
-- Company name and job title as primary info
-- Dates in "Month Year" format (e.g., "Jan 2020 - Present")
-- Location shown on each card
-- Bullet points hidden in collapsed view, shown when expanded
-- Empty state: Simple text message + single "Add Work History" button
-- Modal dialog for add/edit forms
+| File | Line | Current | Should Be |
+|------|------|---------|-----------|
+| WorkHistoryCard.tsx | 15 | `../../services/workHistory` | `../../../services/workHistory` |
+| WorkHistoryForm.tsx | 14 | `../../services/workHistory` | `../../../services/workHistory` |
+| WorkHistoryList.tsx | 3 | `../../services/workHistory` | `../../../services/workHistory` |
+| WorkHistoryPage.tsx | 8-9 | `WorkHistory, CreateWorkHistoryDto` | `type WorkHistory, type CreateWorkHistoryDto` |
 
 ## Tasks
 
-### Task 1: Create Work History API Service
+### Task 1: Fix WorkHistoryCard.tsx Import Path
 
-**File:** `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/services/workHistory.ts`
+**File:** `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/work-history/components/WorkHistoryCard.tsx`
 
-Create the service layer following the pattern from `client/src/services/jobs.ts`:
-
+**Action:** Change line 15 from:
 ```typescript
-// Interfaces: WorkHistory, CreateWorkHistoryDto
-// Functions:
-// - getWorkHistoryList(): Promise<WorkHistory[]>
-// - createWorkHistory(data: CreateWorkHistoryDto): Promise<WorkHistory>
-// - updateWorkHistory(id: string, data: Partial<CreateWorkHistoryDto>): Promise<WorkHistory>
-// - deleteWorkHistory(id: string): Promise<void>
+import { WorkHistory } from '../../services/workHistory';
+```
+to:
+```typescript
+import type { WorkHistory } from '../../../services/workHistory';
 ```
 
-Key implementation details:
-- Use getAuthHeaders() for authentication
-- Handle API errors and extract error messages for date overlap
-- Convert dates to/from ISO format for API
-
-<verify>npm run lint -- --quiet client/src/services/workHistory.ts</verify>
+<verify>cd /Users/michaelrobert/Documents/GitHub/resume-hub/client && npx tsc --noEmit 2>&1 | grep -E "WorkHistoryCard"</verify>
 
 <done>
-- workHistory.ts file exists and exports all 4 CRUD functions
-- TypeScript compiles without errors
-- Service follows same pattern as jobs.ts
+- Import path corrected from `../../services/workHistory` to `../../../services/workHistory`
+- Added `type` keyword for type-only import
+- No TypeScript errors in WorkHistoryCard.tsx
 </done>
 
-### Task 2: Create Work History Components
+### Task 2: Fix WorkHistoryForm.tsx Import Path
 
-**Files:**
-- `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/work-history/components/WorkHistoryCard.tsx`
-- `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/work-history/components/WorkHistoryForm.tsx`
-- `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/work-history/components/WorkHistoryList.tsx`
+**File:** `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/work-history/components/WorkHistoryForm.tsx`
 
-**WorkHistoryCard:**
-- MUI Card with shadow (sx={{ boxShadow: 2, borderRadius: 2 }})
-- Collapsed by default, expandable with expand icon
-- Display: title (h6), company (body1 primary), date range (body2), location with icon
-- Actions: Edit and Delete icon buttons
-- Bullets in Collapse component (shown when expanded)
+**Action:** Change line 14 from:
+```typescript
+import { WorkHistory, CreateWorkHistoryDto } from '../../services/workHistory';
+```
+to:
+```typescript
+import type { WorkHistory, CreateWorkHistoryDto } from '../../../services/workHistory';
+```
 
-**WorkHistoryForm:**
-- MUI Dialog component
-- Fields: Job Title, Company, Start Date (date input), "Currently working here" checkbox, End Date (conditional), Location, Description
-- Validation: Required fields marked, submit disabled if invalid
-- API error display in helperText
-- Handle "Present" via isCurrent checkbox -> null endDate
-
-**WorkHistoryList:**
-- Container component managing state
-- Sorts entries by startDate descending (most recent first)
-- Renders WorkHistoryCard for each entry
-- Empty state: "No work history yet" text + "Add Work History" button
-
-<verify>npm run build -- --filter=client</verify>
+<verify>cd /Users/michaelrobert/Documents/GitHub/resume-hub/client && npx tsc --noEmit 2>&1 | grep -E "WorkHistoryForm"</verify>
 
 <done>
-- WorkHistoryCard.tsx renders MUI Card with shadow and collapse/expand
-- WorkHistoryForm.tsx renders MUI Dialog with all required fields
-- WorkHistoryList.tsx renders list of cards with empty state handling
-- All 3 component files exist and compile without TypeScript errors
+- Import path corrected from `../../services/workHistory` to `../../../services/workHistory`
+- Added `type` keyword for type-only imports
+- No TypeScript errors in WorkHistoryForm.tsx
 </done>
 
-### Task 3: Create Work History Page and Routing
+### Task 3: Fix WorkHistoryList.tsx Import Path
 
-**Files:**
-- `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/work-history/WorkHistoryPage.tsx`
-- Update `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/App.tsx`
+**File:** `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/work-history/components/WorkHistoryList.tsx`
 
-**WorkHistoryPage:**
-- Container component using WorkHistoryList
-- Manages form modal state (open/close, editing item)
-- Integrates with service functions
-- Displays loading and error states
+**Action:** Change line 3 from:
+```typescript
+import { WorkHistory } from '../../services/workHistory';
+```
+to:
+```typescript
+import type { WorkHistory } from '../../../services/workHistory';
+```
 
-**App.tsx Routing:**
-- Add route: `/work-history` -> WorkHistoryPage
-- Consider adding to navigation menu (existing pattern in App.tsx)
-
-<verify>npm run build -- --filter=client</verify>
+<verify>cd /Users/michaelrobert/Documents/GitHub/resume-hub/client && npx tsc --noEmit 2>&1 | grep -E "WorkHistoryList"</verify>
 
 <done>
-- WorkHistoryPage.tsx exists and loads WorkHistoryList component
-- App.tsx has /work-history route defined
-- Application builds successfully with new route
-- Navigation includes link to /work-history
+- Import path corrected from `../../services/workHistory` to `../../../services/workHistory`
+- Added `type` keyword for type-only import
+- No TypeScript errors in WorkHistoryList.tsx
+</done>
+
+### Task 4: Fix WorkHistoryPage.tsx Type Imports
+
+**File:** `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/work-history/WorkHistoryPage.tsx`
+
+**Action:** Change lines 8-9 from:
+```typescript
+  WorkHistory,
+  CreateWorkHistoryDto,
+```
+to:
+```typescript
+  type WorkHistory,
+  type CreateWorkHistoryDto,
+```
+
+<verify>cd /Users/michaelrobert/Documents/GitHub/resume-hub/client && npx tsc --noEmit 2>&1 | grep -E "WorkHistoryPage"</verify>
+
+<done>
+- Added `type` keyword for type-only imports (WorkHistory, CreateWorkHistoryDto)
+- No TypeScript verbatimModuleSyntax errors
 </done>
 
 ## Verification Criteria
 
-1. **List View:** Navigate to /work-history shows all work history entries sorted by date (most recent first)
-2. **Create:** Click "Add Work History", fill form, submit -> new entry appears in list
-3. **Edit:** Click edit icon, modify fields, submit -> entry updates in list
-4. **Delete:** Click delete icon -> entry removed from list
-5. **Date Format:** Dates display as "Jan 2020 - Present" format
-6. **Expand/Collapse:** Cards show company/title initially, expand to show details/bullets
-7. **Empty State:** No entries shows "No work history yet" + button
-8. **Validation Error:** Creating entry with overlapping dates shows error message from API
-9. **Present Checkbox:** Checking "Currently working here" hides end date and sends null to API
+Run the full TypeScript build to confirm all work-history related errors are fixed:
+
+```bash
+cd /Users/michaelrobert/Documents/GitHub/resume-hub/client && npx tsc --noEmit 2>&1 | grep -E "work-history"
+```
+
+Expected result: No errors related to work-history components.
 
 ## Must-Haves (Goal-Backward Verification)
 
 From phase goal: "Users can manage work history entries through the frontend interface"
 
-| Must-Have | Verification |
-|-----------|--------------|
-| View all entries | GET /work-history returns data, displayed in list |
-| Create new entry | POST /work-history with form data, entry appears in list |
-| Edit entry | PATCH /work-history/:id, UI reflects changes |
-| Delete entry | DELETE /work-history/:id, entry removed from list |
-| Date overlap error | Submit overlapping dates, see error message |
-| Chronological order | Most recent entry appears first in list |
-| Card UI | Cards have shadow, rounded corners, collapse/expand |
-| Modal forms | Add/edit forms open in MUI Dialog |
+| Must-Have | Gap Closure Verification |
+|-----------|------------------------|
+| Build passes | No TypeScript errors in work-history files |
+| View all entries | Fixes enable page to render |
+| Create new entry | Fixes enable form to submit |
+| Edit entry | Fixes enable form to submit |
+| Delete entry | Fixes enables card actions |
+| Date overlap error | Fixes enables error display |
 
 ## Notes
 
-- Follow existing jobs feature patterns exactly
-- Use MUI components (Card, Dialog, Collapse, etc.)
-- No new npm packages required
-- All dependencies (React 19, MUI 7, etc.) already installed
+- This is a gap closure plan - the main implementation was done in the original plan
+- Only fixing the specific import path and type import issues that block the build
+- The relative path fix is needed because components are in `components/` subdirectory (one level deeper than the page file which is at the root of work-history feature folder)

@@ -1,6 +1,7 @@
 import { useState, KeyboardEvent } from 'react';
 import { Box, TextField, MenuItem, Select, FormControl, InputLabel, SelectChangeEvent } from '@mui/material';
-import { SkillCategory, Proficiency, CreateSkillDto } from '../../services/skills';
+import type { CreateSkillDto } from '../../services/skills';
+import { SkillCategory, Proficiency } from '../../services/skills';
 
 interface SkillQuickAddProps {
   category: SkillCategory;
