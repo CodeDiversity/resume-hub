@@ -23,7 +23,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 @Controller('work-history')
 @UseGuards(JwtAuthGuard)
 export class WorkHistoryController {
-  constructor(private readonly workHistoryService: WorkHistoryService) {}
+  constructor(private readonly workHistoryService: WorkHistoryService) { }
   private parser = new WorkHistoryParser();
 
   @Post()

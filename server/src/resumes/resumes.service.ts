@@ -5,7 +5,7 @@ import { CreateResumeDto, UpdateResumeDto } from './resumes.dto';
 
 @Injectable()
 export class ResumesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async findAll(userId: string) {
     return this.prisma.resume.findMany({

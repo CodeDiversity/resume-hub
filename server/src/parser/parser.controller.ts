@@ -11,7 +11,7 @@ class AnalyzeJobDescriptionDto {
 
 @Controller('parser')
 export class ParserController {
-  constructor(private parserService: ParserService) {}
+  constructor(private parserService: ParserService) { }
 
   @UseGuards(JwtAuthGuard)
   @Post('analyze')
