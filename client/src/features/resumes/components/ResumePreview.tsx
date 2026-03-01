@@ -20,7 +20,7 @@ interface ResumePreviewProps {
   name: string;
   job?: Job;
   bullets: Bullet[];
-  sections: Array<{ title: string; bulletIds: string[] }>;
+  sections: Array<{ title: string; bulletIds: string[]; visible?: boolean }>;
 }
 
 export default function ResumePreview({
@@ -76,7 +76,9 @@ export default function ResumePreview({
           </Box>
 
           {/* Sections */}
-          {sections.map((section, index) => {
+          {sections
+            .filter((section) => section.visible !== false)
+            .map((section, index) => {
             const sectionBullets = section.bulletIds
               .map((id) => bulletMap.get(id))
               .filter(Boolean) as Bullet[];

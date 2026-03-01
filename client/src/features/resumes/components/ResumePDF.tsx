@@ -65,7 +65,7 @@ interface ResumePDFProps {
   name: string;
   job?: Job;
   bullets: Bullet[];
-  sections: Array<{ title: string; bulletIds: string[] }>;
+  sections: Array<{ title: string; bulletIds: string[]; visible?: boolean }>;
 }
 
 export default function ResumePDF({ name, job, bullets, sections }: ResumePDFProps) {
@@ -88,7 +88,9 @@ export default function ResumePDF({ name, job, bullets, sections }: ResumePDFPro
         </View>
 
         {/* Sections */}
-        {sections.map((section, index) => {
+        {sections
+          .filter((section) => section.visible !== false)
+          .map((section, index) => {
           const sectionBullets = section.bulletIds
             .map((id) => bulletMap.get(id))
             .filter(Boolean) as Bullet[];

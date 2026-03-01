@@ -11,6 +11,7 @@ import {
   Alert,
   Skeleton,
   IconButton,
+  Switch,
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
@@ -47,14 +48,15 @@ import { useAppDispatch } from '../../../app/hooks';
 import { showSnackbar } from '../../../features/ui/uiSlice';
 
 interface SortableSectionProps {
-  section: { title: string; bulletIds: string[] };
+  section: { title: string; bulletIds: string[]; visible?: boolean };
   index: number;
   totalSections: number;
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
+  onToggleVisibility: (index: number) => void;
 }
 
-function SortableSection({ section, index, totalSections, onMoveUp, onMoveDown }: SortableSectionProps) {
+function SortableSection({ section, index, totalSections, onMoveUp, onMoveDown, onToggleVisibility }: SortableSectionProps) {
   const {
     attributes,
     listeners,
@@ -94,6 +96,12 @@ function SortableSection({ section, index, totalSections, onMoveUp, onMoveDown }
       >
         <DragIndicatorIcon />
       </IconButton>
+      <Switch
+        checked={section.visible !== false}
+        onChange={() => onToggleVisibility(index)}
+        size="small"
+        sx={{ mr: 1 }}
+      />
       <Typography variant="subtitle2" color="primary" sx={{ flex: 1 }}>
         {section.title}
       </Typography>
@@ -135,11 +143,11 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
   const [selectedBulletIds, setSelectedBulletIds] = useState<string[]>(
     resume?.selectedBullets || []
   );
-  const [sections, setSections] = useState<Array<{ title: string; bulletIds: string[] }>>(
+  const [sections, setSections] = useState<Array<{ title: string; bulletIds: string[]; visible?: boolean }>>(
     resume?.sections || [
-      { title: 'Experience', bulletIds: [] },
-      { title: 'Projects', bulletIds: [] },
-      { title: 'Skills', bulletIds: [] },
+      { title: 'Experience', bulletIds: [], visible: true },
+      { title: 'Projects', bulletIds: [], visible: true },
+      { title: 'Skills', bulletIds: [], visible: true },
     ]
   );
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -167,9 +175,9 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
         resume.sections.length > 0
           ? resume.sections
           : [
-              { title: 'Experience', bulletIds: [] },
-              { title: 'Projects', bulletIds: [] },
-              { title: 'Skills', bulletIds: [] },
+              { title: 'Experience', bulletIds: [], visible: true },
+              { title: 'Projects', bulletIds: [], visible: true },
+              { title: 'Skills', bulletIds: [], visible: true },
             ]
       );
     }
@@ -211,9 +219,9 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
     const skillsBullets = ids.slice(Math.ceil(len * 0.75));
 
     setSections([
-      { title: 'Experience', bulletIds: experienceBullets },
-      { title: 'Projects', bulletIds: projectBullets },
-      { title: 'Skills', bulletIds: skillsBullets },
+      { title: 'Experience', bulletIds: experienceBullets, visible: true },
+      { title: 'Projects', bulletIds: projectBullets, visible: true },
+      { title: 'Skills', bulletIds: skillsBullets, visible: true },
     ]);
   };
 
@@ -242,6 +250,15 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
       setSections((prev) => arrayMove(prev, index, index + 1));
     }
   }, [sections]);
+
+  // Toggle section visibility
+  const handleToggleVisibility = useCallback((index: number) => {
+    setSections((prev) =>
+      prev.map((section, i) =>
+        i === index ? { ...section, visible: !section.visible } : section
+      )
+    );
+  }, []);
 
   const handleExportPDF = async () => {
     const doc = (
@@ -379,6 +396,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
                       totalSections={sections.length}
                       onMoveUp={handleMoveUp}
                       onMoveDown={handleMoveDown}
+                      onToggleVisibility={handleToggleVisibility}
                     />
                   ))}
                 </SortableContext>
