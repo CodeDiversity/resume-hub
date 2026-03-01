@@ -12,7 +12,12 @@ export interface Resume {
     title: string;
   };
   selectedBullets: string[];
-  sections: Array<{ title: string; bulletIds: string[] }>;
+  sections: Array<{
+    title: string;
+    bulletIds: string[];
+    visible?: boolean;
+    type?: string;
+  }>;
   createdAt: string;
   updatedAt: string;
 }
@@ -21,14 +26,24 @@ export interface CreateResumeDto {
   name: string;
   jobId?: string;
   selectedBullets?: string[];
-  sections?: Array<{ title: string; bulletIds: string[] }>;
+  sections?: Array<{
+    title: string;
+    bulletIds: string[];
+    visible?: boolean;
+    type?: string;
+  }>;
 }
 
 export interface UpdateResumeDto {
   name?: string;
   jobId?: string | null;
   selectedBullets?: string[];
-  sections?: Array<{ title: string; bulletIds: string[] }>;
+  sections?: Array<{
+    title: string;
+    bulletIds: string[];
+    visible?: boolean;
+    type?: string;
+  }>;
 }
 
 export async function getResumes(): Promise<Resume[]> {
