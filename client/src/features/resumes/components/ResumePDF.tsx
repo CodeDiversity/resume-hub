@@ -4,6 +4,7 @@ import type { Job } from '../../../services/jobs';
 import type { Project } from '../../../services/projects';
 import type { Skill } from '../../../services/skills';
 import type { Education } from '../../../services/education';
+import { formatDate } from '../../../utils/dateFormatter';
 
 // Register fonts
 Font.register({
@@ -210,7 +211,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
                     <View style={styles.projectHeader}>
                       <Text style={styles.projectName}>{project.name}</Text>
                       <Text style={styles.projectDate}>
-                        {project.startDate} - {project.endDate || 'Present'}
+                        {formatDate(project.startDate)} - {project.endDate ? formatDate(project.endDate) : 'Present'}
                       </Text>
                     </View>
                     {project.description && (
@@ -265,7 +266,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
                     <View style={styles.educationHeader}>
                       <Text style={styles.educationSchool}>{edu.institution}</Text>
                       <Text style={styles.educationDate}>
-                        {edu.startDate} - {edu.endDate || 'Present'}
+                        {formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Present'}
                       </Text>
                     </View>
                     <Text style={styles.educationDegree}>

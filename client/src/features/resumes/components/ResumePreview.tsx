@@ -16,6 +16,7 @@ import type { Bullet } from '../../../services/bullets';
 import type { Project } from '../../../services/projects';
 import type { Skill } from '../../../services/skills';
 import type { Education } from '../../../services/education';
+import { formatDate } from '../../../utils/dateFormatter';
 
 interface ResumePreviewProps {
   open: boolean;
@@ -132,7 +133,7 @@ export default function ResumePreview({
                           {project.name}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          {project.startDate} - {project.endDate || 'Present'}
+                          {formatDate(project.startDate)} - {project.endDate ? formatDate(project.endDate) : 'Present'}
                         </Typography>
                       </Box>
                       {project.description && (
@@ -213,7 +214,7 @@ export default function ResumePreview({
                           {edu.institution}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          {edu.startDate} - {edu.endDate || 'Present'}
+                          {formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Present'}
                         </Typography>
                       </Box>
                       <Typography variant="body2">
