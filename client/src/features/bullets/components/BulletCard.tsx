@@ -3,6 +3,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
+import WorkIcon from '@mui/icons-material/Work';
 import type { Bullet } from '../../../services/bullets';
 
 interface BulletCardProps {
@@ -75,6 +76,38 @@ export default function BulletCard({ bullet, onEdit, onDelete }: BulletCardProps
             </Typography>
           )}
         </Box>
+
+        {/* Work History Associations */}
+        {bullet.workHistories && bullet.workHistories.length > 0 && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1.5 }}>
+            {bullet.workHistories.slice(0, 2).map((wh) => (
+              <Chip
+                key={wh.id}
+                icon={<WorkIcon sx={{ fontSize: 14 }} />}
+                label={`${wh.company} - ${wh.title}`}
+                size="small"
+                sx={{
+                  fontSize: 10,
+                  height: 20,
+                  bgcolor: 'primary.light',
+                  color: 'primary.contrastText',
+                  '& .MuiChip-icon': { color: 'primary.contrastText' },
+                }}
+              />
+            ))}
+            {bullet.workHistories.length > 2 && (
+              <Chip
+                label={`+${bullet.workHistories.length - 2} more`}
+                size="small"
+                sx={{
+                  fontSize: 10,
+                  height: 20,
+                  bgcolor: 'grey.200',
+                }}
+              />
+            )}
+          </Box>
+        )}
       </CardContent>
     </Card>
   );
