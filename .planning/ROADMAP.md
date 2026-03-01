@@ -174,7 +174,7 @@ Plans:
 2. User can reorder resume sections via drag-drop
 3. User can show/hide sections per resume using visibility toggle
 
-**Plans:** 1/1 plans complete
+**Plans:** 2/2 plans complete
 
 ---
 
@@ -189,7 +189,7 @@ Plans:
 | 17 - Skills Section | 1/1 | Complete    | 2026-02-28 |
 | 18 - Education Section | 2/2 | Complete    | 2026-03-01 |
 | 19 - Training Section | 1/1 | Complete    | 2026-03-01 |
-| 20 - Section Management | 1/1 | Complete    | 2026-03-01 |
+| 20 - Section Management | 2/2 | Complete   | 2026-03-01 |
 
 ---
 

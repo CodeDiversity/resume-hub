@@ -38,8 +38,8 @@ Requirements for Resume Builder Enhancement milestone - work history and resume 
 - [ ] **TRAN-01**: User can add training section with course name, provider, date, credential/certificate
 - [ ] **TRAN-02**: User can edit training entries
 - [ ] **TRAN-03**: User can delete training entries
-- [ ] **SECT-01**: Resume sections appear in PDF export
-- [ ] **SECT-02**: User can reorder resume sections via drag-drop
+- [x] **SECT-01**: Resume sections appear in PDF export
+- [x] **SECT-02**: User can reorder resume sections via drag-drop
 - [ ] **SECT-03**: User can show/hide sections per resume (visibility toggle)
 
 ## v3 Requirements (Deferred)
@@ -84,8 +84,8 @@ Requirements for Resume Builder Enhancement milestone - work history and resume 
 | TRAN-01 | Phase 19 | Pending |
 | TRAN-02 | Phase 19 | Pending |
 | TRAN-03 | Phase 19 | Pending |
-| SECT-01 | Phase 20 | Pending |
-| SECT-02 | Phase 20 | Pending |
+| SECT-01 | Phase 20 | Complete |
+| SECT-02 | Phase 20 | Complete |
 | SECT-03 | Phase 20 | Pending |
 
 **Coverage:**
