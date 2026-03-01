@@ -19,6 +19,8 @@
 - [x] **Phase 18: Education Section** - Education entries CRUD (completed 2026-03-01)
 - [x] **Phase 19: Training Section** - Training entries CRUD (completed 2026-03-01)
 - [x] **Phase 20: Section Management** - PDF export, reordering, visibility toggles (1/1 plans complete)
+- [ ] **Phase 21: Wire JBA Client Service** - Client-side functions for bullet-job associations (pending)
+- [ ] **Phase 22: Integrate Training in Resume Builder** - Training data in PDF export and visibility toggle (pending)
 
 ---
 
@@ -178,6 +180,47 @@ Plans:
 
 ---
 
+### Phase 21: Wire JBA Client Service
+
+**Goal:** Add client-side service functions to connect UI to Bullet-Job Association API
+
+**Depends on:** Phase 13 (Database Foundation)
+
+**Requirements:** JBA-01, JBA-02, JBA-03, JBA-04
+
+**Gap Closure:** Closes integration gap - client-side wiring for bullet-job association API
+
+**Success Criteria** (what must be TRUE):
+
+1. User can link a bullet to a work history entry from the UI
+2. User can view bullets filtered by work history entry in the UI
+3. User can unlink a bullet from a work history entry in the UI
+4. When editing a bullet, user can select which work history to associate it with
+
+**Plans:** 0/1 plans pending
+
+---
+
+### Phase 22: Integrate Training in Resume Builder
+
+**Goal:** Include Training section in PDF exports and visibility controls
+
+**Depends on:** Phase 19 (Training Section), Phase 20 (Section Management)
+
+**Requirements:** SECT-01, SECT-03
+
+**Gap Closure:** Closes integration gap - Training data not passed to ResumeBuilder/ResumePDF
+
+**Success Criteria** (what must be TRUE):
+
+1. Training data appears in PDF export
+2. Training section has visibility toggle (show/hide per resume)
+3. Training section is included in drag-drop reordering
+
+**Plans:** 0/1 plans pending
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -190,6 +233,8 @@ Plans:
 | 18 - Education Section | 2/2 | Complete    | 2026-03-01 |
 | 19 - Training Section | 1/1 | Complete    | 2026-03-01 |
 | 20 - Section Management | 2/2 | Complete    | 2026-03-01 |
+| 21 - Wire JBA Client Service | 0/1 | Pending     | - |
+| 22 - Integrate Training in Resume Builder | 0/1 | Pending     | - |
 
 ---
 
