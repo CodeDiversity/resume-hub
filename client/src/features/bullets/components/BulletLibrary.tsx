@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box,
   Grid,
@@ -15,12 +15,18 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import FilterListIcon from '@mui/icons-material/FilterList';
 import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../bulletsApi';
 import BulletCard from './BulletCard';
 import BulletForm from './BulletForm';
 import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../../services/bullets';
+import { getWorkHistoryList, linkBullet, unlinkBullet } from '../../../services/workHistory';
 import { useAppDispatch } from '../../../app/hooks';
 import { showSnackbar } from '../../ui/uiSlice';
 
@@ -29,10 +35,35 @@ const ALL_TAGS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'commun
 export default function BulletLibrary() {
   const dispatch = useAppDispatch();
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedWorkHistoryId, setSelectedWorkHistoryId] = useState<string>('');
+  const [workHistories, setWorkHistories] = useState<{ id: string; company: string; title: string }[]>([]);
+  const [filteredBullets, setFilteredBullets] = useState<Bullet[] | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editingBullet, setEditingBullet] = useState<Bullet | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // Fetch work histories on mount
+  useEffect(() => {
+    getWorkHistoryList()
+      .then(setWorkHistories)
+      .catch(() => {
+        // Handle silently - work history filter is optional
+      });
+  }, []);
+
+  // Fetch bullets by work history when filter changes
+  useEffect(() => {
+    if (selectedWorkHistoryId) {
+      getBulletsByWorkHistory(selectedWorkHistoryId)
+        .then(setFilteredBullets)
+        .catch(() => {
+          setFilteredBullets([]);
+        });
+    } else {
+      setFilteredBullets(null);
+    }
+  }, [selectedWorkHistoryId, bullets]);
 
   const tagFilters = selectedTags.length > 0 ? selectedTags : undefined;
   const { data: bullets = [], isLoading: loading, error } = useGetBulletsQuery(tagFilters);
@@ -46,14 +77,44 @@ export default function BulletLibrary() {
     );
   };
 
-  const handleSubmit = async (data: CreateBulletDto | UpdateBulletDto) => {
+  const handleSubmit = async (data: CreateBulletDto | UpdateBulletDto, workHistoryIds: string[]) => {
     try {
+      let bulletId: string;
       if (editingBullet) {
         await updateBullet({ id: editingBullet.id, data }).unwrap();
+        bulletId = editingBullet.id;
       } else {
-        await createBullet(data as CreateBulletDto).unwrap();
+        const result = await createBullet(data as CreateBulletDto).unwrap();
+        bulletId = result.id;
         dispatch(showSnackbar({ message: 'Bullet created successfully!', severity: 'success' }));
       }
+
+      // Handle work history associations
+      const currentWorkHistoryIds = editingBullet?.workHistories?.map((wh) => wh.id) || [];
+      const newWorkHistoryIds = workHistoryIds || [];
+
+      // Unlink from work histories that were removed
+      for (const whId of currentWorkHistoryIds) {
+        if (!newWorkHistoryIds.includes(whId)) {
+          try {
+            await unlinkBullet(whId, bulletId);
+          } catch {
+            // Continue even if unlink fails
+          }
+        }
+      }
+
+      // Link to new work histories
+      for (const whId of newWorkHistoryIds) {
+        if (!currentWorkHistoryIds.includes(whId)) {
+          try {
+            await linkBullet(whId, bulletId);
+          } catch {
+            // Continue even if link fails
+          }
+        }
+      }
+
       setEditingBullet(null);
     } catch {
       // Error handling
@@ -119,13 +180,47 @@ export default function BulletLibrary() {
             Clear filters
           </Button>
         )}
+
+        {/* Work History Filter */}
+        <Box sx={{ mt: 3, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+          <Typography variant="subtitle2" gutterBottom>
+            Filter by Work History
+          </Typography>
+          <FormControl size="small" fullWidth>
+            <InputLabel id="work-history-filter-label">Select Job</InputLabel>
+            <Select
+              labelId="work-history-filter-label"
+              value={selectedWorkHistoryId}
+              label="Select Job"
+              onChange={(e) => setSelectedWorkHistoryId(e.target.value)}
+            >
+              <MenuItem value="">
+                <em>All Bullets</em>
+              </MenuItem>
+              {workHistories.map((wh) => (
+                <MenuItem key={wh.id} value={wh.id}>
+                  {wh.company} - {wh.title}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          {selectedWorkHistoryId && (
+            <Button
+              size="small"
+              onClick={() => setSelectedWorkHistoryId('')}
+              sx={{ mt: 1 }}
+            >
+              Clear filter
+            </Button>
+          )}
+        </Box>
       </Paper>
 
       {/* Bullet Grid */}
       <Box sx={{ flex: 1 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Typography variant="h5">
-            My Bullets {bullets.length > 0 && `(${bullets.length})`}
+            My Bullets {filteredBullets !== null ? `(${filteredBullets.length})` : bullets.length > 0 && `(${bullets.length})`}
           </Typography>
           <Button
             variant="contained"
@@ -167,16 +262,18 @@ export default function BulletLibrary() {
           </Alert>
         )}
 
-        {!loading && !error && bullets.length === 0 && (
+        {!loading && !error && (filteredBullets !== null ? filteredBullets.length === 0 : bullets.length === 0) && (
           <Alert severity="info">
-            {selectedTags.length > 0
-              ? 'No bullets match the selected filters.'
-              : 'No bullets yet. Add your first bullet to get started!'}
+            {selectedWorkHistoryId
+              ? 'No bullets linked to this work history.'
+              : selectedTags.length > 0
+                ? 'No bullets match the selected filters.'
+                : 'No bullets yet. Add your first bullet to get started!'}
           </Alert>
         )}
 
         <Grid container spacing={2}>
-          {bullets.map((bullet) => (
+          {(filteredBullets !== null ? filteredBullets : bullets).map((bullet) => (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={bullet.id}>
               <BulletCard
                 bullet={bullet}
