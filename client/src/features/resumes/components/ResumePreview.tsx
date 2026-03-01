@@ -16,6 +16,7 @@ import type { Bullet } from '../../../services/bullets';
 import type { Project } from '../../../services/projects';
 import type { Skill } from '../../../services/skills';
 import type { Education } from '../../../services/education';
+import type { Training } from '../../../services/training';
 import { formatDate } from '../../../utils/dateFormatter';
 
 interface ResumePreviewProps {
@@ -28,6 +29,7 @@ interface ResumePreviewProps {
   projects?: Project[];
   skills?: Skill[];
   education?: Education[];
+  training?: Training[];
 }
 
 export default function ResumePreview({
@@ -40,6 +42,7 @@ export default function ResumePreview({
   projects = [],
   skills = [],
   education = [],
+  training = [],
 }: ResumePreviewProps) {
   const bulletMap = new Map(bullets.map((b) => [b.id, b]));
 
@@ -62,6 +65,7 @@ export default function ResumePreview({
   const hasProjectsSection = visibleSections.some((s) => s.title === 'Projects');
   const hasSkillsSection = visibleSections.some((s) => s.title === 'Skills');
   const hasEducationSection = visibleSections.some((s) => s.title === 'Education');
+  const hasTrainingSection = visibleSections.some((s) => s.title === 'Training');
 
   return (
     <Dialog
@@ -221,6 +225,41 @@ export default function ResumePreview({
                         {edu.degree} in {edu.fieldOfStudy}
                         {edu.gpa && ` | GPA: ${edu.gpa}`}
                         {edu.honors && ` | ${edu.honors}`}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              );
+            }
+
+            // Render Training section
+            if (section.title === 'Training' && hasTrainingSection && training.length > 0) {
+              return (
+                <Box key={index} sx={{ mb: 3 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      borderBottom: '2px solid #333',
+                      pb: 0.5,
+                      mb: 1.5,
+                    }}
+                  >
+                    Training
+                  </Typography>
+                  {training.map((t) => (
+                    <Box key={t.id} sx={{ mb: 1 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                          {t.courseName}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {formatDate(t.startDate)} - {t.endDate ? formatDate(t.endDate) : 'Present'}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2">
+                        {t.provider}
+                        {t.credential && ` | Credential: ${t.credential}`}
                       </Typography>
                     </Box>
                   ))}

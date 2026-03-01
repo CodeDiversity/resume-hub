@@ -4,6 +4,7 @@ import type { Job } from '../../../services/jobs';
 import type { Project } from '../../../services/projects';
 import type { Skill } from '../../../services/skills';
 import type { Education } from '../../../services/education';
+import type { Training } from '../../../services/training';
 import { formatDate } from '../../../utils/dateFormatter';
 
 // Register fonts
@@ -144,6 +145,31 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#666',
   },
+  // Training styles
+  trainingItem: {
+    marginBottom: 8,
+  },
+  trainingHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  trainingCourse: {
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  trainingDate: {
+    fontSize: 10,
+    color: '#666',
+  },
+  trainingProvider: {
+    fontSize: 10,
+    color: '#444',
+  },
+  trainingCredential: {
+    fontSize: 10,
+    color: '#666',
+  },
 });
 
 interface ResumePDFProps {
@@ -154,9 +180,10 @@ interface ResumePDFProps {
   projects?: Project[];
   skills?: Skill[];
   education?: Education[];
+  training?: Training[];
 }
 
-export default function ResumePDF({ name, job, bullets, sections, projects = [], skills = [], education = [] }: ResumePDFProps) {
+export default function ResumePDF({ name, job, bullets, sections, projects = [], skills = [], education = [], training = [] }: ResumePDFProps) {
   const bulletMap = new Map(bullets.map((b) => [b.id, b]));
 
   // Helper function to group skills by category
@@ -178,6 +205,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
   const hasProjectsSection = visibleSections.some((s) => s.title === 'Projects');
   const hasSkillsSection = visibleSections.some((s) => s.title === 'Skills');
   const hasEducationSection = visibleSections.some((s) => s.title === 'Education');
+  const hasTrainingSection = visibleSections.some((s) => s.title === 'Training');
 
   return (
     <Document>
@@ -273,6 +301,29 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
                       {edu.degree} in {edu.fieldOfStudy}
                       {edu.gpa && ` | GPA: ${edu.gpa}`}
                       {edu.honors && ` | ${edu.honors}`}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            );
+          }
+
+          // Render Training section
+          if (section.title === 'Training' && hasTrainingSection && training.length > 0) {
+            return (
+              <View key={index} style={styles.section}>
+                <Text style={styles.sectionTitle}>Training</Text>
+                {training.map((t) => (
+                  <View key={t.id} style={styles.trainingItem}>
+                    <View style={styles.trainingHeader}>
+                      <Text style={styles.trainingCourse}>{t.courseName}</Text>
+                      <Text style={styles.trainingDate}>
+                        {formatDate(t.startDate)} - {t.endDate ? formatDate(t.endDate) : 'Present'}
+                      </Text>
+                    </View>
+                    <Text style={styles.trainingProvider}>
+                      {t.provider}
+                      {t.credential && ` | Credential: ${t.credential}`}
                     </Text>
                   </View>
                 ))}

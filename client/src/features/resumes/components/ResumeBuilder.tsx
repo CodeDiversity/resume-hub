@@ -46,9 +46,11 @@ import type { Resume } from '../../../services/resumes';
 import { getProjects } from '../../../services/projects';
 import { getSkills } from '../../../services/skills';
 import { getEducation } from '../../../services/education';
+import { getTraining } from '../../../services/training';
 import type { Project } from '../../../services/projects';
 import type { Skill } from '../../../services/skills';
 import type { Education } from '../../../services/education';
+import type { Training } from '../../../services/training';
 import { pdf } from '@react-pdf/renderer';
 import { useAppDispatch } from '../../../app/hooks';
 import { showSnackbar } from '../../../features/ui/uiSlice';
@@ -155,11 +157,13 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
       { title: 'Projects', bulletIds: [], visible: true },
       { title: 'Skills', bulletIds: [], visible: true },
       { title: 'Education', bulletIds: [], visible: true },
+      { title: 'Training', bulletIds: [], visible: true },
     ]
   );
   const [projects, setProjects] = useState<Project[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [education, setEducation] = useState<Education[]>([]);
+  const [training, setTraining] = useState<Training[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const { data: bullets = [], isLoading: bulletsLoading } = useGetBulletsQuery();
@@ -189,23 +193,26 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
               { title: 'Projects', bulletIds: [], visible: true },
               { title: 'Skills', bulletIds: [], visible: true },
               { title: 'Education', bulletIds: [], visible: true },
+              { title: 'Training', bulletIds: [], visible: true },
             ]
       );
     }
   }, [resume]);
 
-  // Fetch Projects, Skills, and Education on mount
+  // Fetch Projects, Skills, Education, and Training on mount
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [projectsData, skillsData, educationData] = await Promise.all([
+        const [projectsData, skillsData, educationData, trainingData] = await Promise.all([
           getProjects(),
           getSkills(),
           getEducation(),
+          getTraining(),
         ]);
         setProjects(projectsData);
         setSkills(skillsData);
         setEducation(educationData);
+        setTraining(trainingData);
       } catch (error) {
         console.error('Failed to fetch section data:', error);
       }
@@ -253,6 +260,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
       { title: 'Projects', bulletIds: projectBullets, visible: true },
       { title: 'Skills', bulletIds: skillsBullets, visible: true },
       { title: 'Education', bulletIds: [], visible: true },
+      { title: 'Training', bulletIds: [], visible: true },
     ]);
   };
 
@@ -301,6 +309,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
         projects={projects}
         skills={skills}
         education={education}
+        training={training}
       />
     );
     const blob = await pdf(doc).toBlob();
@@ -456,6 +465,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
         projects={projects}
         skills={skills}
         education={education}
+        training={training}
       />
     </Box>
   );
