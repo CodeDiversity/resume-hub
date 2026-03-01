@@ -5,12 +5,19 @@ interface BulletTag {
   name: string;
 }
 
+export interface WorkHistorySummary {
+  id: string;
+  company: string;
+  title: string;
+}
+
 export interface Bullet {
   id: string;
   text: string;
   strength: number;
   userId: string;
   tags: BulletTag[];
+  workHistories?: WorkHistorySummary[];
   createdAt: string;
   updatedAt: string;
 }
