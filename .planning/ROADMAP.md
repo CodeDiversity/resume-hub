@@ -20,7 +20,7 @@
 - [x] **Phase 19: Training Section** - Training entries CRUD (completed 2026-03-01)
 - [x] **Phase 20: Section Management** - PDF export, reordering, visibility toggles (1/1 plans complete)
 - [x] **Phase 21: Wire JBA Client Service** - Client-side functions for bullet-job associations (1/1 plans complete)
-- [ ] **Phase 22: Integrate Training in Resume Builder** - Training data in PDF export and visibility toggle (pending)
+- [x] **Phase 22: Integrate Training in Resume Builder** - Training data in PDF export and visibility toggle (1/1 plans complete)
 
 ---
 
@@ -217,7 +217,7 @@ Plans:
 2. Training section has visibility toggle (show/hide per resume)
 3. Training section is included in drag-drop reordering
 
-**Plans:** 0/1 plans pending
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -234,9 +234,9 @@ Plans:
 | 19 - Training Section | 1/1 | Complete    | 2026-03-01 |
 | 20 - Section Management | 2/2 | Complete    | 2026-03-01 |
 | 21 - Wire JBA Client Service | 1/1 | Complete    | 2026-03-01 |
-| 22 - Integrate Training in Resume Builder | 0/1 | Pending     | - |
+| 22 - Integrate Training in Resume Builder | 1/1 | Complete    | 2026-03-01 |
 
 ---
 
 *Roadmap created: 2026-02-27*
-*Last updated: 2026-03-01 - Plan 20-01 complete*
+*Last updated: 2026-03-01 - Plan 22-01 complete*

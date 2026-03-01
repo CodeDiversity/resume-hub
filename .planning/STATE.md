@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
-current_phase: 20 - Section Management
-current_plan: 20-01 - Section Visibility and Toggle UI
-status: planning
-last_updated: "2026-03-01T18:40:00.394Z"
+current_phase: 22 - Integrate Training
+current_plan: 22-01 - Integrate Training in Resume Builder
+status: completed
+last_updated: "2026-03-01T18:50:00.394Z"
 progress:
   total_phases: 19
-  completed_phases: 9
+  completed_phases: 10
   total_plans: 13
-  completed_plans: 25
+  completed_plans: 26
 ---
 
 # Session State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 ## Position
 
 **Milestone:** v2.0 Resume Builder Enhancement
-**Current phase:** 20 - Section Management
-**Current plan:** 20-01 - Section Visibility and Toggle UI
-**Status:** Ready to plan
+**Current phase:** 22 - Integrate Training
+**Current plan:** 22-01 - Integrate Training in Resume Builder
+**Status:** Completed
 
 ## Session Log
 
@@ -42,6 +42,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 - 2026-03-01: Plan 19-01 complete - Training Section (full-stack CRUD)
 - 2026-03-01: Plan 20-01 complete - Section Visibility and Toggle UI
 - 2026-03-01: Plan 21-01 complete - Wire JBA Client Service
+- 2026-03-01: Plan 22-01 complete - Integrate Training in Resume Builder
 
 ## Accumulated Context
 
@@ -65,6 +66,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 | 19 | Training Section | TRAN-01-03 |
 | 20 | Section Management | SECT-01-03 |
 | 21 | Wire JBA Client | JBA-01-04 |
+| 22 | Integrate Training | SECT-01, SECT-03 |
 
 ### Key Decisions
 
@@ -81,4 +83,4 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 | 2 | There are two "Add Bullet" buttons but only one works | 2026-02-27 | a057ae37 | [2-there-are-two-add-bullet-buttons-and-the](./quick/2-there-are-two-add-bullet-buttons-and-the/) |
 | 3 | the skills section when clicked on routes me back to the main route after briefly flashing skills route in the url bar | 2026-02-28 | a23009e1 | [3-the-skills-section-when-clicked-on-route](./quick/3-the-skills-section-when-clicked-on-route/) |
 
-Last activity: 2026-03-01 - Completed plan 21-01: Wire JBA Client Service
+Last activity: 2026-03-01 - Completed plan 22-01: Integrate Training in Resume Builder
