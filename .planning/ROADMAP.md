@@ -19,7 +19,7 @@
 - [x] **Phase 18: Education Section** - Education entries CRUD (completed 2026-03-01)
 - [x] **Phase 19: Training Section** - Training entries CRUD (completed 2026-03-01)
 - [x] **Phase 20: Section Management** - PDF export, reordering, visibility toggles (1/1 plans complete)
-- [ ] **Phase 21: Wire JBA Client Service** - Client-side functions for bullet-job associations (pending)
+- [x] **Phase 21: Wire JBA Client Service** - Client-side functions for bullet-job associations (1/1 plans complete)
 - [ ] **Phase 22: Integrate Training in Resume Builder** - Training data in PDF export and visibility toggle (pending)
 
 ---
@@ -197,7 +197,7 @@ Plans:
 3. User can unlink a bullet from a work history entry in the UI
 4. When editing a bullet, user can select which work history to associate it with
 
-**Plans:** 0/1 plans pending
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -233,7 +233,7 @@ Plans:
 | 18 - Education Section | 2/2 | Complete    | 2026-03-01 |
 | 19 - Training Section | 1/1 | Complete    | 2026-03-01 |
 | 20 - Section Management | 2/2 | Complete    | 2026-03-01 |
-| 21 - Wire JBA Client Service | 0/1 | Pending     | - |
+| 21 - Wire JBA Client Service | 1/1 | Complete    | 2026-03-01 |
 | 22 - Integrate Training in Resume Builder | 0/1 | Pending     | - |
 
 ---
