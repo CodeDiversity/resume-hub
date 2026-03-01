@@ -11,13 +11,15 @@ import {
   Typography,
   Chip,
   Stack,
+  Autocomplete,
 } from '@mui/material';
-import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../../services/bullets';
+import type { Bullet, CreateBulletDto, UpdateBulletDto, WorkHistorySummary } from '../../../services/bullets';
+import { getWorkHistoryList, type WorkHistory } from '../../../services/workHistory';
 
 interface BulletFormProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: CreateBulletDto | UpdateBulletDto) => Promise<void>;
+  onSubmit: (data: CreateBulletDto | UpdateBulletDto, workHistoryIds: string[]) => Promise<void>;
   bullet?: Bullet | null;
 }
 
@@ -31,6 +33,9 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
   const [newTag, setNewTag] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [textError, setTextError] = useState('');
+  const [workHistories, setWorkHistories] = useState<WorkHistory[]>([]);
+  const [selectedWorkHistories, setSelectedWorkHistories] = useState<WorkHistory[]>([]);
+  const [loadingWorkHistories, setLoadingWorkHistories] = useState(false);
 
   const validateText = (value: string): string => {
     if (!value.trim()) return 'Content is required';
@@ -42,18 +47,39 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
     setTextError(validateText(text));
   };
 
+  // Fetch work histories when form opens
+  useEffect(() => {
+    if (open) {
+      setLoadingWorkHistories(true);
+      getWorkHistoryList()
+        .then(setWorkHistories)
+        .catch(() => {
+          // Handle error silently - work history is optional
+        })
+        .finally(() => setLoadingWorkHistories(false));
+    }
+  }, [open]);
+
   useEffect(() => {
     if (bullet) {
       setText(bullet.text);
       setStrength(bullet.strength || 3);
       setSelectedTags(bullet.tags?.map((t) => t.name) || []);
+      // Pre-populate selected work histories
+      if (bullet.workHistories && workHistories.length > 0) {
+        const selected = workHistories.filter((wh) =>
+          bullet.workHistories?.some((whb) => whb.id === wh.id)
+        );
+        setSelectedWorkHistories(selected);
+      }
     } else {
       setText('');
       setStrength(3);
       setSelectedTags([]);
+      setSelectedWorkHistories([]);
     }
     setNewTag('');
-  }, [bullet, open]);
+  }, [bullet, open, workHistories]);
 
   const handleSubmit = async () => {
     const textValidation = validateText(text);
@@ -68,7 +94,8 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
       const data = bullet
         ? { text, strength, tags: selectedTags }
         : { text, strength, tags: selectedTags };
-      await onSubmit(data);
+      const workHistoryIds = selectedWorkHistories.map((wh) => wh.id);
+      await onSubmit(data, workHistoryIds);
       onClose();
     } finally {
       setSubmitting(false);
@@ -163,6 +190,36 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
               ))}
             </Stack>
           )}
+
+          {/* Work History Multi-Select */}
+          <Typography gutterBottom sx={{ mt: 3 }}>
+            Link to Work History (Optional)
+          </Typography>
+          <Autocomplete
+            multiple
+            options={workHistories}
+            getOptionLabel={(option) => `${option.company} - ${option.title}`}
+            value={selectedWorkHistories}
+            onChange={(_, newValue) => setSelectedWorkHistories(newValue)}
+            loading={loadingWorkHistories}
+            disabled={loadingWorkHistories}
+            renderTags={(value, getTagProps) =>
+              value.map((option, index) => (
+                <Chip
+                  label={`${option.company} - ${option.title}`}
+                  size="small"
+                  {...getTagProps({ index })}
+                />
+              ))
+            }
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                placeholder={workHistories.length === 0 ? 'No work history available' : 'Select work histories'}
+                size="small"
+              />
+            )}
+          />
         </Box>
       </DialogContent>
       <DialogActions>
