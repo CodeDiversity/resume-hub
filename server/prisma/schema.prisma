@@ -33,6 +33,7 @@ model User {
   projects     Project[]
   skills    Skill[]
   education Education[]
+  training Training[]
 
   @@index([email])
 }
@@ -184,6 +185,22 @@ model Education {
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Training {
+  id          String    @id @default(cuid())
+  courseName  String
+  provider    String
+  startDate   DateTime
+  endDate     DateTime?
+  credential  String?   @db.Text
+  description String?  @db.Text
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([userId])
 }

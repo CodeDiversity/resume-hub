@@ -15,6 +15,7 @@ import { WorkHistoryModule } from './work-history/work-history.module';
 import { ProjectsModule } from './projects/projects.module';
 import { SkillsModule } from './skills/skills.module';
 import { EducationModule } from './education/education.module';
+import { TrainingModule } from './training/training.module';
 import { HealthModule } from './health/health.module';
 import { LoggingInterceptor } from './common/logging.interceptor';
 import { CorrelationIdMiddleware } from './common/correlation-id.middleware';
@@ -40,6 +41,7 @@ import { CorrelationIdMiddleware } from './common/correlation-id.middleware';
     ProjectsModule,
     SkillsModule,
     EducationModule,
+    TrainingModule,
   ],
   controllers: [],
   providers: [
