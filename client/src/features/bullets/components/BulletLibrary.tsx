@@ -26,7 +26,7 @@ import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, u
 import BulletCard from './BulletCard';
 import BulletForm from './BulletForm';
 import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../../services/bullets';
-import { getWorkHistoryList, linkBullet, unlinkBullet } from '../../../services/workHistory';
+import { getWorkHistoryList, getBulletsByWorkHistory, linkBullet, unlinkBullet } from '../../../services/workHistory';
 import { useAppDispatch } from '../../../app/hooks';
 import { showSnackbar } from '../../ui/uiSlice';
 
@@ -52,6 +52,9 @@ export default function BulletLibrary() {
       });
   }, []);
 
+  const tagFilters = selectedTags.length > 0 ? selectedTags : undefined;
+  const { data: bullets = [], isLoading: loading, error } = useGetBulletsQuery(tagFilters);
+
   // Fetch bullets by work history when filter changes
   useEffect(() => {
     if (selectedWorkHistoryId) {
@@ -63,10 +66,7 @@ export default function BulletLibrary() {
     } else {
       setFilteredBullets(null);
     }
-  }, [selectedWorkHistoryId, bullets]);
-
-  const tagFilters = selectedTags.length > 0 ? selectedTags : undefined;
-  const { data: bullets = [], isLoading: loading, error } = useGetBulletsQuery(tagFilters);
+  }, [selectedWorkHistoryId]);
   const [createBullet] = useCreateBulletMutation();
   const [updateBullet] = useUpdateBulletMutation();
   const [deleteBullet, { isLoading: deleting }] = useDeleteBulletMutation();
