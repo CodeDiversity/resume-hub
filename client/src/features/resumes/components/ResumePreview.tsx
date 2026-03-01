@@ -13,6 +13,9 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import type { Job } from '../../../services/jobs';
 import type { Bullet } from '../../../services/bullets';
+import type { Project } from '../../../services/projects';
+import type { Skill } from '../../../services/skills';
+import type { Education } from '../../../services/education';
 
 interface ResumePreviewProps {
   open: boolean;
@@ -21,6 +24,9 @@ interface ResumePreviewProps {
   job?: Job;
   bullets: Bullet[];
   sections: Array<{ title: string; bulletIds: string[]; visible?: boolean }>;
+  projects?: Project[];
+  skills?: Skill[];
+  education?: Education[];
 }
 
 export default function ResumePreview({
@@ -30,8 +36,31 @@ export default function ResumePreview({
   job,
   bullets,
   sections,
+  projects = [],
+  skills = [],
+  education = [],
 }: ResumePreviewProps) {
   const bulletMap = new Map(bullets.map((b) => [b.id, b]));
+
+  // Helper function to group skills by category
+  const groupSkillsByCategory = (skills: Skill[]) => {
+    const grouped: Record<string, Skill[]> = {};
+    skills.forEach((skill) => {
+      if (!grouped[skill.category]) {
+        grouped[skill.category] = [];
+      }
+      grouped[skill.category].push(skill);
+    });
+    return grouped;
+  };
+
+  // Filter visible sections
+  const visibleSections = sections.filter((section) => section.visible !== false);
+
+  // Check if Projects, Skills, Education sections exist in visible sections
+  const hasProjectsSection = visibleSections.some((s) => s.title === 'Projects');
+  const hasSkillsSection = visibleSections.some((s) => s.title === 'Skills');
+  const hasEducationSection = visibleSections.some((s) => s.title === 'Education');
 
   return (
     <Dialog
@@ -76,13 +105,129 @@ export default function ResumePreview({
           </Box>
 
           {/* Sections */}
-          {sections
-            .filter((section) => section.visible !== false)
-            .map((section, index) => {
+          {visibleSections.map((section, index) => {
             const sectionBullets = section.bulletIds
               .map((id) => bulletMap.get(id))
               .filter(Boolean) as Bullet[];
 
+            // Render Projects section
+            if (section.title === 'Projects' && hasProjectsSection && projects.length > 0) {
+              return (
+                <Box key={index} sx={{ mb: 3 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      borderBottom: '2px solid #333',
+                      pb: 0.5,
+                      mb: 1.5,
+                    }}
+                  >
+                    Projects
+                  </Typography>
+                  {projects.map((project) => (
+                    <Box key={project.id} sx={{ mb: 2 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                          {project.name}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {project.startDate} - {project.endDate || 'Present'}
+                        </Typography>
+                      </Box>
+                      {project.description && (
+                        <Typography variant="body2" sx={{ mb: 1 }}>
+                          {project.description}
+                        </Typography>
+                      )}
+                      {project.highlights && project.highlights.length > 0 && (
+                        <List dense disablePadding>
+                          {project.highlights.map((highlight, hIndex) => (
+                            <ListItem key={hIndex} disablePadding sx={{ mb: 0.5 }}>
+                              <ListItemText
+                                primary={`• ${highlight}`}
+                                primaryTypographyProps={{
+                                  variant: 'body2',
+                                  sx: { whiteSpace: 'pre-wrap' },
+                                }}
+                              />
+                            </ListItem>
+                          ))}
+                        </List>
+                      )}
+                    </Box>
+                  ))}
+                </Box>
+              );
+            }
+
+            // Render Skills section
+            if (section.title === 'Skills' && hasSkillsSection && skills.length > 0) {
+              const groupedSkills = groupSkillsByCategory(skills);
+              return (
+                <Box key={index} sx={{ mb: 3 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      borderBottom: '2px solid #333',
+                      pb: 0.5,
+                      mb: 1.5,
+                    }}
+                  >
+                    Skills
+                  </Typography>
+                  {Object.entries(groupedSkills).map(([category, categorySkills]) => (
+                    <Box key={category} sx={{ mb: 1 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                        {category}:
+                      </Typography>
+                      <Typography variant="body2">
+                        {categorySkills.map((skill) => skill.name).join(', ')}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              );
+            }
+
+            // Render Education section
+            if (section.title === 'Education' && hasEducationSection && education.length > 0) {
+              return (
+                <Box key={index} sx={{ mb: 3 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      borderBottom: '2px solid #333',
+                      pb: 0.5,
+                      mb: 1.5,
+                    }}
+                  >
+                    Education
+                  </Typography>
+                  {education.map((edu) => (
+                    <Box key={edu.id} sx={{ mb: 1 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                          {edu.institution}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {edu.startDate} - {edu.endDate || 'Present'}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2">
+                        {edu.degree} in {edu.fieldOfStudy}
+                        {edu.gpa && ` | GPA: ${edu.gpa}`}
+                        {edu.honors && ` | ${edu.honors}`}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              );
+            }
+
+            // Render regular bullet sections
             if (sectionBullets.length === 0) return null;
 
             return (

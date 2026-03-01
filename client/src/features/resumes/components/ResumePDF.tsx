@@ -1,6 +1,9 @@
 import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer';
 import type { Bullet } from '../../../services/bullets';
 import type { Job } from '../../../services/jobs';
+import type { Project } from '../../../services/projects';
+import type { Skill } from '../../../services/skills';
+import type { Education } from '../../../services/education';
 
 // Register fonts
 Font.register({
@@ -59,6 +62,87 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'justify',
   },
+  // Project styles
+  projectItem: {
+    marginBottom: 10,
+  },
+  projectHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  projectName: {
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  projectDate: {
+    fontSize: 10,
+    color: '#666',
+  },
+  projectDescription: {
+    fontSize: 10,
+    color: '#444',
+    marginBottom: 4,
+  },
+  projectHighlight: {
+    flexDirection: 'row',
+    marginBottom: 2,
+    paddingLeft: 8,
+  },
+  projectHighlightDot: {
+    width: 8,
+    fontSize: 10,
+  },
+  projectHighlightText: {
+    flex: 1,
+    fontSize: 10,
+    textAlign: 'justify',
+  },
+  // Skill styles
+  skillCategory: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    marginBottom: 4,
+    marginTop: 8,
+  },
+  skillList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  skillItem: {
+    fontSize: 10,
+    marginRight: 8,
+    marginBottom: 4,
+    color: '#444',
+  },
+  skillSeparator: {
+    marginRight: 8,
+  },
+  // Education styles
+  educationItem: {
+    marginBottom: 8,
+  },
+  educationHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  educationSchool: {
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  educationDate: {
+    fontSize: 10,
+    color: '#666',
+  },
+  educationDegree: {
+    fontSize: 10,
+    color: '#444',
+  },
+  educationGpa: {
+    fontSize: 10,
+    color: '#666',
+  },
 });
 
 interface ResumePDFProps {
@@ -66,10 +150,33 @@ interface ResumePDFProps {
   job?: Job;
   bullets: Bullet[];
   sections: Array<{ title: string; bulletIds: string[]; visible?: boolean }>;
+  projects?: Project[];
+  skills?: Skill[];
+  education?: Education[];
 }
 
-export default function ResumePDF({ name, job, bullets, sections }: ResumePDFProps) {
+export default function ResumePDF({ name, job, bullets, sections, projects = [], skills = [], education = [] }: ResumePDFProps) {
   const bulletMap = new Map(bullets.map((b) => [b.id, b]));
+
+  // Helper function to group skills by category
+  const groupSkillsByCategory = (skills: Skill[]) => {
+    const grouped: Record<string, Skill[]> = {};
+    skills.forEach((skill) => {
+      if (!grouped[skill.category]) {
+        grouped[skill.category] = [];
+      }
+      grouped[skill.category].push(skill);
+    });
+    return grouped;
+  };
+
+  // Filter visible sections
+  const visibleSections = sections.filter((section) => section.visible !== false);
+
+  // Check if Projects, Skills, Education sections exist in visible sections
+  const hasProjectsSection = visibleSections.some((s) => s.title === 'Projects');
+  const hasSkillsSection = visibleSections.some((s) => s.title === 'Skills');
+  const hasEducationSection = visibleSections.some((s) => s.title === 'Education');
 
   return (
     <Document>
@@ -88,13 +195,91 @@ export default function ResumePDF({ name, job, bullets, sections }: ResumePDFPro
         </View>
 
         {/* Sections */}
-        {sections
-          .filter((section) => section.visible !== false)
-          .map((section, index) => {
+        {visibleSections.map((section, index) => {
           const sectionBullets = section.bulletIds
             .map((id) => bulletMap.get(id))
             .filter(Boolean) as Bullet[];
 
+          // Render Projects section
+          if (section.title === 'Projects' && hasProjectsSection && projects.length > 0) {
+            return (
+              <View key={index} style={styles.section}>
+                <Text style={styles.sectionTitle}>Projects</Text>
+                {projects.map((project) => (
+                  <View key={project.id} style={styles.projectItem}>
+                    <View style={styles.projectHeader}>
+                      <Text style={styles.projectName}>{project.name}</Text>
+                      <Text style={styles.projectDate}>
+                        {project.startDate} - {project.endDate || 'Present'}
+                      </Text>
+                    </View>
+                    {project.description && (
+                      <Text style={styles.projectDescription}>{project.description}</Text>
+                    )}
+                    {project.highlights && project.highlights.length > 0 && (
+                      <>
+                        {project.highlights.map((highlight, hIndex) => (
+                          <View key={hIndex} style={styles.projectHighlight}>
+                            <Text style={styles.projectHighlightDot}>•</Text>
+                            <Text style={styles.projectHighlightText}>{highlight}</Text>
+                          </View>
+                        ))}
+                      </>
+                    )}
+                  </View>
+                ))}
+              </View>
+            );
+          }
+
+          // Render Skills section
+          if (section.title === 'Skills' && hasSkillsSection && skills.length > 0) {
+            const groupedSkills = groupSkillsByCategory(skills);
+            return (
+              <View key={index} style={styles.section}>
+                <Text style={styles.sectionTitle}>Skills</Text>
+                {Object.entries(groupedSkills).map(([category, categorySkills]) => (
+                  <View key={category} style={styles.skillCategory}>
+                    <Text>{category}: </Text>
+                    <View style={styles.skillList}>
+                      {categorySkills.map((skill, skillIndex) => (
+                        <Text key={skill.id} style={styles.skillItem}>
+                          {skill.name}
+                          {skillIndex < categorySkills.length - 1 ? ',' : ''}
+                        </Text>
+                      ))}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            );
+          }
+
+          // Render Education section
+          if (section.title === 'Education' && hasEducationSection && education.length > 0) {
+            return (
+              <View key={index} style={styles.section}>
+                <Text style={styles.sectionTitle}>Education</Text>
+                {education.map((edu) => (
+                  <View key={edu.id} style={styles.educationItem}>
+                    <View style={styles.educationHeader}>
+                      <Text style={styles.educationSchool}>{edu.institution}</Text>
+                      <Text style={styles.educationDate}>
+                        {edu.startDate} - {edu.endDate || 'Present'}
+                      </Text>
+                    </View>
+                    <Text style={styles.educationDegree}>
+                      {edu.degree} in {edu.fieldOfStudy}
+                      {edu.gpa && ` | GPA: ${edu.gpa}`}
+                      {edu.honors && ` | ${edu.honors}`}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            );
+          }
+
+          // Render regular bullet sections
           if (sectionBullets.length === 0) return null;
 
           return (
