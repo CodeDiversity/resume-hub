@@ -3,6 +3,15 @@ import type { Bullet, BulletTemplate, CreateBulletDto, UpdateBulletDto, CreateFr
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
+// ============================================
+// Bullet-Job Association (JBA) RTK Query Endpoints
+// ============================================
+
+export interface LinkBulletParams {
+  workHistoryId: string;
+  bulletId: string;
+}
+
 export const bulletsApi = createApi({
   reducerPath: 'bulletsApi',
   baseQuery: fetchBaseQuery({
@@ -66,6 +75,30 @@ export const bulletsApi = createApi({
       }),
       invalidatesTags: ['Bullet'],
     }),
+
+    // JBA-02: Get bullets by work history
+    getBulletsByWorkHistory: builder.query<Bullet[], string>({
+      query: (workHistoryId) => `/work-history/${workHistoryId}/bullets`,
+      providesTags: ['Bullet'],
+    }),
+
+    // JBA-01: Link bullet to work history
+    linkBulletToWorkHistory: builder.mutation<void, LinkBulletParams>({
+      query: ({ workHistoryId, bulletId }) => ({
+        url: `/work-history/${workHistoryId}/bullets/${bulletId}`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Bullet'],
+    }),
+
+    // JBA-03: Unlink bullet from work history
+    unlinkBulletFromWorkHistory: builder.mutation<void, LinkBulletParams>({
+      query: ({ workHistoryId, bulletId }) => ({
+        url: `/work-history/${workHistoryId}/bullets/${bulletId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Bullet'],
+    }),
   }),
 });
 
@@ -77,4 +110,7 @@ export const {
   useUpdateBulletMutation,
   useDeleteBulletMutation,
   useCreateFromTemplateMutation,
+  useGetBulletsByWorkHistoryQuery,
+  useLinkBulletToWorkHistoryMutation,
+  useUnlinkBulletFromWorkHistoryMutation,
 } = bulletsApi;
