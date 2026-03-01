@@ -22,20 +22,53 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const message =
+    const exceptionResponse =
       exception instanceof HttpException
         ? exception.getResponse()
         : 'Internal server error';
+
+    let userMessage: string;
+    let errorDetails: any = null;
+
+    // Handle validation errors (BadRequestException)
+    if (status === HttpStatus.BAD_REQUEST && typeof exceptionResponse !== 'string') {
+      const validationResponse = exceptionResponse as any;
+      if (validationResponse.message && Array.isArray(validationResponse.message)) {
+        // Extract first validation error or join multiple
+        const messages = validationResponse.message;
+        if (messages.length > 0) {
+          const firstError = messages[0];
+          if (typeof firstError === 'string') {
+            userMessage = firstError;
+          } else if (firstError.constraints) {
+            // class-validator format: { property: "value", constraints: { constraint: "message" } }
+            const constraints = Object.values(firstError.constraints);
+            userMessage = `${firstError.property}: ${constraints[0]}`;
+          } else {
+            userMessage = 'Please check your input and try again.';
+          }
+        } else {
+          userMessage = 'Please check your input and try again.';
+        }
+        errorDetails = messages;
+      } else if (validationResponse.message) {
+        userMessage = validationResponse.message;
+      } else {
+        userMessage = 'Please check your input and try again.';
+      }
+    } else if (typeof exceptionResponse === 'string') {
+      userMessage = exceptionResponse;
+    } else {
+      userMessage = (exceptionResponse as any).message || 'Internal server error';
+    }
 
     const errorResponse = {
       statusCode: status,
       timestamp: new Date().toISOString(),
       path: request.url,
       method: request.method,
-      message:
-        typeof message === 'string'
-          ? message
-          : (message as any).message || 'Internal server error',
+      message: userMessage,
+      ...(errorDetails && { details: errorDetails }),
     };
 
     if (status >= 500) {
@@ -45,7 +78,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       );
     } else {
       this.logger.warn(
-        `${request.method} ${request.url} ${status} - ${JSON.stringify(errorResponse.message)}`,
+        `${request.method} ${request.url} ${status} - ${userMessage}`,
       );
     }
 
