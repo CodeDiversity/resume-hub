@@ -1,6 +1,3 @@
-warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
-For more information, see: https://pris.ly/prisma-config
-
 -- CreateSchema
 CREATE SCHEMA IF NOT EXISTS "public";
 
@@ -165,6 +162,24 @@ CREATE TABLE "Skill" (
 );
 
 -- CreateTable
+CREATE TABLE "Education" (
+    "id" TEXT NOT NULL,
+    "institution" TEXT NOT NULL,
+    "degree" TEXT NOT NULL,
+    "fieldOfStudy" TEXT NOT NULL,
+    "startDate" TIMESTAMP(3) NOT NULL,
+    "endDate" TIMESTAMP(3),
+    "gpa" DOUBLE PRECISION,
+    "honors" TEXT,
+    "description" TEXT,
+    "userId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Education_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "_BulletToWorkHistory" (
     "A" TEXT NOT NULL,
     "B" TEXT NOT NULL,
@@ -218,6 +233,9 @@ CREATE INDEX "Skill_userId_idx" ON "Skill"("userId");
 CREATE UNIQUE INDEX "Skill_name_category_userId_key" ON "Skill"("name", "category", "userId");
 
 -- CreateIndex
+CREATE INDEX "Education_userId_idx" ON "Education"("userId");
+
+-- CreateIndex
 CREATE INDEX "_BulletToWorkHistory_B_index" ON "_BulletToWorkHistory"("B");
 
 -- AddForeignKey
@@ -249,6 +267,9 @@ ALTER TABLE "Project" ADD CONSTRAINT "Project_userId_fkey" FOREIGN KEY ("userId"
 
 -- AddForeignKey
 ALTER TABLE "Skill" ADD CONSTRAINT "Skill_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Education" ADD CONSTRAINT "Education_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_BulletToWorkHistory" ADD CONSTRAINT "_BulletToWorkHistory_A_fkey" FOREIGN KEY ("A") REFERENCES "Bullet"("id") ON DELETE CASCADE ON UPDATE CASCADE;

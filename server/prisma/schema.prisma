@@ -32,6 +32,7 @@ model User {
   workHistories WorkHistory[]
   projects     Project[]
   skills    Skill[]
+  education Education[]
 
   @@index([email])
 }
@@ -166,6 +167,24 @@ model Skill {
   updatedAt   DateTime       @updatedAt
 
   @@unique([name, category, userId])
+  @@index([userId])
+}
+
+model Education {
+  id           String    @id @default(cuid())
+  institution  String
+  degree       String
+  fieldOfStudy String
+  startDate    DateTime
+  endDate      DateTime?
+  gpa          Float?
+  honors       String?   @db.Text
+  description  String?   @db.Text
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
   @@index([userId])
 }
 
