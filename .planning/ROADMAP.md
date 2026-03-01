@@ -18,7 +18,7 @@
 - [x] **Phase 17: Skills Section** - Skills management (completed 2026-02-28)
 - [x] **Phase 18: Education Section** - Education entries CRUD (completed 2026-03-01)
 - [x] **Phase 19: Training Section** - Training entries CRUD (completed 2026-03-01)
-- [ ] **Phase 20: Section Management** - PDF export, reordering, visibility toggles
+- [x] **Phase 20: Section Management** - PDF export, reordering, visibility toggles (1/1 plans complete)
 
 ---
 
@@ -174,7 +174,7 @@ Plans:
 2. User can reorder resume sections via drag-drop
 3. User can show/hide sections per resume using visibility toggle
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -189,9 +189,9 @@ Plans:
 | 17 - Skills Section | 1/1 | Complete    | 2026-02-28 |
 | 18 - Education Section | 2/2 | Complete    | 2026-03-01 |
 | 19 - Training Section | 1/1 | Complete    | 2026-03-01 |
-| 20 - Section Management | 0/1 | Not started | - |
+| 20 - Section Management | 1/1 | Complete    | 2026-03-01 |
 
 ---
 
 *Roadmap created: 2026-02-27*
-*Last updated: 2026-03-01 - Plan 19-01 complete*
+*Last updated: 2026-03-01 - Plan 20-01 complete*

@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
-current_phase: 19 - Training Section
-current_plan: 19-01 - Training Section Implementation
+current_phase: 20 - Section Management
+current_plan: 20-01 - Section Visibility and Toggle UI
 status: planning
-last_updated: "2026-03-01T15:55:36.935Z"
+last_updated: "2026-03-01T16:10:00.000Z"
 progress:
   total_phases: 17
-  completed_phases: 8
+  completed_phases: 9
   total_plans: 13
-  completed_plans: 22
+  completed_plans: 23
 ---
 
 # Session State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 ## Position
 
 **Milestone:** v2.0 Resume Builder Enhancement
-**Current phase:** 19 - Training Section
-**Current plan:** 19-01 - Training Section Implementation
-**Status:** Ready to plan
+**Current phase:** 20 - Section Management
+**Current plan:** 20-01 - Section Visibility and Toggle UI
+**Status:** Completed
 
 ## Session Log
 
@@ -40,6 +40,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 - 2026-02-28: Plan 17-01 complete - Skills Section (full-stack CRUD)
 - 2026-03-01: Plan 18-02 complete - Education Section Frontend (full CRUD UI)
 - 2026-03-01: Plan 19-01 complete - Training Section (full-stack CRUD)
+- 2026-03-01: Plan 20-01 complete - Section Visibility and Toggle UI
 
 ## Accumulated Context
 
@@ -78,4 +79,4 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 | 2 | There are two "Add Bullet" buttons but only one works | 2026-02-27 | a057ae37 | [2-there-are-two-add-bullet-buttons-and-the](./quick/2-there-are-two-add-bullet-buttons-and-the/) |
 | 3 | the skills section when clicked on routes me back to the main route after briefly flashing skills route in the url bar | 2026-02-28 | a23009e1 | [3-the-skills-section-when-clicked-on-route](./quick/3-the-skills-section-when-clicked-on-route/) |
 
-Last activity: 2026-03-01 - Completed plan 19-01: Training Section Implementation
+Last activity: 2026-03-01 - Completed plan 20-01: Section Visibility and Toggle UI
