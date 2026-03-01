@@ -152,3 +152,59 @@ export async function importWorkHistory(entries: CreateWorkHistoryDto[]): Promis
 
   return response.json();
 }
+
+// ============================================
+// Bullet-Job Association (JBA) Service Functions
+// ============================================
+
+export interface WorkHistorySummary {
+  id: string;
+  company: string;
+  title: string;
+}
+
+/**
+ * JBA-01: Link a bullet to a work history entry
+ */
+export async function linkBullet(workHistoryId: string, bulletId: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/work-history/${workHistoryId}/bullets/${bulletId}`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to link bullet' }));
+    throw new Error(error.message || 'Failed to link bullet to work history');
+  }
+}
+
+/**
+ * JBA-02: Get bullets by work history entry
+ */
+export async function getBulletsByWorkHistory(workHistoryId: string): Promise<import('./bullets').Bullet[]> {
+  const response = await fetch(`${API_BASE}/work-history/${workHistoryId}/bullets`, {
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to fetch bullets' }));
+    throw new Error(error.message || 'Failed to get bullets for work history');
+  }
+
+  return response.json();
+}
+
+/**
+ * JBA-03: Unlink a bullet from a work history entry
+ */
+export async function unlinkBullet(workHistoryId: string, bulletId: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/work-history/${workHistoryId}/bullets/${bulletId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to unlink bullet' }));
+    throw new Error(error.message || 'Failed to unlink bullet from work history');
+  }
+}
