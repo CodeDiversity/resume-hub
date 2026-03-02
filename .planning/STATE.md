@@ -1,88 +1,91 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: milestone
-current_phase: 22 - Integrate Training
-current_plan: 22-01 - Integrate Training in Resume Builder
-status: completed
-last_updated: "2026-03-02T01:28:26.596Z"
+milestone: v2.1
+milestone_name: Work History Integration
+current_phase: None
+current_plan: None
+status: Not started
+last_updated: "2026-03-02T02:00:00.000Z"
 progress:
-  total_phases: 19
-  completed_phases: 9
-  total_plans: 13
-  completed_plans: 26
+  total_phases: 3
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Session State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-02-27)
+See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Core value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current focus:** v2.0 Resume Builder Enhancement - Roadmap defined
+**Current focus:** v2.1 Work History Integration
 
 ## Position
 
-**Milestone:** v2.0 Resume Builder Enhancement
-**Current phase:** 22 - Integrate Training
-**Current plan:** 22-01 - Integrate Training in Resume Builder
-**Status:** v2.0 milestone complete
+**Milestone:** v2.1 Work History Integration
+**Phase:** Not started (roadmap created)
+**Plan:** —
+**Status:** Ready to plan
+**Last activity:** 2026-03-02 — Roadmap created
 
 ## Session Log
 
-- 2026-02-27: Milestone v1.2 Navigation completed
-- 2026-02-27: v2.0 requirements defined (26 requirements)
-- 2026-02-27: v2.0 roadmap created (8 phases, 13-20)
-- 2026-02-27: Plan 13-01 complete - WorkHistory model and CRUD APIs implemented
-- 2026-02-27: Plan 14-01 complete - Work History UI (frontend CRUD interface)
-- 2026-02-27: Plan 16-01 complete - Projects Section (full-stack CRUD)
-- 2026-02-28: Plan 17-01 complete - Skills Section (full-stack CRUD)
-- 2026-03-01: Plan 18-02 complete - Education Section Frontend (full CRUD UI)
-- 2026-03-01: Plan 19-01 complete - Training Section (full-stack CRUD)
-- 2026-03-01: Plan 20-01 complete - Section Visibility and Toggle UI
-- 2026-03-01: Plan 21-01 complete - Wire JBA Client Service
-- 2026-03-01: Plan 22-01 complete - Integrate Training in Resume Builder
+- 2026-03-02: v2.0 shipped (Resume Builder Enhancement)
+- 2026-03-02: v2.1 requirements defined (12 requirements)
+- 2026-03-02: v2.1 roadmap created (3 phases, 23-25)
 
-## Accumulated Context
+## Phase Structure
 
-### Roadmap Evolution
+| Phase | Goal | Requirements | Success Criteria |
+|-------|------|--------------|-------------------|
+| 23 | Work History Selection | WHSE-01, WHSE-02, WHSE-03, WHSE-04, WHSE-05 | 5 criteria |
+| 24 | Section Management | SECT-01, SECT-02, SECT-03 | 3 criteria |
+| 25 | PDF Rendering | PDFR-01, PDFR-02, PDFR-03, PDFR-04 | 4 criteria |
 
-- v2.0 adds Work History tracking (CRUD + date validation + import)
-- v2.0 adds Job-Bullet Association (link bullets to work history)
-- v2.0 adds Resume Sections (Projects, Skills, Education, Training)
-- v2.0 adds Section Management (PDF export, reordering, visibility)
+### Success Criteria Preview
 
-### Phase Structure
+**Phase 23: Work History Selection**
+1. Work History appears as a section option in the Resume Builder section selector
+2. User sees a checkbox list of their existing Work History entries
+3. User can expand a job entry to see linked bullets from Job-Bullet Association
+4. User can select/deselect which bullets to include under each job
+5. Selected work history entries persist when resume is saved
 
-| Phase | Goal | Requirements |
-|-------|------|--------------|
-| 13 | Database Foundation | WORK-01-05, JBA-01-04 |
-| 14 | Work History UI | (Frontend for WORK-01-04) |
-| 15 | Work History Import | WORK-06, WORK-07 |
-| 16 | Projects Section | PROJ-01-03 |
-| 17 | Skills Section | SKIL-01-03 |
-| 18 | Education Section | EDUC-01-03 |
-| 19 | Training Section | TRAN-01-03 |
-| 20 | Section Management | SECT-01-03 |
-| 21 | Wire JBA Client | JBA-01-04 |
-| 22 | Integrate Training | SECT-01, SECT-03 |
+**Phase 24: Section Management**
+1. User can drag-drop to reorder Work History entries
+2. User can toggle visibility of individual job entries
+3. Work History section respects global section visibility toggle
+
+**Phase 25: PDF Rendering**
+1. Work History section appears in the generated PDF output
+2. Each job entry shows company name, job title, dates, and location
+3. Selected bullets render under each job entry in the PDF
+4. PDF output matches the Resume Preview layout
 
 ### Key Decisions
 
-- Work history stored as separate model (not to be confused with Job applications)
-- Bullet associations via join table pattern
-- Resume sections stored as JSON in existing Resume model (MVP approach)
-- Phase numbering starts at 13 (continues from v1.2)
+- Phase numbering starts at 23 (continues from v2.0 which ended at phase 22)
+- Three-phase structure follows natural delivery boundaries: UI selection, section management, PDF output
+- Depth: comprehensive (3 phases for 12 requirements)
+- Coverage: 100% - all 12 v2.1 requirements mapped
 
-### Quick Tasks Completed
+### Requirements Mapping
 
-| # | Description | Date | Commit | Directory |
-|---|-------------|------|--------|-----------|
-| 1 | when I create an application on the kanban board, I get a 500 error | 2026-02-27 | b3c84c2f | [1-when-i-create-an-application-on-the-kanb](./quick/1-when-i-create-an-application-on-the-kanb/) |
-| 2 | There are two "Add Bullet" buttons but only one works | 2026-02-27 | a057ae37 | [2-there-are-two-add-bullet-buttons-and-the](./quick/2-there-are-two-add-bullet-buttons-and-the/) |
-| 3 | the skills section when clicked on routes me back to the main route after briefly flashing skills route in the url bar | 2026-02-28 | a23009e1 | [3-the-skills-section-when-clicked-on-route](./quick/3-the-skills-section-when-clicked-on-route/) |
-| 4 | improve the import work history | 2026-03-02 | a214be0d | [4-improve-the-import-work-history](./quick/4-improve-the-import-work-history/) |
-| 5 | allow overlapping work history entries | 2026-03-02 | bdb871fa | [5-we-should-allow-overlapping-work-history](./quick/5-we-should-allow-overlapping-work-history/) |
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| WHSE-01 | Phase 23 | Pending |
+| WHSE-02 | Phase 23 | Pending |
+| WHSE-03 | Phase 23 | Pending |
+| WHSE-04 | Phase 23 | Pending |
+| WHSE-05 | Phase 23 | Pending |
+| SECT-01 | Phase 24 | Pending |
+| SECT-02 | Phase 24 | Pending |
+| SECT-03 | Phase 24 | Pending |
+| PDFR-01 | Phase 25 | Pending |
+| PDFR-02 | Phase 25 | Pending |
+| PDFR-03 | Phase 25 | Pending |
+| PDFR-04 | Phase 25 | Pending |
 
-Last activity: 2026-03-02 - Completed quick task 5: allow overlapping work history entries
+Last activity: 2026-03-02 - v2.1 roadmap created with 3 phases

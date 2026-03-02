@@ -6,32 +6,73 @@
 - ✅ **v1.1 V1 Completion** — Phases 6-11 (shipped 2026-02-26)
 - ✅ **v1.2 Navigation** — Phase 12 (shipped 2026-02-27)
 - ✅ **v2.0 Resume Builder Enhancement** — Phases 13-22 (shipped 2026-03-01)
+- [ ] **v2.1 Work History Integration** — Phases 23-25 (started 2026-03-02)
 
 ---
 
 ## Phases
 
-<details>
-<summary>✅ v2.0 Resume Builder Enhancement (Phases 13-22) — SHIPPED 2026-03-01</summary>
-
-- [x] Phase 13: Database Foundation (1/1 plans) — completed 2026-02-27
-- [x] Phase 14: Work History UI (1/1 plans) — completed 2026-02-27
-- [x] Phase 15: Work History Import (1/1 plans) — completed 2026-02-27
-- [x] Phase 16: Projects Section (1/1 plans) — completed 2026-02-27
-- [x] Phase 17: Skills Section (1/1 plans) — completed 2026-02-28
-- [x] Phase 18: Education Section (2/2 plans) — completed 2026-03-01
-- [x] Phase 19: Training Section (1/1 plans) — completed 2026-03-01
-- [x] Phase 20: Section Management (2/2 plans) — completed 2026-03-01
-- [x] Phase 21: Wire JBA Client Service (1/1 plans) — completed 2026-03-01
-- [x] Phase 22: Integrate Training in Resume Builder (1/1 plans) — completed 2026-03-01
-
-</details>
+- [ ] **Phase 23: Work History Selection** - Integrate Work History into Resume Builder with selection UI
+- [ ] **Phase 24: Section Management** - Enable drag-drop reordering and visibility toggles
+- [ ] **Phase 25: PDF Rendering** - Render Work History section in PDF output
 
 ---
 
-## v3.0 Planning
+## v2.1 Work History Integration
 
-*Next milestone to be defined.*
+**Goal:** Connect Work History to Resume Builder so users can select which jobs and bullets to include in their resume.
+
+### Phase 23: Work History Selection
+
+**Goal:** Work History section appears as selectable option in Resume Builder, users can select which jobs and bullets to include
+
+**Depends on:** Nothing (first phase)
+
+**Requirements:** WHSE-01, WHSE-02, WHSE-03, WHSE-04, WHSE-05
+
+**Success Criteria** (what must be TRUE):
+1. Work History appears as a section option in the Resume Builder section selector
+2. User sees a checkbox list of their existing Work History entries
+3. User can expand a job entry to see linked bullets from Job-Bullet Association
+4. User can select/deselect which bullets to include under each job
+5. Selected work history entries persist when resume is saved
+
+**Plans:** TBD
+
+---
+
+### Phase 24: Section Management
+
+**Goal:** Users can reorder Work History entries and toggle visibility
+
+**Depends on:** Phase 23
+
+**Requirements:** SECT-01, SECT-02, SECT-03
+
+**Success Criteria** (what must be TRUE):
+1. User can drag-drop to reorder Work History entries
+2. User can toggle visibility of individual job entries
+3. Work History section respects global section visibility toggle
+
+**Plans:** TBD
+
+---
+
+### Phase 25: PDF Rendering
+
+**Goal:** Work History section renders correctly in PDF output
+
+**Depends on:** Phase 24
+
+**Requirements:** PDFR-01, PDFR-02, PDFR-03, PDFR-04
+
+**Success Criteria** (what must be TRUE):
+1. Work History section appears in the generated PDF output
+2. Each job entry shows company name, job title, dates, and location
+3. Selected bullets render under each job entry in the PDF
+4. PDF output matches the Resume Preview layout
+
+**Plans:** TBD
 
 ---
 
@@ -43,8 +84,18 @@
 | 6-11 | v1.1 | - | Complete | 2026-02-26 |
 | 12 | v1.2 | - | Complete | 2026-02-27 |
 | 13-22 | v2.0 | 14 | Complete | 2026-03-01 |
+| 23 | v2.1 | 0/1 | Not started | - |
+| 24 | v2.1 | 0/1 | Not started | - |
+| 25 | v2.1 | 0/1 | Not started | - |
 
 ---
 
-*Roadmap archived: see .planning/milestones/ for v1.0-v2.0 history*
-*Last updated: 2026-03-01 - v2.0 shipped*
+## Coverage
+
+- v2.1 requirements: 12 total
+- Mapped to phases: 12
+- Unmapped: 0 ✓
+
+---
+
+*Last updated: 2026-03-02 - v2.1 roadmap created*

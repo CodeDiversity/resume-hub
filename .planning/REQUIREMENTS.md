@@ -41,18 +41,18 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| WHSE-01 | Phase 1 | Pending |
-| WHSE-02 | Phase 1 | Pending |
-| WHSE-03 | Phase 1 | Pending |
-| WHSE-04 | Phase 1 | Pending |
-| WHSE-05 | Phase 1 | Pending |
-| SECT-01 | Phase 2 | Pending |
-| SECT-02 | Phase 2 | Pending |
-| SECT-03 | Phase 2 | Pending |
-| PDFR-01 | Phase 3 | Pending |
-| PDFR-02 | Phase 3 | Pending |
-| PDFR-03 | Phase 3 | Pending |
-| PDFR-04 | Phase 3 | Pending |
+| WHSE-01 | Phase 23 | Pending |
+| WHSE-02 | Phase 23 | Pending |
+| WHSE-03 | Phase 23 | Pending |
+| WHSE-04 | Phase 23 | Pending |
+| WHSE-05 | Phase 23 | Pending |
+| SECT-01 | Phase 24 | Pending |
+| SECT-02 | Phase 24 | Pending |
+| SECT-03 | Phase 24 | Pending |
+| PDFR-01 | Phase 25 | Pending |
+| PDFR-02 | Phase 25 | Pending |
+| PDFR-03 | Phase 25 | Pending |
+| PDFR-04 | Phase 25 | Pending |
 
 **Coverage:**
 - v1 requirements: 12 total
@@ -61,4 +61,4 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 
 ---
 *Requirements defined: 2026-03-02*
-*Last updated: 2026-03-02 after v2.1 requirements definition*
+*Last updated: 2026-03-02 after v2.1 roadmap created*
