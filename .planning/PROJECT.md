@@ -91,7 +91,19 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-## Current Milestone: v2.0 Resume Builder Enhancement
+## Current Milestone: v2.1 Work History Integration
+
+**Goal:** Connect Work History to Resume Builder so users can select which jobs and bullets to include in their resume.
+
+**Target features:**
+- Work History appears as selectable section in Resume Builder
+- User can select which Work History entries to include
+- User can select which bullets to include under each job
+- Selected work history renders in PDF output
+
+---
+
+## Previous Milestone: v2.0 Resume Builder Enhancement
 
 **Status:** ✅ SHIPPED 2026-03-01
 
@@ -103,4 +115,4 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-*Last updated: 2026-03-01 after v2.0 milestone*
+*Last updated: 2026-03-02 after v2.1 milestone started*

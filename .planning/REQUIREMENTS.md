@@ -17,9 +17,9 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 
 ### Section Management
 
-- [ ] **SECT-01**: User can reorder work history entries via drag-drop
-- [ ] **SECT-02**: User can toggle visibility of individual job entries
-- [ ] **SECT-03**: Work History section respects global section visibility toggle
+- [x] **SECT-01**: User can reorder work history entries via drag-drop
+- [x] **SECT-02**: User can toggle visibility of individual job entries
+- [x] **SECT-03**: Work History section respects global section visibility toggle
 
 ### PDF Rendering
 
@@ -46,9 +46,9 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 | WHSE-03 | Phase 23 | Complete |
 | WHSE-04 | Phase 23 | Complete |
 | WHSE-05 | Phase 23 | Complete |
-| SECT-01 | Phase 24 | Pending |
-| SECT-02 | Phase 24 | Pending |
-| SECT-03 | Phase 24 | Pending |
+| SECT-01 | Phase 24 | Complete |
+| SECT-02 | Phase 24 | Complete |
+| SECT-03 | Phase 24 | Complete |
 | PDFR-01 | Phase 25 | Pending |
 | PDFR-02 | Phase 25 | Pending |
 | PDFR-03 | Phase 25 | Pending |
