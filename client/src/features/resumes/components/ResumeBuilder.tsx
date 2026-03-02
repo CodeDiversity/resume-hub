@@ -37,6 +37,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import BulletSelector from './BulletSelector';
+import WorkHistorySelector from './WorkHistorySelector';
 import ResumePreview from './ResumePreview';
 import ResumePDF from './ResumePDF';
 import { useGetJobsQuery } from '../../../features/jobs/jobsApi';
@@ -47,6 +48,7 @@ import { getProjects } from '../../../services/projects';
 import { getSkills } from '../../../services/skills';
 import { getEducation } from '../../../services/education';
 import { getTraining } from '../../../services/training';
+import { getWorkHistoryList, type WorkHistoryWithBullets } from '../../../services/workHistory';
 import type { Project } from '../../../services/projects';
 import type { Skill } from '../../../services/skills';
 import type { Education } from '../../../services/education';
@@ -164,6 +166,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
   const [skills, setSkills] = useState<Skill[]>([]);
   const [education, setEducation] = useState<Education[]>([]);
   const [training, setTraining] = useState<Training[]>([]);
+  const [workHistory, setWorkHistory] = useState<WorkHistoryWithBullets[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const { data: bullets = [], isLoading: bulletsLoading } = useGetBulletsQuery();
@@ -199,26 +202,38 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
     }
   }, [resume]);
 
-  // Fetch Projects, Skills, Education, and Training on mount
+  // Fetch Projects, Skills, Education, Training, and Work History on mount
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [projectsData, skillsData, educationData, trainingData] = await Promise.all([
+        const [projectsData, skillsData, educationData, trainingData, workHistoryData] = await Promise.all([
           getProjects(),
           getSkills(),
           getEducation(),
           getTraining(),
+          getWorkHistoryList(),
         ]);
         setProjects(projectsData);
         setSkills(skillsData);
         setEducation(educationData);
         setTraining(trainingData);
+        setWorkHistory(workHistoryData);
       } catch (error) {
         console.error('Failed to fetch section data:', error);
       }
     };
     fetchData();
   }, []);
+
+  // Pre-select all work history bullets for new resumes
+  useEffect(() => {
+    if (!resume?.id && workHistory.length > 0) {
+      const allWHBullets = workHistory.flatMap((wh) => wh.bullets?.map((b) => b.id) || []);
+      if (allWHBullets.length > 0 && selectedBulletIds.length === 0) {
+        setSelectedBulletIds(allWHBullets);
+      }
+    }
+  }, [resume, workHistory]);
 
   const selectedJob = jobs.find((j) => j.id === selectedJobId);
   const selectedBullets = bullets.filter((b) => selectedBulletIds.includes(b.id));
@@ -324,26 +339,36 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
   return (
     <Box sx={{ height: '100%' }}>
       <Grid container spacing={3} sx={{ height: '100%' }}>
-        {/* Left Panel: Bullet Selector */}
+        {/* Left Panel: Bullet Selector and Work History */}
         <Grid size={{ xs: 12, md: 6 }} sx={{ height: '100%', minHeight: 500 }}>
-          {bulletsLoading ? (
-            <Paper sx={{ p: 2, height: '100%' }}>
-              <Skeleton variant="text" width="30%" height={32} sx={{ mb: 2 }} animation="wave" />
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <Box key={n} sx={{ mb: 2 }}>
-                  <Skeleton variant="text" width="80%" height={24} animation="wave" />
-                  <Skeleton variant="text" width="60%" height={18} animation="wave" />
-                </Box>
-              ))}
-            </Paper>
-          ) : (
-            <BulletSelector
-              bullets={bullets}
-              selectedIds={selectedBulletIds}
-              onSelectionChange={handleBulletSelectionChange}
-              jobId={selectedJobId || undefined}
-            />
-          )}
+          <Stack spacing={2} sx={{ height: '100%' }}>
+            <Box sx={{ flex: 1, minHeight: 200 }}>
+              <WorkHistorySelector
+                selectedBulletIds={selectedBulletIds}
+                onSelectionChange={handleBulletSelectionChange}
+              />
+            </Box>
+            <Box sx={{ flex: 1, minHeight: 300 }}>
+              {bulletsLoading ? (
+                <Paper sx={{ p: 2, height: '100%' }}>
+                  <Skeleton variant="text" width="30%" height={32} sx={{ mb: 2 }} animation="wave" />
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <Box key={n} sx={{ mb: 2 }}>
+                      <Skeleton variant="text" width="80%" height={24} animation="wave" />
+                      <Skeleton variant="text" width="60%" height={18} animation="wave" />
+                    </Box>
+                  ))}
+                </Paper>
+              ) : (
+                <BulletSelector
+                  bullets={bullets}
+                  selectedIds={selectedBulletIds}
+                  onSelectionChange={handleBulletSelectionChange}
+                  jobId={selectedJobId || undefined}
+                />
+              )}
+            </Box>
+          </Stack>
         </Grid>
 
         {/* Right Panel: Resume Config */}
