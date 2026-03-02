@@ -17,6 +17,7 @@
 - [x] **Phase 25: PDF Rendering** - Render Work History section in PDF output
 - [x] **Phase 26: Integration Fix** - Fix Work History not appearing in preview/PDF
 - [x] **Phase 27: WorkHistorySelector Alignment Fix** - Fix visual alignment issues
+- [x] **Phase 28: Bullet Selection Bug Fix** - Fix bullet/work history selection bug
 
 ---
 
@@ -105,7 +106,8 @@
 | 24 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 25 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 26 | v2.1 | 1/1 | Complete | 2026-03-02 |
-| 27 | UI Polish | Complete    | 2026-03-02 | 2026-03-02 |
+| 27 | UI Polish | 1/1 | Complete    | 2026-03-02 |
+| 28 | Bug Fix | 1/1 | Complete    | 2026-03-02 |
 
 ---
 
@@ -124,6 +126,15 @@
 Plans:
 - [x] 27-01: Fix alignment issues (COMPLETED)
 
+### Phase 28: selecing bullets/work history on build resume page right now they have kind of odd effects on one another, if I click on the first job it deselects everything. They should work independent
+
+**Goal:** Fix the bullet/work history selection bug where clicking on a job deselects everything else
+**Depends on:** Phase 27
+**Plans:** 1/1 plans complete
+
+Plans:
+- [x] 28-01: Fix bullet selection bug (COMPLETED)
+
 ---
 
-*Last updated: 2026-03-02 - Phase 26 added for integration fix*
+*Last updated: 2026-03-02 - Phase 28 completed*

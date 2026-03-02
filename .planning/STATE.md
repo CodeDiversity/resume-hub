@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Work History Integration
 status: completed
-last_updated: "2026-03-02T20:59:21.664Z"
-last_activity: 2026-03-02 — Completed 27-01 plan (WorkHistorySelector Alignment Fix)
+last_updated: "2026-03-02T21:30:00.000Z"
+last_activity: 2026-03-02 — Completed 28-01 plan (Bullet Selection Bug Fix)
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Session State
@@ -24,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 ## Position
 
 **Milestone:** v2.1 Work History Integration
-**Phase:** 27 - WorkHistorySelector Alignment Fix
+**Phase:** 28 - Bullet Selection Bug Fix
 **Plan:** 01 (Completed)
 **Status:** Milestone complete
-**Last activity:** 2026-03-02 — Completed 27-01 plan (WorkHistorySelector Alignment Fix)
+**Last activity:** 2026-03-02 — Completed 28-01 plan (Bullet Selection Bug Fix)
 
 ## Session Log
 
@@ -39,6 +39,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 - 2026-03-02: Phase 25 Plan 01 completed (PDF Rendering), v2.1 shipped
 - 2026-03-02: Phase 26 Plan 01 completed (Integration Fix)
 - 2026-03-02: Phase 27 Plan 01 completed (WorkHistorySelector Alignment Fix)
+- 2026-03-02: Phase 28 Plan 01 completed (Bullet Selection Bug Fix)
 
 ## Phase Structure
 
@@ -49,6 +50,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | 25 | PDF Rendering | PDFR-01, PDFR-02, PDFR-03, PDFR-04 | Complete |
 | 26 | Integration Fix | INT-01, INT-02 | Complete |
 | 27 | WorkHistorySelector Alignment | UI Polish | Complete |
+| 28 | Bullet Selection Bug Fix | Bug Fix | Complete |
 
 ### Success Criteria Preview
 
@@ -100,3 +102,5 @@ Last activity: 2026-03-02 - Completed Phase 25 Plan 01 (PDF Rendering), v2.1 shi
 
 - Phase 27 added: modify UI of the jobs/bullets in build resume, right now they are mis aligned and it looks very poor
 - Phase 27 completed: Applied MUI alignment fixes to WorkHistorySelector component
+- Phase 28 added: Fix bullet/work history selection - selecting a job should not deselect other jobs
+- Phase 28 completed: Created separate selection handlers for WorkHistorySelector and BulletSelector
