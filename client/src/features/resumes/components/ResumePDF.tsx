@@ -5,6 +5,7 @@ import type { Project } from '../../../services/projects';
 import type { Skill } from '../../../services/skills';
 import type { Education } from '../../../services/education';
 import type { Training } from '../../../services/training';
+import type { WorkHistory } from '../../../services/workHistory';
 import { formatDate } from '../../../utils/dateFormatter';
 
 // Register fonts
@@ -170,6 +171,28 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#666',
   },
+  // Work History styles
+  workHistoryItem: {
+    marginBottom: 10,
+  },
+  workHistoryHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  workHistoryTitle: {
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  workHistoryDate: {
+    fontSize: 10,
+    color: '#666',
+  },
+  workHistoryLocation: {
+    fontSize: 10,
+    color: '#444',
+    marginBottom: 4,
+  },
 });
 
 interface ResumePDFProps {
@@ -181,9 +204,10 @@ interface ResumePDFProps {
   skills?: Skill[];
   education?: Education[];
   training?: Training[];
+  workHistory?: WorkHistory[];
 }
 
-export default function ResumePDF({ name, job, bullets, sections, projects = [], skills = [], education = [], training = [] }: ResumePDFProps) {
+export default function ResumePDF({ name, job, bullets, sections, projects = [], skills = [], education = [], training = [], workHistory = [] }: ResumePDFProps) {
   const bulletMap = new Map(bullets.map((b) => [b.id, b]));
 
   // Helper function to group skills by category
@@ -206,6 +230,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
   const hasSkillsSection = visibleSections.some((s) => s.title === 'Skills');
   const hasEducationSection = visibleSections.some((s) => s.title === 'Education');
   const hasTrainingSection = visibleSections.some((s) => s.title === 'Training');
+  const hasWorkHistorySection = visibleSections.some((s) => s.title === 'Work History');
 
   return (
     <Document>
@@ -327,6 +352,45 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
                     </Text>
                   </View>
                 ))}
+              </View>
+            );
+          }
+
+          // Render Work History section
+          if (section.title === 'Work History' && hasWorkHistorySection && workHistory.length > 0) {
+            // Get selected bullet IDs for Work History section
+            const whSection = sections.find(s => s.title === 'Work History');
+            const selectedBulletIds = new Set(whSection?.bulletIds || []);
+
+            return (
+              <View key={index} style={styles.section}>
+                <Text style={styles.sectionTitle}>Work History</Text>
+                {workHistory.map((job) => {
+                  // Filter bullets for this job that are selected in section
+                  const jobBullets = job.bullets?.filter(b => selectedBulletIds.has(b.id)) || [];
+
+                  return (
+                    <View key={job.id} style={styles.workHistoryItem}>
+                      <View style={styles.workHistoryHeader}>
+                        <Text style={styles.workHistoryTitle}>
+                          {job.title} at {job.company}
+                        </Text>
+                        <Text style={styles.workHistoryDate}>
+                          {formatDate(job.startDate)} - {job.endDate ? formatDate(job.endDate) : 'Present'}
+                        </Text>
+                      </View>
+                      {job.location && (
+                        <Text style={styles.workHistoryLocation}>{job.location}</Text>
+                      )}
+                      {jobBullets.map((bullet) => (
+                        <View key={bullet.id} style={styles.bullet}>
+                          <Text style={styles.bulletDot}>-</Text>
+                          <Text style={styles.bulletText}>{bullet.text}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  );
+                })}
               </View>
             );
           }

@@ -325,6 +325,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
         skills={skills}
         education={education}
         training={training}
+        workHistory={workHistory}
       />
     );
     const blob = await pdf(doc).toBlob();
