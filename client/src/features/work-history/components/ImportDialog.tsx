@@ -12,12 +12,15 @@ import {
   Tab,
   Card,
   CardContent,
-  CardActions,
-  CircularProgress,
   Alert,
   Chip,
   LinearProgress,
+  IconButton,
+  Stack,
 } from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import CheckIcon from '@mui/icons-material/Check';
+import CloseIcon from '@mui/icons-material/Close';
 import {
   parseWorkHistory,
   importWorkHistory,
@@ -53,10 +56,20 @@ interface ImportDialogProps {
   onImportComplete: (importedCount: number, skippedCount: number) => void;
 }
 
+interface EditedEntry {
+  company: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  location: string;
+}
+
 export default function ImportDialog({ open, onClose, onImportComplete }: ImportDialogProps) {
   const [tabValue, setTabValue] = useState(0);
   const [text, setText] = useState('');
   const [parsedEntries, setParsedEntries] = useState<ParsedWorkHistoryEntry[]>([]);
+  const [editedEntries, setEditedEntries] = useState<EditedEntry[]>([]);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -66,6 +79,8 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
     setTabValue(newValue);
     setText('');
     setParsedEntries([]);
+    setEditedEntries([]);
+    setEditingIndex(null);
     setError(null);
     setImportResult(null);
   };
@@ -82,6 +97,16 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
     try {
       const result = await parseWorkHistory(text);
       setParsedEntries(result.entries);
+
+      // Initialize edited entries from parsed data
+      const initialEdits: EditedEntry[] = result.entries.map((entry) => ({
+        company: entry.company,
+        title: entry.title,
+        startDate: entry.startDate,
+        endDate: entry.endDate || '',
+        location: entry.location || '',
+      }));
+      setEditedEntries(initialEdits);
 
       if (result.entries.length === 0) {
         setError('No work history entries could be parsed from the text. Please check the format and try again.');
@@ -100,13 +125,13 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
     setError(null);
 
     try {
-      // Convert parsed entries to DTO format
-      const entries: CreateWorkHistoryDto[] = parsedEntries.map((entry) => ({
+      // Use edited entries instead of parsed entries
+      const entries: CreateWorkHistoryDto[] = editedEntries.map((entry) => ({
         company: entry.company,
         title: entry.title,
         startDate: entry.startDate,
-        endDate: entry.endDate,
-        location: entry.location,
+        endDate: entry.endDate || undefined,
+        location: entry.location || undefined,
       }));
 
       const result = await importWorkHistory(entries);
@@ -125,6 +150,8 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
   const handleClose = () => {
     setText('');
     setParsedEntries([]);
+    setEditedEntries([]);
+    setEditingIndex(null);
     setError(null);
     setImportResult(null);
     onClose();
@@ -134,6 +161,33 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
     if (confidence >= 70) return 'success';
     if (confidence >= 40) return 'warning';
     return 'error';
+  };
+
+  const handleEdit = (index: number) => {
+    setEditingIndex(index);
+  };
+
+  const handleSaveEdit = (_index: number) => {
+    setEditingIndex(null);
+  };
+
+  const handleCancelEdit = () => {
+    // Reset edited entries to original parsed values
+    const resetEntries: EditedEntry[] = parsedEntries.map((entry) => ({
+      company: entry.company,
+      title: entry.title,
+      startDate: entry.startDate,
+      endDate: entry.endDate || '',
+      location: entry.location || '',
+    }));
+    setEditedEntries(resetEntries);
+    setEditingIndex(null);
+  };
+
+  const handleFieldChange = (index: number, field: keyof EditedEntry, value: string) => {
+    const updatedEntries = [...editedEntries];
+    updatedEntries[index] = { ...updatedEntries[index], [field]: value };
+    setEditedEntries(updatedEntries);
   };
 
   return (
@@ -197,29 +251,102 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
         {parsedEntries.length > 0 && !importResult && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="subtitle1" gutterBottom>
-              Parsed Entries ({parsedEntries.length})
+              Parsed Entries ({parsedEntries.length}) - Click edit to modify before importing
             </Typography>
             {parsedEntries.map((entry, index) => (
-              <Card key={index} sx={{ mb: 1, bgcolor: 'grey.50' }}>
+              <Card key={index} sx={{ mb: 1, bgcolor: editingIndex === index ? 'action.hover' : 'grey.50' }}>
                 <CardContent sx={{ pb: 1, '&:last-child': { pb: 1 } }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <Box>
-                      <Typography variant="subtitle2">{entry.title}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {entry.company}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {entry.startDate}
-                        {entry.endDate ? ` - ${entry.endDate}` : ' - Present'}
-                        {entry.location && ` | ${entry.location}`}
-                      </Typography>
+                  {editingIndex === index ? (
+                    // Edit mode - show TextField inputs
+                    <Stack spacing={1.5}>
+                      <TextField
+                        label="Job Title"
+                        size="small"
+                        fullWidth
+                        value={editedEntries[index]?.title || ''}
+                        onChange={(e) => handleFieldChange(index, 'title', e.target.value)}
+                      />
+                      <TextField
+                        label="Company"
+                        size="small"
+                        fullWidth
+                        value={editedEntries[index]?.company || ''}
+                        onChange={(e) => handleFieldChange(index, 'company', e.target.value)}
+                      />
+                      <Stack direction="row" spacing={1}>
+                        <TextField
+                          label="Start Date"
+                          size="small"
+                          fullWidth
+                          placeholder="Jan 2020"
+                          value={editedEntries[index]?.startDate || ''}
+                          onChange={(e) => handleFieldChange(index, 'startDate', e.target.value)}
+                        />
+                        <TextField
+                          label="End Date"
+                          size="small"
+                          fullWidth
+                          placeholder="Present"
+                          value={editedEntries[index]?.endDate || ''}
+                          onChange={(e) => handleFieldChange(index, 'endDate', e.target.value)}
+                        />
+                      </Stack>
+                      <TextField
+                        label="Location"
+                        size="small"
+                        fullWidth
+                        placeholder="San Francisco, CA"
+                        value={editedEntries[index]?.location || ''}
+                        onChange={(e) => handleFieldChange(index, 'location', e.target.value)}
+                      />
+                      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+                        <Button
+                          size="small"
+                          startIcon={<CloseIcon />}
+                          onClick={handleCancelEdit}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          size="small"
+                          variant="contained"
+                          startIcon={<CheckIcon />}
+                          onClick={() => handleSaveEdit(index)}
+                        >
+                          Save
+                        </Button>
+                      </Box>
+                    </Stack>
+                  ) : (
+                    // View mode - show read-only display with edit button
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <Box>
+                        <Typography variant="subtitle2">{editedEntries[index]?.title || entry.title}</Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {editedEntries[index]?.company || entry.company}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {editedEntries[index]?.startDate || entry.startDate}
+                          {editedEntries[index]?.endDate ? ` - ${editedEntries[index]?.endDate}` : (entry.endDate ? ` - ${entry.endDate}` : ' - Present')}
+                          {(editedEntries[index]?.location || entry.location) && ` | ${editedEntries[index]?.location || entry.location}`}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Chip
+                          label={`${entry.confidence}%`}
+                          size="small"
+                          color={getConfidenceColor(entry.confidence)}
+                        />
+                        <IconButton
+                          size="small"
+                          onClick={() => handleEdit(index)}
+                          aria-label="Edit entry"
+                        >
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                      </Box>
                     </Box>
-                    <Chip
-                      label={`${entry.confidence}%`}
-                      size="small"
-                      color={getConfidenceColor(entry.confidence)}
-                    />
-                  </Box>
+                  )}
                 </CardContent>
               </Card>
             ))}
