@@ -6,7 +6,7 @@
 - ✅ **v1.1 V1 Completion** — Phases 6-11 (shipped 2026-02-26)
 - ✅ **v1.2 Navigation** — Phase 12 (shipped 2026-02-27)
 - ✅ **v2.0 Resume Builder Enhancement** — Phases 13-22 (shipped 2026-03-01)
-- [ ] **v2.1 Work History Integration** — Phases 23-25 (started 2026-03-02)
+- [x] **v2.1 Work History Integration** — Phases 23-25 (shipped 2026-03-02)
 
 ---
 
@@ -14,7 +14,7 @@
 
 - [x] **Phase 23: Work History Selection** - Integrate Work History into Resume Builder with selection UI
 - [x] **Phase 24: Section Management** - Enable drag-drop reordering and visibility toggles
-- [ ] **Phase 25: PDF Rendering** - Render Work History section in PDF output
+- [x] **Phase 25: PDF Rendering** - Render Work History section in PDF output
 
 ---
 
@@ -72,7 +72,7 @@
 3. Selected bullets render under each job entry in the PDF
 4. PDF output matches the Resume Preview layout
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -85,8 +85,8 @@
 | 12 | v1.2 | - | Complete | 2026-02-27 |
 | 13-22 | v2.0 | 14 | Complete | 2026-03-01 |
 | 23 | v2.1 | 1/1 | Complete | 2026-03-02 |
-| 24 | 1/1 | Complete    | 2026-03-02 | 2026-03-02 |
-| 25 | v2.1 | 0/1 | Not started | - |
+| 24 | v2.1 | 1/1 | Complete | 2026-03-02 |
+| 25 | v2.1 | 1/1 | Complete | 2026-03-02 |
 
 ---
 
@@ -98,4 +98,4 @@
 
 ---
 
-*Last updated: 2026-03-02 - Phase 24 Plan 01 completed*
+*Last updated: 2026-03-02 - Phase 25 Plan 01 completed, v2.1 shipped*
