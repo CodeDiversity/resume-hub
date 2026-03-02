@@ -15,6 +15,8 @@
 - [x] **Phase 23: Work History Selection** - Integrate Work History into Resume Builder with selection UI
 - [x] **Phase 24: Section Management** - Enable drag-drop reordering and visibility toggles
 - [x] **Phase 25: PDF Rendering** - Render Work History section in PDF output
+- [x] **Phase 26: Integration Fix** - Fix Work History not appearing in preview/PDF
+- [x] **Phase 27: WorkHistorySelector Alignment Fix** - Fix visual alignment issues
 
 ---
 
@@ -76,6 +78,21 @@
 
 ---
 
+### Phase 26: Integration Fix
+
+**Goal:** Fix Work History not appearing in resume preview or PDF output due to integration gaps
+
+**Depends on:** Phase 25
+
+**Requirements:** INT-01, INT-02
+
+**Success Criteria** (what must be TRUE):
+1. Work History section appears in Resume Preview with job entries
+2. Work History section appears in PDF output
+3. Selected jobs and bullets show correctly in both preview and PDF
+
+---
+
 ## Progress
 
 | Phase | Milestone | Plans | Status | Completed |
@@ -86,7 +103,9 @@
 | 13-22 | v2.0 | 14 | Complete | 2026-03-01 |
 | 23 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 24 | v2.1 | 1/1 | Complete | 2026-03-02 |
-| 25 | v2.1 | Complete    | 2026-03-02 | 2026-03-02 |
+| 25 | v2.1 | 1/1 | Complete | 2026-03-02 |
+| 26 | v2.1 | 1/1 | Complete | 2026-03-02 |
+| 27 | UI Polish | 1/1 | Complete | 2026-03-02 |
 
 ---
 
@@ -96,6 +115,15 @@
 - Mapped to phases: 12
 - Unmapped: 0 ✓
 
+### Phase 27: WorkHistorySelector Alignment Fix
+
+**Goal:** Fix visual alignment issues in WorkHistorySelector component
+**Depends on:** Phase 26
+**Plans:** 1/1 complete
+
+Plans:
+- [x] 27-01: Fix alignment issues (COMPLETED)
+
 ---
 
-*Last updated: 2026-03-02 - Phase 25 Plan 01 completed, v2.1 shipped*
+*Last updated: 2026-03-02 - Phase 26 added for integration fix*

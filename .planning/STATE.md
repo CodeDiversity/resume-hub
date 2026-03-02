@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Work History Integration
 status: completed
-last_updated: "2026-03-02T19:16:44.997Z"
-last_activity: 2026-03-02 — Completed 25-01 plan (PDF Rendering), v2.1 shipped
+last_updated: "2026-03-02T20:54:00.000Z"
+last_activity: 2026-03-02 — Completed 27-01 plan (WorkHistorySelector Alignment Fix)
 progress:
-  total_phases: 4
-  completed_phases: 3
-  total_plans: 4
-  completed_plans: 3
+  total_phases: 5
+  completed_phases: 5
+  total_plans: 5
+  completed_plans: 5
 ---
 
 # Session State
@@ -24,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 ## Position
 
 **Milestone:** v2.1 Work History Integration
-**Phase:** 25 - PDF Rendering
+**Phase:** 27 - WorkHistorySelector Alignment Fix
 **Plan:** 01 (Completed)
-**Status:** Milestone complete
-**Last activity:** 2026-03-02 — Completed 25-01 plan (PDF Rendering), v2.1 shipped
+**Status:** Phase complete
+**Last activity:** 2026-03-02 — Completed 27-01 plan (WorkHistorySelector Alignment Fix)
 
 ## Session Log
 
@@ -37,6 +37,8 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 - 2026-03-02: Phase 23 Plan 01 completed (Work History Selection)
 - 2026-03-02: Phase 24 Plan 01 completed (Section Management)
 - 2026-03-02: Phase 25 Plan 01 completed (PDF Rendering), v2.1 shipped
+- 2026-03-02: Phase 26 Plan 01 completed (Integration Fix)
+- 2026-03-02: Phase 27 Plan 01 completed (WorkHistorySelector Alignment Fix)
 
 ## Phase Structure
 
@@ -45,6 +47,8 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | 23 | Work History Selection | WHSE-01, WHSE-02, WHSE-03, WHSE-04, WHSE-05 | Complete |
 | 24 | Section Management | SECT-01, SECT-02, SECT-03 | Complete |
 | 25 | PDF Rendering | PDFR-01, PDFR-02, PDFR-03, PDFR-04 | Complete |
+| 26 | Integration Fix | INT-01, INT-02 | Complete |
+| 27 | WorkHistorySelector Alignment | UI Polish | Complete |
 
 ### Success Criteria Preview
 
@@ -95,3 +99,4 @@ Last activity: 2026-03-02 - Completed Phase 25 Plan 01 (PDF Rendering), v2.1 shi
 ## Roadmap Evolution
 
 - Phase 27 added: modify UI of the jobs/bullets in build resume, right now they are mis aligned and it looks very poor
+- Phase 27 completed: Applied MUI alignment fixes to WorkHistorySelector component
