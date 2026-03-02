@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from "react";
 import {
   Box,
   Typography,
@@ -11,7 +11,7 @@ import {
   ListItemSecondaryAction,
   IconButton,
   Chip,
-} from '@mui/material';
+} from "@mui/material";
 import {
   DndContext,
   closestCenter,
@@ -20,20 +20,23 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
-} from '@dnd-kit/core';
+} from "@dnd-kit/core";
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import StarIcon from '@mui/icons-material/Star';
-import type { Bullet } from '../../../services/bullets';
-import { useGetJobsQuery } from '../../../features/jobs/jobsApi';
-import { extractKeywords, scoreBulletByKeywords } from '../../../utils/keywordMatcher';
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
+import StarIcon from "@mui/icons-material/Star";
+import type { Bullet } from "../../../services/bullets";
+import { useGetJobsQuery } from "../../../features/jobs/jobsApi";
+import {
+  extractKeywords,
+  scoreBulletByKeywords,
+} from "../../../utils/keywordMatcher";
 
 interface SortableBulletItemProps {
   bullet: Bullet;
@@ -42,7 +45,12 @@ interface SortableBulletItemProps {
   score?: { count: number; percentage: number };
 }
 
-function SortableBulletItem({ bullet, isSelected, onToggle, score }: SortableBulletItemProps) {
+function SortableBulletItem({
+  bullet,
+  isSelected,
+  onToggle,
+  score,
+}: SortableBulletItemProps) {
   const {
     attributes,
     listeners,
@@ -65,9 +73,13 @@ function SortableBulletItem({ bullet, isSelected, onToggle, score }: SortableBul
       ref={setNodeRef}
       style={style}
       sx={{
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        bgcolor: isSelected ? 'action.selected' : isRecommended ? 'action.hover' : 'background.paper',
+        borderBottom: "1px solid",
+        borderColor: "divider",
+        bgcolor: isSelected
+          ? "action.selected"
+          : isRecommended
+            ? "action.hover"
+            : "background.paper",
       }}
     >
       <ListItemIcon>
@@ -79,8 +91,19 @@ function SortableBulletItem({ bullet, isSelected, onToggle, score }: SortableBul
       </ListItemIcon>
       <ListItemText
         primary={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', flex: 1 }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              flexWrap: "wrap",
+            }}
+          >
+            <Typography
+              component="div"
+              variant="body2"
+              sx={{ whiteSpace: "pre-wrap", flex: 1 }}
+            >
               {bullet.text}
             </Typography>
             {score && score.count > 0 && (
@@ -90,14 +113,15 @@ function SortableBulletItem({ bullet, isSelected, onToggle, score }: SortableBul
                 size="small"
                 color="primary"
                 variant="outlined"
-                sx={{ height: 22, fontSize: '0.7rem' }}
+                sx={{ height: 22, fontSize: "0.7rem" }}
               />
             )}
           </Box>
         }
         primaryTypographyProps={{
-          variant: 'body2',
-          sx: { whiteSpace: 'pre-wrap' },
+          component: "div",
+          variant: "body2",
+          sx: { whiteSpace: "pre-wrap" },
         }}
       />
       <ListItemSecondaryAction>
@@ -105,7 +129,7 @@ function SortableBulletItem({ bullet, isSelected, onToggle, score }: SortableBul
           edge="end"
           {...attributes}
           {...listeners}
-          sx={{ cursor: 'grab' }}
+          sx={{ cursor: "grab" }}
         >
           <DragIndicatorIcon />
         </IconButton>
@@ -140,7 +164,8 @@ export default function BulletSelector({
 
   // Score bullets by job relevance
   const scoredBullets = useMemo(() => {
-    if (!jobKeywords.length) return new Map<string, { count: number; percentage: number }>();
+    if (!jobKeywords.length)
+      return new Map<string, { count: number; percentage: number }>();
     const scores = new Map<string, { count: number; percentage: number }>();
     bullets.forEach((bullet) => {
       scores.set(bullet.id, scoreBulletByKeywords(bullet.text, jobKeywords));
@@ -156,7 +181,7 @@ export default function BulletSelector({
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   const handleToggle = (id: string) => {
@@ -189,33 +214,45 @@ export default function BulletSelector({
   }, [bullets, jobKeywords, scoredBullets]);
 
   // Split into selected and unselected, keeping sorted order
-  const selectedBullets = sortedBullets.filter((b) => localSelected.includes(b.id));
-  const unselectedBullets = sortedBullets.filter((b) => !localSelected.includes(b.id));
+  const selectedBullets = sortedBullets.filter((b) =>
+    localSelected.includes(b.id),
+  );
+  const unselectedBullets = sortedBullets.filter(
+    (b) => !localSelected.includes(b.id),
+  );
 
   // Get recommended bullets (score > 0)
   const recommendedBullets = unselectedBullets.filter(
-    (b) => (scoredBullets.get(b.id)?.count || 0) > 0
+    (b) => (scoredBullets.get(b.id)?.count || 0) > 0,
   );
   const otherBullets = unselectedBullets.filter(
-    (b) => (scoredBullets.get(b.id)?.count || 0) === 0
+    (b) => (scoredBullets.get(b.id)?.count || 0) === 0,
   );
 
   return (
-    <Paper variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+    <Paper
+      variant="outlined"
+      sx={{ height: "100%", display: "flex", flexDirection: "column" }}
+    >
+      <Box sx={{ p: 2, borderBottom: "1px solid", borderColor: "divider" }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           Select Bullets
         </Typography>
         <Typography variant="body2" color="text.secondary">
           {localSelected.length} selected - drag to reorder
-          {jobKeywords.length > 0 && ` - ${recommendedBullets.length} recommended for job`}
+          {jobKeywords.length > 0 &&
+            ` - ${recommendedBullets.length} recommended for job`}
         </Typography>
       </Box>
 
-      <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
+      <Box sx={{ flex: 1, overflow: "auto", p: 1 }}>
         {selectedBullets.length > 0 && (
           <Box sx={{ mb: 2 }}>
-            <Typography variant="subtitle2" color="primary" sx={{ px: 1, mb: 1 }}>
+            <Typography
+              variant="subtitle2"
+              color="primary"
+              sx={{ px: 1, mb: 1 }}
+            >
               Selected (drag to reorder)
             </Typography>
             <DndContext
@@ -245,8 +282,14 @@ export default function BulletSelector({
 
         {recommendedBullets.length > 0 && (
           <Box sx={{ mb: 2 }}>
-            <Typography variant="subtitle2" color="primary" sx={{ px: 1, mb: 1 }}>
-              <StarIcon sx={{ fontSize: 16, mr: 0.5, verticalAlign: 'middle' }} />
+            <Typography
+              variant="subtitle2"
+              color="primary"
+              sx={{ px: 1, mb: 1 }}
+            >
+              <StarIcon
+                sx={{ fontSize: 16, mr: 0.5, verticalAlign: "middle" }}
+              />
               Recommended for Job
             </Typography>
             <List dense disablePadding>
@@ -265,7 +308,11 @@ export default function BulletSelector({
 
         {otherBullets.length > 0 && (
           <Box>
-            <Typography variant="subtitle2" color="text.secondary" sx={{ px: 1, mb: 1 }}>
+            <Typography
+              variant="subtitle2"
+              color="text.secondary"
+              sx={{ px: 1, mb: 1 }}
+            >
               Available Bullets
             </Typography>
             <List dense disablePadding>
@@ -282,7 +329,7 @@ export default function BulletSelector({
         )}
 
         {bullets.length === 0 && (
-          <Box sx={{ p: 3, textAlign: 'center' }}>
+          <Box sx={{ p: 3, textAlign: "center" }}>
             <Typography color="text.secondary">
               No bullets in your library. Add bullets first.
             </Typography>

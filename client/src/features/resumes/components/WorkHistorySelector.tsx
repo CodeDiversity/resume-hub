@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from "react";
 import {
   Box,
   Typography,
@@ -14,12 +14,12 @@ import {
   Button,
   CircularProgress,
   IconButton,
-} from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import WorkHistoryIcon from '@mui/icons-material/WorkHistory';
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+} from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import WorkHistoryIcon from "@mui/icons-material/WorkHistory";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import {
   DndContext,
   closestCenter,
@@ -28,16 +28,20 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
-} from '@dnd-kit/core';
+} from "@dnd-kit/core";
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { getWorkHistoryList, type WorkHistory, type Bullet } from '../../../services/workHistory';
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  getWorkHistoryList,
+  type WorkHistory,
+  type Bullet,
+} from "../../../services/workHistory";
 
 interface WorkHistorySelectorProps {
   selectedBulletIds: string[];
@@ -47,18 +51,24 @@ interface WorkHistorySelectorProps {
 
 function formatDateRange(startDate: string, endDate: string | null): string {
   const start = new Date(startDate);
-  const startStr = start.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  const startStr = start.toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
   if (!endDate) {
     return `${startStr} - Present`;
   }
   const end = new Date(endDate);
-  const endStr = end.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  const endStr = end.toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
   return `${startStr} - ${endStr}`;
 }
 
 function truncateText(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;
-  return text.substring(0, maxLength).trim() + '...';
+  return text.substring(0, maxLength).trim() + "...";
 }
 
 // Sortable job accordion wrapper component
@@ -105,28 +115,32 @@ function SortableJobAccordion({
       ref={setNodeRef}
       style={style}
       disableGutters
-      sx={{ mb: 0.5, '&.MuiAccordion-root': { '&:before': { display: 'none' } } }}
+      sx={{
+        mb: 0.5,
+        "&.MuiAccordion-root": { "&:before": { display: "none" } },
+      }}
     >
       <AccordionSummary
         expandIcon={<ExpandMoreIcon />}
         sx={{
-          '& .MuiAccordionSummary-content': {
-            display: 'flex',
-            alignItems: 'center',
+          "& .MuiAccordionSummary-content": {
+            display: "flex",
+            alignItems: "center",
             gap: 1,
             my: 0.5,
           },
-          '&:hover': {
-            backgroundColor: 'action.hover',
+          "&:hover": {
+            backgroundColor: "action.hover",
           },
         }}
       >
         {/* Drag handle */}
         <IconButton
+          component="span"
           size="small"
           {...attributes}
           {...listeners}
-          sx={{ cursor: 'grab', mr: 0.5, p: 0.5 }}
+          sx={{ cursor: "grab", mr: 0.5, p: 0.5 }}
           onClick={(e) => e.stopPropagation()}
         >
           <DragIndicatorIcon />
@@ -139,16 +153,29 @@ function SortableJobAccordion({
             onJobToggle();
           }}
           size="small"
-          sx={{ py: 0, my: 0, '& .MuiCheckbox-root': { p: 0 } }}
+          sx={{ py: 0, my: 0, "& .MuiCheckbox-root": { p: 0 } }}
         />
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="subtitle2" noWrap sx={{ textDecoration: isHidden ? 'line-through' : 'none' }}>
+          <Typography
+            variant="subtitle2"
+            noWrap
+            sx={{ textDecoration: isHidden ? "line-through" : "none" }}
+          >
             {job.title}
           </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap sx={{ textDecoration: isHidden ? 'line-through' : 'none' }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            noWrap
+            sx={{ textDecoration: isHidden ? "line-through" : "none" }}
+          >
             {job.company}
           </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ textDecoration: isHidden ? 'line-through' : 'none' }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ textDecoration: isHidden ? "line-through" : "none" }}
+          >
             {formatDateRange(job.startDate, job.endDate)}
           </Typography>
         </Box>
@@ -160,6 +187,7 @@ function SortableJobAccordion({
         />
         {/* Visibility toggle */}
         <IconButton
+          component="span"
           size="small"
           onClick={onToggleVisibility}
           sx={{ ml: 0.5, p: 0.5 }}
@@ -167,40 +195,47 @@ function SortableJobAccordion({
           {isHidden ? <VisibilityOffIcon /> : <VisibilityIcon />}
         </IconButton>
       </AccordionSummary>
-      <AccordionDetails sx={{ pt: 0, pl: 1, pr: 1 }}>
+      <AccordionDetails sx={{ pt: 0, pl: 6, pr: 1 }}>
         {bulletCount === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ pl: 4 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ pl: 6 }}>
             No bullets linked to this job. Link bullets in Work History.
           </Typography>
         ) : (
-          <List dense disablePadding sx={{ pl: 1 }}>
-            {job.bullets?.map((bullet: Bullet) => (
-              <ListItem
-                key={bullet.id}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  px: 0,
-                  py: 0.5,
-                }}
-              >
-                <Checkbox
-                  edge="start"
-                  checked={selectedBulletIds.includes(bullet.id)}
-                  onChange={() => onBulletToggle(bullet.id)}
-                  size="small"
-                  sx={{ py: 0, my: 0 }}
-                />
-                <ListItemText
-                  primary={
-                    <Typography variant="body2">
-                      {truncateText(bullet.text, 100)}
-                    </Typography>
-                  }
-                  sx={{ my: 0 }}
-                />
-              </ListItem>
-            ))}
+          <List dense disablePadding sx={{ pl: 0 }}>
+            {job.bullets?.map((bullet: Bullet) => {
+              const isSelected = selectedBulletIds.includes(bullet.id);
+              return (
+                <ListItem
+                  key={bullet.id}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    px: 0,
+                    py: 0.5,
+                    pl: 0.5,
+                    bgcolor: isSelected ? "action.selected" : "inherit",
+                    borderRadius: 1,
+                  }}
+                >
+                  <Checkbox
+                    edge="start"
+                    checked={isSelected}
+                    onChange={() => onBulletToggle(bullet.id)}
+                    size="small"
+                    sx={{ py: 0, my: 0, ml: 0.75 }}
+                  />
+                  <ListItemText
+                    primary={
+                      <Typography component="div" variant="body2">
+                        {truncateText(bullet.text, 100)}
+                      </Typography>
+                    }
+                    primaryTypographyProps={{ component: "div" }}
+                    sx={{ my: 0, pl: 0.5 }}
+                  />
+                </ListItem>
+              );
+            })}
           </List>
         )}
       </AccordionDetails>
@@ -214,10 +249,14 @@ export default function WorkHistorySelector({
   sectionVisible = true,
 }: WorkHistorySelectorProps) {
   const [workHistory, setWorkHistory] = useState<WorkHistory[]>([]);
-  const [orderedWorkHistory, setOrderedWorkHistory] = useState<WorkHistory[]>([]);
+  const [orderedWorkHistory, setOrderedWorkHistory] = useState<WorkHistory[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [jobVisibility, setJobVisibility] = useState<Record<string, boolean>>({});
+  const [jobVisibility, setJobVisibility] = useState<Record<string, boolean>>(
+    {},
+  );
 
   // Handle visibility toggle for individual job
   const handleToggleVisibility = (jobId: string, e: React.MouseEvent) => {
@@ -233,20 +272,25 @@ export default function WorkHistorySelector({
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   // Handle drag end - reorder items
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
-    if (over && active.id !== over.id) {
-      const oldIndex = orderedWorkHistory.findIndex((j) => j.id === active.id);
-      const newIndex = orderedWorkHistory.findIndex((j) => j.id === over.id);
-      if (oldIndex !== -1 && newIndex !== -1) {
-        setOrderedWorkHistory((prev) => arrayMove(prev, oldIndex, newIndex));
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (over && active.id !== over.id) {
+        const oldIndex = orderedWorkHistory.findIndex(
+          (j) => j.id === active.id,
+        );
+        const newIndex = orderedWorkHistory.findIndex((j) => j.id === over.id);
+        if (oldIndex !== -1 && newIndex !== -1) {
+          setOrderedWorkHistory((prev) => arrayMove(prev, oldIndex, newIndex));
+        }
       }
-    }
-  }, [orderedWorkHistory]);
+    },
+    [orderedWorkHistory],
+  );
 
   useEffect(() => {
     const fetchWorkHistory = async () => {
@@ -257,8 +301,8 @@ export default function WorkHistorySelector({
         setOrderedWorkHistory(data);
         setError(null);
       } catch (err) {
-        console.error('Failed to fetch work history:', err);
-        setError('Failed to load work history');
+        console.error("Failed to fetch work history:", err);
+        setError("Failed to load work history");
       } finally {
         setLoading(false);
       }
@@ -296,7 +340,9 @@ export default function WorkHistorySelector({
     if (!isJobVisible(job)) return false;
     const jobBulletIds = getJobBulletIds(job);
     if (jobBulletIds.length === 0) return false;
-    const selectedCount = jobBulletIds.filter((id) => selectedBulletIds.includes(id)).length;
+    const selectedCount = jobBulletIds.filter((id) =>
+      selectedBulletIds.includes(id),
+    ).length;
     return selectedCount > 0 && selectedCount < jobBulletIds.length;
   };
 
@@ -313,7 +359,9 @@ export default function WorkHistorySelector({
 
     if (allSelected) {
       // Deselect all bullets for this job
-      newSelectedIds = selectedBulletIds.filter((id) => !jobBulletIds.includes(id));
+      newSelectedIds = selectedBulletIds.filter(
+        (id) => !jobBulletIds.includes(id),
+      );
     } else {
       // Select all bullets for this job (merge with existing selection)
       const existingIds = new Set(selectedBulletIds);
@@ -338,12 +386,23 @@ export default function WorkHistorySelector({
   // Get total selected bullets from work history
   const totalSelectedWHBullets = orderedWorkHistory.reduce((count, job) => {
     const jobBullets = getJobBulletIds(job);
-    return count + jobBullets.filter((id) => selectedBulletIds.includes(id)).length;
+    return (
+      count + jobBullets.filter((id) => selectedBulletIds.includes(id)).length
+    );
   }, 0);
 
   if (loading) {
     return (
-      <Paper variant="outlined" sx={{ p: 2, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 2,
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <CircularProgress size={24} />
       </Paper>
     );
@@ -358,36 +417,43 @@ export default function WorkHistorySelector({
   }
 
   return (
-    <Paper variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ p: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+    <Paper
+      variant="outlined"
+      sx={{ height: "100%", display: "flex", flexDirection: "column" }}
+    >
+      <Box sx={{ p: 1.5, borderBottom: "1px solid", borderColor: "divider" }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
           <WorkHistoryIcon color="primary" />
           <Typography variant="h6" sx={{ fontWeight: 600 }}>
             Work History
           </Typography>
         </Box>
         <Typography variant="body2" color="text.secondary">
-          {totalSelectedWHBullets} bullets selected from {orderedWorkHistory.length} job(s)
+          {totalSelectedWHBullets} bullets selected from{" "}
+          {orderedWorkHistory.length} job(s)
         </Typography>
       </Box>
 
-      <Box sx={{ flex: 1, overflow: 'auto', p: 0.5 }}>
+      <Box sx={{ flex: 1, overflow: "auto", p: 0.5 }}>
         {orderedWorkHistory.length === 0 ? (
-          <Box sx={{ p: 3, textAlign: 'center' }}>
+          <Box sx={{ p: 3, textAlign: "center" }}>
             <Typography color="text.secondary" sx={{ mb: 2 }}>
               No work history entries yet.
             </Typography>
-            <Button
-              variant="outlined"
-              href="/work-history"
-              size="small"
-            >
+            <Button variant="outlined" href="/work-history" size="small">
               Add Work History
             </Button>
           </Box>
         ) : (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={orderedWorkHistory.map(j => j.id)} strategy={verticalListSortingStrategy}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={orderedWorkHistory.map((j) => j.id)}
+              strategy={verticalListSortingStrategy}
+            >
               {orderedWorkHistory.map((job) => {
                 const allSelected = isJobFullySelected(job);
                 const someSelected = isJobPartiallySelected(job);
@@ -405,7 +471,9 @@ export default function WorkHistorySelector({
                     onBulletToggle={handleBulletToggle}
                     selectedBulletIds={selectedBulletIds}
                     isHidden={isHidden}
-                    onToggleVisibility={(e) => handleToggleVisibility(job.id, e)}
+                    onToggleVisibility={(e) =>
+                      handleToggleVisibility(job.id, e)
+                    }
                   />
                 );
               })}

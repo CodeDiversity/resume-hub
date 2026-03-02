@@ -188,10 +188,11 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
     if (resume) {
       setName(resume.name);
       setSelectedJobId(resume.jobId || '');
-      setSelectedBulletIds(resume.selectedBullets);
+      // Deduplicate bullets when loading from resume
+      setSelectedBulletIds([...new Set(resume.selectedBullets)]);
       setSections(
         resume.sections.length > 0
-          ? resume.sections
+          ? resume.sections.map(s => ({ ...s, bulletIds: [...new Set(s.bulletIds)] }))
           : [
               { title: 'Experience', bulletIds: [], visible: true },
               { title: 'Projects', bulletIds: [], visible: true },
@@ -230,7 +231,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
   // Pre-select all work history bullets for new resumes
   useEffect(() => {
     if (!resume?.id && workHistory.length > 0) {
-      const allWHBullets = workHistory.flatMap((wh) => wh.bullets?.map((b) => b.id) || []);
+      const allWHBullets = [...new Set(workHistory.flatMap((wh) => wh.bullets?.map((b) => b.id) || []))];
       if (allWHBullets.length > 0 && selectedBulletIds.length === 0) {
         setSelectedBulletIds(allWHBullets);
       }
@@ -269,7 +270,8 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
     // Keep work history bullets in selectedBulletIds
     const workHistoryBulletIds = workHistory.flatMap(wh => wh.bullets?.map(b => b.id) || []);
     const whBullets = selectedBulletIds.filter(id => workHistoryBulletIds.includes(id));
-    const newSelectedBulletIds = [...whBullets, ...ids];
+    // Use Set to remove duplicates
+    const newSelectedBulletIds = [...new Set([...whBullets, ...ids])];
     setSelectedBulletIds(newSelectedBulletIds);
 
     // Auto-distribute regular bullets to sections
@@ -303,13 +305,14 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
     // Keep non-work-history bullets (from BulletSelector), add work history bullets
     const workHistoryBulletIds = workHistory.flatMap(wh => wh.bullets?.map(b => b.id) || []);
     const regularBulletIds = selectedBulletIds.filter(id => !workHistoryBulletIds.includes(id));
-    const newSelectedBulletIds = [...regularBulletIds, ...whBulletIds];
+    // Use Set to remove duplicates
+    const newSelectedBulletIds = [...new Set([...regularBulletIds, ...whBulletIds])];
     setSelectedBulletIds(newSelectedBulletIds);
 
-    // Update only Work History section, preserve all other sections
+    // Update only Work History section, preserve all other sections (deduplicated)
     setSections(prev => prev.map(section =>
       section.title === 'Work History'
-        ? { ...section, bulletIds: whBulletIds }
+        ? { ...section, bulletIds: [...new Set(whBulletIds)] }
         : section
     ));
   };
