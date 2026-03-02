@@ -1,156 +1,146 @@
 # Project Research Summary
 
-**Project:** Resume Hub
+**Project:** Resume Hub v2.1 - Work History Integration
 **Domain:** Resume Builder + Job Tracker SaaS
-**Researched:** 2026-02-27
-**Confidence:** HIGH
+**Researched:** 2026-03-02
+**Confidence:** MEDIUM
 
 ## Executive Summary
 
-Resume Hub is a SaaS application combining a resume builder with job application tracking. Research for v2.0 (Work History + Resume Sections) confirms the existing stack (React 19, MUI 7, NestJS, Prisma, PostgreSQL) is fully capable - no new npm packages required, only Prisma schema changes. The key architectural decision is the clear separation between `Job` (target positions being applied to) and `WorkHistory` (user's employment history), implemented via a join table pattern for bullet associations.
-
-The recommended approach prioritizes MVP features: Work History CRUD, bullet-work history associations, and four resume sections (Projects, Skills, Education, Training) stored as JSON in the existing Resume model. Critical pitfalls include ATS incompatibility (resumes must parse correctly in applicant tracking systems), feature creep, and neglecting the bullet library (the core differentiator). Phase structure follows: Foundation (database schema), Core Features (frontend + associations), Resume Sections (editor + PDF), then Navigation + Polish.
+This research addresses integrating Work History selection (built in v2.0) into the Resume Builder feature. The core challenge is that the existing Resume model stores sections as flat bullet arrays, while Work History requires a hierarchical structure (company > title > dates > bullets per job). The existing technology stack fully supports this integration with no new npm packages required. The WorkHistory model, service, and API endpoints already exist from v2.0. The key risks are data structure migration, orphaned references when Work History entries are deleted, and ensuring PDF rendering handles the new hierarchical format correctly. The recommended approach is to extend the Resume section schema to support both flat bullet sections and Work History entries, integrate the existing WorkHistory API into ResumeBuilder, and update ResumePDF to render the new structure.
 
 ## Key Findings
 
 ### Recommended Stack
 
-**No new packages for v2.0** - Only Prisma schema changes required.
+**No new packages needed** — The existing stack fully supports the Work History integration.
 
-**Existing stack (confirmed working):**
-- Vite 7.x + TypeScript 5.x + React 19.x — Build tool + UI
-- Material UI (MUI) 7.x — UI components (AppBar, Drawer, DatePicker, Autocomplete)
-- TanStack Query 5.x — Server state management
-- React Router 7.x — Routing with nested layout support
-- NestJS + Prisma 6.x + PostgreSQL — Backend framework + ORM
-- @react-pdf/renderer 4.x — PDF generation (existing)
-
-**v1.1 additions (UX improvements):**
-- react-hook-form 7.x + Zod 3.x — Form validation
+**Core technologies already in place:**
+- **WorkHistory model** (Prisma) — Already exists with bullets relation (many-to-many)
+- **WorkHistory service** — Already provides `getWorkHistoryList()` and `getBulletsByWorkHistory()`
+- **ResumeBuilder pattern** — Existing sections UI (Projects, Skills, Education) to follow
+- **ResumePDF** — Uses @react-pdf/renderer, follows same pattern for new section
+- **MUI components** — Card, Checkbox, List already used for section selectors
+- **dnd-kit** — Already installed for drag-drop reordering
 
 ### Expected Features
 
-**Must have (table stakes):**
-- Work History CRUD — Create, read, update, delete employment entries with standard fields (company, title, dates, location, description)
-- Work History-Bullet Association — Link bullets to work history entries (many-to-many via join table)
-- Projects Section — Name, description, dates, URL, highlights
-- Skills Section — Keywords, optional level
-- Education Section — Institution, degree, field, dates, GPA
-- Training Section — Course name, provider, date, credential
-- Section Integration with Resume Export — Sections appear in PDF
+**Must have (table stakes) — v2.1 MVP:**
+- Work History selection UI in Resume Builder — Checkbox list of user's work history entries
+- Bullet selection per work history entry — Expand job row, show linked bullets, checkbox subset
+- WorkHistory section in PDF output — Render company, title, dates, location with selected bullets
+- Job reordering (drag-drop) — Reuse dnd-kit pattern from existing sections
+- Job visibility toggle — Reuse visibility toggle pattern
 
-**Should have (competitive):**
-- Section Reordering — Drag-drop or explicit order control
-- Default Bullet Assignment — Auto-link new bullets to current work history
-- Section Visibility Toggle — Per-resume include/exclude
+**Should have (differentiators) — v2.x:**
+- Pre-select bullets when target job selected — Auto-populate from Job-Bullet Association
+- Coverage score display in resume builder — Show JD match percentage using existing JD Parser
+- Date overlap warning in resume preview — Visual indicator for gaps
 
-**Defer (v2+):**
-- Skills Gap Analysis — Compare JD skills to user skills
-- Work History Import — Parse pasted resume text
-- Section Templates — Role-based presets
+**Defer (v3+):**
+- Suggested bullets based on JD keywords — Enhanced keyword matching
+- Multiple PDF templates with different Work History layouts
 
 ### Architecture Approach
 
-The system uses a **feature-based architecture** with clear boundaries:
-- Frontend: Redux Toolkit with RTK Query for server state
-- Backend: NestJS modules with Controller-Service-Prisma pattern
-- Navigation: Layout wrapper pattern with React Router Outlet
-- Data: JSON storage for resume sections (MVP), join table for bullet associations
+The integration requires extending the Resume section data model to support two section types:
+
+1. **ResumeBuilder.tsx** — Add WorkHistory fetching (follow Projects/Skills pattern)
+2. **Resume section schema** — Extend from flat `{ title, bulletIds }` to `{ type: 'bullets' | 'workHistory', title, entries: { workHistoryId, bulletIds }[] }`
+3. **ResumePDF.tsx** — Add WorkHistory section rendering with job headers and nested bullets
 
 **Major components:**
-1. **WorkHistory Feature** — CRUD for employment history, bullet associations via WorkHistoryBullet join table
-2. **Resume Section Editor** — Projects, Skills, Education, Training management stored in Resume.sections JSON
-3. **Navigation Bar** — Persistent app shell with MUI AppBar + Drawer (existing v1.2 work)
+1. **ResumeBuilder** — Fetches work history, provides selection UI, manages section state
+2. **Resume section data** — Extended JSON structure supporting both bullet and workHistory types
+3. **ResumePDF** — Renders hierarchical Work History with company, title, dates, bullets
 
 ### Critical Pitfalls
 
-1. **ATS Incompatibility** — Resumes must parse correctly in applicant tracking systems. Avoid multi-column layouts, tables, graphics. Provide ATS Preview mode and two export modes: "Visual" and "ATS-Optimized".
+1. **Section Data Structure Mismatch** — Current flat `{ title, bulletIds }` cannot represent Work History entries. Prevention: Define new section structure with `type` field before implementation.
 
-2. **One-Size-Fits-All Resume Generation** — Different roles require different formats. Allow section customization, reordering, and visibility toggles.
+2. **Orphaned Resume References After Delete** — When WorkHistory is deleted, resumes still reference the old ID. Prevention: Use soft delete, add validation on resume load, show warning dialog before delete.
 
-3. **Feature Creep** — v2.0 scope should remain focused on MVP. Additional features dilute team focus and delay launch.
+3. **Bullet Selection UX Confusion** — Users confused between global bullet library selection and job-linked bullets. Prevention: Unified selection UI grouped by job, disable auto-distribution when Work History section enabled.
 
-4. **Bullet Library Neglect** — The bullet library is the core differentiator (user-authored, not AI-generated). All features should enhance, not replace, manual bullet creation.
+4. **PDF Rendering for Hierarchical Work History** — Current PDF iterates flat bullet arrays. Prevention: Add Work History rendering logic to ResumePDF with company/date headers before jobs have bullets.
 
-5. **Privacy and Data Security** — User resume data is sensitive. Ensure secure storage, no public data scraping.
+5. **Backward Compatibility** — Old resumes lack `type` field. Prevention: Add migration logic with default `type: 'bullets'` for existing data.
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 1: Foundation
-**Rationale:** Database schema must precede all frontend work. This establishes the core data model.
-**Delivers:** Prisma schema with WorkHistory and WorkHistoryBullet models, backend module with CRUD endpoints
-**Addresses:** FEATURES.md - Work History CRUD (P1)
-**Avoids:** ARCHITECTURE.md - Anti-pattern: Mixing Job with WorkHistory (separate concepts)
+### Phase 1: Schema & Data Model
+**Rationale:** Foundation work must come first — all subsequent phases depend on correct data structure
+**Delivers:** Extended Resume section schema supporting Work History, migration logic for existing resumes
+**Addresses:** Pitfall 1 (data structure), Pitfall 5 (backward compatibility)
+**Avoids:** Schema changes late in development
 
-### Phase 2: Work History UI + Bullet Associations
-**Rationale:** Frontend work depends on backend API. Bullet associations depend on Work History existing.
-**Delivers:** WorkHistory page, bullet association UI, filter bullets by workHistoryId
-**Addresses:** FEATURES.md - Job-Bullet Association (P1), Default Bullet Assignment (P2)
-**Avoids:** ARCHITECTURE.md - Anti-pattern: Duplicating Bullet Data (use join table)
+### Phase 2: API Integration & Core UI
+**Rationale:** Need WorkHistory data flowing into ResumeBuilder before building the selection UI
+**Delivers:** WorkHistory API hook integrated, selection UI component, basic bullet selection
+**Addresses:** Pitfall 6 (API not integrated), Table stakes features
+**Uses:** Existing workHistory.ts service
 
-### Phase 3: Resume Sections
-**Rationale:** Depends on work history data for experience section. JSON storage approach minimizes backend changes.
-**Delivers:** Section editor for Projects, Skills, Education, Training; integration with Resume Builder
-**Addresses:** FEATURES.md - All four section types (P1), Section in Resume Export (P1)
-**Avoids:** PITFALLS.md - One-Size-Fits-All (provide customization)
+### Phase 3: PDF Rendering & Preview
+**Rationale:** PDF output is the core deliverable — must render correctly before full integration
+**Delivers:** WorkHistory section in ResumePDF, ResumePreview matches PDF output
+**Addresses:** Pitfall 4 (PDF rendering), Pitfall 7 (preview mismatch)
+**Uses:** @react-pdf/renderer, existing section rendering patterns
 
-### Phase 4: Navigation + Polish
-**Rationale:** Navigation update can be done anytime. Final polish depends on all features working.
-**Delivers:** Persistent navigation bar with Work History link, section reordering, visibility toggle
-**Addresses:** FEATURES.md - Section Reordering (P2), Section Visibility Toggle (P2)
-**Avoids:** PITFALLS.md - Feature Creep (stay within v2.0 scope), ATS Incompatibility (test PDF exports)
+### Phase 4: Delete Handling & Polish
+**Rationale:** Data integrity must be addressed before release
+**Delivers:** Soft delete for WorkHistory, orphaned reference cleanup, warning dialogs
+**Addresses:** Pitfall 2 (orphaned references)
+**Avoids:** User data loss in production
 
 ### Phase Ordering Rationale
 
-- **Database before UI:** Phase 1 establishes the data model that all subsequent phases depend on
-- **Associations after CRUD:** Phase 2 adds bullet associations only after work history entries exist
-- **Sections after Experience:** Phase 3 builds on work history data for experience section, then adds standalone sections
-- **Navigation last:** Adding nav item is trivial; focus resources on core features first
-- **Avoids ATS pitfall:** Reserve time in Phase 4 for ATS testing and any needed template fixes
+- **Schema first** because data model changes affect every other component
+- **API/UI second** because selection UI cannot work without data
+- **PDF third** because export is the core value proposition
+- **Delete handling last** because it can use soft validation initially
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 3 (Resume Sections):** May need research on @react-pdf/renderer section rendering if issues arise
-- **Phase 4 (Polish):** ATS compatibility testing - verify PDF exports parse correctly in common ATS systems (Greenhouse, Lever, Workday)
+- **Phase 1:** Schema migration — edge cases in JSON transformation need validation
+- **Phase 3:** PDF styling — need to ensure Work History renders attractively with existing styles
 
-Phases with standard patterns (skip research-phase):
-- **Phase 1 (Foundation):** Standard Prisma schema patterns, well-documented
-- **Phase 2 (Work History UI):** Follows existing feature patterns (bullets, jobs)
-- **Phase 4 (Navigation):** Standard MUI AppBar + Drawer, documented in ARCHITECTURE.md
+Phases with standard patterns (skip research):
+- **Phase 2:** UI patterns already established in ResumeBuilder for other sections
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Existing stack verified, v2.0 requires only schema changes |
-| Features | HIGH | Based on JSON Resume schema standard and existing codebase patterns |
-| Architecture | HIGH | Feature-based architecture documented, join table pattern clear |
-| Pitfalls | MEDIUM | Domain expertise, tool limitations prevented live ATS verification |
+| Stack | HIGH | Existing codebase analysis, no new packages needed |
+| Features | HIGH | Based on existing codebase and FEATURES.md research |
+| Architecture | MEDIUM | Data structure changes well understood, migration path needs validation |
+| Pitfalls | MEDIUM | Based on codebase analysis, web search was unavailable |
 
-**Overall confidence:** HIGH
+**Overall confidence:** MEDIUM
 
 ### Gaps to Address
 
-- **ATS Testing:** No live verification of PDF export compatibility with ATS systems. Recommend testing with sample exports before Phase 4 completion.
-- **Skills Gap Analysis:** Deferred to v3, but JD Parser integration needs verification when revisited.
-- **Work History Import:** Deferred to v3, may need research on text parsing libraries at that time.
+- **Migration validation:** JSON schema transformation edge cases need testing during Phase 1
+- **UX research:** Bullet selection confusion (Pitfall 3) needs user testing to validate solution
+- **PDF styling:** Visual design for Work History section needs design input during Phase 3
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- STACK.md - Current project package.json, existing Prisma schema
-- FEATURES.md - JSON Resume Schema (https://jsonresume.org/schema/)
-- ARCHITECTURE.md - React Router v7 documentation, MUI v7 components
-- PITFALLS.md - Domain expertise, industry patterns
+- Existing codebase analysis — ResumeBuilder.tsx, ResumePDF.tsx, schema.prisma
+- STACK.md — Technology verification
+- FEATURES.md — Feature prioritization and user flow analysis
 
 ### Secondary (MEDIUM confidence)
-- PITFALLS.md - ATS compatibility testing recommendations (needs live verification)
-- FEATURES.md - Competitor feature comparison (ResumeBuilder.com)
+- PITFALLS.md — Identified risks from codebase analysis
+
+### Tertiary (LOW confidence)
+- Resume builder UX patterns (general knowledge) — Web search unavailable during research
 
 ---
 
-*Research completed: 2026-02-27*
+*Research completed: 2026-03-02*
 *Ready for roadmap: yes*

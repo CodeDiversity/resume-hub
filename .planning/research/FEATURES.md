@@ -1,8 +1,10 @@
 # Feature Research
 
-**Domain:** Resume Builder - Work History & Resume Sections
-**Researched:** 2026-02-27
-**Confidence:** HIGH
+**Domain:** Resume Builder - Work History Selection (v2.1 Integration)
+**Researched:** 2026-03-02
+**Confidence:** MEDIUM
+
+*Note: Web search tools were unavailable during research. Findings are based on existing codebase analysis (Resume Builder, Work History, Job-Bullet Association) and knowledge of resume builder UX patterns. Validation with user research recommended.*
 
 ## Feature Landscape
 
@@ -12,16 +14,12 @@ Features users assume exist. Missing these = product feels incomplete.
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| Work History Entry (CRUD) | Core to any resume - users must list prior employment | MEDIUM | Requires new data model separate from existing Job (job listings) |
-| Work History Fields | Standard resume fields expected by ATS | LOW | company, title, location, startDate, endDate, summary |
-| Work History-Bullet Association | Users organize achievements by job | HIGH | Critical dependency on existing Bullet Library |
-| Default Bullet Assignment | Streamlined workflow when adding bullets for a job | MEDIUM | When viewing a job, newly created bullets auto-associate |
-| Projects Section | Common resume section for technical roles | MEDIUM | name, description, dates, URL, highlights |
-| Skills Section | Expected on every resume, often screened by ATS | LOW | name, level (optional), keywords |
-| Education Section | Standard resume section | LOW | institution, degree, field, dates, GPA (optional) |
-| Training/Certifications Section | Important for technical roles | LOW | course name, provider, date, credential |
-| Resume Section Reordering | Users want control over resume flow | LOW | Drag-drop or explicit ordering |
-| Section Visibility Toggle | Not all sections apply to all users | LOW | Include/exclude sections per resume |
+| Select Work History entries to include in resume | Users choose which jobs appear on each resume version | MEDIUM | Checkbox/list UI in Resume Builder; reuses existing Work History CRUD from v2.0 |
+| Select bullets per selected job | Not all bullets from a job are relevant to every resume | MEDIUM | Uses existing Job-Bullet Association; user selects subset of linked bullets |
+| Show job details in resume (company, title, dates, location) | Standard resume formatting required | LOW | Display in PDF; format dates consistently using Work History data |
+| Reorder selected jobs | Chronological or relevance-based ordering | MEDIUM | Reuse existing drag-drop pattern from Resume Builder sections |
+| Toggle job visibility per resume | Same as section visibility toggles | LOW | Reuse existing visibility toggle pattern; hide jobs without deselecting |
+| Render Work History in PDF output | Final resume must include selected jobs with details | MEDIUM | New WorkHistory section type in ResumePDF; existing component needs enhancement |
 
 ### Differentiators (Competitive Advantage)
 
@@ -29,10 +27,10 @@ Features that set the product apart. Not required, but valuable.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Bullet Suggestions by Job Context | AI-free assistance based on job title patterns | HIGH | Could suggest bullet categories based on work history |
-| Work History Import (manual paste) | Reduces data entry friction | MEDIUM | Parse LinkedIn/external resume text into structured data |
-| Skills Gap Analysis | Shows skills from JD not in user's profile | MEDIUM | Links to existing JD Parser feature |
-| Section Templates | Quick start for common resume formats | LOW | Tech, PM, Design, etc. presets |
+| Pre-select bullets when target job selected | Saves time tailoring resumes to specific roles | MEDIUM | Use existing Job-Bullet Association; auto-populate bullets linked to selected job |
+| Show match score/coverage for selected bullets | Data-driven resume improvement | HIGH | Reuses JD keyword matching from existing JD Parser |
+| Date overlap warning in resume preview | Helps users avoid resume gaps or redundancy | LOW | Leverage existing date overlap validation from Work History v2.0 |
+| Suggested bullets based on job description keywords | AI-light recommendation without AI generation | HIGH | Keyword matching between JD and bullet content |
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
@@ -40,189 +38,148 @@ Features that seem good but create problems.
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| LinkedIn Import | Users want frictionless data entry | LinkedIn API restrictions, rate limits, data ownership issues | Manual entry with paste-from-clipboard suggestions |
-| AI-Generated Bullets | Speeds up writing | Contradicts core value "user-authored only", trust positioning | Keep as manual entry with templates |
-| Auto-Populate from Public Data | Reduces entry effort | Privacy concerns, data accuracy, legal issues | Focus on internal data reuse |
+| Auto-generate work history from bullets | Saves data entry time | Destroys structure; cannot render job headers properly without Work History model | Keep Work History as master data, bullets as content items |
+| Import Work History during resume build | Convenience at point of need | Duplicates import flow; better in dedicated Work History section | Keep existing import in Work History management |
+| Manual date entry in Resume Builder | Per-resume granular control | Duplicates Work History dates, creates data inconsistency | Always source dates from Work History model |
+| Multiple simultaneous job selections for same bullet | Perceived flexibility | Creates confusion about which job a bullet represents | Many-to-many relationship exists but UI must be clear |
 
 ## Feature Dependencies
 
 ```
-[Work History Data Model]
-    └──requires──> [Job-Bullet Association]
-                       └──requires──> [Bullet Library (existing)]
+[Work History CRUD - EXISTS v2.0]
+    └──enhanced by──> [Select Work History entries in Resume Builder]
+                          └──requires──> [Job-Bullet Association - EXISTS v2.0]
 
-[Resume Assembler (existing)]
-    └──enhanced by──> [Resume Section Management]
-                          └──requires──> [All Resume Sections: Work, Projects, Skills, Education, Training]
+[Select bullets per job entry]
+    └──requires──> [Select Work History entries in Resume Builder]
+    └──requires──> [getBulletsByWorkHistory API - EXISTS]
 
-[JD Parser (existing)]
-    └──enhanced by──> [Skills Gap Analysis]
+[Render Work History in PDF]
+    └──requires──> [Select Work History entries in Resume Builder]
+    └──requires──> [Select bullets per job entry]
+
+[Reorder selected jobs]
+    └──requires──> [Select Work History entries in Resume Builder]
+
+[Toggle job visibility]
+    └──requires──> [Select Work History entries in Resume Builder]
 ```
 
 ### Dependency Notes
 
-- **Work History requires new data model:** The existing `Job` model is for job listings (positions being applied to). Need a separate `WorkHistory` model for user's prior employment.
-- **Job-Bullet Association requires Bullet Library:** The existing bullet system is the foundation. Association is a many-to-many relationship.
-- **Resume Section Management requires all sections:** Before users can assemble resumes with sections, the sections must exist.
-- **Skills Gap Analysis requires JD Parser:** Leverages existing keyword extraction to compare against user's skills.
+- **Work History CRUD is already built (v2.0)** — Foundation feature; entries exist in database
+- **Job-Bullet Association is already built (v2.0)** — Bullets linked to work history via many-to-many relationship
+- **Existing Resume Builder patterns** — Section reordering and visibility toggles exist; Work History becomes another section type with nested bullet selection
+- **Resume model needs extension** — Currently stores `selectedBullets: string[]` and `sections: {title, bulletIds, visible}[]`; needs to store selected Work History IDs and per-job bullet selections
 
 ## MVP Definition
 
-### Launch With (v2.0)
+### Launch With (v2.1)
 
-Minimum viable product for work history and resume sections.
+Minimum viable product — Work History integrated into Resume Builder.
 
-- [ ] Work History CRUD — Create, read, update, delete work history entries with standard fields
-- [ ] Job-Bullet Association — Link bullets to work history entries, view bullets by job
-- [ ] Projects Section — Full CRUD for projects on resumes
-- [ ] Skills Section — Full CRUD with keyword-level skills
-- [ ] Education Section — Full CRUD for education entries
-- [ ] Training Section — Full CRUD for certifications/training
-- [ ] Section Integration with Resume Assembler — Sections appear in PDF export
+- [x] Work History CRUD (v2.0) — Already built
+- [x] Job-Bullet Association (v2.0) — Already built
+- [ ] Work History selection UI in Resume Builder — Checkbox list of user's work history entries
+- [ ] Bullet selection per work history entry — Expand job row, show linked bullets, checkbox subset
+- [ ] WorkHistory section in PDF output — Render company, title, dates, location with selected bullets
+- [ ] Job reordering (drag-drop) — Reuse dnd-kit pattern from existing sections
+- [ ] Job visibility toggle — Reuse visibility toggle pattern from sections
 
 ### Add After Validation (v2.x)
 
 Features to add once core is working.
 
-- [ ] Section Reordering — Drag-drop or explicit order control
-- [ ] Section Visibility Toggle — Per-resume section include/exclude
-- [ ] Default Bullet Assignment — Auto-link new bullets to current work history
+- [ ] Pre-select bullets when target job selected — Auto-populate from Job-Bullet Association
+- [ ] Coverage score display in resume builder — Show JD match percentage using existing JD Parser
+- [ ] Date overlap warning in resume preview — Visual indicator for gaps
 
 ### Future Consideration (v3+)
 
 Features to defer until product-market fit is established.
 
-- [ ] Skills Gap Analysis — Compare JD skills to user skills
-- [ ] Work History Import — Parse pasted resume text
-- [ ] Section Templates — Role-based presets
+- [ ] Suggested bullets based on JD keywords — Enhanced keyword matching
+- [ ] Multiple PDF templates with different Work History layouts — Template system
+- [ ] Work History suggestions from resume content analysis — Advanced feature
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| Work History CRUD | HIGH | MEDIUM | P1 |
-| Job-Bullet Association | HIGH | HIGH | P1 |
-| Projects Section | HIGH | MEDIUM | P1 |
-| Skills Section | HIGH | LOW | P1 |
-| Education Section | HIGH | LOW | P1 |
-| Training Section | MEDIUM | LOW | P1 |
-| Section in Resume Export | HIGH | LOW | P1 |
-| Section Reordering | MEDIUM | LOW | P2 |
-| Default Bullet Assignment | MEDIUM | MEDIUM | P2 |
-| Section Visibility Toggle | MEDIUM | LOW | P2 |
-| Skills Gap Analysis | MEDIUM | MEDIUM | P3 |
-| Work History Import | LOW | HIGH | P3 |
+| Work History selection UI | HIGH | MEDIUM | P1 |
+| Bullet selection per job | HIGH | MEDIUM | P1 |
+| Work History PDF rendering | HIGH | MEDIUM | P1 |
+| Job reordering (drag-drop) | MEDIUM | MEDIUM | P1 |
+| Job visibility toggle | MEDIUM | LOW | P1 |
+| Pre-select bullets for target job | MEDIUM | MEDIUM | P2 |
+| Coverage score display | MEDIUM | HIGH | P2 |
+| Date overlap warning | LOW | LOW | P3 |
 
 **Priority key:**
-- P1: Must have for v2.0 launch
+- P1: Must have for v2.1 launch
 - P2: Should have, add when possible
 - P3: Nice to have, future consideration
 
-## Data Model Recommendations
+## Typical User Flow: Work History Selection in Resume Builders
 
-Based on JSON Resume schema standard and existing Resume Hub structure:
+Based on industry patterns and existing Resume Hub architecture:
 
-### Work History (new model)
+### Expected Flow
 
-```typescript
-interface WorkHistory {
-  id: string;
-  company: string;
-  position: string;
-  location?: string;
-  startDate: Date;
-  endDate?: Date; // null = current job
-  summary?: string;
-  userId: string;
-  // Relation to bullets (many-to-many)
-  bullets: Bullet[];
-  createdAt: Date;
-  updatedAt: Date;
-}
-```
+1. **User opens Resume Builder** (existing)
+   - Creates new resume or edits existing
+   - Selects target job (optional, existing)
 
-### Projects
+2. **User adds Work History section**
+   - New "Experience" or "Work History" section appears in sections list
+   - User clicks to expand/configure
 
-```typescript
-interface Project {
-  id: string;
-  name: string;
-  description?: string;
-  startDate?: Date;
-  endDate?: Date;
-  url?: string;
-  highlights: string[]; // bullet points
-  resumeId: string; // belongs to specific resume
-}
-```
+3. **User selects work history entries to include**
+   - Checkbox list shows all Work History entries (from v2.0 CRUD)
+   - Each row shows: company, title, date range
+   - User checks/unchecks entries to include
 
-### Skills
+4. **User selects bullets per included job**
+   - Expand a job entry to see linked bullets (from Job-Bullet Association)
+   - Checkbox list of bullets user previously linked to this job
+   - User selects subset relevant to this resume version
 
-```typescript
-interface Skill {
-  id: string;
-  name: string; // category like "Programming Languages"
-  level?: string; // "Master", "Expert", etc.
-  keywords: string[]; // ["JavaScript", "TypeScript", "React"]
-  resumeId: string;
-}
-```
+5. **User reorders jobs (optional)**
+   - Drag-drop to change order
+   - Or arrow buttons (existing pattern)
 
-### Education
+6. **User toggles visibility (optional)**
+   - Hide jobs without deselecting
 
-```typescript
-interface Education {
-  id: string;
-  institution: string;
-  area: string; // field of study
-  studyType: string; // "Bachelor", "Master", etc.
-  startDate?: Date;
-  endDate?: Date;
-  score?: string; // GPA
-  courses?: string[];
-  resumeId: string;
-}
-```
+7. **User previews/exports PDF**
+   - Work History renders with job headers and selected bullets
 
-### Training
+### UI Pattern Comparison
 
-```typescript
-interface Training {
-  id: string;
-  name: string; // course/training name
-  provider: string;
-  date?: Date;
-  credential?: string;
-  resumeId: string;
-}
-```
+| Platform | Selection Pattern | Bullet Selection | Reordering |
+|----------|-------------------|------------------|------------|
+| Resume.io | Expandable cards with checkbox | Inline, expand to show | Drag-drop |
+| LiveCareer | Step wizard | Separate step | Automatic chronological |
+| Enhancv | Card-based with checkbox | Inline card selection | Drag-drop |
+| **Resume Hub (proposed)** | Checkbox list + expand | Expand row, checkbox subset | Drag-drop (reuse existing) |
 
-## Integration with Existing Resume Hub
+### Key Design Decision
 
-### Bullet Library Integration (Critical)
-
-The existing bullet system needs enhancement:
-
-1. **Bullet-WorkHistory relation:** Add `workHistoryId` field to Bullet model or create join table
-2. **Filter bullets by job:** Extend existing bullet API to filter by `workHistoryId`
-3. **Default assignment UI:** When viewing a work history entry, "Add Bullet" button pre-fills the association
-
-### Resume Assembler Integration
-
-The existing `Resume` model has `sections: Json` field. This can store:
-- Section order
-- Section visibility
-- Section-specific data (for sections not mapped to dedicated models)
-
-For v2.0, consider migrating sections to dedicated models for better queryability.
+**Master Data vs. Per-Resume Entry:**
+- Some resume builders create new work history entries per resume (duplication)
+- Resume Hub uses existing Work History as master data, selects in resume builder (no duplication)
+- This is a differentiator but requires clear UI to avoid confusion
 
 ## Sources
 
-- [JSON Resume Schema](https://jsonresume.org/schema/) — Standard schema for resume data structures
-- [ResumeBuilder.com](https://www.resumebuilder.com/) — Common resume builder features
-- Existing Resume Hub codebase — Current Bullet, Job, Resume models
+- Existing codebase analysis:
+  - `/client/src/features/resumes/components/ResumeBuilder.tsx` — Current resume builder pattern with sections
+  - `/client/src/services/workHistory.ts` — Work History service and JBA functions
+  - `/server/prisma/schema.prisma` — Resume and Work History models
+- PROJECT.md — v2.1 milestone requirements
+- Resume builder UX patterns (general knowledge)
 
 ---
 
-*Feature research for: Resume Hub v2.0 Work History & Resume Sections*
-*Researched: 2026-02-27*
+*Feature research for: Work History Integration in Resume Builder (v2.1)*
+*Researched: 2026-03-02*

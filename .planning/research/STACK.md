@@ -2,8 +2,117 @@
 
 **Domain:** Resume Builder + Job Tracker SaaS
 **Researched:** 2026-02-22
-**Updated:** 2026-02-27 (v2.0 Work History + Resume Sections)
+**Updated:** 2026-03-02 (v2.1 Work History Integration)
 **Confidence:** HIGH
+
+---
+
+## v2.1 Work History Integration into Resume Builder - Required Stack
+
+**No new npm packages required.** The existing stack fully supports integrating Work History selection into Resume Builder.
+
+### Existing Infrastructure Already Supports This
+
+| Component | Status | Purpose |
+|-----------|--------|---------|
+| WorkHistory model | Already exists | Prisma schema with bullets relation |
+| WorkHistory service | Already exists | `getWorkHistoryList()` returns entries with linked bullets |
+| WorkHistory service | Already exists | `getBulletsByWorkHistory(id)` fetches bullets per entry |
+| ResumeBuilder pattern | Already exists | Handles Projects, Skills, Education, Training sections |
+| ResumePDF | Already exists | Renders Projects, Skills sections |
+
+### Why No New Packages Needed
+
+The integration follows the exact same pattern already used for other sections:
+
+1. **Data fetching**: `getWorkHistoryList()` already returns work history with bullets (see `client/src/services/workHistory.ts`)
+
+2. **Section structure**: Existing `sections` JSON field supports `{ title: string, bulletIds: string[] }` - can reuse for Experience section
+
+3. **UI components**: MUI Card, Checkbox, List already used for section selectors
+
+4. **PDF rendering**: @react-pdf/renderer already handles Projects section - same pattern applies
+
+### Implementation Pattern
+
+```
+ResumeBuilder.tsx
+  ├── Add: getWorkHistoryList() import
+  ├── Add: WorkHistory type import
+  ├── Fetch: useEffect calls getWorkHistoryList() (like projects, skills)
+  ├── State: workHistories: WorkHistory[]
+  ├── UI: WorkHistory selection (similar to ProjectSelector pattern)
+  └── Pass: workHistories to ResumePDF
+
+ResumePDF.tsx
+  └── Add: WorkHistory section rendering
+      ├── Company, Title, Dates (header)
+      └── Bullets under each entry
+```
+
+### Data Flow
+
+```
+User selects WorkHistory entries
+    │
+    ▼
+Store workHistoryIds in Resume section
+    │
+    ▼
+On PDF render:
+  • Fetch WorkHistory by IDs
+  • Fetch linked bullets per entry
+  • Render: Company | Title | Date Range
+           • Bullet 1
+           • Bullet 2
+```
+
+### No Database Changes
+
+The WorkHistory model already exists with bullet associations:
+
+```prisma
+// Already in schema.prisma
+model WorkHistory {
+  id          String   @id @default(cuid())
+  company     String
+  title       String
+  startDate   DateTime
+  endDate     DateTime?
+  location    String?
+  description String?  @db.Text
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bullets     Bullet[]  // Already exists - many-to-many
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+```
+
+### API Endpoints Already Available
+
+| Endpoint | Method | Returns | Status |
+|----------|--------|---------|--------|
+| `/work-history` | GET | All work history with bullets | Already exists |
+| `/work-history/:id` | GET | Single entry with bullets | Already exists |
+| `/work-history/:id/bullets` | GET | Bullets for entry | Already exists |
+
+### Frontend Changes Required
+
+| File | Change | Pattern |
+|------|--------|---------|
+| `ResumeBuilder.tsx` | Add work history fetching | Follow projects pattern |
+| `ResumeBuilder.tsx` | Add WorkHistory section | Follow Education pattern |
+| `ResumePDF.tsx` | Add work history rendering | Follow Projects pattern |
+
+**No new npm packages - verify:**
+
+```bash
+# These are already installed:
+npm list @react-pdf/renderer @mui/material @reduxjs/toolkit @dnd-kit/core
+```
 
 ---
 
@@ -129,6 +238,31 @@ Only needed if you need to:
 
 ---
 
+## v2.0 Work History + Resume Sections - Required Stack
+
+**No new npm packages required.** The existing stack fully supports the new features.
+
+### Database Schema Changes (Prisma)
+
+The main stack addition is **Prisma schema modeling** - not new npm packages.
+
+| Model | Purpose | Fields |
+|-------|---------|--------|
+| `WorkHistory` | User's past employment | company, title, startDate, endDate, isCurrent, location, description |
+| `WorkHistoryBullet` | Links bullets to work history | bulletId, workHistoryId, isDefault (for auto-suggestion) |
+
+**Resume Sections (Projects, Skills, Education, Training):** Store as structured JSON in existing Resume model (similar to existing `sections` field). Only create separate tables if complex querying needed.
+
+### Frontend Changes
+
+| Pattern | Implementation | Notes |
+|---------|---------------|-------|
+| RTK Query | New workHistoryApi.ts | CRUD endpoints for work history |
+| Feature slice | New workHistorySlice.ts | Co-locate with API, following existing pattern |
+| MUI Components | Autocomplete, DatePicker, Card | For work history entry forms |
+
+---
+
 ## v1.2 Navigation Bar - Required Stack
 
 **No new packages needed.** The navigation bar can be built entirely with existing dependencies.
@@ -137,7 +271,7 @@ Only needed if you need to:
 
 | Component | Package | Purpose | Why |
 |-----------|---------|---------|-----|
-| AppBar | @mui/material | Top navigation bar | Official MUI component, fixed positioning |
+| AppBar | @mui/material | Top navigation bar | Official MUI component, fixed positions |
 | Toolbar | @mui/material | AppBar content container | Standard MUI layout component |
 | Drawer | @mui/material | Side navigation (mobile) | Official MUI drawer with responsive variants |
 | IconButton | @mui/material | Menu toggle button | For hamburger menu on mobile |
@@ -334,6 +468,9 @@ const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 ## Installation
 
 ```bash
+# v2.1 - No new packages needed
+# Just follow existing patterns in ResumeBuilder.tsx
+
 # v2.0 - No new packages needed
 # Just Prisma schema changes:
 cd server
@@ -496,9 +633,12 @@ function LoginForm() {
 - Current project package.json — React 19, MUI 7.3.8, React Router 7.13.0
 - Existing Prisma schema — `/Users/michaelrobert/Documents/GitHub/resume-hub/server/prisma/schema.prisma`
 - Existing feature structure — `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/`
+- WorkHistory service — `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/services/workHistory.ts`
+- ResumeBuilder — `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/resumes/components/ResumeBuilder.tsx`
+- ResumePDF — `/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/features/resumes/components/ResumePDF.tsx`
 
 ---
 
 *Stack research for: Resume Builder + Job Tracker SaaS*
 *Researched: 2026-02-22*
-*Updated: 2026-02-27 (v2.0 Work History + Resume Sections)*
+*Updated: 2026-03-02 (v2.1 Work History Integration)*

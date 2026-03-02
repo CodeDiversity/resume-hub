@@ -66,11 +66,11 @@ Per PROJECT.md milestone v1.2:
 │  │  │  NavigationBar (AppBar + Drawer)                 │   │   │
 │  │  │  - Logo/Brand                                     │   │   │
 │  │  │  - Nav Links (Dashboard, Bullets, Jobs, Apps)    │   │   │
-│  │  │  - User Menu (Avatar + Logout)                    │   │   │
-│  │  │  - Mobile: Hamburger → Drawer                    │   │   │
+│  │  │  - User Menu (Avatar + Logout)                   │   │   │
+│  │  │  - Mobile: Hamburger -> Drawer                   │   │   │
 │  │  └───────────────────────────────────────────────────┘   │   │
 │  │  ┌───────────────────────────────────────────────────┐   │   │
-│  │  │  <Outlet /> (Renders Protected Routes)            │   │   │
+│  │  │  <Outlet /> (Renders Protected Routes)           │   │   │
 │  │  └───────────────────────────────────────────────────┘   │   │
 │  └─────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────┘
@@ -460,7 +460,7 @@ Redirect to Dashboard (full AppShell)
 ## Scaling Considerations
 
 | Scale | Architecture Adjustments |
-|-------|--------------------------|
+|-------|-------------------------|
 | 0-100 users | Current approach fine, add UX improvements |
 | 100-1K users | Consider React Query/SWR for caching API responses |
 | 1K+ users | Add request deduplication, optimistic updates |
@@ -658,9 +658,9 @@ features/{feature}/{feature}Slice.ts // Local UI state
 │                         BACKEND (NestJS + Prisma)                       │
 │                                                                          │
 │  ┌────────────────┐  ┌─────────────────┐  ┌────────────────────────┐    │
-│  │  WorkHistory  │  │  WorkHistory    │  │  Resume Sections      │    │
-│  │  Controller   │  │  Bullet         │  │  (JSON in Resume)     │    │
-│  │  + Service    │  │  Controller     │  │                        │    │
+│  │  WorkHistory   │  │  WorkHistory    │  │  Resume Sections      │    │
+│  │  Controller    │  │  Bullet          │  │  (JSON in Resume)     │    │
+│  │  + Service     │  │  Controller     │  │                        │    │
 │  └────────────────┘  └─────────────────┘  └────────────────────────┘    │
 │         │                 │                 │                           │
 │         └─────────────────┼─────────────────┘                           │
@@ -1015,19 +1015,357 @@ const navItems = [
 
 ---
 
+## v2.1 Work History Integration Architecture
+
+**Domain:** Resume Hub v2.1 - Work History Integration with Resume Builder
+**Researched:** 2026-03-02
+**Confidence:** HIGH
+
+### Executive Summary
+
+The v2.1 Work History integration extends the Resume Builder to allow users to select work history entries (with their linked bullets) for inclusion in resumes. The integration leverages existing infrastructure: the WorkHistory model already exists with bullets linked via a many-to-many relationship, and the Resume model's JSON-based sections already support arbitrary section types.
+
+**Key integration points:**
+1. Extend the `sections` JSON structure to support work history entries
+2. Add Work History API fetch capability to Resume Builder
+3. Create a Work History selector component for the Resume Builder UI
+4. Extend PDF rendering to display work history entries with their bullets
+
+---
+
+### Current Architecture
+
+The current Resume Builder architecture:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        CLIENT (React 19)                         │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │              Features (Redux Toolkit / RTK)             │   │
+│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐             │   │
+│  │  │ resumes  │  │ bullets   │  │ work-    │             │   │
+│  │  │   Api    │  │   Api    │  │ history  │             │   │
+│  │  └────┬─────┘  └────┬─────┘  └────┬─────┘             │   │
+│  │       │             │             │                     │   │
+│  └───────┴─────────────┴─────────────┴─────────────────────┘   │
+│                              │                                   │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │              Resume Builder Component                    │   │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌────────────┐  │   │
+│  │  │BulletSelector│  │SectionManager │  │ ResumePDF  │  │   │
+│  │  └──────────────┘  └──────────────┘  └────────────┘  │   │
+│  └─────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      SERVER (NestJS + Prisma)                   │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐       │
+│  │   resumes    │  │ work-history  │  │    bullets   │       │
+│  │   module     │  │    module     │  │    module    │       │
+│  └──────────────┘  └──────────────┘  └──────────────┘       │
+│                              │                                  │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │                  PostgreSQL Database                     │   │
+│  │  ┌─────────┐  ┌─────────────┐  ┌──────────┐          │   │
+│  │  │ Resume  │  │ WorkHistory  │  │  Bullet  │          │   │
+│  │  │ (JSON)  │  │ + bullets    │  │          │          │   │
+│  │  └─────────┘  └─────────────┘  └──────────┘          │   │
+│  └─────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Current Data Model
+
+**Resume model (Prisma):**
+```prisma
+model Resume {
+  id              String   @id @default(cuid())
+  name            String
+  jobId           String?
+  userId          String
+  selectedBullets Json     @default("[]")  // Array of bullet IDs
+  sections        Json     @default("[]")  // Array of ResumeSection
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+```
+
+**Current ResumeSection structure:**
+```typescript
+interface ResumeSection {
+  title: string;           // e.g., "Experience", "Projects"
+  bulletIds: string[];     // IDs of bullets in this section
+  visible?: boolean;       // Toggle visibility
+}
+```
+
+**WorkHistory model already exists with bullet relations:**
+```prisma
+model WorkHistory {
+  id          String   @id @default(cuid())
+  company     String
+  title       String
+  startDate   DateTime
+  endDate     DateTime?
+  location    String?
+  description String?
+  userId      String
+  bullets     Bullet[]  // Already has many-to-many via implicit relation
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+```
+
+---
+
+### Recommended Integration Architecture
+
+#### Data Model Extension
+
+Extend Resume section structure to support work history:
+
+```typescript
+// NEW: Work history entry in resume
+interface ResumeWorkHistoryEntry {
+  workHistoryId: string;   // Reference to WorkHistory model
+  bulletIds: string[];     // Subset of bullets to include from this job
+}
+
+// Extended section type
+interface ResumeSection {
+  title: string;
+  bulletIds: string[];
+  visible?: boolean;
+  // NEW: Work history entries
+  workHistoryEntries?: ResumeWorkHistoryEntry[];
+}
+```
+
+#### Project Structure Changes
+
+```
+client/src/
+├── features/resumes/
+│   ├── components/
+│   │   ├── ResumeBuilder.tsx      # MODIFIED: Add work history section
+│   │   ├── WorkHistorySelector.tsx # NEW: Select work history entries
+│   │   ├── BulletSelector.tsx      # EXISTING
+│   │   ├── ResumePreview.tsx      # EXISTING
+│   │   └── ResumePDF.tsx          # MODIFIED: Render work history
+│   └── resumesApi.ts               # EXISTING
+├── services/
+│   └── workHistory.ts              # EXISTING: Already has getWorkHistoryList
+```
+
+---
+
+### Integration Patterns
+
+#### Pattern 1: Section-Based Selection
+
+**What:** Work history entries are selected and managed like other sections (Projects, Skills, etc.)
+
+**When to use:** When you want unified section management (visibility, ordering, drag-drop)
+
+**Implementation:**
+```typescript
+// In ResumeBuilder.tsx - extend sections state
+const [sections, setSections] = useState<Section[]>([
+  { title: 'Experience', bulletIds: [], workHistoryEntries: [], visible: true },
+  { title: 'Projects', bulletIds: [], visible: true },
+  // ...
+]);
+
+// WorkHistorySelector component receives:
+// - workHistoryList: WorkHistory[] (from existing workHistory service)
+// - selectedEntries: ResumeWorkHistoryEntry[]
+// - onSelectionChange: (entries: ResumeWorkHistoryEntry[]) => void
+```
+
+#### Pattern 2: Hierarchical Bullet Selection
+
+**What:** Users select work history entries, then select which bullets from each entry
+
+**When to use:** When work history entries have many bullets and users need fine control
+
+**Implementation:**
+```typescript
+interface WorkHistorySelectorProps {
+  workHistoryList: WorkHistoryWithBullets[];
+  selectedEntries: { workHistoryId: string; bulletIds: string[] }[];
+  onChange: (entries: { workHistoryId: string; bulletIds: string[] }[]) => void;
+}
+
+// UI: Accordion with work history entries
+// Each entry expands to show linked bullets with checkboxes
+// Bullets already linked to work history are pre-selected
+```
+
+#### Pattern 3: Auto-Distribution from Work History
+
+**What:** When bullets are linked to work history, auto-populate resume sections
+
+**When to use:** To reduce manual work, leverage existing JBA (Job-Bullet Association)
+
+**Implementation:**
+```typescript
+// In handleBulletSelectionChange
+const handleBulletSelectionChange = (ids: string[]) => {
+  // Existing auto-distribute logic
+  // PLUS: For bullets linked to work history, auto-populate Experience section
+  const bulletsWithWorkHistory = bullets.filter(
+    b => ids.includes(b.id) && b.workHistoryId
+  );
+
+  // Group bullets by work history entry
+  const workHistoryEntries = groupByWorkHistory(bulletsWithWorkHistory);
+
+  setSections(prev => prev.map(section => {
+    if (section.title === 'Experience') {
+      return {
+        ...section,
+        workHistoryEntries
+      };
+    }
+    return section;
+  }));
+};
+```
+
+---
+
+### Data Flow
+
+#### Resume Building Flow
+
+```
+[User opens Resume Builder]
+    ↓
+[ResumeBuilder fetches: bullets, jobs, projects, skills, education, training]
+    ↓
+[NEW: ResumeBuilder fetches workHistoryList with linked bullets]
+    ↓
+[User selects work history entries via WorkHistorySelector]
+    ↓
+[For each selected entry, user selects which bullets to include]
+    ↓
+[User reorders sections via drag-drop (Experience now contains work history)]
+    ↓
+[User clicks Save]
+    ↓
+[API: updateResume({ sections: [...with workHistoryEntries...] })]
+    ↓
+[User clicks Export PDF]
+    ↓
+[ResumePDF renders: WorkHistory section with company/title/dates + bullets]
+```
+
+#### State Management
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Redux Store (Client)                     │
+├─────────────────────────────────────────────────────────────┤
+│  ┌──────────────┐  ┌──────────────┐  ┌─────────────────┐  │
+│  │ resumesApi   │  │ bulletsApi   │  │ Local State     │  │
+│  │ (RTK Query) │  │ (RTK Query)  │  │ (React useState)│  │
+│──┘   └──────────── └──────────────┘  └─────────────────┘  │
+│         │                 │                   │             │
+│         └─────────────────┼───────────────────┘             │
+│                           ▼                                  │
+│              ┌─────────────────────────┐                    │
+│              │    ResumeBuilder UI      │                    │
+│              │  - sections state        │                    │
+│              │  - selectedBulletIds     │                    │
+│              │  - workHistoryEntries   │                    │
+│              └─────────────────────────┘                    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+### Integration Points Summary
+
+| Boundary | Communication | Notes |
+|----------|---------------|-------|
+| Resume Builder ↔ Work History | Direct API call | Use existing workHistory.ts service |
+| Resume Builder ↔ Bullets | RTK Query | Use existing bulletsApi |
+| Resume Builder ↔ Resume API | RTK Query | Use existing resumesApi |
+
+---
+
+### Build Order Recommendation
+
+1. **Phase 1: Backend DTO Extension** (1-2 hours)
+   - Extend ResumeSectionDto to support workHistoryEntries
+   - Add work history include in resumes service findOne
+
+2. **Phase 2: Client Service Layer** (1 hour)
+   - Ensure work history with bullets is fetchable
+   - Use existing workHistory.ts service
+
+3. **Phase 3: Work History Selector Component** (3-4 hours)
+   - Create WorkHistorySelector.tsx
+   - Allow multi-select of work history entries
+   - Allow sub-select of bullets per entry
+
+4. **Phase 4: Resume Builder Integration** (2-3 hours)
+   - Add WorkHistorySelector to ResumeBuilder UI
+   - Extend sections state to support workHistoryEntries
+   - Add Experience section with work history support
+
+5. **Phase 5: PDF Rendering** (2-3 hours)
+   - Extend ResumePDF to render work history entries
+   - Format: Company | Title (dates) - Location
+   - Bullets listed under each entry
+
+6. **Phase 6: Testing & Polish** (2 hours)
+   - Verify drag-drop still works
+   - Verify visibility toggle works
+   - Test PDF export with work history
+
+---
+
+### Anti-Patterns
+
+#### Anti-Pattern 1: Duplicating Bullets
+
+**What:** Copy bullets when linking to work history instead of referencing
+**Why it's wrong:** Creates data duplication, inconsistent updates
+**Do this instead:** Use bullet IDs to reference the single source of truth
+
+#### Anti-Pattern 2: Breaking Section Abstraction
+
+**What:** Hard-code "Experience" section logic instead of treating work history like other sections
+**Why it's wrong:** Inconsistent behavior, harder to maintain, breaks drag-drop/visibility
+**Do this instead:** Extend section data structure uniformly
+
+#### Anti-Pattern 3: Fetching All Bullets Always
+
+**What:** Load all bullets on every Resume Builder open
+**Why it's wrong:** Performance hit with large bullet libraries
+**Do this instead:** Use existing RTK Query caching, consider filtering by work history
+
+---
+
 ## Sources
 
-- [React Router v7 Layout Routes](https://reactrouter.com/start/framework/routing) — Official documentation on persistent layouts using Outlet
-- [MUI Integration with React Router](https://mui.com/material-ui/integrations/routing/) — Official MUI routing guide
-- [MUI Components](https://mui.com/material-ui/) — AppBar, Drawer, Toolbar documentation
-- [MUI Breadcrumbs](https://mui.com/material-ui/react-breadcrumbs/) — Breadcrumb navigation
-- [MUI Skeleton](https://mui.com/material-ui/react-skeleton/) — Loading states
-- [MUI Stepper](https://mui.com/material-ui/react-stepper/) — Onboarding wizard
-- [Zod Documentation](https://zod.dev/) — Schema validation
-- [react-hook-form](https://react-hook-form.com/) — Form state management
-- [React Error Boundaries](https://react.dev/learn/error-boundaries) — Error handling
-- Existing Resume Hub codebase — Current Bullet, Job, Resume models
-- JSON Resume Schema (https://jsonresume.org/schema/) — Standard resume data structures
+- [React Router v7 Layout Routes](https://reactrouter.com/start/framework/routing) - Official documentation on persistent layouts using Outlet
+- [MUI Integration with React Router](https://mui.com/material-ui/integrations/routing/) - Official MUI routing guide
+- [MUI Components](https://mui.com/material-ui/) - AppBar, Drawer, Toolbar documentation
+- [MUI Breadcrumbs](https://mui.com/material-ui/react-breadcrumbs/) - Breadcrumb navigation
+- [MUI Skeleton](https://mui.com/material-ui/react-skeleton/) - Loading states
+- [MUI Stepper](https://mui.com/material-ui/react-stepper/) - Onboarding wizard
+- [Zod Documentation](https://zod.dev/) - Schema validation
+- [react-hook-form](https://react-hook-form.com/) - Form state management
+- [React Error Boundaries](https://react.dev/learn/error-boundaries) - Error handling
+- Existing Resume Hub codebase - Current Bullet, Job, Resume models
+- [JSON Resume Schema](https://jsonresume.org/schema/) - Standard resume data structures
 
 ---
 
@@ -1038,3 +1376,8 @@ const navItems = [
 
 *Architecture research for: Resume Hub v2.0 Work History & Resume Sections*
 *Researched: 2026-02-27*
+
+---
+
+*Architecture research for: Resume Hub v2.1 Work History Integration*
+*Researched: 2026-03-02*
