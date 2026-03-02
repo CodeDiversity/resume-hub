@@ -107,7 +107,7 @@
 | 25 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 26 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 27 | UI Polish | 1/1 | Complete    | 2026-03-02 |
-| 28 | Bug Fix | 1/1 | Complete    | 2026-03-02 |
+| 28 | Bug Fix | Complete    | 2026-03-02 | 2026-03-02 |
 
 ---
 
