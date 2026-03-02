@@ -12,7 +12,7 @@
 
 ## Phases
 
-- [ ] **Phase 23: Work History Selection** - Integrate Work History into Resume Builder with selection UI
+- [x] **Phase 23: Work History Selection** - Integrate Work History into Resume Builder with selection UI
 - [ ] **Phase 24: Section Management** - Enable drag-drop reordering and visibility toggles
 - [ ] **Phase 25: PDF Rendering** - Render Work History section in PDF output
 
@@ -84,7 +84,7 @@
 | 6-11 | v1.1 | - | Complete | 2026-02-26 |
 | 12 | v1.2 | - | Complete | 2026-02-27 |
 | 13-22 | v2.0 | 14 | Complete | 2026-03-01 |
-| 23 | v2.1 | 0/1 | Not started | - |
+| 23 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 24 | v2.1 | 0/1 | Not started | - |
 | 25 | v2.1 | 0/1 | Not started | - |
 
@@ -98,4 +98,4 @@
 
 ---
 
-*Last updated: 2026-03-02 - v2.1 roadmap created*
+*Last updated: 2026-03-02 - Phase 23 Plan 01 completed*

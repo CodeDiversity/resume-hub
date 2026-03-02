@@ -9,11 +9,11 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 
 ### Work History Selection
 
-- [ ] **WHSE-01**: Work History section appears as selectable option in Resume Builder
-- [ ] **WHSE-02**: User sees checkbox list of their existing Work History entries
-- [ ] **WHSE-03**: User can expand a job entry to see linked bullets
-- [ ] **WHSE-04**: User can select/deselect which bullets to include under each job
-- [ ] **WHSE-05**: Selected work history entries persist with the resume
+- [x] **WHSE-01**: Work History section appears as selectable option in Resume Builder
+- [x] **WHSE-02**: User sees checkbox list of their existing Work History entries
+- [x] **WHSE-03**: User can expand a job entry to see linked bullets
+- [x] **WHSE-04**: User can select/deselect which bullets to include under each job
+- [x] **WHSE-05**: Selected work history entries persist with the resume
 
 ### Section Management
 
@@ -41,11 +41,11 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| WHSE-01 | Phase 23 | Pending |
-| WHSE-02 | Phase 23 | Pending |
-| WHSE-03 | Phase 23 | Pending |
-| WHSE-04 | Phase 23 | Pending |
-| WHSE-05 | Phase 23 | Pending |
+| WHSE-01 | Phase 23 | Complete |
+| WHSE-02 | Phase 23 | Complete |
+| WHSE-03 | Phase 23 | Complete |
+| WHSE-04 | Phase 23 | Complete |
+| WHSE-05 | Phase 23 | Complete |
 | SECT-01 | Phase 24 | Pending |
 | SECT-02 | Phase 24 | Pending |
 | SECT-03 | Phase 24 | Pending |
@@ -61,4 +61,4 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 
 ---
 *Requirements defined: 2026-03-02*
-*Last updated: 2026-03-02 after v2.1 roadmap created*
+*Last updated: 2026-03-02 - Phase 23 requirements complete*
