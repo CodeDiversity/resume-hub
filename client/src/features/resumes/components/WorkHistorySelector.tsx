@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Typography,
@@ -13,14 +13,36 @@ import {
   Chip,
   Button,
   CircularProgress,
+  IconButton,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import WorkHistoryIcon from '@mui/icons-material/WorkHistory';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { getWorkHistoryList, type WorkHistory, type Bullet } from '../../../services/workHistory';
 
 interface WorkHistorySelectorProps {
   selectedBulletIds: string[];
   onSelectionChange: (ids: string[]) => void;
+  sectionVisible?: boolean;
 }
 
 function formatDateRange(startDate: string, endDate: string | null): string {
@@ -39,13 +61,173 @@ function truncateText(text: string, maxLength: number): string {
   return text.substring(0, maxLength).trim() + '...';
 }
 
+// Sortable job accordion wrapper component
+interface SortableJobAccordionProps {
+  job: WorkHistory;
+  isSelected: boolean;
+  isPartial: boolean;
+  bulletCount: number;
+  onJobToggle: () => void;
+  onBulletToggle: (bulletId: string) => void;
+  selectedBulletIds: string[];
+  isHidden?: boolean;
+  onToggleVisibility: (e: React.MouseEvent) => void;
+}
+
+function SortableJobAccordion({
+  job,
+  isSelected,
+  isPartial,
+  bulletCount,
+  onJobToggle,
+  onBulletToggle,
+  selectedBulletIds,
+  isHidden = false,
+  onToggleVisibility,
+}: SortableJobAccordionProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: job.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : isHidden ? 0.5 : 1,
+  };
+
+  return (
+    <Accordion
+      ref={setNodeRef}
+      style={style}
+      sx={{ mb: 1 }}
+    >
+      <AccordionSummary
+        expandIcon={<ExpandMoreIcon />}
+        sx={{
+          '& .MuiAccordionSummary-content': {
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+          },
+        }}
+      >
+        {/* Drag handle */}
+        <IconButton
+          size="small"
+          {...attributes}
+          {...listeners}
+          sx={{ cursor: 'grab', mr: 1 }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <DragIndicatorIcon />
+        </IconButton>
+        <Checkbox
+          checked={isSelected}
+          indeterminate={isPartial}
+          onClick={(e) => {
+            e.stopPropagation();
+            onJobToggle();
+          }}
+          size="small"
+        />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography variant="subtitle2" noWrap sx={{ textDecoration: isHidden ? 'line-through' : 'none' }}>
+            {job.title}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ textDecoration: isHidden ? 'line-through' : 'none' }}>
+            {job.company} | {formatDateRange(job.startDate, job.endDate)}
+          </Typography>
+        </Box>
+        <Chip
+          label={`${bulletCount} bullets`}
+          size="small"
+          variant="outlined"
+          sx={{ ml: 1 }}
+        />
+        {/* Visibility toggle */}
+        <IconButton
+          size="small"
+          onClick={onToggleVisibility}
+          sx={{ ml: 1 }}
+        >
+          {isHidden ? <VisibilityOffIcon /> : <VisibilityIcon />}
+        </IconButton>
+      </AccordionSummary>
+      <AccordionDetails sx={{ pt: 0 }}>
+        {bulletCount === 0 ? (
+          <Typography variant="body2" color="text.secondary" sx={{ pl: 4 }}>
+            No bullets linked to this job. Link bullets in Work History.
+          </Typography>
+        ) : (
+          <List dense disablePadding>
+            {job.bullets?.map((bullet: Bullet) => (
+              <ListItem key={bullet.id} sx={{ px: 2 }}>
+                <Checkbox
+                  edge="start"
+                  checked={selectedBulletIds.includes(bullet.id)}
+                  onChange={() => onBulletToggle(bullet.id)}
+                  size="small"
+                />
+                <ListItemText
+                  primary={
+                    <Typography variant="body2">
+                      {truncateText(bullet.text, 100)}
+                    </Typography>
+                  }
+                />
+              </ListItem>
+            ))}
+          </List>
+        )}
+      </AccordionDetails>
+    </Accordion>
+  );
+}
+
 export default function WorkHistorySelector({
   selectedBulletIds,
   onSelectionChange,
+  sectionVisible = true,
 }: WorkHistorySelectorProps) {
   const [workHistory, setWorkHistory] = useState<WorkHistory[]>([]);
+  const [orderedWorkHistory, setOrderedWorkHistory] = useState<WorkHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [jobVisibility, setJobVisibility] = useState<Record<string, boolean>>({});
+
+  // Handle visibility toggle for individual job
+  const handleToggleVisibility = (jobId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setJobVisibility((prev) => ({
+      ...prev,
+      [jobId]: prev[jobId] === false,
+    }));
+  };
+
+  // Configure DnD sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Handle drag end - reorder items
+  const handleDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = orderedWorkHistory.findIndex((j) => j.id === active.id);
+      const newIndex = orderedWorkHistory.findIndex((j) => j.id === over.id);
+      if (oldIndex !== -1 && newIndex !== -1) {
+        setOrderedWorkHistory((prev) => arrayMove(prev, oldIndex, newIndex));
+      }
+    }
+  }, [orderedWorkHistory]);
 
   useEffect(() => {
     const fetchWorkHistory = async () => {
@@ -53,6 +235,7 @@ export default function WorkHistorySelector({
         setLoading(true);
         const data = await getWorkHistoryList();
         setWorkHistory(data);
+        setOrderedWorkHistory(data);
         setError(null);
       } catch (err) {
         console.error('Failed to fetch work history:', err);
@@ -64,13 +247,25 @@ export default function WorkHistorySelector({
     fetchWorkHistory();
   }, []);
 
+  // Return null if section is not visible
+  if (!sectionVisible) {
+    return null;
+  }
+
   // Get all bullet IDs from a specific job
   const getJobBulletIds = (job: WorkHistory): string[] => {
     return job.bullets?.map((b) => b.id) || [];
   };
 
+  // Check if job is visible (not hidden by user)
+  const isJobVisible = (job: WorkHistory): boolean => {
+    return jobVisibility[job.id] !== false;
+  };
+
   // Check if all bullets for a job are selected
   const isJobFullySelected = (job: WorkHistory): boolean => {
+    // Hidden jobs are excluded from selection
+    if (!isJobVisible(job)) return false;
     const jobBulletIds = getJobBulletIds(job);
     if (jobBulletIds.length === 0) return false;
     return jobBulletIds.every((id) => selectedBulletIds.includes(id));
@@ -78,6 +273,8 @@ export default function WorkHistorySelector({
 
   // Check if some bullets for a job are selected (indeterminate state)
   const isJobPartiallySelected = (job: WorkHistory): boolean => {
+    // Hidden jobs are excluded from selection
+    if (!isJobVisible(job)) return false;
     const jobBulletIds = getJobBulletIds(job);
     if (jobBulletIds.length === 0) return false;
     const selectedCount = jobBulletIds.filter((id) => selectedBulletIds.includes(id)).length;
@@ -86,6 +283,9 @@ export default function WorkHistorySelector({
 
   // Handle job-level checkbox toggle
   const handleJobToggle = (job: WorkHistory) => {
+    // Skip toggle for hidden jobs
+    if (!isJobVisible(job)) return;
+
     const jobBulletIds = getJobBulletIds(job);
     if (jobBulletIds.length === 0) return;
 
@@ -117,7 +317,7 @@ export default function WorkHistorySelector({
   };
 
   // Get total selected bullets from work history
-  const totalSelectedWHBullets = workHistory.reduce((count, job) => {
+  const totalSelectedWHBullets = orderedWorkHistory.reduce((count, job) => {
     const jobBullets = getJobBulletIds(job);
     return count + jobBullets.filter((id) => selectedBulletIds.includes(id)).length;
   }, 0);
@@ -148,12 +348,12 @@ export default function WorkHistorySelector({
           </Typography>
         </Box>
         <Typography variant="body2" color="text.secondary">
-          {totalSelectedWHBullets} bullets selected from {workHistory.length} job(s)
+          {totalSelectedWHBullets} bullets selected from {orderedWorkHistory.length} job(s)
         </Typography>
       </Box>
 
       <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
-        {workHistory.length === 0 ? (
+        {orderedWorkHistory.length === 0 ? (
           <Box sx={{ p: 3, textAlign: 'center' }}>
             <Typography color="text.secondary" sx={{ mb: 2 }}>
               No work history entries yet.
@@ -167,77 +367,31 @@ export default function WorkHistorySelector({
             </Button>
           </Box>
         ) : (
-          workHistory.map((job) => {
-            const allSelected = isJobFullySelected(job);
-            const someSelected = isJobPartiallySelected(job);
-            const bulletCount = job.bullets?.length || 0;
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={orderedWorkHistory.map(j => j.id)} strategy={verticalListSortingStrategy}>
+              {orderedWorkHistory.map((job) => {
+                const allSelected = isJobFullySelected(job);
+                const someSelected = isJobPartiallySelected(job);
+                const bulletCount = job.bullets?.length || 0;
+                const isHidden = jobVisibility[job.id] === false;
 
-            return (
-              <Accordion key={job.id} sx={{ mb: 1 }}>
-                <AccordionSummary
-                  expandIcon={<ExpandMoreIcon />}
-                  sx={{
-                    '& .MuiAccordionSummary-content': {
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
-                    },
-                  }}
-                >
-                  <Checkbox
-                    checked={allSelected}
-                    indeterminate={someSelected}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleJobToggle(job);
-                    }}
-                    size="small"
+                return (
+                  <SortableJobAccordion
+                    key={job.id}
+                    job={job}
+                    isSelected={allSelected}
+                    isPartial={someSelected}
+                    bulletCount={bulletCount}
+                    onJobToggle={() => handleJobToggle(job)}
+                    onBulletToggle={handleBulletToggle}
+                    selectedBulletIds={selectedBulletIds}
+                    isHidden={isHidden}
+                    onToggleVisibility={(e) => handleToggleVisibility(job.id, e)}
                   />
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography variant="subtitle2" noWrap>
-                      {job.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" noWrap>
-                      {job.company} | {formatDateRange(job.startDate, job.endDate)}
-                    </Typography>
-                  </Box>
-                  <Chip
-                    label={`${bulletCount} bullets`}
-                    size="small"
-                    variant="outlined"
-                    sx={{ ml: 1 }}
-                  />
-                </AccordionSummary>
-                <AccordionDetails sx={{ pt: 0 }}>
-                  {bulletCount === 0 ? (
-                    <Typography variant="body2" color="text.secondary" sx={{ pl: 4 }}>
-                      No bullets linked to this job. Link bullets in Work History.
-                    </Typography>
-                  ) : (
-                    <List dense disablePadding>
-                      {job.bullets?.map((bullet: Bullet) => (
-                        <ListItem key={bullet.id} sx={{ px: 2 }}>
-                          <Checkbox
-                            edge="start"
-                            checked={selectedBulletIds.includes(bullet.id)}
-                            onChange={() => handleBulletToggle(bullet.id)}
-                            size="small"
-                          />
-                          <ListItemText
-                            primary={
-                              <Typography variant="body2">
-                                {truncateText(bullet.text, 100)}
-                              </Typography>
-                            }
-                          />
-                        </ListItem>
-                      ))}
-                    </List>
-                  )}
-                </AccordionDetails>
-              </Accordion>
-            );
-          })
+                );
+              })}
+            </SortableContext>
+          </DndContext>
         )}
       </Box>
     </Paper>

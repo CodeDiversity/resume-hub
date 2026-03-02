@@ -346,6 +346,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
               <WorkHistorySelector
                 selectedBulletIds={selectedBulletIds}
                 onSelectionChange={handleBulletSelectionChange}
+                sectionVisible={true}
               />
             </Box>
             <Box sx={{ flex: 1, minHeight: 300 }}>
