@@ -32,6 +32,16 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ Polish and integration fixes — v1.1
 - ✓ Persistent navigation bar with links to all main pages — v1.2
 - ✓ Mobile-responsive navigation with drawer for smaller screens — v1.2
+- ✓ Work History tracking with CRUD + date overlap validation — v2.0
+- ✓ Work History import from text/LinkedIn — v2.0
+- ✓ Job-Bullet Association (link bullets to work history) — v2.0
+- ✓ Projects section with full CRUD — v2.0
+- ✓ Skills section with categories and proficiency — v2.0
+- ✓ Education section with full CRUD — v2.0
+- ✓ Training section with full CRUD — v2.0
+- ✓ Section visibility toggles (show/hide per resume) — v2.0
+- ✓ Section drag-drop reordering — v2.0
+- ✓ PDF export with all sections — v2.0
 
 ### Active
 
@@ -51,10 +61,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 ## Context
 
 - **Tech Stack:** Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL
-- **Lines of Code:** ~20,000+ TypeScript
+- **Lines of Code:** ~36,000+ TypeScript (added ~16,000 in v2.0)
 - **Tests:** 266+ tests passing
-- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27)
-- **Status:** v1.2 shipped — Ready for next milestone
+- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01)
+- **Status:** v2.0 shipped — Resume Builder Enhancement complete
+- **v2.0 Changes:** Added Work History, Job-Bullet Association, Projects, Skills, Education, Training sections with full CRUD and PDF export
 
 ## Constraints
 
@@ -73,18 +84,23 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 | MUI for UI | Rapid development | ✓ MUI v7 installed |
 | Redux Toolkit for state | Global state management | ✓ RTK Query implemented |
 | Feature-based organization | Co-locate state + UI | ✓ Features directories created |
+| Work History as separate model | Avoid confusion with Job applications | ✓ Implemented WorkHistory model |
+| Resume sections as JSON in Resume model | MVP approach, avoids migration | ✓ Working, can evolve later |
+| Regex-based work history import | Lightweight parsing without AI | ✓ Confidence scoring implemented |
+| Decimal phase numbering for gaps | Clear insertion semantics | ✓ Used for gap closure phases |
 
 ---
 
 ## Current Milestone: v2.0 Resume Builder Enhancement
 
-**Goal:** Add work history tracking and additional resume sections (projects, skills, education, training).
+**Status:** ✅ SHIPPED 2026-03-01
 
-**Target features:**
-- Work History: Track prior jobs with company, title, dates, location
-- Job-Bullet Association: Link bullets to jobs, with default assignment
-- Resume Sections: Projects, Skills, Education, Training
+**Delivered:**
+- Work History: CRUD + date validation + import from text/LinkedIn
+- Job-Bullet Association: Link bullets to jobs
+- Resume Sections: Projects, Skills, Education, Training (full CRUD)
+- Section Management: Visibility toggles, drag-drop reordering, PDF export
 
 ---
 
-*Last updated: 2026-02-27 after v1.2 milestone*
+*Last updated: 2026-03-01 after v2.0 milestone*
