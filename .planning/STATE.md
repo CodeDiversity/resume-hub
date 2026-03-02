@@ -82,5 +82,6 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 | 1 | when I create an application on the kanban board, I get a 500 error | 2026-02-27 | b3c84c2f | [1-when-i-create-an-application-on-the-kanb](./quick/1-when-i-create-an-application-on-the-kanb/) |
 | 2 | There are two "Add Bullet" buttons but only one works | 2026-02-27 | a057ae37 | [2-there-are-two-add-bullet-buttons-and-the](./quick/2-there-are-two-add-bullet-buttons-and-the/) |
 | 3 | the skills section when clicked on routes me back to the main route after briefly flashing skills route in the url bar | 2026-02-28 | a23009e1 | [3-the-skills-section-when-clicked-on-route](./quick/3-the-skills-section-when-clicked-on-route/) |
+| 4 | improve the import work history | 2026-03-02 | a214be0d | [4-improve-the-import-work-history](./quick/4-improve-the-import-work-history/) |
 
-Last activity: 2026-03-01 - Completed plan 22-01: Integrate Training in Resume Builder
+Last activity: 2026-03-02 - Completed quick task 4: improve the import work history
