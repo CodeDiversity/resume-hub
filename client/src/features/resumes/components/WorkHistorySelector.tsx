@@ -104,7 +104,8 @@ function SortableJobAccordion({
     <Accordion
       ref={setNodeRef}
       style={style}
-      sx={{ mb: 1 }}
+      disableGutters
+      sx={{ mb: 0.5, '&.MuiAccordion-root': { '&:before': { display: 'none' } } }}
     >
       <AccordionSummary
         expandIcon={<ExpandMoreIcon />}
@@ -113,6 +114,10 @@ function SortableJobAccordion({
             display: 'flex',
             alignItems: 'center',
             gap: 1,
+            my: 0.5,
+          },
+          '&:hover': {
+            backgroundColor: 'action.hover',
           },
         }}
       >
@@ -121,7 +126,7 @@ function SortableJobAccordion({
           size="small"
           {...attributes}
           {...listeners}
-          sx={{ cursor: 'grab', mr: 1 }}
+          sx={{ cursor: 'grab', mr: 0.5, p: 0.5 }}
           onClick={(e) => e.stopPropagation()}
         >
           <DragIndicatorIcon />
@@ -134,44 +139,57 @@ function SortableJobAccordion({
             onJobToggle();
           }}
           size="small"
+          sx={{ py: 0, my: 0, '& .MuiCheckbox-root': { p: 0 } }}
         />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="subtitle2" noWrap sx={{ textDecoration: isHidden ? 'line-through' : 'none' }}>
             {job.title}
           </Typography>
           <Typography variant="body2" color="text.secondary" noWrap sx={{ textDecoration: isHidden ? 'line-through' : 'none' }}>
-            {job.company} | {formatDateRange(job.startDate, job.endDate)}
+            {job.company}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ textDecoration: isHidden ? 'line-through' : 'none' }}>
+            {formatDateRange(job.startDate, job.endDate)}
           </Typography>
         </Box>
         <Chip
           label={`${bulletCount} bullets`}
           size="small"
           variant="outlined"
-          sx={{ ml: 1 }}
+          sx={{ ml: 1, flexShrink: 0 }}
         />
         {/* Visibility toggle */}
         <IconButton
           size="small"
           onClick={onToggleVisibility}
-          sx={{ ml: 1 }}
+          sx={{ ml: 0.5, p: 0.5 }}
         >
           {isHidden ? <VisibilityOffIcon /> : <VisibilityIcon />}
         </IconButton>
       </AccordionSummary>
-      <AccordionDetails sx={{ pt: 0 }}>
+      <AccordionDetails sx={{ pt: 0, pl: 1, pr: 1 }}>
         {bulletCount === 0 ? (
           <Typography variant="body2" color="text.secondary" sx={{ pl: 4 }}>
             No bullets linked to this job. Link bullets in Work History.
           </Typography>
         ) : (
-          <List dense disablePadding>
+          <List dense disablePadding sx={{ pl: 1 }}>
             {job.bullets?.map((bullet: Bullet) => (
-              <ListItem key={bullet.id} sx={{ px: 2 }}>
+              <ListItem
+                key={bullet.id}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  px: 0,
+                  py: 0.5,
+                }}
+              >
                 <Checkbox
                   edge="start"
                   checked={selectedBulletIds.includes(bullet.id)}
                   onChange={() => onBulletToggle(bullet.id)}
                   size="small"
+                  sx={{ py: 0, my: 0 }}
                 />
                 <ListItemText
                   primary={
@@ -179,6 +197,7 @@ function SortableJobAccordion({
                       {truncateText(bullet.text, 100)}
                     </Typography>
                   }
+                  sx={{ my: 0 }}
                 />
               </ListItem>
             ))}
@@ -340,7 +359,7 @@ export default function WorkHistorySelector({
 
   return (
     <Paper variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ p: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
           <WorkHistoryIcon color="primary" />
           <Typography variant="h6" sx={{ fontWeight: 600 }}>
@@ -352,7 +371,7 @@ export default function WorkHistorySelector({
         </Typography>
       </Box>
 
-      <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
+      <Box sx={{ flex: 1, overflow: 'auto', p: 0.5 }}>
         {orderedWorkHistory.length === 0 ? (
           <Box sx={{ p: 3, textAlign: 'center' }}>
             <Typography color="text.secondary" sx={{ mb: 2 }}>
