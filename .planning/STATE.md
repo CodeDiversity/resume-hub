@@ -91,3 +91,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | PDFR-04 | Phase 25 | Complete |
 
 Last activity: 2026-03-02 - Completed Phase 25 Plan 01 (PDF Rendering), v2.1 shipped
+
+## Roadmap Evolution
+
+- Phase 27 added: modify UI of the jobs/bullets in build resume, right now they are mis aligned and it looks very poor
