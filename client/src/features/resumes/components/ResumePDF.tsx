@@ -243,7 +243,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
           </Text>
           {job && (
             <Text style={styles.target}>
-              Target: {job.title} at {job.company}
+              Target: {job.company} - {job.title}
             </Text>
           )}
         </View>
@@ -373,7 +373,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
                     <View key={job.id} style={styles.workHistoryItem}>
                       <View style={styles.workHistoryHeader}>
                         <Text style={styles.workHistoryTitle}>
-                          {job.title} at {job.company}
+                          {job.company} - {job.title}
                         </Text>
                         <Text style={styles.workHistoryDate}>
                           {formatDate(job.startDate)} - {job.endDate ? formatDate(job.endDate) : 'Present'}

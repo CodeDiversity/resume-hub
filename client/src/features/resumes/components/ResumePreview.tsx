@@ -17,6 +17,7 @@ import type { Project } from '../../../services/projects';
 import type { Skill } from '../../../services/skills';
 import type { Education } from '../../../services/education';
 import type { Training } from '../../../services/training';
+import type { WorkHistoryWithBullets } from '../../../services/workHistory';
 import { formatDate } from '../../../utils/dateFormatter';
 
 interface ResumePreviewProps {
@@ -30,6 +31,7 @@ interface ResumePreviewProps {
   skills?: Skill[];
   education?: Education[];
   training?: Training[];
+  workHistory?: WorkHistoryWithBullets[];
 }
 
 export default function ResumePreview({
@@ -43,6 +45,7 @@ export default function ResumePreview({
   skills = [],
   education = [],
   training = [],
+  workHistory = [],
 }: ResumePreviewProps) {
   const bulletMap = new Map(bullets.map((b) => [b.id, b]));
 
@@ -66,6 +69,7 @@ export default function ResumePreview({
   const hasSkillsSection = visibleSections.some((s) => s.title === 'Skills');
   const hasEducationSection = visibleSections.some((s) => s.title === 'Education');
   const hasTrainingSection = visibleSections.some((s) => s.title === 'Training');
+  const hasWorkHistorySection = visibleSections.some((s) => s.title === 'Work History');
 
   return (
     <Dialog
@@ -263,6 +267,53 @@ export default function ResumePreview({
                       </Typography>
                     </Box>
                   ))}
+                </Box>
+              );
+            }
+
+            // Render Work History section
+            if (section.title === 'Work History' && hasWorkHistorySection && workHistory.length > 0) {
+              const whSection = sections.find(s => s.title === 'Work History');
+              return (
+                <Box key={index} sx={{ mb: 3 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      borderBottom: '2px solid #333',
+                      pb: 0.5,
+                      mb: 1.5,
+                    }}
+                  >
+                    Work History
+                  </Typography>
+                  {workHistory.map((job) => {
+                    // Show all bullets from the job - WorkHistorySelector already filters which jobs to include
+                    const jobBullets = job.bullets || [];
+
+                    return (
+                      <Box key={job.id} sx={{ mb: 2 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                            {job.company} - {job.title}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {formatDate(job.startDate)} - {job.endDate ? formatDate(job.endDate) : 'Present'}
+                          </Typography>
+                        </Box>
+                        {job.location && (
+                          <Typography variant="body2" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                            {job.location}
+                          </Typography>
+                        )}
+                        {jobBullets.map((bullet) => (
+                          <Typography key={bullet.id} variant="body2" sx={{ ml: 2, mb: 0.25 }}>
+                            • {bullet.text}
+                          </Typography>
+                        ))}
+                      </Box>
+                    );
+                  })}
                 </Box>
               );
             }

@@ -20,13 +20,7 @@ export default function BuildResumePage() {
   const resumeId = searchParams.get('resume');
   const { data: resume, isLoading: loading, error } = useGetResumeQuery(resumeId || '', { skip: !resumeId });
 
-  const [savedResume, setSavedResume] = useState<Resume | undefined>(resume ?? undefined);
-
-  useEffect(() => {
-    if (resume) {
-      setSavedResume(resume);
-    }
-  }, [resume]);
+  const [savedResume, setSavedResume] = useState<Resume | undefined>(resume);
 
   const handleSaved = (newResume: Resume) => {
     setSavedResume(newResume);
