@@ -160,6 +160,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
       { title: 'Skills', bulletIds: [], visible: true },
       { title: 'Education', bulletIds: [], visible: true },
       { title: 'Training', bulletIds: [], visible: true },
+      { title: 'Work History', bulletIds: [], visible: true },
     ]
   );
   const [projects, setProjects] = useState<Project[]>([]);
@@ -197,6 +198,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
               { title: 'Skills', bulletIds: [], visible: true },
               { title: 'Education', bulletIds: [], visible: true },
               { title: 'Training', bulletIds: [], visible: true },
+              { title: 'Work History', bulletIds: [], visible: true },
             ]
       );
     }
@@ -233,6 +235,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
         setSelectedBulletIds(allWHBullets);
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resume, workHistory]);
 
   const selectedJob = jobs.find((j) => j.id === selectedJobId);
@@ -263,20 +266,52 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
   };
 
   const handleBulletSelectionChange = (ids: string[]) => {
-    setSelectedBulletIds(ids);
-    // Auto-distribute bullets to sections
+    // Keep work history bullets in selectedBulletIds
+    const workHistoryBulletIds = workHistory.flatMap(wh => wh.bullets?.map(b => b.id) || []);
+    const whBullets = selectedBulletIds.filter(id => workHistoryBulletIds.includes(id));
+    const newSelectedBulletIds = [...whBullets, ...ids];
+    setSelectedBulletIds(newSelectedBulletIds);
+
+    // Auto-distribute regular bullets to sections
     const len = ids.length;
     const experienceBullets = ids.slice(0, Math.ceil(len / 2));
     const projectBullets = ids.slice(Math.ceil(len / 2), Math.ceil(len * 0.75));
     const skillsBullets = ids.slice(Math.ceil(len * 0.75));
 
-    setSections([
-      { title: 'Experience', bulletIds: experienceBullets, visible: true },
-      { title: 'Projects', bulletIds: projectBullets, visible: true },
-      { title: 'Skills', bulletIds: skillsBullets, visible: true },
-      { title: 'Education', bulletIds: [], visible: true },
-      { title: 'Training', bulletIds: [], visible: true },
-    ]);
+    // Preserve Work History section when updating
+    const workHistorySection = sections.find(s => s.title === 'Work History');
+
+    setSections(prev => prev.map(section => {
+      if (section.title === 'Work History') {
+        return workHistorySection || section;
+      }
+      if (section.title === 'Experience') {
+        return { ...section, bulletIds: experienceBullets };
+      }
+      if (section.title === 'Projects') {
+        return { ...section, bulletIds: projectBullets };
+      }
+      if (section.title === 'Skills') {
+        return { ...section, bulletIds: skillsBullets };
+      }
+      return section;
+    }));
+  };
+
+  // Separate handler for Work History selection changes
+  const handleWorkHistorySelectionChange = (whBulletIds: string[]) => {
+    // Keep non-work-history bullets (from BulletSelector), add work history bullets
+    const workHistoryBulletIds = workHistory.flatMap(wh => wh.bullets?.map(b => b.id) || []);
+    const regularBulletIds = selectedBulletIds.filter(id => !workHistoryBulletIds.includes(id));
+    const newSelectedBulletIds = [...regularBulletIds, ...whBulletIds];
+    setSelectedBulletIds(newSelectedBulletIds);
+
+    // Update only Work History section, preserve all other sections
+    setSections(prev => prev.map(section =>
+      section.title === 'Work History'
+        ? { ...section, bulletIds: whBulletIds }
+        : section
+    ));
   };
 
   // Handle section drag-drop reordering
@@ -346,7 +381,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
             <Box sx={{ flex: 1, minHeight: 200 }}>
               <WorkHistorySelector
                 selectedBulletIds={selectedBulletIds}
-                onSelectionChange={handleBulletSelectionChange}
+                onSelectionChange={handleWorkHistorySelectionChange}
                 sectionVisible={sections.find(s => s.title === 'Experience')?.visible !== false}
               />
             </Box>
@@ -493,6 +528,7 @@ export default function ResumeBuilder({ resume, initialJobId, onSaved }: ResumeB
         skills={skills}
         education={education}
         training={training}
+        workHistory={workHistory}
       />
     </Box>
   );
