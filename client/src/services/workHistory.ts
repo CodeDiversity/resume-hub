@@ -1,5 +1,12 @@
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
+// Bullet interface for work history linked bullets
+export interface Bullet {
+  id: string;
+  text: string;
+  strength: number;
+}
+
 export interface WorkHistory {
   id: string;
   company: string;
@@ -11,7 +18,11 @@ export interface WorkHistory {
   userId: string;
   createdAt: string;
   updatedAt: string;
+  bullets?: Bullet[]; // Optional bullets array from server (Job-Bullet Association)
 }
+
+// Type alias for work history with bullets included
+export type WorkHistoryWithBullets = WorkHistory & { bullets: Bullet[] };
 
 export interface CreateWorkHistoryDto {
   company: string;
