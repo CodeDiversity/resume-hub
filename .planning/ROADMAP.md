@@ -37,7 +37,7 @@
 4. User can select/deselect which bullets to include under each job
 5. Selected work history entries persist when resume is saved
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -84,7 +84,7 @@
 | 6-11 | v1.1 | - | Complete | 2026-02-26 |
 | 12 | v1.2 | - | Complete | 2026-02-27 |
 | 13-22 | v2.0 | 14 | Complete | 2026-03-01 |
-| 23 | v2.1 | 1/1 | Complete | 2026-03-02 |
+| 23 | v2.1 | Complete    | 2026-03-02 | 2026-03-02 |
 | 24 | v2.1 | 0/1 | Not started | - |
 | 25 | v2.1 | 0/1 | Not started | - |
 
