@@ -8,71 +8,9 @@ import { Prisma } from '@prisma/client';
 export class WorkHistoryService {
   constructor(private prisma: PrismaService) { }
 
-  /**
-   * Check if dates overlap (exclusive - adjacent dates don't count as overlap)
-   * Two ranges overlap if one starts before the other ends AND ends after the other starts
-   */
-  private doDatesOverlap(
-    start1: Date,
-    end1: Date | null,
-    start2: Date,
-    end2: Date | null,
-  ): boolean {
-    // If either doesn't have an end date (current job), they overlap if the other
-    // starts before "now" (or technically, for our use case, before "present")
-    if (!end1 || !end2) {
-      return false; // Treat "present" as ongoing - don't flag overlap
-    }
-
-    // Check if start1 is before end2 AND end1 is after start2
-    return start1 < end2 && end1 > start2;
-  }
-
-  /**
-   * Find overlapping work history entries for a user
-   */
-  private async findOverlapping(
-    userId: string,
-    startDate: Date,
-    endDate: Date | null,
-    excludeId?: string,
-  ) {
-    return this.prisma.workHistory.findMany({
-      where: {
-        userId,
-        id: excludeId ? { not: excludeId } : undefined,
-        OR: [
-          {
-            // New entry starts during an existing entry
-            startDate: { lte: startDate },
-            endDate: { gte: startDate },
-          },
-          {
-            // New entry ends during an existing entry
-            startDate: { lte: endDate ?? new Date('2099-12-31') },
-            endDate: { gte: endDate ?? new Date() },
-          },
-          {
-            // New entry completely contains an existing entry
-            startDate: { gte: startDate },
-            endDate: { lte: endDate ?? new Date('2099-12-31') },
-          },
-        ],
-      },
-    });
-  }
-
   async create(userId: string, createDto: CreateWorkHistoryDto) {
     const startDate = new Date(createDto.startDate);
     const endDate = createDto.endDate ? new Date(createDto.endDate) : null;
-
-    // Check for date overlap
-    const overlapping = await this.findOverlapping(userId, startDate, endDate);
-    if (overlapping.length > 0) {
-      throw new Error(
-        'Work history dates overlap with an existing entry. Adjacent dates (end of one = start of next) are allowed.',
-      );
-    }
 
     const workHistory = await this.prisma.workHistory.create({
       data: {
@@ -135,35 +73,6 @@ export class WorkHistoryService {
 
     if (!existing) {
       return null;
-    }
-
-    // Check for date overlap if dates are being updated
-    let overlapError: string | null = null;
-    if (updateDto.startDate || updateDto.endDate !== undefined) {
-      const startDate = updateDto.startDate
-        ? new Date(updateDto.startDate)
-        : existing.startDate;
-      const endDate =
-        updateDto.endDate !== undefined
-          ? updateDto.endDate
-            ? new Date(updateDto.endDate)
-            : null
-          : existing.endDate;
-
-      const overlapping = await this.findOverlapping(
-        userId,
-        startDate,
-        endDate,
-        id,
-      );
-      if (overlapping.length > 0) {
-        overlapError =
-          'Work history dates overlap with an existing entry. Adjacent dates (end of one = start of next) are allowed.';
-      }
-    }
-
-    if (overlapError) {
-      throw new Error(overlapError);
     }
 
     // Extract bulletIds if present (for linking bullets)
@@ -306,7 +215,7 @@ export class WorkHistoryService {
   }
 
   /**
-   * Import multiple work history entries with overlap validation
+   * Import multiple work history entries
    */
   async importWorkHistory(
     userId: string,
@@ -315,39 +224,12 @@ export class WorkHistoryService {
     imported: any[];
     skipped: { entry: CreateWorkHistoryDto; reason: string }[];
   }> {
-    // Get existing entries for overlap checking
-    const existingEntries = await this.prisma.workHistory.findMany({
-      where: { userId },
-    });
-
     const imported: any[] = [];
     const skipped: { entry: CreateWorkHistoryDto; reason: string }[] = [];
 
     for (const entry of entries) {
       const startDate = new Date(entry.startDate);
       const endDate = entry.endDate ? new Date(entry.endDate) : null;
-
-      // Check for overlap with existing entries
-      const overlaps = existingEntries.filter((existing) => {
-        const existingStart = new Date(existing.startDate);
-        const existingEnd = existing.endDate ? new Date(existing.endDate) : null;
-        return this.doDatesOverlap(startDate, endDate, existingStart, existingEnd);
-      });
-
-      // Also check against entries we just imported
-      const importedOverlaps = imported.filter((imp) => {
-        const impStart = new Date(imp.startDate);
-        const impEnd = imp.endDate ? new Date(imp.endDate) : null;
-        return this.doDatesOverlap(startDate, endDate, impStart, impEnd);
-      });
-
-      if (overlaps.length > 0 || importedOverlaps.length > 0) {
-        skipped.push({
-          entry,
-          reason: 'Date overlap with existing entry',
-        });
-        continue;
-      }
 
       // Create the entry
       const created = await this.prisma.workHistory.create({

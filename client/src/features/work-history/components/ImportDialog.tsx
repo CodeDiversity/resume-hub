@@ -244,7 +244,6 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
         {importResult && (
           <Alert severity="success" sx={{ mt: 2 }}>
             Successfully imported {importResult.imported} entries
-            {importResult.skipped > 0 && `. ${importResult.skipped} entries were skipped due to date overlaps.`}
           </Alert>
         )}
 
