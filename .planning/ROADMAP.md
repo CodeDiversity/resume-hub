@@ -105,7 +105,7 @@
 | 24 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 25 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 26 | v2.1 | 1/1 | Complete | 2026-03-02 |
-| 27 | UI Polish | 1/1 | Complete | 2026-03-02 |
+| 27 | UI Polish | Complete    | 2026-03-02 | 2026-03-02 |
 
 ---
 
@@ -119,7 +119,7 @@
 
 **Goal:** Fix visual alignment issues in WorkHistorySelector component
 **Depends on:** Phase 26
-**Plans:** 1/1 complete
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 27-01: Fix alignment issues (COMPLETED)
