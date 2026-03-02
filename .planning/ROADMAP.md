@@ -13,7 +13,7 @@
 ## Phases
 
 - [x] **Phase 23: Work History Selection** - Integrate Work History into Resume Builder with selection UI
-- [ ] **Phase 24: Section Management** - Enable drag-drop reordering and visibility toggles
+- [x] **Phase 24: Section Management** - Enable drag-drop reordering and visibility toggles
 - [ ] **Phase 25: PDF Rendering** - Render Work History section in PDF output
 
 ---
@@ -54,7 +54,7 @@
 2. User can toggle visibility of individual job entries
 3. Work History section respects global section visibility toggle
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -84,8 +84,8 @@
 | 6-11 | v1.1 | - | Complete | 2026-02-26 |
 | 12 | v1.2 | - | Complete | 2026-02-27 |
 | 13-22 | v2.0 | 14 | Complete | 2026-03-01 |
-| 23 | v2.1 | Complete    | 2026-03-02 | 2026-03-02 |
-| 24 | v2.1 | 0/1 | Not started | - |
+| 23 | v2.1 | 1/1 | Complete | 2026-03-02 |
+| 24 | 1/1 | Complete   | 2026-03-02 | 2026-03-02 |
 | 25 | v2.1 | 0/1 | Not started | - |
 
 ---
@@ -98,4 +98,4 @@
 
 ---
 
-*Last updated: 2026-03-02 - Phase 23 Plan 01 completed*
+*Last updated: 2026-03-02 - Phase 24 Plan 01 completed*
