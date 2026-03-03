@@ -58,6 +58,24 @@ vi.mock('../../WorkHistorySelector', () => ({
   ),
 }));
 
+vi.mock('../../../../bullets/components/BulletForm', () => ({
+  default: ({
+    open,
+    onClose,
+  }: {
+    open: boolean;
+    onClose: () => void;
+  }) =>
+    open ? (
+      <div role="dialog" aria-label="Add New Bullet Dialog">
+        <p>Add New Bullet Dialog</p>
+        <button type="button" onClick={onClose}>
+          Close Bullet Dialog
+        </button>
+      </div>
+    ) : null,
+}));
+
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -140,5 +158,23 @@ describe('BuildResumeWorkflow', () => {
     expect(await screen.findByText('WorkHistorySelectorCount:2')).toBeInTheDocument();
     expect(screen.getByText('2 bullets')).toBeInTheDocument();
     expect(screen.getByText('1 jobs')).toBeInTheDocument();
+  });
+
+  it('shows Add New Bullet trigger in Select Content without route-change link', () => {
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    expect(screen.getByRole('button', { name: 'Add New Bullet' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Add New Bullet' })).not.toBeInTheDocument();
+  });
+
+  it('opens in-flow bullet dialog from Select Content trigger', async () => {
+    const user = userEvent.setup();
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+
+    expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
+    expect(screen.getByText('Add New Bullet Dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
   });
 });
