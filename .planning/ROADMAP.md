@@ -38,8 +38,8 @@ Plans:
 3. User experiences the same navigation grouping and route discoverability in mobile drawer as desktop.
 **Plans**: 3 plans
 Plans:
-- [ ] 31-01-PLAN.md — Define grouped IA model and centralized segment-aware active-route matcher contracts.
-- [ ] 31-02-PLAN.md — Refactor NavigationBar desktop/mobile rendering to grouped IA with active-state parity and a11y coverage.
+- [x] 31-01-PLAN.md — Define grouped IA model and centralized segment-aware active-route matcher contracts.
+- [x] 31-02-PLAN.md — Refactor NavigationBar desktop/mobile rendering to grouped IA with active-state parity and a11y coverage.
 - [ ] 31-03-PLAN.md — Add Phase 31 visual/component regression gates for grouped navigation IA parity.
 
 ### Phase 32: In-Flow Bullet Creation in Build Resume
@@ -68,10 +68,10 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 30. Theme Foundation and UX Contract | 4/4 | Complete    | 2026-03-03 |
-| 31. Navigation Information Architecture Rework | 1/3 | In Progress|  |
+| 31. Navigation Information Architecture Rework | 2/3 | In Progress|  |
 | 32. In-Flow Bullet Creation in Build Resume | 0/TBD | Not started | - |
 | 33. UX Integrity and Feedback Reliability | 0/TBD | Not started | - |
 
 ---
 
-*Last updated: 2026-03-03 after completing Phase 30 plan 30-04*
+*Last updated: 2026-03-03 after completing Phase 31 plan 31-02*
