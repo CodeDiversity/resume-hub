@@ -6,11 +6,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import BuildResumeWorkflow from '../BuildResumeWorkflow';
 import { showSnackbar } from '../../../../ui/uiSlice';
 
+const { useGetJobsQueryMock } = vi.hoisted(() => ({
+  useGetJobsQueryMock: vi.fn(),
+}));
+
 const dispatchMock = vi.fn();
 const createBulletUnwrapMock = vi.fn();
 const createBulletMutationMock = vi.fn(() => ({ unwrap: createBulletUnwrapMock }));
 const linkBulletMutationMock = vi.fn();
-const useGetJobsQueryMock = vi.fn();
 
 vi.mock('../../../../../app/hooks', () => ({
   useAppDispatch: vi.fn(() => dispatchMock),
@@ -336,7 +339,9 @@ describe('BuildResumeWorkflow', () => {
     expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/resumes/build');
-    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveValue('job-2');
+    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveTextContent(
+      'Staff Engineer at Globex',
+    );
   });
 
   it('keeps dialog open and shows inline and snackbar feedback when create fails', async () => {
@@ -369,7 +374,9 @@ describe('BuildResumeWorkflow', () => {
     expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/resumes/build');
-    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveValue('job-2');
+    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveTextContent(
+      'Staff Engineer at Globex',
+    );
     expect(dispatchMock).toHaveBeenCalledWith(
       showSnackbar({
         message: 'Could not create bullet. Please review your content and try again.',
@@ -413,7 +420,9 @@ describe('BuildResumeWorkflow', () => {
     expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/resumes/build');
-    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveValue('job-2');
+    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveTextContent(
+      'Staff Engineer at Globex',
+    );
     expect(dispatchMock).toHaveBeenCalledWith(
       showSnackbar({
         message: 'Bullet created with partial links. 1 link failed and can be retried from Work History.',
