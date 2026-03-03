@@ -35,7 +35,7 @@ export default function WorkflowProgressRail({
         p: 2,
       }}
     >
-      <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
+      <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>
         Workflow
       </Typography>
 

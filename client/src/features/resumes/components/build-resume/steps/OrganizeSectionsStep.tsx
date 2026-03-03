@@ -119,7 +119,7 @@ export default function OrganizeSectionsStep({
             >
               <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
                 <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                  <Typography variant="subtitle1" component="p" sx={{ fontWeight: 600 }}>
                     {section.title}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">

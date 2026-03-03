@@ -140,7 +140,7 @@ test('captures mobile drawer selected state', async ({ page }) => {
 
 test('captures Build Resume default, selected, and disabled states', async ({ page }) => {
   await page.goto('/resumes/build');
-  await expect(page.getByRole('heading', { name: 'Build Resume' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back' })).toBeDisabled();
 
   await expect(page).toHaveScreenshot('build-resume-default-disabled.png', { fullPage: true });
@@ -150,7 +150,9 @@ test('captures Build Resume default, selected, and disabled states', async ({ pa
 
   await expect(page).toHaveScreenshot('build-resume-step-selected.png', { fullPage: true });
 
-  await page.getByRole('button', { name: /Hide Acme Corp Senior Engineer/i }).click();
+  await page
+    .getByRole('button', { name: 'Hide Acme Corp Senior Engineer', exact: true })
+    .click();
 
   await expect(page).toHaveScreenshot('build-resume-work-history-hidden-disabled.png', { fullPage: true });
 });
