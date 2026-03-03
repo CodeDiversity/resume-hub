@@ -54,7 +54,7 @@ Plans:
 **Plans**: 3 plans
 Plans:
 - [x] 32-01-PLAN.md — Add Select Content in-flow trigger, modal shell, step lock, and discard-confirm guardrails.
-- [ ] 32-02-PLAN.md — Implement create/link orchestration with immediate selection visibility and partial-success handling.
+- [x] 32-02-PLAN.md — Implement create/link orchestration with immediate selection visibility and partial-success handling.
 - [ ] 32-03-PLAN.md — Add component/a11y/visual regression gates for inline creation and post-create reveal states.
 
 ### Phase 33: UX Integrity and Feedback Reliability
@@ -73,9 +73,9 @@ Plans:
 |-------|----------------|--------|-----------|
 | 30. Theme Foundation and UX Contract | 4/4 | Complete    | 2026-03-03 |
 | 31. Navigation Information Architecture Rework | 3/3 | Complete    | 2026-03-03 |
-| 32. In-Flow Bullet Creation in Build Resume | 1/3 | In Progress|  |
+| 32. In-Flow Bullet Creation in Build Resume | 2/3 | In Progress|  |
 | 33. UX Integrity and Feedback Reliability | 0/TBD | Not started | - |
 
 ---
 
-*Last updated: 2026-03-03 after completing Phase 32 plan 32-01*
+*Last updated: 2026-03-03 after completing Phase 32 plan 32-02*
