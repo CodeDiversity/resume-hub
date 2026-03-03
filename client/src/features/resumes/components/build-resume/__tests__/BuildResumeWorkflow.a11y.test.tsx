@@ -103,8 +103,10 @@ describe('BuildResumeWorkflow accessibility', () => {
     await screen.findByText('1 jobs');
     await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
 
-    const backButton = screen.getByRole('button', { name: 'Back' });
-    const nextButton = screen.getByRole('button', { name: 'Next' });
+    const backButton = container.querySelector<HTMLButtonElement>('.workflow-footer-back');
+    const nextButton = container.querySelector<HTMLButtonElement>('.workflow-footer-next');
+    expect(backButton).not.toBeNull();
+    expect(nextButton).not.toBeNull();
     expect(backButton).toBeDisabled();
     expect(backButton).toHaveAttribute('aria-disabled', 'true');
     expect(backButton).toHaveAttribute('aria-describedby');

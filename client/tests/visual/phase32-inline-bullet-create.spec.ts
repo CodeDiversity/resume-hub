@@ -100,6 +100,11 @@ const mockApi = async (page: Page) => {
                 text: 'Led migration',
                 strength: 5,
               },
+              {
+                id: 'created-bullet-id',
+                text: 'Shipped high-impact cross-team platform improvement.',
+                strength: 4,
+              },
             ],
           },
         ],
@@ -107,7 +112,7 @@ const mockApi = async (page: Page) => {
       return;
     }
 
-    if (path === '/work-history/wh-1/bullets/created-bullet-id' && method === 'POST') {
+    if (method === 'POST' && /^\/work-history\/[^/]+\/bullets\/[^/]+$/.test(path)) {
       await fulfillJson(route, { status: 201, body: {} });
       return;
     }
@@ -156,8 +161,8 @@ test('captures in-flow create trigger and modal states without route changes', a
   await page.getByRole('button', { name: 'Add New Bullet' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add New Bullet' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Back' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await expect(page.locator('.workflow-footer-back')).toBeDisabled();
+  await expect(page.locator('.workflow-footer-next')).toBeDisabled();
   await expect(page).toHaveURL(/\/resumes\/build$/);
 
   await expect(page).toHaveScreenshot('phase32-inline-create-modal-desktop.png', { fullPage: true });
@@ -168,12 +173,17 @@ test('captures post-create highlighted bullet context and route continuity', asy
   await page.goto('/resumes/build');
 
   await page.getByRole('button', { name: 'Add New Bullet' }).click();
-  await expect(page.getByRole('dialog', { name: 'Add New Bullet' })).toBeVisible();
+  const createDialog = page.getByRole('dialog', { name: 'Add New Bullet' });
+  await expect(createDialog).toBeVisible();
 
-  await page.getByRole('textbox', { name: 'Bullet Text' }).fill('Shipped high-impact cross-team platform improvement.');
-  await page.getByRole('combobox').last().click();
+  await createDialog
+    .getByRole('textbox', { name: 'Bullet Text' })
+    .fill('Shipped high-impact cross-team platform improvement.');
+  await createDialog.getByRole('button', { name: 'Open' }).click();
+  await expect(page.getByRole('option', { name: 'Acme Corp - Senior Engineer' })).toBeVisible();
   await page.getByRole('option', { name: 'Acme Corp - Senior Engineer' }).click();
-  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(createDialog.getByText('Acme Corp - Senior Engineer')).toBeVisible();
+  await createDialog.getByRole('button', { name: 'Create' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add New Bullet' })).not.toBeVisible();
   await expect(page.locator('.work-history-selector-bullet-highlight')).toBeVisible();

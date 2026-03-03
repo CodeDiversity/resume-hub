@@ -198,6 +198,7 @@ export default function BuildResumeWorkflow({
   const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
     useState(false);
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
+  const isCreateBulletDialogForceClosingRef = useRef(false);
   const [newlyCreatedBulletId, setNewlyCreatedBulletId] = useState<
     string | null
   >(null);
@@ -350,6 +351,7 @@ export default function BuildResumeWorkflow({
   };
 
   const handleOpenCreateBulletDialog = () => {
+    isCreateBulletDialogForceClosingRef.current = false;
     setCreateBulletInlineFeedback(null);
     setIsCreateBulletDialogDirty(false);
     setIsDiscardConfirmOpen(false);
@@ -357,12 +359,17 @@ export default function BuildResumeWorkflow({
   };
 
   const closeCreateBulletDialog = () => {
+    isCreateBulletDialogForceClosingRef.current = true;
     setIsDiscardConfirmOpen(false);
     setIsCreateBulletDialogDirty(false);
     setIsCreateBulletDialogOpen(false);
   };
 
   const handleCloseCreateBulletDialog = () => {
+    if (isCreateBulletDialogForceClosingRef.current) {
+      closeCreateBulletDialog();
+      return;
+    }
     if (isCreateBulletDialogDirty) {
       setIsDiscardConfirmOpen(true);
       return;
