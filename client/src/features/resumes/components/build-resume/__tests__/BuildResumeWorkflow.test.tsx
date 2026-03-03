@@ -5,6 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import BuildResumeWorkflow from '../BuildResumeWorkflow';
 
+vi.mock('../../../../../app/hooks', () => ({
+  useAppDispatch: vi.fn(() => vi.fn()),
+}));
+
 vi.mock('../../../../../services/workHistory', () => ({
   getWorkHistoryList: vi.fn().mockResolvedValue([
     {
@@ -104,7 +108,7 @@ describe('BuildResumeWorkflow', () => {
     const upcomingStepButton = screen.getByRole('button', { name: /Step 3 Review & Export Upcoming/i });
     expect(upcomingStepButton).toBeDisabled();
     expect(upcomingStepButton).toHaveAttribute('aria-describedby');
-    expect(screen.getByText('Complete earlier steps to unlock this stage.')).toBeInTheDocument();
+    expect(screen.getAllByText('Complete earlier steps to unlock this stage.').length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(screen.getByRole('button', { name: 'Next' }));

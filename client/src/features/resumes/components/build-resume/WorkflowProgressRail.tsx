@@ -24,6 +24,8 @@ export default function WorkflowProgressRail({
   selectedJobCount,
   onSelectStep,
 }: WorkflowProgressRailProps) {
+  const getUpcomingHintId = (stepId: ResumeBuilderStageId) => `workflow-step-${stepId}-hint`;
+
   return (
     <Paper
       variant="outlined"
@@ -42,34 +44,60 @@ export default function WorkflowProgressRail({
           const isCurrent = stage.id === currentStep;
           const isCompleted = completedSteps.has(stage.id);
           const isSelectable = isCurrent || isCompleted;
+          const hintId = getUpcomingHintId(stage.id);
 
           return (
-            <Box
-              key={stage.id}
-              component="button"
-              onClick={() => onSelectStep(stage.id)}
-              disabled={!isSelectable}
-              sx={{
-                border: '1px solid',
-                borderColor: isCurrent ? 'primary.main' : 'divider',
-                backgroundColor: isCurrent ? 'primary.50' : 'background.paper',
-                borderRadius: 1.5,
-                px: 1.25,
-                py: 1,
-                textAlign: 'left',
-                cursor: isSelectable ? 'pointer' : 'not-allowed',
-                opacity: isSelectable ? 1 : 0.65,
-              }}
-            >
-              <Typography variant="caption" color="text.secondary">
-                Step {index + 1}
-              </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {stage.label}
-              </Typography>
-              <Typography variant="caption" color={isCurrent ? 'primary.main' : 'text.secondary'}>
-                {isCurrent ? 'Current' : isCompleted ? 'Completed' : 'Upcoming'}
-              </Typography>
+            <Box key={stage.id}>
+              <Box
+                component="button"
+                onClick={() => onSelectStep(stage.id)}
+                disabled={!isSelectable}
+                aria-describedby={!isSelectable ? hintId : undefined}
+                sx={(theme) => ({
+                  width: '100%',
+                  border: '1px solid',
+                  borderColor: isCurrent ? theme.palette.primary.main : theme.palette.divider,
+                  backgroundColor: isCurrent
+                    ? theme.palette.semantic?.action?.selected ?? theme.palette.action.selected
+                    : theme.palette.background.paper,
+                  borderRadius: 1.5,
+                  px: 1.25,
+                  py: 1,
+                  textAlign: 'left',
+                  cursor: isSelectable ? 'pointer' : 'not-allowed',
+                  color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary,
+                  '&:hover': isSelectable
+                    ? {
+                        backgroundColor: theme.palette.semantic?.action?.hover ?? theme.palette.action.hover,
+                      }
+                    : undefined,
+                  '&:focus-visible': {
+                    outline: `3px solid ${theme.palette.semantic?.action?.focusRing ?? theme.palette.primary.main}`,
+                    outlineOffset: 2,
+                  },
+                  '&:disabled': {
+                    backgroundColor: theme.palette.semantic?.action?.disabledFill ?? theme.palette.action.disabledBackground,
+                    color: theme.palette.semantic?.action?.disabledText ?? theme.palette.text.disabled,
+                    borderColor: theme.palette.divider,
+                    opacity: 1,
+                  },
+                })}
+              >
+                <Typography variant="caption" color="text.secondary">
+                  Step {index + 1}
+                </Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {stage.label}
+                </Typography>
+                <Typography variant="caption" color={isCurrent ? 'primary.main' : 'text.secondary'}>
+                  {isCurrent ? 'Current' : isCompleted ? 'Completed' : 'Upcoming'}
+                </Typography>
+              </Box>
+              {!isSelectable && (
+                <Typography id={hintId} variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                  Complete earlier steps to unlock this stage.
+                </Typography>
+              )}
             </Box>
           );
         })}

@@ -81,6 +81,7 @@ interface SortableJobAccordionProps {
   onBulletToggle: (bulletId: string) => void;
   selectedBulletIds: string[];
   isHidden?: boolean;
+  hiddenHintId: string;
   onToggleVisibility: (e: React.MouseEvent) => void;
 }
 
@@ -93,6 +94,7 @@ function SortableJobAccordion({
   onBulletToggle,
   selectedBulletIds,
   isHidden = false,
+  hiddenHintId,
   onToggleVisibility,
 }: SortableJobAccordionProps) {
   const {
@@ -122,17 +124,25 @@ function SortableJobAccordion({
     >
       <AccordionSummary
         expandIcon={<ExpandMoreIcon />}
-        sx={{
+        sx={(theme) => ({
           "& .MuiAccordionSummary-content": {
             display: "flex",
             alignItems: "center",
             gap: 1,
             my: 0.5,
           },
-          "&:hover": {
-            backgroundColor: "action.hover",
+          "&:hover": !isHidden
+            ? {
+                backgroundColor:
+                  theme.palette.semantic?.action?.hover ??
+                  theme.palette.action.hover,
+              }
+            : undefined,
+          "&:focus-visible": {
+            outline: `3px solid ${theme.palette.semantic?.action?.focusRing ?? theme.palette.primary.main}`,
+            outlineOffset: 2,
           },
-        }}
+        })}
       >
         {/* Drag handle */}
         <IconButton
@@ -148,6 +158,9 @@ function SortableJobAccordion({
         <Checkbox
           checked={isSelected}
           indeterminate={isPartial}
+          disabled={isHidden}
+          aria-describedby={isHidden ? hiddenHintId : undefined}
+          inputProps={{ "aria-describedby": isHidden ? hiddenHintId : undefined }}
           onClick={(e) => {
             e.stopPropagation();
             onJobToggle();
@@ -208,19 +221,41 @@ function SortableJobAccordion({
               return (
                 <ListItem
                   key={bullet.id}
-                  sx={{
+                  sx={(theme) => ({
                     display: "flex",
                     alignItems: "center",
                     px: 0,
                     py: 0.5,
                     pl: 0.5,
-                    bgcolor: isSelected ? "action.selected" : "inherit",
+                    bgcolor: isHidden
+                      ? theme.palette.semantic?.action?.disabledFill ??
+                        theme.palette.action.disabledBackground
+                      : isSelected
+                        ? theme.palette.semantic?.action?.selected ??
+                          theme.palette.action.selected
+                        : "inherit",
                     borderRadius: 1,
-                  }}
+                    "&:hover": !isHidden
+                      ? {
+                          bgcolor: isSelected
+                            ? theme.palette.semantic?.action?.selected ??
+                              theme.palette.action.selected
+                            : theme.palette.semantic?.action?.hover ??
+                              theme.palette.action.hover,
+                        }
+                      : undefined,
+                    "&:focus-within": {
+                      outline: `2px solid ${theme.palette.semantic?.action?.focusRing ?? theme.palette.primary.main}`,
+                      outlineOffset: 1,
+                    },
+                  })}
                 >
                   <Checkbox
                     edge="start"
                     checked={isSelected}
+                    disabled={isHidden}
+                    aria-describedby={isHidden ? hiddenHintId : undefined}
+                    inputProps={{ "aria-describedby": isHidden ? hiddenHintId : undefined }}
                     onChange={() => onBulletToggle(bullet.id)}
                     size="small"
                     sx={{ py: 0, my: 0, ml: 0.75 }}
@@ -238,6 +273,11 @@ function SortableJobAccordion({
               );
             })}
           </List>
+        )}
+        {isHidden && (
+          <Typography id={hiddenHintId} variant="caption" color="text.secondary" sx={{ pl: 0.5 }}>
+            Show this role to edit selected bullets.
+          </Typography>
         )}
       </AccordionDetails>
     </Accordion>
@@ -473,6 +513,7 @@ export default function WorkHistorySelector({
                 const someSelected = isJobPartiallySelected(job);
                 const bulletCount = job.bullets?.length || 0;
                 const isHidden = jobVisibility[job.id] === false;
+                const hiddenHintId = `work-history-hidden-${job.id}-hint`;
 
                 return (
                   <SortableJobAccordion
@@ -485,6 +526,7 @@ export default function WorkHistorySelector({
                     onBulletToggle={handleBulletToggle}
                     selectedBulletIds={selectedBulletIds}
                     isHidden={isHidden}
+                    hiddenHintId={hiddenHintId}
                     onToggleVisibility={(e) =>
                       handleToggleVisibility(job.id, e)
                     }

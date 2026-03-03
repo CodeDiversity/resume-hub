@@ -1,4 +1,4 @@
-import { Button, Paper, Stack } from '@mui/material';
+import { Button, Paper, Stack, Typography } from '@mui/material';
 
 interface StepFooterActionsProps {
   disableBack: boolean;
@@ -13,6 +13,9 @@ export default function StepFooterActions({
   onBack,
   onNext,
 }: StepFooterActionsProps) {
+  const backHintId = 'step-footer-back-disabled-hint';
+  const nextHintId = 'step-footer-next-disabled-hint';
+
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack
@@ -20,12 +23,36 @@ export default function StepFooterActions({
         spacing={1.5}
         justifyContent="space-between"
       >
-        <Button variant="outlined" onClick={onBack} disabled={disableBack}>
-          Back
-        </Button>
-        <Button variant="contained" onClick={onNext} disabled={disableNext}>
-          Next
-        </Button>
+        <Stack spacing={0.5}>
+          <Button
+            variant="outlined"
+            onClick={onBack}
+            disabled={disableBack}
+            aria-describedby={disableBack ? backHintId : undefined}
+          >
+            Back
+          </Button>
+          {disableBack && (
+            <Typography id={backHintId} variant="caption" color="text.secondary">
+              Back is unavailable on the first step.
+            </Typography>
+          )}
+        </Stack>
+        <Stack spacing={0.5} alignItems={{ xs: 'flex-start', sm: 'flex-end' }}>
+          <Button
+            variant="contained"
+            onClick={onNext}
+            disabled={disableNext}
+            aria-describedby={disableNext ? nextHintId : undefined}
+          >
+            Next
+          </Button>
+          {disableNext && (
+            <Typography id={nextHintId} variant="caption" color="text.secondary">
+              Next is unavailable on the final step.
+            </Typography>
+          )}
+        </Stack>
       </Stack>
     </Paper>
   );

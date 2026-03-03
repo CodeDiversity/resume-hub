@@ -34,6 +34,8 @@ export default function ReviewExportStep({
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const controlsBusy = saveStatus === 'saving' || exporting;
+  const busyHintId = 'review-export-actions-busy-hint';
 
   const handleSave = async () => {
     setSaveStatus('saving');
@@ -103,14 +105,21 @@ export default function ReviewExportStep({
       )}
 
       <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-        <Button type="button" variant="outlined" onClick={onPreview} disabled={saveStatus === 'saving' || exporting}>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={onPreview}
+          disabled={controlsBusy}
+          aria-describedby={controlsBusy ? busyHintId : undefined}
+        >
           Preview Resume
         </Button>
         <Button
           type="button"
           variant="outlined"
           onClick={() => void handleSave()}
-          disabled={saveStatus === 'saving' || exporting}
+          disabled={controlsBusy}
+          aria-describedby={controlsBusy ? busyHintId : undefined}
         >
           Save Draft
         </Button>
@@ -118,7 +127,8 @@ export default function ReviewExportStep({
           type="button"
           variant="contained"
           onClick={() => void handleExport()}
-          disabled={saveStatus === 'saving' || exporting}
+          disabled={controlsBusy}
+          aria-describedby={controlsBusy ? busyHintId : undefined}
         >
           {exporting ? 'Exporting...' : 'Export Resume'}
         </Button>
@@ -134,6 +144,11 @@ export default function ReviewExportStep({
           </Button>
         )}
       </Stack>
+      {controlsBusy && (
+        <Typography id={busyHintId} variant="caption" color="text.secondary">
+          Save or export is in progress. Actions will re-enable when processing finishes.
+        </Typography>
+      )}
     </Box>
   );
 }
