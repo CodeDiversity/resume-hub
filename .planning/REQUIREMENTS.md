@@ -9,9 +9,9 @@ Requirements for v2.2 UX Foundation. Each maps to roadmap phases.
 
 ### Theming
 
-- [ ] **THEME-01**: User experiences a consistent semantic color theme across core app shell and Build Resume workflow.
-- [ ] **THEME-02**: User can read and interact with UI controls that meet accessible contrast expectations for key text, surfaces, and status states.
-- [ ] **THEME-03**: User sees consistent interaction states (hover, focus, selected, disabled) across primary navigation and Build Resume controls.
+- [x] **THEME-01**: User experiences a consistent semantic color theme across core app shell and Build Resume workflow.
+- [x] **THEME-02**: User can read and interact with UI controls that meet accessible contrast expectations for key text, surfaces, and status states.
+- [x] **THEME-03**: User sees consistent interaction states (hover, focus, selected, disabled) across primary navigation and Build Resume controls.
 
 ### Navigation UX
 
@@ -58,9 +58,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| THEME-01 | Phase 30 | Pending |
-| THEME-02 | Phase 30 | Pending |
-| THEME-03 | Phase 30 | Pending |
+| THEME-01 | Phase 30 | Complete |
+| THEME-02 | Phase 30 | Complete |
+| THEME-03 | Phase 30 | Complete |
 | NAV-01 | Phase 31 | Pending |
 | NAV-02 | Phase 31 | Pending |
 | NAV-03 | Phase 31 | Pending |
