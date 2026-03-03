@@ -12,6 +12,7 @@ import type { ResumeBuilderDraft, ResumeBuilderStageId, ResumeSectionNode } from
 import WorkflowProgressRail from './WorkflowProgressRail';
 import StepFooterActions from './StepFooterActions';
 import SelectContentStep from './steps/SelectContentStep';
+import OrganizeSectionsStep from './steps/OrganizeSectionsStep';
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: 'select-content', label: 'Select Content' },
@@ -194,14 +195,12 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
             )}
 
             {draft.currentStep === 'organize-sections' && (
-              <Box>
-                <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
-                  Organize Sections
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Section organization controls are scaffolded and will be expanded in the next plan.
-                </Typography>
-              </Box>
+              <OrganizeSectionsStep
+                sections={draft.sections}
+                selectedWorkHistoryBulletIds={draft.selections.workHistoryBulletIds}
+                onSectionsChange={actions.setSections}
+                onSelectedWorkHistoryBulletIdsChange={actions.setWorkHistoryBulletIds}
+              />
             )}
 
             {draft.currentStep === 'review-export' && (
