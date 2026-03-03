@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: milestone
-status: completed
-last_updated: "2026-03-03T18:17:15.594Z"
-last_activity: 2026-03-03 — Completed 30-04 accessibility and UX contract verification assets
+status: in_progress
+last_updated: "2026-03-03T20:35:00.000Z"
+last_activity: 2026-03-03 — Gathered context for Phase 31 navigation IA rework
 progress:
   total_phases: 1
   completed_phases: 1
@@ -24,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 ## Current Position
 
 **Milestone:** v2.2 UX Foundation
-**Phase:** 30 — Theme Foundation and UX Contract
-**Plan:** 04 complete
-**Status:** Milestone complete
-**Last activity:** 2026-03-03 — Completed 30-04 accessibility and UX contract verification assets
+**Phase:** 31 — Navigation Information Architecture Rework
+**Plan:** Context gathered
+**Status:** Ready for planning
+**Last activity:** 2026-03-03 — Captured implementation context in `.planning/phases/31-navigation-information-architecture-rework/31-CONTEXT.md`
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Build Resume and Work History selector controls now expose stable class hooks and explicit `aria-disabled` semantics to harden interaction-state accessibility regressions.
 - Build Resume shell accessibility checks are enforced through targeted axe tests with deterministic provider mocks.
 - Phase 30 mandatory visual states are captured in Playwright snapshots with seeded auth and mocked APIs.
+- Phase 31 context is captured with decisions for grouped task-oriented IA, active-route mapping rules, and mobile drawer parity behavior.
 
 ### Phase Structure
 
@@ -85,5 +86,5 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 ## Session Continuity
 
 - Next command: `/gsd:plan-phase 31`
-- Begin Phase 31 (Navigation Information Architecture Rework) planning and execution.
+- Use Phase 31 context file as planning input: `.planning/phases/31-navigation-information-architecture-rework/31-CONTEXT.md`
 - Maintain traceability updates in `.planning/REQUIREMENTS.md` as phases progress.
