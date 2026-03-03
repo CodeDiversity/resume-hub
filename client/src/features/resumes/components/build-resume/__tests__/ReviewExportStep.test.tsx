@@ -6,7 +6,7 @@ import ReviewExportStep from '../steps/ReviewExportStep';
 
 const dispatchMock = vi.fn();
 
-vi.mock('../../../../app/hooks', () => ({
+vi.mock('../../../../../app/hooks', () => ({
   useAppDispatch: () => dispatchMock,
 }));
 

@@ -13,6 +13,7 @@ import WorkflowProgressRail from './WorkflowProgressRail';
 import StepFooterActions from './StepFooterActions';
 import SelectContentStep from './steps/SelectContentStep';
 import OrganizeSectionsStep from './steps/OrganizeSectionsStep';
+import ReviewExportStep from './steps/ReviewExportStep';
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: 'select-content', label: 'Select Content' },
@@ -162,6 +163,8 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
     onSaved?.(created);
   };
 
+  const exportResume = async () => Promise.resolve();
+
   return (
     <Box>
       <Grid container spacing={2}>
@@ -204,19 +207,13 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
             )}
 
             {draft.currentStep === 'review-export' && (
-              <Box>
-                <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
-                  Review & Export
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  Review/export actions are scaffolded and will be expanded in the next plan.
-                </Typography>
-                <Box>
-                  <button type="button" onClick={() => void saveDraft()}>
-                    Save Draft
-                  </button>
-                </Box>
-              </Box>
+              <ReviewExportStep
+                selectedBulletCount={selectedBulletCount}
+                selectedJobCount={selectedJobCount}
+                visibleSectionCount={draft.sections.filter((section) => section.visible !== false).length}
+                onSave={saveDraft}
+                onExport={exportResume}
+              />
             )}
           </Paper>
 
