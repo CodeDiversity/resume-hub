@@ -47,6 +47,9 @@ interface WorkHistorySelectorProps {
   selectedBulletIds: string[];
   onSelectionChange: (ids: string[]) => void;
   sectionVisible?: boolean;
+  highlightedBulletId?: string | null;
+  expandedWorkHistoryId?: string | null;
+  highlightDurationMs?: number;
 }
 
 function formatDateRange(startDate: string, endDate: string | null): string {
@@ -74,12 +77,16 @@ function truncateText(text: string, maxLength: number): string {
 // Sortable job accordion wrapper component
 interface SortableJobAccordionProps {
   job: WorkHistory;
+  expanded: boolean;
+  onExpandedChange: (isExpanded: boolean) => void;
   isSelected: boolean;
   isPartial: boolean;
   bulletCount: number;
   onJobToggle: () => void;
   onBulletToggle: (bulletId: string) => void;
   selectedBulletIds: string[];
+  activeHighlightedBulletId: string | null;
+  prefersReducedMotion: boolean;
   isHidden?: boolean;
   hiddenHintId: string;
   onToggleVisibility: (e: React.MouseEvent) => void;
@@ -87,12 +94,16 @@ interface SortableJobAccordionProps {
 
 function SortableJobAccordion({
   job,
+  expanded,
+  onExpandedChange,
   isSelected,
   isPartial,
   bulletCount,
   onJobToggle,
   onBulletToggle,
   selectedBulletIds,
+  activeHighlightedBulletId,
+  prefersReducedMotion,
   isHidden = false,
   hiddenHintId,
   onToggleVisibility,
@@ -115,6 +126,8 @@ function SortableJobAccordion({
   return (
     <Accordion
       ref={setNodeRef}
+      expanded={expanded}
+      onChange={(_, isExpanded) => onExpandedChange(isExpanded)}
       style={style}
       disableGutters
       sx={{
@@ -223,8 +236,12 @@ function SortableJobAccordion({
           <List dense disablePadding sx={{ pl: 0 }}>
             {job.bullets?.map((bullet: Bullet) => {
               const isSelected = selectedBulletIds.includes(bullet.id);
+              const isHighlighted = activeHighlightedBulletId === bullet.id;
               return (
                 <ListItem
+                  className={
+                    isHighlighted ? "work-history-selector-bullet-highlight" : undefined
+                  }
                   key={bullet.id}
                   sx={(theme) => ({
                     display: "flex",
@@ -244,10 +261,17 @@ function SortableJobAccordion({
                     borderColor: isHidden
                       ? (theme.palette.semantic?.action?.disabledFill ??
                         theme.palette.action.disabledBackground)
+                      : isHighlighted
+                        ? (theme.palette.semantic?.action?.focusRing ??
+                          theme.palette.warning.main)
                       : isSelected
                         ? (theme.palette.semantic?.action?.primary ??
                           theme.palette.primary.main)
                         : "transparent",
+                    boxShadow: isHighlighted
+                      ? `0 0 0 2px ${theme.palette.semantic?.action?.focusRing ?? theme.palette.warning.main}`
+                      : "none",
+                    transition: prefersReducedMotion ? "none" : "box-shadow 180ms ease",
                     "&:hover": !isHidden
                       ? {
                           bgcolor: isSelected
@@ -310,6 +334,9 @@ export default function WorkHistorySelector({
   selectedBulletIds,
   onSelectionChange,
   sectionVisible = true,
+  highlightedBulletId = null,
+  expandedWorkHistoryId = null,
+  highlightDurationMs = 3000,
 }: WorkHistorySelectorProps) {
   const [, setWorkHistory] = useState<WorkHistory[]>([]);
   const [orderedWorkHistory, setOrderedWorkHistory] = useState<WorkHistory[]>(
@@ -320,6 +347,48 @@ export default function WorkHistorySelector({
   const [jobVisibility, setJobVisibility] = useState<Record<string, boolean>>(
     {},
   );
+  const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
+  const [activeHighlightedBulletId, setActiveHighlightedBulletId] = useState<
+    string | null
+  >(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) {
+      return;
+    }
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!expandedWorkHistoryId) {
+      return;
+    }
+    setExpandedJobId(expandedWorkHistoryId);
+  }, [expandedWorkHistoryId]);
+
+  useEffect(() => {
+    if (!highlightedBulletId) {
+      return;
+    }
+    setActiveHighlightedBulletId(highlightedBulletId);
+    const timer = window.setTimeout(() => {
+      setActiveHighlightedBulletId((previous) =>
+        previous === highlightedBulletId ? null : previous,
+      );
+    }, highlightDurationMs);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [highlightDurationMs, highlightedBulletId]);
 
   // Handle visibility toggle for individual job
   const handleToggleVisibility = (jobId: string, e: React.MouseEvent) => {
@@ -542,12 +611,18 @@ export default function WorkHistorySelector({
                   <SortableJobAccordion
                     key={job.id}
                     job={job}
+                    expanded={expandedJobId === job.id}
+                    onExpandedChange={(isExpanded) =>
+                      setExpandedJobId(isExpanded ? job.id : null)
+                    }
                     isSelected={allSelected}
                     isPartial={someSelected}
                     bulletCount={bulletCount}
                     onJobToggle={() => handleJobToggle(job)}
                     onBulletToggle={handleBulletToggle}
                     selectedBulletIds={selectedBulletIds}
+                    activeHighlightedBulletId={activeHighlightedBulletId}
+                    prefersReducedMotion={prefersReducedMotion}
                     isHidden={isHidden}
                     hiddenHintId={hiddenHintId}
                     onToggleVisibility={(e) =>

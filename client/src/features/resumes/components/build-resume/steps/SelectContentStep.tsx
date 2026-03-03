@@ -5,6 +5,8 @@ import type { Job } from '../../../../../services/jobs';
 
 interface SelectContentStepProps {
   selectedWorkHistoryBulletIds: string[];
+  highlightedBulletId?: string | null;
+  expandedWorkHistoryId?: string | null;
   selectedJobId?: string | null;
   jobs: Job[];
   onSelectedWorkHistoryBulletIdsChange: (ids: string[]) => void;
@@ -16,6 +18,8 @@ interface SelectContentStepProps {
 
 export default function SelectContentStep({
   selectedWorkHistoryBulletIds,
+  highlightedBulletId,
+  expandedWorkHistoryId,
   selectedJobId,
   jobs,
   onSelectedWorkHistoryBulletIdsChange,
@@ -67,6 +71,8 @@ export default function SelectContentStep({
       <WorkHistorySelector
         selectedBulletIds={selectedWorkHistoryBulletIds}
         onSelectionChange={onSelectedWorkHistoryBulletIdsChange}
+        highlightedBulletId={highlightedBulletId}
+        expandedWorkHistoryId={expandedWorkHistoryId}
         sectionVisible
       />
     </Box>

@@ -198,6 +198,11 @@ export default function BuildResumeWorkflow({
   const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
     useState(false);
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
+  const [newlyCreatedBulletId, setNewlyCreatedBulletId] = useState<
+    string | null
+  >(null);
+  const [primaryAssociatedWorkHistoryId, setPrimaryAssociatedWorkHistoryId] =
+    useState<string | null>(null);
   const [createBulletInlineFeedback, setCreateBulletInlineFeedback] = useState<{
     severity: "success" | "error" | "warning" | "info";
     message: string;
@@ -393,6 +398,14 @@ export default function BuildResumeWorkflow({
     try {
       setCreateBulletInlineFeedback(null);
       const createdBullet = await createBullet(data as CreateBulletDto).unwrap();
+      const primaryWorkHistoryId = workHistoryIds[0] ?? null;
+      setNewlyCreatedBulletId(createdBullet.id);
+      setPrimaryAssociatedWorkHistoryId(primaryWorkHistoryId);
+      actions.setWorkHistoryBulletIds(
+        Array.from(
+          new Set([...draft.selections.workHistoryBulletIds, createdBullet.id]),
+        ),
+      );
 
       if (workHistoryIds.length > 0) {
         const linkResults = await Promise.allSettled(
@@ -400,6 +413,30 @@ export default function BuildResumeWorkflow({
             handleLinkMutation(workHistoryId, createdBullet.id),
           ),
         );
+        const successfulLinkedIds = linkResults
+          .map((result, index) =>
+            result.status === "fulfilled" ? workHistoryIds[index] : null,
+          )
+          .filter((workHistoryId): workHistoryId is string =>
+            Boolean(workHistoryId),
+          );
+        if (successfulLinkedIds.length > 0) {
+          setWorkHistory((previous) =>
+            previous.map((entry) => {
+              if (!successfulLinkedIds.includes(entry.id)) {
+                return entry;
+              }
+              const existingBullets = entry.bullets ?? [];
+              if (existingBullets.some((bullet) => bullet.id === createdBullet.id)) {
+                return entry;
+              }
+              return {
+                ...entry,
+                bullets: [...existingBullets, createdBullet],
+              };
+            }),
+          );
+        }
         const failedLinkCount = linkResults.filter(
           (result) => result.status === "rejected",
         ).length;
@@ -422,7 +459,10 @@ export default function BuildResumeWorkflow({
 
       dispatch(
         showSnackbar({
-          message: "Bullet created successfully.",
+          message:
+            workHistoryIds.length > 1
+              ? `Bullet created and linked to ${workHistoryIds.length} work history entries. Focused on the first linked job (+${workHistoryIds.length - 1} additional link).`
+              : "Bullet created successfully.",
           severity: "success",
         }),
       );
@@ -565,6 +605,8 @@ export default function BuildResumeWorkflow({
                 selectedWorkHistoryBulletIds={
                   draft.selections.workHistoryBulletIds
                 }
+                highlightedBulletId={newlyCreatedBulletId}
+                expandedWorkHistoryId={primaryAssociatedWorkHistoryId}
                 selectedJobId={draft.metadata.jobId}
                 jobs={jobs}
                 onSelectedWorkHistoryBulletIdsChange={

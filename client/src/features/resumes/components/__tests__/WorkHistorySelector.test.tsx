@@ -131,7 +131,6 @@ describe('WorkHistorySelector', () => {
   });
 
   it('clears bullet highlight after the temporary confirmation window', async () => {
-    vi.useFakeTimers();
     const onSelectionChange = vi.fn();
 
     render(
@@ -141,20 +140,17 @@ describe('WorkHistorySelector', () => {
         sectionVisible
         expandedWorkHistoryId="job-1"
         highlightedBulletId="b2"
+        highlightDurationMs={200}
       />,
     );
 
     await screen.findByText('Acme');
     const highlightedRow = await screen.findByText('Bullet 2');
     expect(highlightedRow.closest('li')).toHaveClass('work-history-selector-bullet-highlight');
-
-    vi.advanceTimersByTime(3500);
     await waitFor(() => {
       expect(screen.getByText('Bullet 2').closest('li')).not.toHaveClass(
         'work-history-selector-bullet-highlight',
       );
     });
-
-    vi.useRealTimers();
   });
 });
