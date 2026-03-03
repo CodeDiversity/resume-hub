@@ -75,8 +75,10 @@ describe('NavigationBar theme states', () => {
     renderNavigationBar({ route: '/jobs', mobile: true });
 
     expect(screen.getByRole('button', { name: 'Open navigation menu' })).toBeInTheDocument();
-    const activeItem = screen.getByRole('button', { name: 'Jobs' });
+    const indicator = screen.getByTestId('mobile-nav-indicator-/jobs');
+    const activeItem = indicator.closest('[role="button"]');
+    expect(activeItem).not.toBeNull();
     expect(activeItem).toHaveClass('Mui-selected');
-    expect(screen.getByTestId('mobile-nav-indicator-/jobs')).toBeInTheDocument();
+    expect(indicator).toBeInTheDocument();
   });
 });

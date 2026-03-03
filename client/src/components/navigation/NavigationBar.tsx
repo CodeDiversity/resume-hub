@@ -60,6 +60,12 @@ export default function NavigationBar() {
   };
 
   const isActive = (path: string) => location.pathname.startsWith(path);
+  const focusVisibleStyle = {
+    '&.Mui-focusVisible': {
+      outline: `${theme.palette.semantic.action.focusRing} solid 3px`,
+      outlineOffset: 2,
+    },
+  };
 
   const drawer = (
     <Box sx={{ width: 250, pt: 2 }}>
@@ -72,8 +78,47 @@ export default function NavigationBar() {
             <ListItemButton
               onClick={() => handleNavigation(item.path)}
               selected={isActive(item.path)}
+              aria-current={isActive(item.path) ? 'page' : undefined}
+              sx={{
+                borderRadius: 1.5,
+                color: 'semantic.text.strong',
+                '& .MuiListItemText-primary': {
+                  fontWeight: isActive(item.path) ? 700 : 500,
+                },
+                '&:hover': {
+                  backgroundColor: 'semantic.action.hover',
+                },
+                '&.Mui-selected': {
+                  backgroundColor: 'semantic.action.selected',
+                  borderLeft: `3px solid ${theme.palette.semantic.action.primary}`,
+                },
+                '&.Mui-selected:hover': {
+                  backgroundColor: 'semantic.action.selected',
+                },
+                '&.Mui-disabled': {
+                  backgroundColor: 'semantic.action.disabledFill',
+                  color: 'semantic.action.disabledText',
+                  cursor: 'not-allowed',
+                  pointerEvents: 'none',
+                },
+                ...focusVisibleStyle,
+              }}
             >
               <ListItemText primary={item.label} />
+              {isActive(item.path) && (
+                <Box
+                  component="span"
+                  data-testid={`mobile-nav-indicator-${item.path}`}
+                  aria-hidden
+                  sx={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    backgroundColor: 'semantic.action.primary',
+                    ml: 1.25,
+                  }}
+                />
+              )}
             </ListItemButton>
           </ListItem>
         ))}
@@ -101,8 +146,22 @@ export default function NavigationBar() {
           {isMobile && (
             <IconButton
               edge="start"
+              aria-label="Open navigation menu"
               onClick={() => setMobileOpen(true)}
-              sx={{ mr: 2 }}
+              sx={{
+                mr: 2,
+                color: 'semantic.text.strong',
+                '&:hover': {
+                  backgroundColor: 'semantic.action.hover',
+                },
+                '&.Mui-disabled': {
+                  backgroundColor: 'semantic.action.disabledFill',
+                  color: 'semantic.action.disabledText',
+                  cursor: 'not-allowed',
+                  pointerEvents: 'none',
+                },
+                ...focusVisibleStyle,
+              }}
             >
               <MenuIcon />
             </IconButton>
@@ -126,16 +185,44 @@ export default function NavigationBar() {
                 <Button
                   key={item.path}
                   onClick={() => handleNavigation(item.path)}
+                  aria-current={isActive(item.path) ? 'page' : undefined}
                   sx={{
-                    color: isActive(item.path) ? 'primary.main' : 'text.primary',
-                    fontWeight: isActive(item.path) ? 600 : 400,
+                    color: isActive(item.path) ? 'semantic.action.primary' : 'semantic.text.strong',
+                    fontWeight: isActive(item.path) ? 700 : 500,
                     textTransform: 'none',
+                    borderRadius: 1.5,
+                    position: 'relative',
+                    minWidth: 'fit-content',
+                    px: 1.25,
                     '&:hover': {
-                      backgroundColor: 'action.hover',
+                      backgroundColor: 'semantic.action.hover',
                     },
+                    '&.Mui-disabled': {
+                      backgroundColor: 'semantic.action.disabledFill',
+                      color: 'semantic.action.disabledText',
+                      cursor: 'not-allowed',
+                      pointerEvents: 'none',
+                    },
+                    ...focusVisibleStyle,
                   }}
                 >
                   {item.label}
+                  {isActive(item.path) && (
+                    <Box
+                      component="span"
+                      data-testid={`desktop-nav-indicator-${item.path}`}
+                      aria-hidden
+                      sx={{
+                        position: 'absolute',
+                        left: 8,
+                        right: 8,
+                        bottom: 3,
+                        height: 2,
+                        borderRadius: 1,
+                        backgroundColor: 'semantic.action.primary',
+                      }}
+                    />
+                  )}
                 </Button>
               ))}
             </Box>
