@@ -35,6 +35,8 @@ vi.mock('../../../../jobs/jobsApi', () => ({
 
 vi.mock('../../../../bullets/bulletsApi', () => ({
   useGetBulletsQuery: vi.fn(() => ({ data: [], isLoading: false })),
+  useCreateBulletMutation: vi.fn(() => [vi.fn()]),
+  useLinkBulletToWorkHistoryMutation: vi.fn(() => [vi.fn()]),
 }));
 
 vi.mock('../../../../resumes/resumesApi', () => ({
@@ -89,6 +91,28 @@ describe('BuildResumeWorkflow accessibility', () => {
     await screen.findByText('1 jobs');
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { name: 'Organize Sections' })).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it('has no axe violations with in-flow create modal open and footer controls locked', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await screen.findByText('1 jobs');
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+
+    const backButton = screen.getByRole('button', { name: 'Back' });
+    const nextButton = screen.getByRole('button', { name: 'Next' });
+    expect(backButton).toBeDisabled();
+    expect(backButton).toHaveAttribute('aria-disabled', 'true');
+    expect(backButton).toHaveAttribute('aria-describedby');
+    expect(nextButton).toBeDisabled();
+    expect(nextButton).toHaveAttribute('aria-disabled', 'true');
+    expect(nextButton).toHaveAttribute('aria-describedby');
+    expect(screen.getByText('Back is unavailable while bullet creation is open.')).toBeInTheDocument();
+    expect(screen.getByText('Next is unavailable while bullet creation is open.')).toBeInTheDocument();
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
