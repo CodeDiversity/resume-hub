@@ -22,6 +22,14 @@ vi.mock('../../../../resumes/resumesApi', () => ({
   useUpdateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
 }));
 
+vi.mock('../../WorkHistorySelector', () => ({
+  default: () => <div>WorkHistorySelectorMock</div>,
+}));
+
+vi.mock('../../BulletSelector', () => ({
+  default: () => <div>BulletSelectorMock</div>,
+}));
+
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -48,13 +56,14 @@ describe('BuildResumeWorkflow', () => {
     const user = userEvent.setup();
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
-    await user.click(screen.getByRole('button', { name: 'Review & Export' }));
+    expect(screen.getByRole('button', { name: /Step 3 Review & Export Upcoming/i })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /Step 3 Review & Export Upcoming/i }));
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { name: 'Organize Sections' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Select Content' }));
+    await user.click(screen.getByRole('button', { name: /Step 1 Select Content Completed/i }));
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
   });
 });
