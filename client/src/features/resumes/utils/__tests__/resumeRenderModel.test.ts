@@ -80,4 +80,16 @@ describe('buildResumeRenderModel', () => {
 
     expect(model.sectionBullets.get('Experience')?.map((bullet) => bullet.id)).toEqual(['b-1']);
   });
+
+  it('dedupes section bullet IDs to keep preview/pdf parity deterministic', () => {
+    const model = buildResumeRenderModel({
+      sections: [
+        { title: 'Experience', bulletIds: ['b-1', 'b-1', 'b-2'], visible: true, order: 0, type: 'experience' },
+      ],
+      bullets,
+      workHistory: [],
+    });
+
+    expect(model.sectionBullets.get('Experience')?.map((bullet) => bullet.id)).toEqual(['b-1', 'b-2']);
+  });
 });
