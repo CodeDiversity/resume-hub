@@ -78,4 +78,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-03*
-*Last updated: 2026-03-03 after v2.2 milestone definition*
+*Last updated: 2026-03-03 after v2.2 roadmap creation*
