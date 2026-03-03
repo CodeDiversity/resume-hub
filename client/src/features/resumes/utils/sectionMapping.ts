@@ -28,7 +28,10 @@ export const mapDraftToResumePayload = (
   mode: 'create' | 'update',
 ): CreateResumeDto | UpdateResumeDto => {
   const sections = mapDraftSectionsToResumeSections(draft.sections);
-  const selectedBullets = dedupeIds(draft.selections.bulletIds);
+  const selectedBullets = dedupeIds([
+    ...draft.selections.bulletIds,
+    ...draft.selections.workHistoryBulletIds,
+  ]);
 
   if (mode === 'create') {
     return {

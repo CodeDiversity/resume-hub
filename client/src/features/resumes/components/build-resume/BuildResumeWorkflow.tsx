@@ -1,19 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Grid, Paper, Typography } from '@mui/material';
+import { Box, Grid, Paper } from '@mui/material';
+import { pdf } from '@react-pdf/renderer';
 
 import { useGetBulletsQuery } from '../../../bullets/bulletsApi';
 import { useGetJobsQuery } from '../../../jobs/jobsApi';
 import { useCreateResumeMutation, useUpdateResumeMutation } from '../../../resumes/resumesApi';
 import type { Resume } from '../../../../services/resumes';
 import { getWorkHistoryList, type WorkHistoryWithBullets } from '../../../../services/workHistory';
+import { getProjects, type Project } from '../../../../services/projects';
+import { getSkills, type Skill } from '../../../../services/skills';
+import { getEducation, type Education } from '../../../../services/education';
+import { getTraining, type Training } from '../../../../services/training';
 import { useResumeBuilderDraft } from '../../hooks/useResumeBuilderDraft';
-import { mapDraftToResumePayload } from '../../utils/sectionMapping';
+import { mapDraftSectionsToResumeSections, mapDraftToResumePayload } from '../../utils/sectionMapping';
 import type { ResumeBuilderDraft, ResumeBuilderStageId, ResumeSectionNode } from './types';
 import WorkflowProgressRail from './WorkflowProgressRail';
 import StepFooterActions from './StepFooterActions';
 import SelectContentStep from './steps/SelectContentStep';
 import OrganizeSectionsStep from './steps/OrganizeSectionsStep';
 import ReviewExportStep from './steps/ReviewExportStep';
+import ResumePreview from '../ResumePreview';
+import ResumePDF from '../ResumePDF';
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: 'select-content', label: 'Select Content' },
@@ -49,6 +56,43 @@ const toInitialSections = (resume?: Resume): ResumeSectionNode[] => {
   }));
 };
 
+const isWorkHistorySection = (section: ResumeSectionNode) =>
+  section.type === 'work-history' || section.title === 'Work History';
+
+const toInitialWorkHistoryBulletIds = (resume?: Resume): string[] => {
+  if (!resume?.sections?.length) {
+    return [];
+  }
+  const workHistorySection = resume.sections.find(
+    (section) => section.type === 'work-history' || section.title === 'Work History',
+  );
+  return workHistorySection ? [...workHistorySection.bulletIds] : [];
+};
+
+const mergeWorkHistoryBulletsIntoSections = (
+  sections: ResumeSectionNode[],
+  workHistoryBulletIds: string[],
+): ResumeSectionNode[] =>
+  sections.map((section) => {
+    if (!isWorkHistorySection(section)) {
+      return section;
+    }
+    if (section.visible === false) {
+      if (section.bulletIds.length === 0) {
+        return section;
+      }
+      return { ...section, bulletIds: [] };
+    }
+    const nextIds = [...workHistoryBulletIds];
+    if (
+      section.bulletIds.length === nextIds.length &&
+      section.bulletIds.every((id, index) => id === nextIds[index])
+    ) {
+      return section;
+    }
+    return { ...section, bulletIds: nextIds };
+  });
+
 const toInitialDraft = (resume?: Resume, initialJobId?: string): ResumeBuilderDraft => ({
   currentStep: 'select-content',
   metadata: {
@@ -57,7 +101,7 @@ const toInitialDraft = (resume?: Resume, initialJobId?: string): ResumeBuilderDr
   },
   selections: {
     bulletIds: [...(resume?.selectedBullets ?? [])],
-    workHistoryBulletIds: [],
+    workHistoryBulletIds: toInitialWorkHistoryBulletIds(resume),
   },
   sections: toInitialSections(resume),
 });
@@ -67,9 +111,14 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
   const { draft, actions } = useResumeBuilderDraft(initialDraft);
   const [completedSteps, setCompletedSteps] = useState<Set<ResumeBuilderStageId>>(new Set());
   const [workHistory, setWorkHistory] = useState<WorkHistoryWithBullets[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [education, setEducation] = useState<Education[]>([]);
+  const [training, setTraining] = useState<Training[]>([]);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const hasInitializedWorkHistoryDefaults = useRef(false);
 
-  const { data: bullets = [], isLoading: bulletsLoading } = useGetBulletsQuery();
+  const { data: bullets = [] } = useGetBulletsQuery();
   const { data: jobs = [] } = useGetJobsQuery();
   const [createResume] = useCreateResumeMutation();
   const [updateResume] = useUpdateResumeMutation();
@@ -96,6 +145,32 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
   }, []);
 
   useEffect(() => {
+    let mounted = true;
+    const loadSupplementalContent = async () => {
+      const [projectsResult, skillsResult, educationResult, trainingResult] = await Promise.allSettled([
+        getProjects(),
+        getSkills(),
+        getEducation(),
+        getTraining(),
+      ]);
+
+      if (!mounted) {
+        return;
+      }
+
+      setProjects(projectsResult.status === 'fulfilled' ? projectsResult.value : []);
+      setSkills(skillsResult.status === 'fulfilled' ? skillsResult.value : []);
+      setEducation(educationResult.status === 'fulfilled' ? educationResult.value : []);
+      setTraining(trainingResult.status === 'fulfilled' ? trainingResult.value : []);
+    };
+
+    void loadSupplementalContent();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (resume?.id || hasInitializedWorkHistoryDefaults.current || workHistory.length === 0) {
       return;
     }
@@ -111,14 +186,22 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
     hasInitializedWorkHistoryDefaults.current = true;
   }, [actions, resume?.id, workHistory]);
 
+  useEffect(() => {
+    const nextSections = mergeWorkHistoryBulletsIntoSections(
+      draft.sections,
+      draft.selections.workHistoryBulletIds,
+    );
+
+    const hasChanged = nextSections.some((section, index) => section !== draft.sections[index]);
+    if (hasChanged) {
+      actions.setSections(nextSections);
+    }
+  }, [actions, draft.sections, draft.selections.workHistoryBulletIds]);
+
   const currentIndex = STAGES.findIndex((stage) => stage.id === draft.currentStep);
-  const selectedBulletCount = useMemo(() => {
-    const ids = new Set([
-      ...draft.selections.bulletIds,
-      ...draft.selections.workHistoryBulletIds,
-    ]);
-    return ids.size;
-  }, [draft.selections.bulletIds, draft.selections.workHistoryBulletIds]);
+  const selectedBulletCount = useMemo(() => new Set(draft.selections.workHistoryBulletIds).size, [
+    draft.selections.workHistoryBulletIds,
+  ]);
 
   const selectedJobCount = useMemo(() => {
     if (!draft.selections.workHistoryBulletIds.length || !workHistory.length) {
@@ -151,19 +234,53 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
   };
 
   const saveDraft = async () => {
-    const mode = resume?.id ? 'update' : 'create';
-    const payload = mapDraftToResumePayload(draft, mode);
-    if (mode === 'update' && resume?.id) {
+    if (resume?.id) {
+      const payload = mapDraftToResumePayload(draft, 'update');
       const updated = await updateResume({ id: resume.id, data: payload }).unwrap();
       onSaved?.(updated);
       return;
     }
 
+    const payload = mapDraftToResumePayload(draft, 'create');
     const created = await createResume(payload).unwrap();
     onSaved?.(created);
   };
 
-  const exportResume = async () => Promise.resolve();
+  const sortedSections = useMemo(() => mapDraftSectionsToResumeSections(draft.sections), [draft.sections]);
+  const selectedJob = useMemo(
+    () => jobs.find((job) => job.id === draft.metadata.jobId),
+    [jobs, draft.metadata.jobId],
+  );
+
+  const exportResume = async () => {
+    const doc = (
+      <ResumePDF
+        name={draft.metadata.name || resume?.name || 'Resume'}
+        job={selectedJob}
+        bullets={bullets}
+        sections={sortedSections}
+        projects={projects}
+        skills={skills}
+        education={education}
+        training={training}
+        workHistory={workHistory}
+      />
+    );
+    const blob = await pdf(doc).toBlob();
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    const fileNameBase = (draft.metadata.name || resume?.name || 'resume')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '') || 'resume';
+    link.href = url;
+    link.download = `${fileNameBase}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <Box>
@@ -183,13 +300,9 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
           <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
             {draft.currentStep === 'select-content' && (
               <SelectContentStep
-                bullets={bullets}
-                bulletsLoading={bulletsLoading}
-                selectedBulletIds={draft.selections.bulletIds}
                 selectedWorkHistoryBulletIds={draft.selections.workHistoryBulletIds}
                 selectedJobId={draft.metadata.jobId}
                 jobs={jobs}
-                onSelectedBulletIdsChange={actions.setSelectedBulletIds}
                 onSelectedWorkHistoryBulletIdsChange={actions.setWorkHistoryBulletIds}
                 onJobChange={(jobId) => actions.updateMetadata({ jobId })}
                 selectedBulletCount={selectedBulletCount}
@@ -211,6 +324,7 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
                 selectedBulletCount={selectedBulletCount}
                 selectedJobCount={selectedJobCount}
                 visibleSectionCount={draft.sections.filter((section) => section.visible !== false).length}
+                onPreview={() => setPreviewOpen(true)}
                 onSave={saveDraft}
                 onExport={exportResume}
               />
@@ -225,6 +339,20 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
           />
         </Grid>
       </Grid>
+
+      <ResumePreview
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        name={draft.metadata.name || resume?.name || 'Resume'}
+        job={selectedJob}
+        bullets={bullets}
+        sections={sortedSections}
+        projects={projects}
+        skills={skills}
+        education={education}
+        training={training}
+        workHistory={workHistory}
+      />
     </Box>
   );
 }

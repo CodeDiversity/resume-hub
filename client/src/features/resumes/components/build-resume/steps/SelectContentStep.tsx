@@ -1,18 +1,11 @@
-import { Box, Grid, MenuItem, Paper, TextField, Typography } from '@mui/material';
-
-import BulletSelector from '../../BulletSelector';
+import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import WorkHistorySelector from '../../WorkHistorySelector';
-import type { Bullet } from '../../../../../services/bullets';
 import type { Job } from '../../../../../services/jobs';
 
 interface SelectContentStepProps {
-  bullets: Bullet[];
-  bulletsLoading: boolean;
-  selectedBulletIds: string[];
   selectedWorkHistoryBulletIds: string[];
   selectedJobId?: string | null;
   jobs: Job[];
-  onSelectedBulletIdsChange: (ids: string[]) => void;
   onSelectedWorkHistoryBulletIdsChange: (ids: string[]) => void;
   onJobChange: (jobId: string | null) => void;
   selectedBulletCount: number;
@@ -20,13 +13,9 @@ interface SelectContentStepProps {
 }
 
 export default function SelectContentStep({
-  bullets,
-  bulletsLoading,
-  selectedBulletIds,
   selectedWorkHistoryBulletIds,
   selectedJobId,
   jobs,
-  onSelectedBulletIdsChange,
   onSelectedWorkHistoryBulletIdsChange,
   onJobChange,
   selectedBulletCount,
@@ -38,10 +27,10 @@ export default function SelectContentStep({
         Select Content
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Choose bullets and targeted work history evidence before organizing sections.
+        Pick the jobs you want to include, then choose which bullets to include under each job.
       </Typography>
       <Typography variant="body2" sx={{ mb: 2, fontWeight: 600 }}>
-        {selectedBulletCount} bullets selected across {selectedJobCount} work history jobs.
+        {selectedBulletCount} selected bullets across {selectedJobCount} jobs.
       </Typography>
 
       <TextField
@@ -60,33 +49,11 @@ export default function SelectContentStep({
         ))}
       </TextField>
 
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, lg: 6 }}>
-          <Paper variant="outlined" sx={{ p: 1 }}>
-            <WorkHistorySelector
-              selectedBulletIds={selectedWorkHistoryBulletIds}
-              onSelectionChange={onSelectedWorkHistoryBulletIdsChange}
-              sectionVisible
-            />
-          </Paper>
-        </Grid>
-        <Grid size={{ xs: 12, lg: 6 }}>
-          <Paper variant="outlined" sx={{ p: 1 }}>
-            {bulletsLoading ? (
-              <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>
-                Loading bullets...
-              </Typography>
-            ) : (
-              <BulletSelector
-                bullets={bullets}
-                selectedIds={selectedBulletIds}
-                onSelectionChange={onSelectedBulletIdsChange}
-                jobId={selectedJobId ?? undefined}
-              />
-            )}
-          </Paper>
-        </Grid>
-      </Grid>
+      <WorkHistorySelector
+        selectedBulletIds={selectedWorkHistoryBulletIds}
+        onSelectionChange={onSelectedWorkHistoryBulletIdsChange}
+        sectionVisible
+      />
     </Box>
   );
 }

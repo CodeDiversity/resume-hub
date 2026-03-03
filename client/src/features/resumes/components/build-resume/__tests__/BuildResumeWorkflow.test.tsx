@@ -54,23 +54,6 @@ vi.mock('../../WorkHistorySelector', () => ({
   ),
 }));
 
-vi.mock('../../BulletSelector', () => ({
-  default: ({
-    selectedIds,
-    onSelectionChange,
-  }: {
-    selectedIds: string[];
-    onSelectionChange: (ids: string[]) => void;
-  }) => (
-    <div>
-      <div>BulletSelectorCount:{selectedIds.length}</div>
-      <button type="button" onClick={() => onSelectionChange(['global-bullet-1'])}>
-        Set Global Bullets
-      </button>
-    </div>
-  ),
-}));
-
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -109,20 +92,11 @@ describe('BuildResumeWorkflow', () => {
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
   });
 
-  it('keeps work history and global bullet selection independent and updates summary counters', async () => {
-    const user = userEvent.setup();
+  it('uses work history bullet selection for progress counters', async () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
     expect(await screen.findByText('WorkHistorySelectorCount:2')).toBeInTheDocument();
-    expect(screen.getByText('BulletSelectorCount:0')).toBeInTheDocument();
     expect(screen.getByText('2 bullets')).toBeInTheDocument();
-    expect(screen.getByText('1 jobs')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Set Global Bullets' }));
-
-    expect(screen.getByText('WorkHistorySelectorCount:2')).toBeInTheDocument();
-    expect(screen.getByText('BulletSelectorCount:1')).toBeInTheDocument();
-    expect(screen.getByText('3 bullets')).toBeInTheDocument();
     expect(screen.getByText('1 jobs')).toBeInTheDocument();
   });
 });

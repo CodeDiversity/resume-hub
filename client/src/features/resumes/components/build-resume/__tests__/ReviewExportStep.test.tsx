@@ -30,6 +30,7 @@ describe('ReviewExportStep', () => {
         selectedBulletCount={4}
         selectedJobCount={2}
         visibleSectionCount={3}
+        onPreview={vi.fn()}
         onSave={onSave}
         onExport={onExport}
       />,
@@ -54,6 +55,7 @@ describe('ReviewExportStep', () => {
         selectedBulletCount={1}
         selectedJobCount={1}
         visibleSectionCount={2}
+        onPreview={vi.fn()}
         onSave={onSave}
         onExport={onExport}
       />,
@@ -79,6 +81,7 @@ describe('ReviewExportStep', () => {
         selectedBulletCount={2}
         selectedJobCount={1}
         visibleSectionCount={2}
+        onPreview={vi.fn()}
         onSave={onSave}
         onExport={vi.fn()}
       />,

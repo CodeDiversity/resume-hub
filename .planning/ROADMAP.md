@@ -21,7 +21,12 @@
 1. User sees consistent semantic colors for primary surfaces and actions in app shell and Build Resume.
 2. User can read key text and status states with accessible contrast in common workflows.
 3. User sees consistent hover, focus, selected, and disabled states across nav and Build Resume controls.
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+- [ ] 30-01-PLAN.md — Establish semantic theme contract, token families, and app-level theme wiring.
+- [ ] 30-02-PLAN.md — Apply themed interaction-state contract to authenticated navigation (desktop + mobile drawer).
+- [ ] 30-03-PLAN.md — Apply themed interaction-state contract across Build Resume steps and Work History selector.
+- [ ] 30-04-PLAN.md — Add accessibility verification harness/tests and a Phase 30 manual contrast/focus checklist.
 
 ### Phase 31: Navigation Information Architecture Rework
 **Goal**: Users can navigate the product quickly and predictably with a task-oriented navigation structure.

@@ -8,29 +8,32 @@ interface ReviewExportStepProps {
   selectedBulletCount: number;
   selectedJobCount: number;
   visibleSectionCount: number;
+  onPreview: () => void;
   onSave: () => Promise<void>;
   onExport: () => Promise<void>;
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
-const getErrorMessage = (error: unknown) => {
+const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof Error && error.message) {
     return error.message;
   }
-  return 'Failed to save draft. Please retry.';
+  return fallback;
 };
 
 export default function ReviewExportStep({
   selectedBulletCount,
   selectedJobCount,
   visibleSectionCount,
+  onPreview,
   onSave,
   onExport,
 }: ReviewExportStepProps) {
   const dispatch = useAppDispatch();
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const handleSave = async () => {
     setSaveStatus('saving');
@@ -42,7 +45,7 @@ export default function ReviewExportStep({
       return true;
     } catch (error) {
       setSaveStatus('error');
-      setSaveError(getErrorMessage(error));
+      setSaveError(getErrorMessage(error, 'Failed to save draft. Please retry.'));
       return false;
     }
   };
@@ -52,7 +55,15 @@ export default function ReviewExportStep({
     if (!saved) {
       return;
     }
-    await onExport();
+    setExporting(true);
+    try {
+      await onExport();
+      dispatch(showSnackbar({ message: 'Resume exported successfully', severity: 'success' }));
+    } catch (error) {
+      setSaveError(getErrorMessage(error, 'Failed to export resume. Please retry.'));
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -77,11 +88,14 @@ export default function ReviewExportStep({
       )}
 
       <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+        <Button type="button" variant="outlined" onClick={onPreview} disabled={saveStatus === 'saving' || exporting}>
+          Preview Resume
+        </Button>
         <Button
           type="button"
           variant="outlined"
           onClick={() => void handleSave()}
-          disabled={saveStatus === 'saving'}
+          disabled={saveStatus === 'saving' || exporting}
         >
           Save Draft
         </Button>
@@ -89,9 +103,9 @@ export default function ReviewExportStep({
           type="button"
           variant="contained"
           onClick={() => void handleExport()}
-          disabled={saveStatus === 'saving'}
+          disabled={saveStatus === 'saving' || exporting}
         >
-          Export Resume
+          {exporting ? 'Exporting...' : 'Export Resume'}
         </Button>
         {saveStatus === 'error' && (
           <Button
@@ -99,7 +113,7 @@ export default function ReviewExportStep({
             variant="text"
             color="error"
             onClick={() => void handleSave()}
-            disabled={saveStatus === 'saving'}
+            disabled={exporting}
           >
             Retry Save
           </Button>
