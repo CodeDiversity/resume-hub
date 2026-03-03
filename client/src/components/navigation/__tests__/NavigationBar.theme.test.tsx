@@ -97,10 +97,10 @@ describe('NavigationBar theme states', () => {
   it('renders grouped desktop IA with Build Resume destination', () => {
     renderNavigationBar({ route: '/dashboard', mobile: false });
 
-    expect(screen.getByText('Overview')).toBeInTheDocument();
-    expect(screen.getByText('Prepare')).toBeInTheDocument();
-    expect(screen.getByText('Build')).toBeInTheDocument();
-    expect(screen.getByText('Profile')).toBeInTheDocument();
+    expect(screen.getAllByText('Overview').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Prepare').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Build').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Profile').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Build Resume' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Resume Builder' })).not.toBeInTheDocument();
   });

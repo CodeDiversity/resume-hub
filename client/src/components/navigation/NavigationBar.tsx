@@ -18,19 +18,12 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import { useAppSelector, useAppDispatch } from '../../app/hooks';
 import { logout } from '../../features/auth/authSlice';
+import { mobileUtilityEntries, navigationGroups, type NavigationDestination } from './navigationModel';
 
-const navItems = [
-  { label: 'Dashboard', path: '/dashboard' },
-  { label: 'Bullets', path: '/bullets' },
-  { label: 'Jobs', path: '/jobs' },
-  { label: 'Applications', path: '/applications' },
-  { label: 'Work History', path: '/work-history' },
-  { label: 'Projects', path: '/projects' },
-  { label: 'Education', path: '/education' },
-  { label: 'Training', path: '/training' },
-  { label: 'Skills', path: '/skills' },
-  { label: 'Resume Builder', path: '/resumes/build' },
-];
+const sortedByOrder = <T extends { order: number }>(items: T[]): T[] => [...items].sort((a, b) => a.order - b.order);
+
+const getDrawerGroupItems = (item: NavigationDestination): NavigationDestination[] =>
+  item.children && item.children.length > 0 ? sortedByOrder(item.children) : [item];
 
 export default function NavigationBar() {
   const navigate = useNavigate();
@@ -83,30 +76,99 @@ export default function NavigationBar() {
       <Typography variant="h6" sx={{ px: 2, pb: 2, color: 'semantic.text.strong', fontWeight: 700 }}>
         Resume Hub
       </Typography>
-      <List>
-        {navItems.map((item) => (
-          <ListItem key={item.path} disablePadding>
+      {sortedByOrder(navigationGroups).map((group) => (
+        <List key={group.id} sx={{ pt: 0, pb: 0.5 }}>
+          <ListItem sx={{ px: 2, py: 0.75 }}>
+            <Typography variant="overline" sx={{ color: 'semantic.text.muted', fontWeight: 700 }}>
+              {group.label}
+            </Typography>
+          </ListItem>
+          {sortedByOrder(group.items).flatMap((item) =>
+            getDrawerGroupItems(item).map((destination) => (
+              <ListItem key={`${group.id}-${destination.id}`} disablePadding>
+                <ListItemButton
+                  onClick={() => handleNavigation(destination.path)}
+                  selected={isActive(destination.path)}
+                  className="nav-focus-visible"
+                  focusVisibleClassName="nav-focus-visible"
+                  aria-current={isActive(destination.path) ? 'page' : undefined}
+                  sx={{
+                    borderRadius: 1.5,
+                    color: 'semantic.text.strong',
+                    '& .MuiListItemText-primary': {
+                      fontWeight: isActive(destination.path) ? 700 : 500,
+                    },
+                    '&:hover': {
+                      backgroundColor: 'semantic.action.hover',
+                    },
+                    '&.Mui-selected': {
+                      backgroundColor: 'semantic.action.selected',
+                      borderLeft: `3px solid ${theme.palette.semantic.action.primary}`,
+                    },
+                    '&.Mui-selected:hover': {
+                      backgroundColor: 'semantic.action.selected',
+                    },
+                    '&.Mui-disabled': {
+                      backgroundColor: 'semantic.action.disabledFill',
+                      color: 'semantic.action.disabledText',
+                      cursor: 'not-allowed',
+                      pointerEvents: 'none',
+                    },
+                    ...focusVisibleStyle,
+                  }}
+                >
+                  <ListItemText primary={destination.label} />
+                  {isActive(destination.path) && (
+                    <Box
+                      component="span"
+                      data-testid={`mobile-nav-indicator-${destination.path}`}
+                      aria-hidden
+                      sx={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        backgroundColor: 'semantic.action.primary',
+                        ml: 1.25,
+                      }}
+                    />
+                  )}
+                </ListItemButton>
+              </ListItem>
+            )),
+          )}
+        </List>
+      ))}
+
+      <Box
+        data-testid="mobile-utility-footer"
+        sx={{
+          borderTop: `1px solid ${theme.palette.semantic.action.selected}`,
+          mt: 1,
+          pt: 1,
+          px: 1,
+          pb: 1,
+        }}
+      >
+        <Typography variant="caption" sx={{ color: 'semantic.text.muted', px: 1 }}>
+          {mobileUtilityEntries.find((entry) => entry.id === 'user-email')?.label}
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'semantic.text.strong', px: 1, pb: 0.5 }}>
+          {user.email}
+        </Typography>
+        <List disablePadding>
+          <ListItem disablePadding>
             <ListItemButton
-              onClick={() => handleNavigation(item.path)}
-              selected={isActive(item.path)}
+              onClick={handleLogout}
               className="nav-focus-visible"
               focusVisibleClassName="nav-focus-visible"
-              aria-current={isActive(item.path) ? 'page' : undefined}
               sx={{
                 borderRadius: 1.5,
                 color: 'semantic.text.strong',
                 '& .MuiListItemText-primary': {
-                  fontWeight: isActive(item.path) ? 700 : 500,
+                  fontWeight: 600,
                 },
                 '&:hover': {
                   backgroundColor: 'semantic.action.hover',
-                },
-                '&.Mui-selected': {
-                  backgroundColor: 'semantic.action.selected',
-                  borderLeft: `3px solid ${theme.palette.semantic.action.primary}`,
-                },
-                '&.Mui-selected:hover': {
-                  backgroundColor: 'semantic.action.selected',
                 },
                 '&.Mui-disabled': {
                   backgroundColor: 'semantic.action.disabledFill',
@@ -117,51 +179,11 @@ export default function NavigationBar() {
                 ...focusVisibleStyle,
               }}
             >
-              <ListItemText primary={item.label} />
-              {isActive(item.path) && (
-                <Box
-                  component="span"
-                  data-testid={`mobile-nav-indicator-${item.path}`}
-                  aria-hidden
-                  sx={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: '50%',
-                    backgroundColor: 'semantic.action.primary',
-                    ml: 1.25,
-                  }}
-                />
-              )}
+              <ListItemText primary={mobileUtilityEntries.find((entry) => entry.id === 'logout')?.label ?? 'Logout'} />
             </ListItemButton>
           </ListItem>
-        ))}
-        <ListItem disablePadding>
-          <ListItemButton
-            onClick={handleLogout}
-            className="nav-focus-visible"
-            focusVisibleClassName="nav-focus-visible"
-            sx={{
-              borderRadius: 1.5,
-              color: 'semantic.text.strong',
-              '& .MuiListItemText-primary': {
-                fontWeight: 600,
-              },
-              '&:hover': {
-                backgroundColor: 'semantic.action.hover',
-              },
-              '&.Mui-disabled': {
-                backgroundColor: 'semantic.action.disabledFill',
-                color: 'semantic.action.disabledText',
-                cursor: 'not-allowed',
-                pointerEvents: 'none',
-              },
-              ...focusVisibleStyle,
-            }}
-          >
-            <ListItemText primary="Logout" />
-          </ListItemButton>
-        </ListItem>
-      </List>
+        </List>
+      </Box>
     </Box>
   );
 
@@ -217,52 +239,61 @@ export default function NavigationBar() {
           </Typography>
 
           {!isMobile && (
-            <Box sx={{ display: 'flex', gap: 1, flexGrow: 1 }}>
-              {navItems.map((item) => (
-                <Button
-                  key={item.path}
-                  onClick={() => handleNavigation(item.path)}
-                  className="nav-focus-visible"
-                  focusVisibleClassName="nav-focus-visible"
-                  aria-current={isActive(item.path) ? 'page' : undefined}
-                  sx={{
-                    color: isActive(item.path) ? 'semantic.action.primary' : 'semantic.text.strong',
-                    fontWeight: isActive(item.path) ? 700 : 500,
-                    textTransform: 'none',
-                    borderRadius: 1.5,
-                    position: 'relative',
-                    minWidth: 'fit-content',
-                    px: 1.25,
-                    '&:hover': {
-                      backgroundColor: 'semantic.action.hover',
-                    },
-                    '&.Mui-disabled': {
-                      backgroundColor: 'semantic.action.disabledFill',
-                      color: 'semantic.action.disabledText',
-                      cursor: 'not-allowed',
-                      pointerEvents: 'none',
-                    },
-                    ...focusVisibleStyle,
-                  }}
-                >
-                  {item.label}
-                  {isActive(item.path) && (
-                    <Box
-                      component="span"
-                      data-testid={`desktop-nav-indicator-${item.path}`}
-                      aria-hidden
-                      sx={{
-                        position: 'absolute',
-                        left: 8,
-                        right: 8,
-                        bottom: 3,
-                        height: 2,
-                        borderRadius: 1,
-                        backgroundColor: 'semantic.action.primary',
-                      }}
-                    />
-                  )}
-                </Button>
+            <Box sx={{ display: 'flex', gap: 2, flexGrow: 1, alignItems: 'flex-start', overflowX: 'auto' }}>
+              {sortedByOrder(navigationGroups).map((group) => (
+                <Box key={group.id} sx={{ display: 'flex', flexDirection: 'column', minWidth: 'fit-content' }}>
+                  <Typography variant="overline" sx={{ color: 'semantic.text.muted', fontWeight: 700, px: 1.25 }}>
+                    {group.label}
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1 }}>
+                    {sortedByOrder(group.items).map((item) => (
+                      <Button
+                        key={item.id}
+                        onClick={() => handleNavigation(item.path)}
+                        className="nav-focus-visible"
+                        focusVisibleClassName="nav-focus-visible"
+                        aria-current={isActive(item.path) ? 'page' : undefined}
+                        sx={{
+                          color: isActive(item.path) ? 'semantic.action.primary' : 'semantic.text.strong',
+                          fontWeight: isActive(item.path) ? 700 : 500,
+                          textTransform: 'none',
+                          borderRadius: 1.5,
+                          position: 'relative',
+                          minWidth: 'fit-content',
+                          px: 1.25,
+                          '&:hover': {
+                            backgroundColor: 'semantic.action.hover',
+                          },
+                          '&.Mui-disabled': {
+                            backgroundColor: 'semantic.action.disabledFill',
+                            color: 'semantic.action.disabledText',
+                            cursor: 'not-allowed',
+                            pointerEvents: 'none',
+                          },
+                          ...focusVisibleStyle,
+                        }}
+                      >
+                        {item.label}
+                        {isActive(item.path) && (
+                          <Box
+                            component="span"
+                            data-testid={`desktop-nav-indicator-${item.path}`}
+                            aria-hidden
+                            sx={{
+                              position: 'absolute',
+                              left: 8,
+                              right: 8,
+                              bottom: 3,
+                              height: 2,
+                              borderRadius: 1,
+                              backgroundColor: 'semantic.action.primary',
+                            }}
+                          />
+                        )}
+                      </Button>
+                    ))}
+                  </Box>
+                </Box>
               ))}
             </Box>
           )}
