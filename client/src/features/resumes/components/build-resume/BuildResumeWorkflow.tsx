@@ -283,7 +283,11 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
   };
 
   return (
-    <Box>
+    <Box
+      sx={(theme) => ({
+        color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary,
+      })}
+    >
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 4, lg: 3 }}>
           <WorkflowProgressRail
@@ -297,7 +301,15 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
         </Grid>
 
         <Grid size={{ xs: 12, md: 8, lg: 9 }}>
-          <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+          <Paper
+            variant="outlined"
+            sx={(theme) => ({
+              p: 2,
+              mb: 2,
+              backgroundColor: theme.palette.semantic?.surface?.raised ?? theme.palette.background.paper,
+              borderColor: theme.palette.divider,
+            })}
+          >
             {draft.currentStep === 'select-content' && (
               <SelectContentStep
                 selectedWorkHistoryBulletIds={draft.selections.workHistoryBulletIds}

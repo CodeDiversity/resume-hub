@@ -1,4 +1,4 @@
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 
 import WorkHistorySelector from '../../WorkHistorySelector';
 import type { ResumeSectionNode } from '../types';
@@ -86,20 +86,32 @@ export default function OrganizeSectionsStep({
   const workHistoryVisible = workHistorySection?.visible !== false;
 
   return (
-    <Box>
+    <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary })}>
       <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
         Organize Sections
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Reorder sections and control visibility before moving to review and export.
       </Typography>
+      <Alert severity="info" sx={{ mb: 2 }}>
+        Hidden sections are excluded from export until you re-enable them.
+      </Alert>
 
       <Stack spacing={1.5} sx={{ mb: 2 }}>
         {sections.map((section, index) => {
           const visible = section.visible !== false;
           const label = visible ? `Hide ${section.title} section` : `Show ${section.title} section`;
           return (
-            <Paper key={`${section.type ?? section.title}-${index}`} variant="outlined" sx={{ p: 1.5 }}>
+            <Paper
+              key={`${section.type ?? section.title}-${index}`}
+              variant="outlined"
+              sx={(theme) => ({
+                p: 1.5,
+                backgroundColor: visible
+                  ? theme.palette.semantic?.surface?.raised ?? theme.palette.background.paper
+                  : theme.palette.semantic?.surface?.sunken ?? theme.palette.action.hover,
+              })}
+            >
               <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
                 <Box>
                   <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>

@@ -67,7 +67,7 @@ export default function ReviewExportStep({
   };
 
   return (
-    <Box>
+    <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary })}>
       <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
         Review & Export
       </Typography>
@@ -75,11 +75,26 @@ export default function ReviewExportStep({
         Confirm section visibility and selected evidence before exporting.
       </Typography>
 
-      <Stack spacing={1} sx={{ mb: 2 }}>
+      <Stack
+        spacing={1}
+        sx={(theme) => ({
+          mb: 2,
+          px: 1.5,
+          py: 1.25,
+          borderRadius: 1.5,
+          backgroundColor: theme.palette.semantic?.surface?.sunken ?? theme.palette.action.hover,
+        })}
+      >
         <Typography variant="body2">{selectedBulletCount} selected bullets</Typography>
         <Typography variant="body2">{selectedJobCount} selected work history jobs</Typography>
         <Typography variant="body2">{visibleSectionCount} visible sections</Typography>
       </Stack>
+
+      {saveStatus === 'saved' && !saveError && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          Draft saved. You can continue editing or export now.
+        </Alert>
+      )}
 
       {saveError && (
         <Alert severity="error" sx={{ mb: 2 }}>
