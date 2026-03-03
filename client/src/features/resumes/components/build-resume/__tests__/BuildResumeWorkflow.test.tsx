@@ -4,9 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import BuildResumeWorkflow from '../BuildResumeWorkflow';
+import { showSnackbar } from '../../../../ui/uiSlice';
+
+const dispatchMock = vi.fn();
+const createBulletUnwrapMock = vi.fn();
+const createBulletMutationMock = vi.fn(() => ({ unwrap: createBulletUnwrapMock }));
+const linkBulletMutationMock = vi.fn();
 
 vi.mock('../../../../../app/hooks', () => ({
-  useAppDispatch: vi.fn(() => vi.fn()),
+  useAppDispatch: vi.fn(() => dispatchMock),
 }));
 
 vi.mock('../../../../../services/workHistory', () => ({
@@ -34,7 +40,8 @@ vi.mock('../../../../jobs/jobsApi', () => ({
 
 vi.mock('../../../../bullets/bulletsApi', () => ({
   useGetBulletsQuery: vi.fn(() => ({ data: [], isLoading: false })),
-  useCreateBulletMutation: vi.fn(() => [vi.fn().mockReturnValue({ unwrap: vi.fn() })]),
+  useCreateBulletMutation: vi.fn(() => [createBulletMutationMock]),
+  useLinkBulletToWorkHistoryMutation: vi.fn(() => [linkBulletMutationMock]),
 }));
 
 vi.mock('../../../../resumes/resumesApi', () => ({
@@ -46,12 +53,18 @@ vi.mock('../../WorkHistorySelector', () => ({
   default: ({
     selectedBulletIds,
     onSelectionChange,
+    highlightedBulletId,
+    expandedWorkHistoryId,
   }: {
     selectedBulletIds: string[];
     onSelectionChange: (ids: string[]) => void;
+    highlightedBulletId?: string;
+    expandedWorkHistoryId?: string;
   }) => (
     <div>
       <div>WorkHistorySelectorCount:{selectedBulletIds.length}</div>
+      <div>WorkHistorySelectorHighlighted:{highlightedBulletId ?? 'none'}</div>
+      <div>WorkHistorySelectorExpanded:{expandedWorkHistoryId ?? 'none'}</div>
       <button type="button" onClick={() => onSelectionChange(['wh-bullet-1'])}>
         Set Work History Bullets
       </button>
@@ -64,10 +77,12 @@ vi.mock('../../../../bullets/components/BulletForm', () => ({
     open,
     onClose,
     onDirtyChange,
+    onSubmit,
   }: {
     open: boolean;
     onClose: () => void;
     onDirtyChange?: (isDirty: boolean) => void;
+    onSubmit: (data: unknown, workHistoryIds: string[]) => Promise<void>;
   }) =>
     open ? (
       <div role="dialog" aria-label="Add New Bullet Dialog">
@@ -80,6 +95,39 @@ vi.mock('../../../../bullets/components/BulletForm', () => ({
         </button>
         <button type="button" onClick={onClose}>
           Request Close Bullet Dialog
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            await onSubmit(
+              { text: 'Created in flow', strength: 4, tags: ['impact'] },
+              ['job-1'],
+            );
+          }}
+        >
+          Submit Create With One Link
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            await onSubmit(
+              { text: 'Created in flow', strength: 4, tags: ['impact'] },
+              ['job-1', 'job-2'],
+            );
+          }}
+        >
+          Submit Create With Two Links
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            await onSubmit(
+              { text: 'Created in flow', strength: 4, tags: ['impact'] },
+              [],
+            );
+          }}
+        >
+          Submit Create With No Links
         </button>
       </div>
     ) : null,
@@ -99,6 +147,13 @@ const createWrapper = () => {
 };
 
 describe('BuildResumeWorkflow', () => {
+  beforeEach(() => {
+    dispatchMock.mockClear();
+    createBulletMutationMock.mockClear();
+    createBulletUnwrapMock.mockReset();
+    linkBulletMutationMock.mockReset();
+  });
+
   it('renders canonical stage labels and starts on Select Content', async () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
@@ -235,5 +290,70 @@ describe('BuildResumeWorkflow', () => {
       expect(screen.queryByRole('dialog', { name: 'Discard bullet edits?' })).not.toBeInTheDocument();
       expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
     });
+  });
+
+  it('creates then links selected work history entries and closes dialog on full success', async () => {
+    const user = userEvent.setup();
+    createBulletUnwrapMock.mockResolvedValue({ id: 'created-bullet-id' });
+    linkBulletMutationMock.mockResolvedValue({});
+
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+    await user.click(screen.getByRole('button', { name: 'Submit Create With One Link' }));
+
+    await waitFor(() => {
+      expect(createBulletMutationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ text: 'Created in flow' }),
+      );
+      expect(linkBulletMutationMock).toHaveBeenCalledWith({
+        workHistoryId: 'job-1',
+        bulletId: 'created-bullet-id',
+      });
+    });
+    expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
+  });
+
+  it('keeps dialog open and shows inline and snackbar feedback when create fails', async () => {
+    const user = userEvent.setup();
+    createBulletUnwrapMock.mockRejectedValue(new Error('creation failed'));
+
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+    await user.click(screen.getByRole('button', { name: 'Submit Create With No Links' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not create bullet. Please review your content and try again.');
+    expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
+    expect(dispatchMock).toHaveBeenCalledWith(
+      showSnackbar({
+        message: 'Could not create bullet. Please review your content and try again.',
+        severity: 'error',
+      }),
+    );
+  });
+
+  it('keeps created bullet and warns when only some work-history links fail', async () => {
+    const user = userEvent.setup();
+    createBulletUnwrapMock.mockResolvedValue({ id: 'created-bullet-id' });
+    linkBulletMutationMock
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new Error('link failed'));
+
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+    await user.click(screen.getByRole('button', { name: 'Submit Create With Two Links' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Bullet created, but 1 work history link failed. You can retry linking from Work History.',
+    );
+    expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
+    expect(dispatchMock).toHaveBeenCalledWith(
+      showSnackbar({
+        message: 'Bullet created with partial links. 1 link failed and can be retried from Work History.',
+        severity: 'warning',
+      }),
+    );
   });
 });
