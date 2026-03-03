@@ -23,8 +23,8 @@
 3. User sees consistent hover, focus, selected, and disabled states across nav and Build Resume controls.
 **Plans**: 4 plans
 Plans:
-- [ ] 30-01-PLAN.md — Establish semantic theme contract, token families, and app-level theme wiring.
-- [ ] 30-02-PLAN.md — Apply themed interaction-state contract to authenticated navigation (desktop + mobile drawer).
+- [x] 30-01-PLAN.md — Establish semantic theme contract, token families, and app-level theme wiring.
+- [x] 30-02-PLAN.md — Apply themed interaction-state contract to authenticated navigation (desktop + mobile drawer).
 - [ ] 30-03-PLAN.md — Apply themed interaction-state contract across Build Resume steps and Work History selector.
 - [ ] 30-04-PLAN.md — Add accessibility verification harness/tests and a Phase 30 manual contrast/focus checklist.
 
@@ -63,7 +63,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 30. Theme Foundation and UX Contract | 1/4 | In Progress|  |
+| 30. Theme Foundation and UX Contract | 2/4 | In Progress|  |
 | 31. Navigation Information Architecture Rework | 0/TBD | Not started | - |
 | 32. In-Flow Bullet Creation in Build Resume | 0/TBD | Not started | - |
 | 33. UX Integrity and Feedback Reliability | 0/TBD | Not started | - |

@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: milestone
-status: in_progress
-last_updated: "2026-03-03T17:18:06.545Z"
-last_activity: 2026-03-03 — Completed Phase 30 Plan 01 semantic theme foundation
+status: executing
+last_updated: "2026-03-03T17:25:46Z"
+last_activity: 2026-03-03 — Completed 30-02 navigation semantic state contract and regression tests
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Session State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 **Milestone:** v2.2 UX Foundation
 **Phase:** 30 — Theme Foundation and UX Contract
-**Plan:** 01 complete; next 30-02
+**Plan:** 02 complete; next 30-03
 **Status:** In progress
-**Last activity:** 2026-03-03 — Completed 30-01 semantic theme contract, wiring, and tests
+**Last activity:** 2026-03-03 — Completed 30-02 navigation semantic state contract and regression tests
 
 ## Performance Metrics
 
@@ -35,7 +35,7 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Requirements mapped: 12/12 (100%)
 - Active phases planned: 4
 - Completed phases in milestone: 0/4
-- Completed plans in current phase: 1/4
+- Completed plans in current phase: 2/4
 
 ## Accumulated Context
 
@@ -47,6 +47,8 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Every requirement maps to exactly one phase; no duplicates and no orphans.
 - Theme semantics are centralized in `client/src/theme/semanticTheme.ts` and exported via `client/src/theme/index.ts`.
 - State precedence and focus-visible behavior are explicit exported primitives protected by regression tests.
+- Desktop and mobile navigation now share semantic active-state language (`aria-current`, stronger weight, and subtle indicator) without changing route IA.
+- Navigation controls expose stable focus-target classes with scoped focus-visible ring styling to keep keyboard accessibility regression-safe.
 
 ### Phase Structure
 
@@ -76,6 +78,6 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 ## Session Continuity
 
-- Next command: `/gsd:execute-plan 30-02`
+- Next command: `/gsd:execute-plan 30-03`
 - Continue Phase 30 plans sequentially through 30-04, then proceed to phases 31, 32, and 33.
 - Maintain traceability updates in `.planning/REQUIREMENTS.md` as phases progress.
