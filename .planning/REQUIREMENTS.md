@@ -21,8 +21,8 @@ Requirements for v2.2 UX Foundation. Each maps to roadmap phases.
 
 ### In-Flow Bullet Creation
 
-- [ ] **BUL-01**: User can add a new bullet from the Build Resume Select Content step without leaving the workflow.
-- [ ] **BUL-02**: User can complete bullet creation inline (dialog or inline form) and return to selection context seamlessly.
+- [x] **BUL-01**: User can add a new bullet from the Build Resume Select Content step without leaving the workflow.
+- [x] **BUL-02**: User can complete bullet creation inline (dialog or inline form) and return to selection context seamlessly.
 - [ ] **BUL-03**: Newly created bullet appears immediately in selectable lists without manual page refresh.
 - [ ] **BUL-04**: User can optionally associate the new bullet with a selected work history entry during the same flow.
 
@@ -64,8 +64,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NAV-01 | Phase 31 | Complete |
 | NAV-02 | Phase 31 | Complete |
 | NAV-03 | Phase 31 | Complete |
-| BUL-01 | Phase 32 | Pending |
-| BUL-02 | Phase 32 | Pending |
+| BUL-01 | Phase 32 | Complete |
+| BUL-02 | Phase 32 | Complete |
 | BUL-03 | Phase 32 | Pending |
 | BUL-04 | Phase 32 | Pending |
 | UXI-01 | Phase 33 | Pending |

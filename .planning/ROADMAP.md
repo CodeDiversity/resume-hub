@@ -51,7 +51,11 @@ Plans:
 2. User can complete inline bullet creation and return to the same selection context seamlessly.
 3. Newly created bullet appears immediately in selectable lists without manual refresh.
 4. User can optionally associate the new bullet to a selected work history entry during creation.
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [x] 32-01-PLAN.md — Add Select Content in-flow trigger, modal shell, step lock, and discard-confirm guardrails.
+- [ ] 32-02-PLAN.md — Implement create/link orchestration with immediate selection visibility and partial-success handling.
+- [ ] 32-03-PLAN.md — Add component/a11y/visual regression gates for inline creation and post-create reveal states.
 
 ### Phase 33: UX Integrity and Feedback Reliability
 **Goal**: Users can trust output consistency and action feedback after theming, navigation, and inline creation changes.
@@ -69,9 +73,9 @@ Plans:
 |-------|----------------|--------|-----------|
 | 30. Theme Foundation and UX Contract | 4/4 | Complete    | 2026-03-03 |
 | 31. Navigation Information Architecture Rework | 3/3 | Complete    | 2026-03-03 |
-| 32. In-Flow Bullet Creation in Build Resume | 0/TBD | Not started | - |
+| 32. In-Flow Bullet Creation in Build Resume | 1/3 | In Progress|  |
 | 33. UX Integrity and Feedback Reliability | 0/TBD | Not started | - |
 
 ---
 
-*Last updated: 2026-03-03 after completing Phase 31 plan 31-03*
+*Last updated: 2026-03-03 after completing Phase 32 plan 32-01*

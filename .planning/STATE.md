@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: milestone
-status: completed
-last_updated: "2026-03-03T21:00:10.010Z"
-last_activity: 2026-03-03 — Completed `.planning/phases/31-navigation-information-architecture-rework/31-03-PLAN.md`
+status: in_progress
+last_updated: "2026-03-03T21:57:33Z"
+last_activity: 2026-03-03 — Completed `.planning/phases/32-in-flow-bullet-creation-in-build-resume/32-01-PLAN.md`
 progress:
-  total_phases: 2
+  total_phases: 4
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 10
+  completed_plans: 8
 ---
 
 # Session State
@@ -24,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 ## Current Position
 
 **Milestone:** v2.2 UX Foundation
-**Phase:** 31 — Navigation Information Architecture Rework
-**Plan:** 01-03 complete
-**Status:** Milestone complete
-**Last activity:** 2026-03-03 — Completed `.planning/phases/31-navigation-information-architecture-rework/31-03-PLAN.md`
+**Phase:** 32 — In-Flow Bullet Creation in Build Resume
+**Plan:** 01 complete, 02-03 pending
+**Status:** In progress
+**Last activity:** 2026-03-03 — Completed `.planning/phases/32-in-flow-bullet-creation-in-build-resume/32-01-PLAN.md`
 
 ## Performance Metrics
 
@@ -35,7 +35,7 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Requirements mapped: 12/12 (100%)
 - Active phases planned: 4
 - Completed phases in milestone: 2/4
-- Completed plans in current phase: 3/3
+- Completed plans in current phase: 1/3
 
 ## Accumulated Context
 
@@ -60,6 +60,9 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Phase 31 plan 31-02 wires matcher-driven parent/child active states into both desktop and mobile navigation semantics.
 - Plan 31-03 established deterministic Playwright baselines for grouped desktop and mobile drawer navigation IA states.
 - Plan 31-03 aligned navigation component/a11y tests with the same `/skills` drawer parity signals used in visual snapshots.
+- Plan 32-01 centralizes in-flow bullet creation modal state in Build Resume workflow without route transitions.
+- Plan 32-01 enforces workflow step-navigation lock while the create dialog is active.
+- Plan 32-01 routes dirty close requests through explicit discard confirmation and allows clean close immediately.
 
 ### Phase Structure
 
@@ -67,13 +70,14 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 |-------|------|--------------|--------|
 | 30 | Cohesive, accessible app-wide theme behavior | THEME-01, THEME-02, THEME-03 | Complete |
 | 31 | Faster, predictable navigation across desktop/mobile | NAV-01, NAV-02, NAV-03 | In progress |
-| 32 | Inline bullet creation inside Build Resume flow | BUL-01, BUL-02, BUL-03, BUL-04 | Not started |
+| 32 | Inline bullet creation inside Build Resume flow | BUL-01, BUL-02, BUL-03, BUL-04 | In progress |
 | 33 | Output consistency and reliable user feedback | UXI-01, UXI-02 | Not started |
 | Phase 30-theme-foundation-and-ux-contract P03 | 4m | 3 tasks | 9 files |
 | Phase 30-theme-foundation-and-ux-contract P04 | 16m | 3 tasks | 16 files |
 | Phase 31-navigation-information-architecture-rework P01 | 1 min | 2 tasks | 3 files |
 | Phase 31 P02 | 4 min | 3 tasks | 3 files |
 | Phase 31 P03 | 7m | 2 tasks | 6 files |
+| Phase 32-in-flow-bullet-creation-in-build-resume P01 | 196 | 2 tasks | 5 files |
 
 ### Requirement Coverage
 
@@ -85,8 +89,8 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 | NAV-01 | Phase 31 | Complete |
 | NAV-02 | Phase 31 | Complete |
 | NAV-03 | Phase 31 | Complete |
-| BUL-01 | Phase 32 | Pending |
-| BUL-02 | Phase 32 | Pending |
+| BUL-01 | Phase 32 | Complete |
+| BUL-02 | Phase 32 | Complete |
 | BUL-03 | Phase 32 | Pending |
 | BUL-04 | Phase 32 | Pending |
 | UXI-01 | Phase 33 | Pending |
@@ -94,6 +98,6 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 ## Session Continuity
 
-- Next command: `/gsd:plan-phase 32`
-- Continue with: `.planning/phases/32-in-flow-bullet-creation-in-build-resume/32-01-PLAN.md` (once generated)
+- Next command: `/gsd:execute-phase 32`
+- Continue with: `.planning/phases/32-in-flow-bullet-creation-in-build-resume/32-02-PLAN.md`
 - Maintain traceability updates in `.planning/REQUIREMENTS.md` as phases progress.
