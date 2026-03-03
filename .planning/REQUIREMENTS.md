@@ -49,10 +49,10 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 | SECT-01 | Phase 24 | Complete |
 | SECT-02 | Phase 24 | Complete |
 | SECT-03 | Phase 24 | Complete |
-| PDFR-01 | Phase 25 | Pending |
-| PDFR-02 | Phase 25 | Pending |
-| PDFR-03 | Phase 25 | Pending |
-| PDFR-04 | Phase 25 | Pending |
+| PDFR-01 | Phase 29 | Pending |
+| PDFR-02 | Phase 29 | Pending |
+| PDFR-03 | Phase 29 | Pending |
+| PDFR-04 | Phase 29 | Pending |
 
 **Coverage:**
 - v1 requirements: 12 total

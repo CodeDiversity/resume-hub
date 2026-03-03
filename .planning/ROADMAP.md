@@ -21,6 +21,23 @@
 
 ---
 
+### Phase 29: Wire ResumePreview to Work History
+
+**Goal:** Fix ResumePreview to receive and display Work History data
+
+**Gap Closure:** Closes INT-WH-01 (ResumePreview missing workHistory prop) and broken Resume Preview flow
+
+**Requirements:** PDFR-01, PDFR-02, PDFR-03, PDFR-04 (from Phase 25)
+
+**Success Criteria:**
+1. Add workHistory prop to ResumePreviewProps interface
+2. ResumePreview renders Work History section with job entries
+3. Work History entries display correctly in Resume Preview modal
+
+**Plans:** (to be planned)
+
+---
+
 ## v2.1 Work History Integration
 
 **Goal:** Connect Work History to Resume Builder so users can select which jobs and bullets to include in their resume.
@@ -108,6 +125,7 @@
 | 26 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 27 | UI Polish | 1/1 | Complete    | 2026-03-02 |
 | 28 | Bug Fix | Complete    | 2026-03-02 | 2026-03-02 |
+| 29 | v2.1 Gap Fix | Not Started | - | - |
 
 ---
 
