@@ -77,6 +77,9 @@ describe('NavigationBar accessibility', () => {
     const { container } = renderNavigationBar({ route: '/jobs', mobile: true });
 
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(screen.getByRole('button', { name: 'Skills' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('mobile-nav-indicator-/skills')).toBeInTheDocument();
+    expect(screen.getByTestId('mobile-utility-footer')).toHaveTextContent('Signed in');
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
