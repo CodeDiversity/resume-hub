@@ -92,6 +92,29 @@ describe('BuildResumeWorkflow', () => {
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
   });
 
+  it('adds explanatory hints for ambiguous disabled workflow controls', async () => {
+    const user = userEvent.setup();
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    const backButton = screen.getByRole('button', { name: 'Back' });
+    expect(backButton).toBeDisabled();
+    expect(backButton).toHaveAttribute('aria-describedby');
+    expect(screen.getByText('Back is unavailable on the first step.')).toBeInTheDocument();
+
+    const upcomingStepButton = screen.getByRole('button', { name: /Step 3 Review & Export Upcoming/i });
+    expect(upcomingStepButton).toBeDisabled();
+    expect(upcomingStepButton).toHaveAttribute('aria-describedby');
+    expect(screen.getByText('Complete earlier steps to unlock this stage.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    const nextButton = screen.getByRole('button', { name: 'Next' });
+    expect(nextButton).toBeDisabled();
+    expect(nextButton).toHaveAttribute('aria-describedby');
+    expect(screen.getByText('Next is unavailable on the final step.')).toBeInTheDocument();
+  });
+
   it('uses work history bullet selection for progress counters', async () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 

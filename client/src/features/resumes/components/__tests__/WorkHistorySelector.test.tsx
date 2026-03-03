@@ -77,4 +77,22 @@ describe('WorkHistorySelector', () => {
     expect(onSelectionChange).toHaveBeenCalledWith(['b3']);
     expect(onSelectionChange).toHaveBeenLastCalledWith(['b3']);
   });
+
+  it('disables selection controls for hidden jobs and exposes a concise hint', async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+
+    render(
+      <WorkHistorySelector selectedBulletIds={['b1', 'b2']} onSelectionChange={onSelectionChange} sectionVisible />,
+    );
+
+    await screen.findByText('Acme');
+
+    await user.click(screen.getByRole('button', { name: 'Hide Acme Engineer' }));
+
+    const firstJobCheckbox = screen.getAllByRole('checkbox')[0];
+    expect(firstJobCheckbox).toBeDisabled();
+    expect(firstJobCheckbox).toHaveAttribute('aria-describedby');
+    expect(screen.getByText('Show this role to edit selected bullets.')).toBeInTheDocument();
+  });
 });
