@@ -95,7 +95,7 @@ export default function WorkflowProgressRail({
               </Box>
               {!isSelectable && (
                 <Typography id={hintId} variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                  Complete earlier steps to unlock this stage.
+                  {`Complete previous steps to unlock ${stage.label}.`}
                 </Typography>
               )}
             </Box>

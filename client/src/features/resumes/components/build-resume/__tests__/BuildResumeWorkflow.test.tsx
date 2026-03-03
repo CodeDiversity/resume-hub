@@ -108,7 +108,7 @@ describe('BuildResumeWorkflow', () => {
     const upcomingStepButton = screen.getByRole('button', { name: /Step 3 Review & Export Upcoming/i });
     expect(upcomingStepButton).toBeDisabled();
     expect(upcomingStepButton).toHaveAttribute('aria-describedby');
-    expect(screen.getAllByText('Complete earlier steps to unlock this stage.').length).toBeGreaterThan(0);
+    expect(screen.getByText('Complete previous steps to unlock Organize Sections.')).toBeInTheDocument();
     expect(screen.getByText('Complete previous steps to unlock Review & Export.')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
