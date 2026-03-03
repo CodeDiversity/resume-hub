@@ -86,7 +86,7 @@ export default function NavigationBar() {
       {sortedByOrder(navigationGroups).map((group) => (
         <List key={group.id} sx={{ pt: 0, pb: 0.5 }}>
           <ListItem sx={{ px: 2, py: 0.75 }}>
-            <Typography variant="overline" sx={{ color: 'semantic.text.muted', fontWeight: 700 }}>
+            <Typography component="h2" variant="overline" sx={{ color: 'semantic.text.muted', fontWeight: 700 }}>
               {group.label}
             </Typography>
           </ListItem>
