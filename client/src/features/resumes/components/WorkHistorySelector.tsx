@@ -123,6 +123,7 @@ function SortableJobAccordion({
       }}
     >
       <AccordionSummary
+        className="work-history-selector-job-row"
         expandIcon={<ExpandMoreIcon />}
         sx={(theme) => ({
           "& .MuiAccordionSummary-content": {
@@ -131,13 +132,13 @@ function SortableJobAccordion({
             gap: 1,
             my: 0.5,
           },
-          "&:hover": !isHidden
-            ? {
-                backgroundColor:
-                  theme.palette.semantic?.action?.hover ??
-                  theme.palette.action.hover,
-              }
-            : undefined,
+          ...(!isHidden && {
+            "&:hover": {
+              backgroundColor:
+                theme.palette.semantic?.action?.hover ??
+                theme.palette.action.hover,
+            },
+          }),
           "&:focus-visible": {
             outline: `3px solid ${theme.palette.semantic?.action?.focusRing ?? theme.palette.primary.main}`,
             outlineOffset: 2,
@@ -160,7 +161,10 @@ function SortableJobAccordion({
           indeterminate={isPartial}
           disabled={isHidden}
           aria-describedby={isHidden ? hiddenHintId : undefined}
-          inputProps={{ "aria-describedby": isHidden ? hiddenHintId : undefined }}
+          inputProps={{
+            "aria-describedby": isHidden ? hiddenHintId : undefined,
+            className: "work-history-selector-checkbox",
+          }}
           onClick={(e) => {
             e.stopPropagation();
             onJobToggle();
@@ -235,6 +239,14 @@ function SortableJobAccordion({
                           theme.palette.action.selected
                         : "inherit",
                     borderRadius: 1,
+                    border: "1px solid",
+                    borderColor: isHidden
+                      ? theme.palette.semantic?.action?.disabledFill ??
+                        theme.palette.action.disabledBackground
+                      : isSelected
+                        ? theme.palette.semantic?.action?.primary ??
+                          theme.palette.primary.main
+                        : "transparent",
                     "&:hover": !isHidden
                       ? {
                           bgcolor: isSelected
@@ -255,7 +267,10 @@ function SortableJobAccordion({
                     checked={isSelected}
                     disabled={isHidden}
                     aria-describedby={isHidden ? hiddenHintId : undefined}
-                    inputProps={{ "aria-describedby": isHidden ? hiddenHintId : undefined }}
+                    inputProps={{
+                      "aria-describedby": isHidden ? hiddenHintId : undefined,
+                      className: "work-history-selector-checkbox",
+                    }}
                     onChange={() => onBulletToggle(bullet.id)}
                     size="small"
                     sx={{ py: 0, my: 0, ml: 0.75 }}

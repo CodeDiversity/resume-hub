@@ -50,6 +50,7 @@ export default function WorkflowProgressRail({
             <Box key={stage.id}>
               <Box
                 component="button"
+                className="workflow-step-control"
                 onClick={() => onSelectStep(stage.id)}
                 disabled={!isSelectable}
                 aria-describedby={!isSelectable ? hintId : undefined}
@@ -69,6 +70,7 @@ export default function WorkflowProgressRail({
                   '&:hover': isSelectable
                     ? {
                         backgroundColor: theme.palette.semantic?.action?.hover ?? theme.palette.action.hover,
+                        borderColor: theme.palette.semantic?.action?.primary ?? theme.palette.primary.main,
                       }
                     : undefined,
                   '&:focus-visible': {

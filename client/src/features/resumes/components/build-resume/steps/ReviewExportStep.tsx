@@ -115,6 +115,7 @@ export default function ReviewExportStep({
 
       <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
         <Button
+          className="workflow-review-preview"
           type="button"
           variant="outlined"
           onClick={onPreview}
@@ -124,6 +125,7 @@ export default function ReviewExportStep({
           Preview Resume
         </Button>
         <Button
+          className="workflow-review-save"
           type="button"
           variant="outlined"
           onClick={() => void handleSave()}
@@ -133,6 +135,7 @@ export default function ReviewExportStep({
           Save Draft
         </Button>
         <Button
+          className="workflow-review-export"
           type="button"
           variant="contained"
           onClick={() => void handleExport()}
@@ -143,11 +146,13 @@ export default function ReviewExportStep({
         </Button>
         {saveStatus === 'error' && (
           <Button
+            className="workflow-review-retry-save"
             type="button"
             variant="text"
             color="error"
             onClick={() => void handleSave()}
             disabled={exporting}
+            aria-describedby={exporting ? busyHintId : undefined}
           >
             Retry Save
           </Button>

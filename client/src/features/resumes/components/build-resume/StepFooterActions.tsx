@@ -25,6 +25,7 @@ export default function StepFooterActions({
       >
         <Stack spacing={0.5}>
           <Button
+            className="workflow-footer-back"
             variant="outlined"
             onClick={onBack}
             disabled={disableBack}
@@ -40,6 +41,7 @@ export default function StepFooterActions({
         </Stack>
         <Stack spacing={0.5} alignItems={{ xs: 'flex-start', sm: 'flex-end' }}>
           <Button
+            className="workflow-footer-next"
             variant="contained"
             onClick={onNext}
             disabled={disableNext}
