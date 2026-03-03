@@ -120,6 +120,17 @@ describe('BuildResumeWorkflow', () => {
     expect(screen.getByText('Next is unavailable on the final step.')).toBeInTheDocument();
   });
 
+  it('exposes stable focus-target classes for rail and footer controls', () => {
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    const railButtons = screen.getAllByRole('button', { name: /Step \d/i });
+    expect(railButtons.length).toBeGreaterThan(0);
+    expect(railButtons.every((button) => button.classList.contains('workflow-step-control'))).toBe(true);
+
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveClass('workflow-footer-back');
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveClass('workflow-footer-next');
+  });
+
   it('uses work history bullet selection for progress counters', async () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 

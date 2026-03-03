@@ -98,4 +98,16 @@ describe('WorkHistorySelector', () => {
     expect(disabledCheckboxes.every((checkbox) => checkbox.hasAttribute('aria-describedby'))).toBe(true);
     expect(screen.getByText('Show this role to edit selected bullets.')).toBeInTheDocument();
   });
+
+  it('renders stable focus-target classes for selector controls', async () => {
+    const onSelectionChange = vi.fn();
+
+    render(<WorkHistorySelector selectedBulletIds={[]} onSelectionChange={onSelectionChange} sectionVisible />);
+
+    await screen.findByText('Acme');
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    expect(checkboxes.length).toBeGreaterThan(0);
+    expect(checkboxes.every((checkbox) => checkbox.classList.contains('work-history-selector-checkbox'))).toBe(true);
+  });
 });
