@@ -52,7 +52,7 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 30 | Cohesive, accessible app-wide theme behavior | THEME-01, THEME-02, THEME-03 | Not started |
+| 30 | Cohesive, accessible app-wide theme behavior | THEME-01, THEME-02, THEME-03 | In progress |
 | 31 | Faster, predictable navigation across desktop/mobile | NAV-01, NAV-02, NAV-03 | Not started |
 | 32 | Inline bullet creation inside Build Resume flow | BUL-01, BUL-02, BUL-03, BUL-04 | Not started |
 | 33 | Output consistency and reliable user feedback | UXI-01, UXI-02 | Not started |
