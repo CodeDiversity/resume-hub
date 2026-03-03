@@ -20,6 +20,19 @@
 | 13-22 | v2.0 | 14 | Complete | 2026-03-01 |
 | 23-29 | v2.1 | 8 | Complete | 2026-03-03 |
 
+### Phase 1: Reimagine build resume page UX/UI to make the workflow intuitive
+
+**Goal:** Deliver an intuitive staged Build Resume workflow (`Select Content -> Organize Sections -> Review & Export`) that preserves selection correctness, output parity, and reliable save/export behavior.
+**Requirements**: BRUX-01, BRUX-02, BRUX-03, BRUX-04, BRUX-05, BRUX-06, BRUX-07, BRUX-08
+**Depends on:** Phase 0
+**Plans:** 4 plans
+
+Plans:
+- [ ] 01-01 — Contracts, canonical draft reducer, DTO validation alignment
+- [ ] 01-02 — Workflow shell + Select Content stage
+- [ ] 01-04 — Organize Sections + Work History visibility semantics
+- [ ] 01-03 — Review & Export + Preview/PDF shared render model
+
 ---
 
 *Last updated: 2026-03-03 - v2.1 milestone complete*

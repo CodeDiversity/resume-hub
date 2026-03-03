@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsArray, MaxLength, ValidateNested, ArrayMaxSize } from 'class-validator';
+import { IsString, IsOptional, IsArray, MaxLength, ValidateNested, ArrayMaxSize, IsBoolean } from 'class-validator';
 import { Type } from 'class-transformer';
 
 class ResumeSectionDto {
@@ -10,6 +10,15 @@ class ResumeSectionDto {
   @IsString({ each: true })
   @ArrayMaxSize(100)
   bulletIds: string[];
+
+  @IsOptional()
+  @IsBoolean()
+  visible?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  type?: string;
 }
 
 export class CreateResumeDto {

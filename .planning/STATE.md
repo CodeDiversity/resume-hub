@@ -108,3 +108,4 @@ Last activity: 2026-03-02 - Completed Phase 25 Plan 01 (PDF Rendering), v2.1 shi
 - Phase 28 completed: Created separate selection handlers for WorkHistorySelector and BulletSelector
 - Phase 29 added: Wire ResumePreview to Work History - filter bullets using sections.bulletIds
 - Phase 29 completed: Added bullet filtering to ResumePreview matching ResumePDF pattern
+- Phase 1 added: Reimagine build resume page UX/UI to make the workflow intuitive
