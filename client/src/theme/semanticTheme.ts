@@ -96,9 +96,12 @@ const semantic = {
   },
 } as const
 
+export const statePrecedenceOrder = ['disabled', 'selectedOrActive', 'hover'] as const
+export const focusVisibleOutlineWidth = 3
+
 const focusVisibleStyle = {
   '&.Mui-focusVisible': {
-    outline: `3px solid ${semantic.action.focusRing}`,
+    outline: `${focusVisibleOutlineWidth}px solid ${semantic.action.focusRing}`,
     outlineOffset: 2,
   },
 }
