@@ -63,15 +63,23 @@ vi.mock('../../../../bullets/components/BulletForm', () => ({
   default: ({
     open,
     onClose,
+    onDirtyChange,
   }: {
     open: boolean;
     onClose: () => void;
+    onDirtyChange?: (isDirty: boolean) => void;
   }) =>
     open ? (
       <div role="dialog" aria-label="Add New Bullet Dialog">
         <p>Add New Bullet Dialog</p>
+        <button type="button" onClick={() => onDirtyChange?.(true)}>
+          Mark Bullet Form Dirty
+        </button>
+        <button type="button" onClick={() => onDirtyChange?.(false)}>
+          Mark Bullet Form Clean
+        </button>
         <button type="button" onClick={onClose}>
-          Close Bullet Dialog
+          Request Close Bullet Dialog
         </button>
       </div>
     ) : null,
@@ -177,5 +185,52 @@ describe('BuildResumeWorkflow', () => {
     expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
     expect(screen.getByText('Add New Bullet Dialog')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
+  });
+
+  it('disables workflow footer navigation while create dialog is open', async () => {
+    const user = userEvent.setup();
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+
+    const backButton = screen.getByRole('button', { name: 'Back' });
+    const nextButton = screen.getByRole('button', { name: 'Next' });
+    expect(backButton).toBeDisabled();
+    expect(backButton).toHaveAttribute('aria-disabled', 'true');
+    expect(nextButton).toBeDisabled();
+    expect(nextButton).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('closes clean create dialog without discard confirmation', async () => {
+    const user = userEvent.setup();
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+    await user.click(screen.getByRole('button', { name: 'Mark Bullet Form Clean' }));
+    await user.click(screen.getByRole('button', { name: 'Request Close Bullet Dialog' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Discard bullet edits?' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
+  });
+
+  it('requires discard confirmation before closing dirty create dialog', async () => {
+    const user = userEvent.setup();
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+    await user.click(screen.getByRole('button', { name: 'Mark Bullet Form Dirty' }));
+    await user.click(screen.getByRole('button', { name: 'Request Close Bullet Dialog' }));
+
+    expect(screen.getByRole('dialog', { name: 'Discard bullet edits?' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(screen.queryByRole('dialog', { name: 'Discard bullet edits?' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Request Close Bullet Dialog' }));
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.queryByRole('dialog', { name: 'Discard bullet edits?' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
   });
 });
