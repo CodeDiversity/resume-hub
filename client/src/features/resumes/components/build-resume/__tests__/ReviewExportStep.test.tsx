@@ -1,0 +1,97 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import ReviewExportStep from '../steps/ReviewExportStep';
+
+const dispatchMock = vi.fn();
+
+vi.mock('../../../../app/hooks', () => ({
+  useAppDispatch: () => dispatchMock,
+}));
+
+describe('ReviewExportStep', () => {
+  beforeEach(() => {
+    dispatchMock.mockReset();
+  });
+
+  it('runs save first and then export when save succeeds', async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    const onSave = vi.fn(async () => {
+      calls.push('save');
+    });
+    const onExport = vi.fn(async () => {
+      calls.push('export');
+    });
+
+    render(
+      <ReviewExportStep
+        selectedBulletCount={4}
+        selectedJobCount={2}
+        visibleSectionCount={3}
+        onSave={onSave}
+        onExport={onExport}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Export Resume' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledTimes(1);
+      expect(onExport).toHaveBeenCalledTimes(1);
+    });
+    expect(calls).toEqual(['save', 'export']);
+  });
+
+  it('shows inline save failure and blocks export when save fails', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn().mockRejectedValue(new Error('Save failed hard'));
+    const onExport = vi.fn();
+
+    render(
+      <ReviewExportStep
+        selectedBulletCount={1}
+        selectedJobCount={1}
+        visibleSectionCount={2}
+        onSave={onSave}
+        onExport={onExport}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Export Resume' }));
+
+    expect(await screen.findByText('Save failed hard')).toBeInTheDocument();
+    expect(onExport).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Retry Save' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Review & Export' })).toBeInTheDocument();
+  });
+
+  it('retries save from inline action without losing review context', async () => {
+    const user = userEvent.setup();
+    const onSave = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Temporary save failure'))
+      .mockResolvedValueOnce(undefined);
+
+    render(
+      <ReviewExportStep
+        selectedBulletCount={2}
+        selectedJobCount={1}
+        visibleSectionCount={2}
+        onSave={onSave}
+        onExport={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Export Resume' }));
+    expect(await screen.findByText('Temporary save failure')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Retry Save' }));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledTimes(2);
+    });
+    expect(screen.getByRole('heading', { name: 'Review & Export' })).toBeInTheDocument();
+  });
+});
