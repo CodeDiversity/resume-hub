@@ -121,4 +121,47 @@ describe('NavigationBar theme states', () => {
     expect(within(utilityFooter).getByText('user@example.com')).toBeInTheDocument();
     expect(within(utilityFooter).getByRole('button', { name: 'Logout' })).toBeInTheDocument();
   });
+
+  it('maps bullet detail routes to the bullets parent destination', () => {
+    renderNavigationBar({ route: '/bullets/add', mobile: false });
+    expect(screen.getByRole('button', { name: 'Bullets' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('desktop-nav-indicator-/bullets')).toBeInTheDocument();
+  });
+
+  it('maps jobs detail routes to the jobs parent destination', () => {
+    renderNavigationBar({ route: '/jobs/123/parse', mobile: false });
+    expect(screen.getByRole('button', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('desktop-nav-indicator-/jobs')).toBeInTheDocument();
+  });
+
+  it('shows profile parent state for profile child routes on desktop', () => {
+    renderNavigationBar({ route: '/skills', mobile: false });
+
+    const desktopProfileButton = screen.getByRole('button', { name: 'Profile' });
+    expect(desktopProfileButton).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows profile child indication in the mobile drawer for profile child routes', async () => {
+    const user = userEvent.setup();
+    renderNavigationBar({ route: '/skills', mobile: true });
+
+    await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    const childItem = screen.getByRole('button', { name: 'Skills' });
+    expect(childItem).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('mobile-nav-indicator-/skills')).toBeInTheDocument();
+  });
+
+  it('does not force a primary active destination on out-of-IA protected routes', () => {
+    renderNavigationBar({ route: '/onboarding', mobile: false });
+    const activePrimaryButtons = screen
+      .getAllByRole('button')
+      .filter((button) =>
+        ['Dashboard', 'Bullets', 'Jobs', 'Applications', 'Build Resume', 'Profile'].includes(
+          button.textContent ?? '',
+        ),
+      )
+      .filter((button) => button.getAttribute('aria-current') === 'page');
+
+    expect(activePrimaryButtons).toHaveLength(0);
+  });
 });
