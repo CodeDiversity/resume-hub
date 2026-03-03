@@ -42,6 +42,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ Section visibility toggles (show/hide per resume) — v2.0
 - ✓ Section drag-drop reordering — v2.0
 - ✓ PDF export with all sections — v2.0
+- ✓ Work History selection in Resume Builder — v2.1
+- ✓ Work History section management (reorder, visibility) — v2.1
+- ✓ Work History in PDF output — v2.1
+- ✓ Work History in Resume Preview — v2.1
 
 ### Active
 
@@ -61,11 +65,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 ## Context
 
 - **Tech Stack:** Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL
-- **Lines of Code:** ~36,000+ TypeScript (added ~16,000 in v2.0)
+- **Lines of Code:** ~38,000+ TypeScript (added ~2,000 in v2.1)
 - **Tests:** 266+ tests passing
-- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01)
-- **Status:** v2.0 shipped — Resume Builder Enhancement complete
-- **v2.0 Changes:** Added Work History, Job-Bullet Association, Projects, Skills, Education, Training sections with full CRUD and PDF export
+- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01), v2.1 (2026-03-03)
+- **Status:** v2.1 shipped — Work History Integration complete
 
 ## Constraints
 
@@ -88,18 +91,30 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 | Resume sections as JSON in Resume model | MVP approach, avoids migration | ✓ Working, can evolve later |
 | Regex-based work history import | Lightweight parsing without AI | ✓ Confidence scoring implemented |
 | Decimal phase numbering for gaps | Clear insertion semantics | ✓ Used for gap closure phases |
+| Gap-closure phases | Close audit findings before milestone ship | ✓ Phases 26-29 added for fixes |
 
 ---
 
-## Current Milestone: v2.1 Work History Integration
+## Current Milestone: Planning Next
 
-**Goal:** Connect Work History to Resume Builder so users can select which jobs and bullets to include in their resume.
+**Status:** v2.1 shipped — Ready for new milestone
 
-**Target features:**
-- Work History appears as selectable section in Resume Builder
-- User can select which Work History entries to include
-- User can select which bullets to include under each job
-- Selected work history renders in PDF output
+---
+
+## Previous Milestone: v2.1 Work History Integration
+
+**Status:** ✅ SHIPPED 2026-03-03
+
+**Delivered:**
+- Work History Selection: Checkbox list, bullet selection per job
+- Section Management: Drag-drop reordering, visibility toggles
+- PDF Rendering: Work History section in PDF output
+- Preview Integration: ResumePreview displays Work History with selected bullets
+
+**Key Fixes:**
+- Fixed WorkHistorySelector/BulletSelector independent selection
+- Fixed ResumePreview bullet filtering to match PDF
+- Fixed visual alignment in WorkHistorySelector
 
 ---
 
@@ -115,4 +130,4 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-*Last updated: 2026-03-02 after v2.1 milestone started*
+*Last updated: 2026-03-03 after v2.1 milestone shipped*

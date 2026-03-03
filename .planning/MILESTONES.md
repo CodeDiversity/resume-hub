@@ -1,5 +1,14 @@
 # Milestones
 
+## v2.1 Work History Integration (Shipped: 2026-03-03)
+
+**Phases completed:** 7 phases, 7 plans, 3 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v2.0 Resume Builder Enhancement (Shipped: 2026-03-02)
 
 **Phases completed:** 10 phases, 11 plans, 2 tasks
