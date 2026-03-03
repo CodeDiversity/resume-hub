@@ -81,4 +81,31 @@ describe('NavigationBar accessibility', () => {
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
+
+  it('renders grouped drawer sections with accessible headings and utility footer', async () => {
+    const user = userEvent.setup();
+    renderNavigationBar({ route: '/jobs', mobile: true });
+
+    await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Prepare' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Build' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Profile' })).toBeInTheDocument();
+    expect(screen.getByTestId('mobile-utility-footer')).toBeInTheDocument();
+  });
+
+  it('keeps grouped controls keyboard-focusable and closes drawer on selection', async () => {
+    const user = userEvent.setup();
+    renderNavigationBar({ route: '/dashboard', mobile: true });
+
+    await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    const buildResumeButton = screen.getByRole('button', { name: 'Build Resume' });
+
+    expect(buildResumeButton).toHaveClass('nav-focus-visible');
+
+    await user.click(buildResumeButton);
+
+    expect(screen.queryByRole('button', { name: 'Build Resume' })).toBeNull();
+  });
 });
