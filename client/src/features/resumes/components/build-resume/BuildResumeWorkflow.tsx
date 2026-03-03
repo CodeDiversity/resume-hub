@@ -17,6 +17,7 @@ import { pdf } from "@react-pdf/renderer";
 import {
   useCreateBulletMutation,
   useGetBulletsQuery,
+  useLinkBulletToWorkHistoryMutation,
 } from "../../../bullets/bulletsApi";
 import { useGetJobsQuery } from "../../../jobs/jobsApi";
 import {
@@ -51,6 +52,8 @@ import ResumePreview from "../ResumePreview";
 import ResumePDF from "../ResumePDF";
 import BulletForm from "../../../bullets/components/BulletForm";
 import type { CreateBulletDto, UpdateBulletDto } from "../../../../services/bullets";
+import { useAppDispatch } from "../../../../app/hooks";
+import { showSnackbar } from "../../../ui/uiSlice";
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "select-content", label: "Select Content" },
@@ -180,6 +183,7 @@ export default function BuildResumeWorkflow({
     [resume, initialJobId],
   );
   const { draft, actions } = useResumeBuilderDraft(initialDraft);
+  const dispatch = useAppDispatch();
   const [completedSteps, setCompletedSteps] = useState<
     Set<ResumeBuilderStageId>
   >(new Set());
@@ -194,11 +198,16 @@ export default function BuildResumeWorkflow({
   const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
     useState(false);
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
+  const [createBulletInlineFeedback, setCreateBulletInlineFeedback] = useState<{
+    severity: "success" | "error" | "warning" | "info";
+    message: string;
+  } | null>(null);
   const hasInitializedWorkHistoryDefaults = useRef(false);
 
   const { data: bullets = [] } = useGetBulletsQuery();
   const { data: jobs = [] } = useGetJobsQuery();
   const [createBullet] = useCreateBulletMutation();
+  const [linkBulletToWorkHistory] = useLinkBulletToWorkHistoryMutation();
   const [createResume] = useCreateResumeMutation();
   const [updateResume] = useUpdateResumeMutation();
 
@@ -336,6 +345,7 @@ export default function BuildResumeWorkflow({
   };
 
   const handleOpenCreateBulletDialog = () => {
+    setCreateBulletInlineFeedback(null);
     setIsCreateBulletDialogDirty(false);
     setIsDiscardConfirmOpen(false);
     setIsCreateBulletDialogOpen(true);
@@ -365,10 +375,70 @@ export default function BuildResumeWorkflow({
 
   const handleCreateBulletSubmit = async (
     data: CreateBulletDto | UpdateBulletDto,
-    _workHistoryIds: string[],
+    workHistoryIds: string[],
   ) => {
-    await createBullet(data as CreateBulletDto).unwrap();
-    closeCreateBulletDialog();
+    const handleLinkMutation = (workHistoryId: string, bulletId: string) => {
+      const mutationResult = linkBulletToWorkHistory({ workHistoryId, bulletId });
+      if (
+        typeof mutationResult === "object" &&
+        mutationResult !== null &&
+        "unwrap" in mutationResult &&
+        typeof mutationResult.unwrap === "function"
+      ) {
+        return mutationResult.unwrap();
+      }
+      return mutationResult;
+    };
+
+    try {
+      setCreateBulletInlineFeedback(null);
+      const createdBullet = await createBullet(data as CreateBulletDto).unwrap();
+
+      if (workHistoryIds.length > 0) {
+        const linkResults = await Promise.allSettled(
+          workHistoryIds.map((workHistoryId) =>
+            handleLinkMutation(workHistoryId, createdBullet.id),
+          ),
+        );
+        const failedLinkCount = linkResults.filter(
+          (result) => result.status === "rejected",
+        ).length;
+
+        if (failedLinkCount > 0) {
+          setCreateBulletInlineFeedback({
+            severity: "warning",
+            message: `Bullet created, but ${failedLinkCount} work history link failed. You can retry linking from Work History.`,
+          });
+          dispatch(
+            showSnackbar({
+              message: `Bullet created with partial links. ${failedLinkCount} link failed and can be retried from Work History.`,
+              severity: "warning",
+            }),
+          );
+          closeCreateBulletDialog();
+          return;
+        }
+      }
+
+      dispatch(
+        showSnackbar({
+          message: "Bullet created successfully.",
+          severity: "success",
+        }),
+      );
+      closeCreateBulletDialog();
+    } catch {
+      const message =
+        "Could not create bullet. Please review your content and try again.";
+      setCreateBulletInlineFeedback({ severity: "error", message });
+      dispatch(
+        showSnackbar({
+          message,
+          severity: "error",
+        }),
+      );
+      throw new Error(message);
+    }
   };
 
   const saveDraft = async () => {
@@ -485,6 +555,11 @@ export default function BuildResumeWorkflow({
                 theme.palette.divider,
             })}
           >
+            {createBulletInlineFeedback && (
+              <Alert severity={createBulletInlineFeedback.severity} sx={{ mb: 2 }}>
+                {createBulletInlineFeedback.message}
+              </Alert>
+            )}
             {draft.currentStep === "select-content" && (
               <SelectContentStep
                 selectedWorkHistoryBulletIds={

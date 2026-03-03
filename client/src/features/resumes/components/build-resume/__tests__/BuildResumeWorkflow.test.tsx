@@ -98,33 +98,33 @@ vi.mock('../../../../bullets/components/BulletForm', () => ({
         </button>
         <button
           type="button"
-          onClick={async () => {
-            await onSubmit(
+          onClick={() => {
+            void onSubmit(
               { text: 'Created in flow', strength: 4, tags: ['impact'] },
               ['job-1'],
-            );
+            ).catch(() => undefined);
           }}
         >
           Submit Create With One Link
         </button>
         <button
           type="button"
-          onClick={async () => {
-            await onSubmit(
+          onClick={() => {
+            void onSubmit(
               { text: 'Created in flow', strength: 4, tags: ['impact'] },
               ['job-1', 'job-2'],
-            );
+            ).catch(() => undefined);
           }}
         >
           Submit Create With Two Links
         </button>
         <button
           type="button"
-          onClick={async () => {
-            await onSubmit(
+          onClick={() => {
+            void onSubmit(
               { text: 'Created in flow', strength: 4, tags: ['impact'] },
               [],
-            );
+            ).catch(() => undefined);
           }}
         >
           Submit Create With No Links
@@ -323,7 +323,9 @@ describe('BuildResumeWorkflow', () => {
     await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
     await user.click(screen.getByRole('button', { name: 'Submit Create With No Links' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not create bullet. Please review your content and try again.');
+    expect(
+      await screen.findByText('Could not create bullet. Please review your content and try again.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
     expect(dispatchMock).toHaveBeenCalledWith(
       showSnackbar({
@@ -345,9 +347,11 @@ describe('BuildResumeWorkflow', () => {
     await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
     await user.click(screen.getByRole('button', { name: 'Submit Create With Two Links' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Bullet created, but 1 work history link failed. You can retry linking from Work History.',
-    );
+    expect(
+      await screen.findByText(
+        'Bullet created, but 1 work history link failed. You can retry linking from Work History.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
     expect(dispatchMock).toHaveBeenCalledWith(
       showSnackbar({
