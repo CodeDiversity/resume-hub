@@ -93,6 +93,9 @@ describe('WorkHistorySelector', () => {
     const firstJobCheckbox = screen.getAllByRole('checkbox')[0];
     expect(firstJobCheckbox).toBeDisabled();
     expect(firstJobCheckbox).toHaveAttribute('aria-describedby');
+    expect(screen.getAllByRole('checkbox').slice(0, 3).every((checkbox) => checkbox.hasAttribute('aria-describedby'))).toBe(
+      true,
+    );
     expect(screen.getByText('Show this role to edit selected bullets.')).toBeInTheDocument();
   });
 });
