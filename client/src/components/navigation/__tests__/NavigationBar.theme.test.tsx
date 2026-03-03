@@ -94,29 +94,37 @@ describe('NavigationBar theme states', () => {
     expect(dashboardButton).toHaveClass('nav-focus-visible');
   });
 
-  it('renders grouped desktop IA with Build Resume destination', () => {
-    renderNavigationBar({ route: '/dashboard', mobile: false });
+  it('renders grouped desktop IA labels in order with jobs as the active destination', () => {
+    renderNavigationBar({ route: '/jobs', mobile: false });
 
-    expect(screen.getAllByText('Overview').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Prepare').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Build').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Profile').length).toBeGreaterThan(0);
+    const desktopBanner = screen.getByRole('banner');
+    const groupedLabels = within(desktopBanner)
+      .getAllByText(/Overview|Prepare|Build|Profile/, { selector: '.MuiTypography-overline' })
+      .map((label) => label.textContent);
+
+    expect(groupedLabels).toEqual(['Overview', 'Prepare', 'Build', 'Profile']);
+    expect(screen.getByRole('button', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Build Resume' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Resume Builder' })).not.toBeInTheDocument();
   });
 
-  it('shows grouped mobile IA with profile children and footer utilities', async () => {
+  it('shows grouped mobile IA parity with profile children and separated utility footer', async () => {
     const user = userEvent.setup();
-    renderNavigationBar({ route: '/dashboard', mobile: true });
+    renderNavigationBar({ route: '/skills', mobile: true });
 
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
 
-    expect(screen.getByText('Profile')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skills' })).toHaveAttribute('aria-current', 'page');
+    const drawerHeadings = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(drawerHeadings).toEqual(['Overview', 'Prepare', 'Build', 'Profile']);
     expect(screen.getByRole('button', { name: 'Work History' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Projects' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Skills' })).toBeInTheDocument();
 
     const utilityFooter = screen.getByTestId('mobile-utility-footer');
+    expect(within(utilityFooter).queryByRole('button', { name: 'Work History' })).toBeNull();
     expect(within(utilityFooter).getByText('Signed in')).toBeInTheDocument();
     expect(within(utilityFooter).getByText('user@example.com')).toBeInTheDocument();
     expect(within(utilityFooter).getByRole('button', { name: 'Logout' })).toBeInTheDocument();

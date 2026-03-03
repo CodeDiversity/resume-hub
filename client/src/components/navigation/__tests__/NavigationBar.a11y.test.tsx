@@ -72,11 +72,15 @@ describe('NavigationBar accessibility', () => {
     expect(results).toHaveNoViolations();
   });
 
-  it('has no axe violations for the mobile drawer state', async () => {
+  it('has no axe violations for the mobile drawer state aligned with visual parity', async () => {
     const user = userEvent.setup();
-    const { container } = renderNavigationBar({ route: '/jobs', mobile: true });
+    const { container } = renderNavigationBar({ route: '/skills', mobile: true });
 
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Prepare' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Build' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Profile' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Skills' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByTestId('mobile-nav-indicator-/skills')).toBeInTheDocument();
     expect(screen.getByTestId('mobile-utility-footer')).toHaveTextContent('Signed in');
