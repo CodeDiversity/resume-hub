@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Grid, Paper } from '@mui/material';
+import { Alert, Box, Grid, Paper, Stack, Typography } from '@mui/material';
 import { pdf } from '@react-pdf/renderer';
 
 import { useGetBulletsQuery } from '../../../bullets/bulletsApi';
@@ -199,6 +199,7 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
   }, [actions, draft.sections, draft.selections.workHistoryBulletIds]);
 
   const currentIndex = STAGES.findIndex((stage) => stage.id === draft.currentStep);
+  const currentStageLabel = STAGES[currentIndex]?.label ?? STAGES[0].label;
   const selectedBulletCount = useMemo(() => new Set(draft.selections.workHistoryBulletIds).size, [
     draft.selections.workHistoryBulletIds,
   ]);
@@ -288,6 +289,27 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
         color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary,
       })}
     >
+      <Paper
+        variant="outlined"
+        sx={(theme) => ({
+          p: { xs: 1.5, sm: 2 },
+          mb: 2,
+          backgroundColor: theme.palette.semantic?.surface?.raised ?? theme.palette.background.paper,
+        })}
+      >
+        <Stack spacing={1}>
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 800 }}>
+            Build Resume
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Move through each step to select evidence, organize sections, and export a polished resume.
+          </Typography>
+          <Alert severity="info">
+            Step {Math.max(currentIndex + 1, 1)} of {STAGES.length}: {currentStageLabel}
+          </Alert>
+        </Stack>
+      </Paper>
+
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 4, lg: 3 }}>
           <WorkflowProgressRail
@@ -306,8 +328,8 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
             sx={(theme) => ({
               p: 2,
               mb: 2,
-              backgroundColor: theme.palette.semantic?.surface?.raised ?? theme.palette.background.paper,
-              borderColor: theme.palette.divider,
+              backgroundColor: theme.palette.semantic?.surface?.sunken ?? theme.palette.background.default,
+              borderColor: theme.palette.semantic?.action?.selected ?? theme.palette.divider,
             })}
           >
             {draft.currentStep === 'select-content' && (

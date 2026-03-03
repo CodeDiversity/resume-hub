@@ -36,6 +36,7 @@ export default function ReviewExportStep({
   const [exporting, setExporting] = useState(false);
   const controlsBusy = saveStatus === 'saving' || exporting;
   const busyHintId = 'review-export-actions-busy-hint';
+  const hasEvidence = selectedBulletCount > 0;
 
   const handleSave = async () => {
     setSaveStatus('saving');
@@ -70,12 +71,18 @@ export default function ReviewExportStep({
 
   return (
     <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary })}>
-      <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
+      <Typography variant="h5" component="h2" sx={{ fontWeight: 800, mb: 1 }}>
         Review & Export
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Confirm section visibility and selected evidence before exporting.
       </Typography>
+
+      <Alert severity={hasEvidence ? 'info' : 'warning'} sx={{ mb: 2 }}>
+        {hasEvidence
+          ? 'Your selected evidence is ready for final review.'
+          : 'No bullets are selected yet. Add evidence in earlier steps before exporting.'}
+      </Alert>
 
       <Stack
         spacing={1}
@@ -84,6 +91,8 @@ export default function ReviewExportStep({
           px: 1.5,
           py: 1.25,
           borderRadius: 1.5,
+          border: '1px solid',
+          borderColor: theme.palette.semantic?.action?.selected ?? theme.palette.divider,
           backgroundColor: theme.palette.semantic?.surface?.sunken ?? theme.palette.action.hover,
         })}
       >

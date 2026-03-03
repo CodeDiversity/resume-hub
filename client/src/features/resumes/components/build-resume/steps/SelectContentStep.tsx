@@ -21,16 +21,20 @@ export default function SelectContentStep({
   selectedBulletCount,
   selectedJobCount,
 }: SelectContentStepProps) {
+  const hasSelections = selectedBulletCount > 0;
+
   return (
     <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary })}>
-      <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 0.75 }}>
+      <Typography variant="h5" component="h2" sx={{ fontWeight: 800, mb: 0.75 }}>
         Select Content
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         Pick the jobs you want to include, then choose which bullets to include under each job.
       </Typography>
-      <Alert severity="info" sx={{ mb: 1.5 }}>
-        {selectedBulletCount} selected bullets across {selectedJobCount} jobs.
+      <Alert severity={hasSelections ? 'info' : 'warning'} sx={{ mb: 1.5 }}>
+        {hasSelections
+          ? `${selectedBulletCount} selected bullets across ${selectedJobCount} jobs.`
+          : 'Select at least one bullet to continue with stronger resume evidence.'}
       </Alert>
 
       <TextField
