@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Box, Grid, Paper, Stack, Typography } from "@mui/material";
 import { pdf } from "@react-pdf/renderer";
 
-import { useGetBulletsQuery } from "../../../bullets/bulletsApi";
+import {
+  useCreateBulletMutation,
+  useGetBulletsQuery,
+} from "../../../bullets/bulletsApi";
 import { useGetJobsQuery } from "../../../jobs/jobsApi";
 import {
   useCreateResumeMutation,
@@ -34,6 +37,8 @@ import OrganizeSectionsStep from "./steps/OrganizeSectionsStep";
 import ReviewExportStep from "./steps/ReviewExportStep";
 import ResumePreview from "../ResumePreview";
 import ResumePDF from "../ResumePDF";
+import BulletForm from "../../../bullets/components/BulletForm";
+import type { CreateBulletDto, UpdateBulletDto } from "../../../../services/bullets";
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "select-content", label: "Select Content" },
@@ -172,10 +177,13 @@ export default function BuildResumeWorkflow({
   const [education, setEducation] = useState<Education[]>([]);
   const [training, setTraining] = useState<Training[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] =
+    useState(false);
   const hasInitializedWorkHistoryDefaults = useRef(false);
 
   const { data: bullets = [] } = useGetBulletsQuery();
   const { data: jobs = [] } = useGetJobsQuery();
+  const [createBullet] = useCreateBulletMutation();
   const [createResume] = useCreateResumeMutation();
   const [updateResume] = useUpdateResumeMutation();
 
@@ -312,6 +320,21 @@ export default function BuildResumeWorkflow({
     actions.previousStep();
   };
 
+  const handleOpenCreateBulletDialog = () => {
+    setIsCreateBulletDialogOpen(true);
+  };
+
+  const handleCloseCreateBulletDialog = () => {
+    setIsCreateBulletDialogOpen(false);
+  };
+
+  const handleCreateBulletSubmit = async (
+    data: CreateBulletDto | UpdateBulletDto,
+    _workHistoryIds: string[],
+  ) => {
+    await createBullet(data as CreateBulletDto).unwrap();
+  };
+
   const saveDraft = async () => {
     if (resume?.id) {
       const payload = mapDraftToResumePayload(draft, "update");
@@ -437,6 +460,7 @@ export default function BuildResumeWorkflow({
                   actions.setWorkHistoryBulletIds
                 }
                 onJobChange={(jobId) => actions.updateMetadata({ jobId })}
+                onOpenCreateBullet={handleOpenCreateBulletDialog}
                 selectedBulletCount={selectedBulletCount}
                 selectedJobCount={selectedJobCount}
               />
@@ -491,6 +515,11 @@ export default function BuildResumeWorkflow({
         education={education}
         training={training}
         workHistory={workHistory}
+      />
+      <BulletForm
+        open={isCreateBulletDialogOpen}
+        onClose={handleCloseCreateBulletDialog}
+        onSubmit={handleCreateBulletSubmit}
       />
     </Box>
   );

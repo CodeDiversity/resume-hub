@@ -34,6 +34,7 @@ vi.mock('../../../../jobs/jobsApi', () => ({
 
 vi.mock('../../../../bullets/bulletsApi', () => ({
   useGetBulletsQuery: vi.fn(() => ({ data: [], isLoading: false })),
+  useCreateBulletMutation: vi.fn(() => [vi.fn().mockReturnValue({ unwrap: vi.fn() })]),
 }));
 
 vi.mock('../../../../resumes/resumesApi', () => ({

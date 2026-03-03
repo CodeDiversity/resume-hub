@@ -1,4 +1,5 @@
 import { Alert, Box, MenuItem, TextField, Typography } from '@mui/material';
+import Button from '@mui/material/Button';
 import WorkHistorySelector from '../../WorkHistorySelector';
 import type { Job } from '../../../../../services/jobs';
 
@@ -8,6 +9,7 @@ interface SelectContentStepProps {
   jobs: Job[];
   onSelectedWorkHistoryBulletIdsChange: (ids: string[]) => void;
   onJobChange: (jobId: string | null) => void;
+  onOpenCreateBullet: () => void;
   selectedBulletCount: number;
   selectedJobCount: number;
 }
@@ -18,6 +20,7 @@ export default function SelectContentStep({
   jobs,
   onSelectedWorkHistoryBulletIdsChange,
   onJobChange,
+  onOpenCreateBullet,
   selectedBulletCount,
   selectedJobCount,
 }: SelectContentStepProps) {
@@ -36,6 +39,9 @@ export default function SelectContentStep({
           ? `${selectedBulletCount} selected bullets across ${selectedJobCount} jobs.`
           : 'Select at least one bullet to continue with stronger resume evidence.'}
       </Alert>
+      <Button variant="contained" onClick={onOpenCreateBullet} sx={{ mb: 2 }}>
+        Add New Bullet
+      </Button>
 
       <TextField
         select
