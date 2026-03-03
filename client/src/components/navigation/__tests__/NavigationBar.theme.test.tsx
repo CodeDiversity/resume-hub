@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider } from '@mui/material';
 import { Provider } from 'react-redux';
@@ -92,5 +92,33 @@ describe('NavigationBar theme states', () => {
 
     const dashboardButton = screen.getByRole('button', { name: 'Dashboard' });
     expect(dashboardButton).toHaveClass('nav-focus-visible');
+  });
+
+  it('renders grouped desktop IA with Build Resume destination', () => {
+    renderNavigationBar({ route: '/dashboard', mobile: false });
+
+    expect(screen.getByText('Overview')).toBeInTheDocument();
+    expect(screen.getByText('Prepare')).toBeInTheDocument();
+    expect(screen.getByText('Build')).toBeInTheDocument();
+    expect(screen.getByText('Profile')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Build Resume' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Resume Builder' })).not.toBeInTheDocument();
+  });
+
+  it('shows grouped mobile IA with profile children and footer utilities', async () => {
+    const user = userEvent.setup();
+    renderNavigationBar({ route: '/dashboard', mobile: true });
+
+    await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+
+    expect(screen.getByText('Profile')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Work History' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Projects' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skills' })).toBeInTheDocument();
+
+    const utilityFooter = screen.getByTestId('mobile-utility-footer');
+    expect(within(utilityFooter).getByText('Signed in')).toBeInTheDocument();
+    expect(within(utilityFooter).getByText('user@example.com')).toBeInTheDocument();
+    expect(within(utilityFooter).getByRole('button', { name: 'Logout' })).toBeInTheDocument();
   });
 });
