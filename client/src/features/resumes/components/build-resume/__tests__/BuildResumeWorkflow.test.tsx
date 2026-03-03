@@ -360,4 +360,28 @@ describe('BuildResumeWorkflow', () => {
       }),
     );
   });
+
+  it('auto-selects and focuses newly created bullets using first linked work-history id as primary', async () => {
+    const user = userEvent.setup();
+    createBulletUnwrapMock.mockResolvedValue({ id: 'created-bullet-id' });
+    linkBulletMutationMock.mockResolvedValue({});
+
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
+    await user.click(screen.getByRole('button', { name: 'Submit Create With Two Links' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('WorkHistorySelectorCount:3')).toBeInTheDocument();
+      expect(screen.getByText('WorkHistorySelectorHighlighted:created-bullet-id')).toBeInTheDocument();
+      expect(screen.getByText('WorkHistorySelectorExpanded:job-1')).toBeInTheDocument();
+    });
+
+    expect(dispatchMock).toHaveBeenCalledWith(
+      showSnackbar({
+        message: 'Bullet created and linked to 2 work history entries. Focused on the first linked job (+1 additional link).',
+        severity: 'success',
+      }),
+    );
+  });
 });
