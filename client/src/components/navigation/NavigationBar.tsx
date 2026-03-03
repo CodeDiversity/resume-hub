@@ -19,6 +19,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { useAppSelector, useAppDispatch } from '../../app/hooks';
 import { logout } from '../../features/auth/authSlice';
 import { mobileUtilityEntries, navigationGroups, type NavigationDestination } from './navigationModel';
+import { resolveActiveNavigation } from './routeMatching';
 
 const sortedByOrder = <T extends { order: number }>(items: T[]): T[] => [...items].sort((a, b) => a.order - b.order);
 
@@ -52,7 +53,13 @@ export default function NavigationBar() {
     }
   };
 
-  const isActive = (path: string) => location.pathname.startsWith(path);
+  const activeNavigation = resolveActiveNavigation(location.pathname, navigationGroups);
+  const isDesktopItemActive = (destination: NavigationDestination): boolean =>
+    activeNavigation?.activeItemId === destination.id;
+  const isDrawerDestinationActive = (destination: NavigationDestination): boolean =>
+    activeNavigation?.activeChildId === destination.id ||
+    (activeNavigation?.activeChildId === null && activeNavigation?.activeItemId === destination.id);
+
   const focusVisibleStyle = {
     '&.Mui-focusVisible': {
       outline: `${theme.palette.semantic.action.focusRing} solid 3px`,
@@ -88,15 +95,15 @@ export default function NavigationBar() {
               <ListItem key={`${group.id}-${destination.id}`} disablePadding>
                 <ListItemButton
                   onClick={() => handleNavigation(destination.path)}
-                  selected={isActive(destination.path)}
+                  selected={isDrawerDestinationActive(destination)}
                   className="nav-focus-visible"
                   focusVisibleClassName="nav-focus-visible"
-                  aria-current={isActive(destination.path) ? 'page' : undefined}
+                  aria-current={isDrawerDestinationActive(destination) ? 'page' : undefined}
                   sx={{
                     borderRadius: 1.5,
                     color: 'semantic.text.strong',
                     '& .MuiListItemText-primary': {
-                      fontWeight: isActive(destination.path) ? 700 : 500,
+                      fontWeight: isDrawerDestinationActive(destination) ? 700 : 500,
                     },
                     '&:hover': {
                       backgroundColor: 'semantic.action.hover',
@@ -118,7 +125,7 @@ export default function NavigationBar() {
                   }}
                 >
                   <ListItemText primary={destination.label} />
-                  {isActive(destination.path) && (
+                  {isDrawerDestinationActive(destination) && (
                     <Box
                       component="span"
                       data-testid={`mobile-nav-indicator-${destination.path}`}
@@ -252,10 +259,10 @@ export default function NavigationBar() {
                         onClick={() => handleNavigation(item.path)}
                         className="nav-focus-visible"
                         focusVisibleClassName="nav-focus-visible"
-                        aria-current={isActive(item.path) ? 'page' : undefined}
+                        aria-current={isDesktopItemActive(item) ? 'page' : undefined}
                         sx={{
-                          color: isActive(item.path) ? 'semantic.action.primary' : 'semantic.text.strong',
-                          fontWeight: isActive(item.path) ? 700 : 500,
+                          color: isDesktopItemActive(item) ? 'semantic.action.primary' : 'semantic.text.strong',
+                          fontWeight: isDesktopItemActive(item) ? 700 : 500,
                           textTransform: 'none',
                           borderRadius: 1.5,
                           position: 'relative',
@@ -274,7 +281,7 @@ export default function NavigationBar() {
                         }}
                       >
                         {item.label}
-                        {isActive(item.path) && (
+                        {isDesktopItemActive(item) && (
                           <Box
                             component="span"
                             data-testid={`desktop-nav-indicator-${item.path}`}
