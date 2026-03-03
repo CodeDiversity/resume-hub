@@ -18,6 +18,7 @@
 - [x] **Phase 26: Integration Fix** - Fix Work History not appearing in preview/PDF
 - [x] **Phase 27: WorkHistorySelector Alignment Fix** - Fix visual alignment issues
 - [x] **Phase 28: Bullet Selection Bug Fix** - Fix bullet/work history selection bug
+- [x] **Phase 29: Wire ResumePreview to Work History** - Filter bullets in Preview (matches PDF)
 
 ---
 
@@ -34,7 +35,10 @@
 2. ResumePreview renders Work History section with job entries
 3. Work History entries display correctly in Resume Preview modal
 
-**Plans:** (to be planned)
+**Plans:** 1/1 plans complete
+
+Plans:
+- [x] 29-01: Fix bullet filtering in ResumePreview (COMPLETED)
 
 ---
 
@@ -125,7 +129,7 @@
 | 26 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 27 | UI Polish | 1/1 | Complete    | 2026-03-02 |
 | 28 | Bug Fix | Complete    | 2026-03-02 | 2026-03-02 |
-| 29 | v2.1 Gap Fix | Not Started | - | - |
+| 29 | v2.1 Gap Fix | 1/1 | Complete | 2026-03-03 |
 
 ---
 
@@ -153,6 +157,15 @@ Plans:
 Plans:
 - [x] 28-01: Fix bullet selection bug (COMPLETED)
 
+### Phase 29: Wire ResumePreview to Work History
+
+**Goal:** Fix ResumePreview to filter bullets using sections.bulletIds (matching ResumePDF pattern)
+**Depends on:** Phase 28
+**Plans:** 1/1 plans complete
+
+Plans:
+- [x] 29-01: Fix bullet filtering in ResumePreview (COMPLETED)
+
 ---
 
-*Last updated: 2026-03-02 - Phase 28 completed*
+*Last updated: 2026-03-03 - Phase 29 completed*
