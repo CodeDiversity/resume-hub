@@ -68,8 +68,15 @@ export default function NavigationBar() {
   };
 
   const drawer = (
-    <Box sx={{ width: 250, pt: 2 }}>
-      <Typography variant="h6" sx={{ px: 2, pb: 2 }}>
+    <Box
+      sx={{
+        width: 250,
+        pt: 2,
+        bgcolor: 'semantic.surface.raised',
+        color: 'semantic.text.strong',
+      }}
+    >
+      <Typography variant="h6" sx={{ px: 2, pb: 2, color: 'semantic.text.strong', fontWeight: 700 }}>
         Resume Hub
       </Typography>
       <List>
@@ -123,7 +130,26 @@ export default function NavigationBar() {
           </ListItem>
         ))}
         <ListItem disablePadding>
-          <ListItemButton onClick={handleLogout}>
+          <ListItemButton
+            onClick={handleLogout}
+            sx={{
+              borderRadius: 1.5,
+              color: 'semantic.text.strong',
+              '& .MuiListItemText-primary': {
+                fontWeight: 600,
+              },
+              '&:hover': {
+                backgroundColor: 'semantic.action.hover',
+              },
+              '&.Mui-disabled': {
+                backgroundColor: 'semantic.action.disabledFill',
+                color: 'semantic.action.disabledText',
+                cursor: 'not-allowed',
+                pointerEvents: 'none',
+              },
+              ...focusVisibleStyle,
+            }}
+          >
             <ListItemText primary="Logout" />
           </ListItemButton>
         </ListItem>
@@ -136,8 +162,8 @@ export default function NavigationBar() {
       <AppBar
         position="fixed"
         sx={{
-          backgroundColor: 'background.paper',
-          color: 'text.primary',
+          backgroundColor: 'semantic.surface.raised',
+          color: 'semantic.text.strong',
           boxShadow: 1,
           transition: 'box-shadow 300ms ease-in-out',
         }}
@@ -172,6 +198,7 @@ export default function NavigationBar() {
             sx={{
               flexGrow: 0,
               mr: 4,
+              color: 'semantic.text.strong',
               fontWeight: 600,
               display: { xs: 'none', sm: 'block' },
             }}
@@ -230,17 +257,25 @@ export default function NavigationBar() {
 
           {!isMobile && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'semantic.text.muted' }}>
                 {user.email}
               </Typography>
               <Button
                 onClick={handleLogout}
-                color="inherit"
                 sx={{
+                  color: 'semantic.text.strong',
+                  fontWeight: 600,
                   textTransform: 'none',
                   '&:hover': {
-                    backgroundColor: 'action.hover',
+                    backgroundColor: 'semantic.action.hover',
                   },
+                  '&.Mui-disabled': {
+                    backgroundColor: 'semantic.action.disabledFill',
+                    color: 'semantic.action.disabledText',
+                    cursor: 'not-allowed',
+                    pointerEvents: 'none',
+                  },
+                  ...focusVisibleStyle,
                 }}
               >
                 Logout
@@ -260,6 +295,8 @@ export default function NavigationBar() {
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: 250,
+            backgroundColor: theme.palette.semantic.surface.raised,
+            color: theme.palette.semantic.text.strong,
           },
         }}
       >
