@@ -1,0 +1,96 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { axe } from 'vitest-axe';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+import BuildResumeWorkflow from '../BuildResumeWorkflow';
+
+vi.mock('../../../../../app/hooks', () => ({
+  useAppDispatch: vi.fn(() => vi.fn()),
+}));
+
+vi.mock('../../../../../services/workHistory', () => ({
+  getWorkHistoryList: vi.fn().mockResolvedValue([
+    {
+      id: 'job-1',
+      company: 'Acme Corp',
+      title: 'Senior Engineer',
+      startDate: '2022-01-01',
+      endDate: null,
+      userId: 'u1',
+      createdAt: '2022-01-01',
+      updatedAt: '2022-01-01',
+      bullets: [
+        { id: 'wh-bullet-1', text: 'Led migration', strength: 5 },
+        { id: 'wh-bullet-2', text: 'Improved latency', strength: 4 },
+      ],
+    },
+  ]),
+}));
+
+vi.mock('../../../../jobs/jobsApi', () => ({
+  useGetJobsQuery: vi.fn(() => ({ data: [], isLoading: false })),
+}));
+
+vi.mock('../../../../bullets/bulletsApi', () => ({
+  useGetBulletsQuery: vi.fn(() => ({ data: [], isLoading: false })),
+}));
+
+vi.mock('../../../../resumes/resumesApi', () => ({
+  useCreateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
+  useUpdateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
+}));
+
+vi.mock('../../WorkHistorySelector', () => ({
+  default: ({
+    selectedBulletIds,
+    onSelectionChange,
+  }: {
+    selectedBulletIds: string[];
+    onSelectionChange: (ids: string[]) => void;
+  }) => (
+    <div>
+      <p>WorkHistorySelectorCount:{selectedBulletIds.length}</p>
+      <button type="button" onClick={() => onSelectionChange(['wh-bullet-1'])}>
+        Set Work History Bullets
+      </button>
+    </div>
+  ),
+}));
+
+const createWrapper = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
+  });
+
+  return ({ children }: { children: React.ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+};
+
+describe('BuildResumeWorkflow accessibility', () => {
+  it('has no axe violations for the baseline Select Content shell', async () => {
+    const { container } = render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    expect(await screen.findByText('1 jobs')).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it('has no axe violations when the active state moves to Organize Sections', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await screen.findByText('1 jobs');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { name: 'Organize Sections' })).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+});

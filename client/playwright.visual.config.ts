@@ -26,6 +26,7 @@ export default defineConfig({
       maxDiffPixelRatio: 0.01,
     },
   },
+  snapshotPathTemplate: '{testDir}/__screenshots__/phase30-mandatory-surfaces/{arg}{ext}',
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173',
