@@ -10,6 +10,7 @@ const dispatchMock = vi.fn();
 const createBulletUnwrapMock = vi.fn();
 const createBulletMutationMock = vi.fn(() => ({ unwrap: createBulletUnwrapMock }));
 const linkBulletMutationMock = vi.fn();
+const useGetJobsQueryMock = vi.fn();
 
 vi.mock('../../../../../app/hooks', () => ({
   useAppDispatch: vi.fn(() => dispatchMock),
@@ -35,7 +36,7 @@ vi.mock('../../../../../services/workHistory', () => ({
 }));
 
 vi.mock('../../../../jobs/jobsApi', () => ({
-  useGetJobsQuery: vi.fn(() => ({ data: [], isLoading: false })),
+  useGetJobsQuery: useGetJobsQueryMock,
 }));
 
 vi.mock('../../../../bullets/bulletsApi', () => ({
@@ -148,10 +149,16 @@ const createWrapper = () => {
 
 describe('BuildResumeWorkflow', () => {
   beforeEach(() => {
+    window.history.pushState({}, '', '/resumes/build');
     dispatchMock.mockClear();
     createBulletMutationMock.mockClear();
     createBulletUnwrapMock.mockReset();
     linkBulletMutationMock.mockReset();
+    useGetJobsQueryMock.mockReset();
+    useGetJobsQueryMock.mockReturnValue({
+      data: [],
+      isLoading: false,
+    });
   });
 
   it('renders canonical stage labels and starts on Select Content', async () => {
@@ -296,8 +303,23 @@ describe('BuildResumeWorkflow', () => {
     const user = userEvent.setup();
     createBulletUnwrapMock.mockResolvedValue({ id: 'created-bullet-id' });
     linkBulletMutationMock.mockResolvedValue({});
+    useGetJobsQueryMock.mockReturnValue({
+      data: [
+        {
+          id: 'job-1',
+          company: 'Acme Corp',
+          title: 'Senior Engineer',
+        },
+        {
+          id: 'job-2',
+          company: 'Globex',
+          title: 'Staff Engineer',
+        },
+      ],
+      isLoading: false,
+    });
 
-    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+    render(<BuildResumeWorkflow initialJobId="job-2" />, { wrapper: createWrapper() });
 
     await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
     await user.click(screen.getByRole('button', { name: 'Submit Create With One Link' }));
@@ -312,13 +334,31 @@ describe('BuildResumeWorkflow', () => {
       });
     });
     expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/resumes/build');
+    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveValue('job-2');
   });
 
   it('keeps dialog open and shows inline and snackbar feedback when create fails', async () => {
     const user = userEvent.setup();
     createBulletUnwrapMock.mockRejectedValue(new Error('creation failed'));
+    useGetJobsQueryMock.mockReturnValue({
+      data: [
+        {
+          id: 'job-1',
+          company: 'Acme Corp',
+          title: 'Senior Engineer',
+        },
+        {
+          id: 'job-2',
+          company: 'Globex',
+          title: 'Staff Engineer',
+        },
+      ],
+      isLoading: false,
+    });
 
-    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+    render(<BuildResumeWorkflow initialJobId="job-2" />, { wrapper: createWrapper() });
 
     await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
     await user.click(screen.getByRole('button', { name: 'Submit Create With No Links' }));
@@ -327,6 +367,9 @@ describe('BuildResumeWorkflow', () => {
       await screen.findByText('Could not create bullet. Please review your content and try again.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/resumes/build');
+    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveValue('job-2');
     expect(dispatchMock).toHaveBeenCalledWith(
       showSnackbar({
         message: 'Could not create bullet. Please review your content and try again.',
@@ -341,8 +384,23 @@ describe('BuildResumeWorkflow', () => {
     linkBulletMutationMock
       .mockResolvedValueOnce({})
       .mockRejectedValueOnce(new Error('link failed'));
+    useGetJobsQueryMock.mockReturnValue({
+      data: [
+        {
+          id: 'job-1',
+          company: 'Acme Corp',
+          title: 'Senior Engineer',
+        },
+        {
+          id: 'job-2',
+          company: 'Globex',
+          title: 'Staff Engineer',
+        },
+      ],
+      isLoading: false,
+    });
 
-    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+    render(<BuildResumeWorkflow initialJobId="job-2" />, { wrapper: createWrapper() });
 
     await user.click(screen.getByRole('button', { name: 'Add New Bullet' }));
     await user.click(screen.getByRole('button', { name: 'Submit Create With Two Links' }));
@@ -353,6 +411,9 @@ describe('BuildResumeWorkflow', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/resumes/build');
+    expect(screen.getByRole('combobox', { name: 'Target Job' })).toHaveValue('job-2');
     expect(dispatchMock).toHaveBeenCalledWith(
       showSnackbar({
         message: 'Bullet created with partial links. 1 link failed and can be retried from Work History.',
