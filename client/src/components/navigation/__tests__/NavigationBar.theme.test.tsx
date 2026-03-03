@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ThemeProvider } from '@mui/material';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -80,5 +81,16 @@ describe('NavigationBar theme states', () => {
     expect(activeItem).not.toBeNull();
     expect(activeItem).toHaveClass('Mui-selected');
     expect(indicator).toBeInTheDocument();
+  });
+
+  it('applies a keyboard focus-visible class to desktop nav controls', async () => {
+    const user = userEvent.setup();
+    renderNavigationBar({ route: '/dashboard', mobile: false });
+
+    await user.tab();
+    await user.tab();
+
+    const dashboardButton = screen.getByRole('button', { name: 'Dashboard' });
+    expect(dashboardButton).toHaveClass('nav-focus-visible');
   });
 });
