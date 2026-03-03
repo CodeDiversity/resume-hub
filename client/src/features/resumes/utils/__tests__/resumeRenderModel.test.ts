@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+
+import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../resumeRenderModel';
+
+const bullets = [
+  { id: 'b-1', text: 'Built feature A', strength: 5, userId: 'u1', tags: [], createdAt: '', updatedAt: '' },
+  { id: 'b-2', text: 'Improved reliability', strength: 4, userId: 'u1', tags: [], createdAt: '', updatedAt: '' },
+  { id: 'wh-1', text: 'Reduced costs', strength: 5, userId: 'u1', tags: [], createdAt: '', updatedAt: '' },
+  { id: 'wh-2', text: 'Led migration', strength: 5, userId: 'u1', tags: [], createdAt: '', updatedAt: '' },
+];
+
+describe('buildResumeRenderModel', () => {
+  it('excludes hidden sections and preserves configured visible order', () => {
+    const model = buildResumeRenderModel({
+      sections: [
+        { title: 'Skills', bulletIds: [], visible: false, order: 0, type: 'skills' },
+        { title: 'Experience', bulletIds: ['b-1'], visible: true, order: 1, type: 'experience' },
+        { title: 'Work Experience', bulletIds: ['wh-1'], visible: true, order: 2, type: 'work-history' },
+        { title: 'Projects', bulletIds: ['b-2'], visible: true, order: 3, type: 'projects' },
+      ],
+      bullets,
+      workHistory: [],
+    });
+
+    expect(model.visibleSections.map((section) => section.title)).toEqual([
+      'Experience',
+      WORK_HISTORY_TITLE,
+      'Projects',
+    ]);
+  });
+
+  it('filters work history jobs and bullets by selected Work History bullet IDs', () => {
+    const model = buildResumeRenderModel({
+      sections: [
+        { title: WORK_HISTORY_TITLE, bulletIds: ['wh-2'], visible: true, order: 0, type: 'work-history' },
+      ],
+      bullets,
+      workHistory: [
+        {
+          id: 'job-1',
+          company: 'Acme',
+          title: 'Engineer',
+          startDate: '2020-01-01',
+          endDate: null,
+          userId: 'u1',
+          createdAt: '',
+          updatedAt: '',
+          bullets: [
+            { id: 'wh-1', text: 'Reduced costs', strength: 5 },
+            { id: 'wh-2', text: 'Led migration', strength: 4 },
+          ],
+        },
+        {
+          id: 'job-2',
+          company: 'Beta',
+          title: 'Developer',
+          startDate: '2019-01-01',
+          endDate: null,
+          userId: 'u1',
+          createdAt: '',
+          updatedAt: '',
+          bullets: [{ id: 'wh-1', text: 'Reduced costs', strength: 5 }],
+        },
+      ],
+    });
+
+    expect(model.workHistory).toHaveLength(1);
+    expect(model.workHistory[0]?.id).toBe('job-1');
+    expect(model.workHistory[0]?.bullets.map((bullet) => bullet.id)).toEqual(['wh-2']);
+  });
+
+  it('maps regular section bullets from selected IDs only', () => {
+    const model = buildResumeRenderModel({
+      sections: [
+        { title: 'Experience', bulletIds: ['b-1', 'missing-id'], visible: true, order: 0, type: 'experience' },
+      ],
+      bullets,
+      workHistory: [],
+    });
+
+    expect(model.sectionBullets.get('Experience')?.map((bullet) => bullet.id)).toEqual(['b-1']);
+  });
+});
