@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-03-03T20:35:00.000Z"
-last_activity: 2026-03-03 — Gathered context for Phase 31 navigation IA rework
+last_updated: "2026-03-03T20:41:55.000Z"
+last_activity: 2026-03-03 — Completed `.planning/phases/31-navigation-information-architecture-rework/31-01-PLAN.md`
 progress:
-  total_phases: 1
+  total_phases: 2
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 7
+  completed_plans: 6
 ---
 
 # Session State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 **Milestone:** v2.2 UX Foundation
 **Phase:** 31 — Navigation Information Architecture Rework
-**Plan:** Context gathered
-**Status:** Ready for planning
-**Last activity:** 2026-03-03 — Captured implementation context in `.planning/phases/31-navigation-information-architecture-rework/31-CONTEXT.md`
+**Plan:** 01 complete, 02 next
+**Status:** Executing phase plans
+**Last activity:** 2026-03-03 — Completed `.planning/phases/31-navigation-information-architecture-rework/31-01-PLAN.md`
 
 ## Performance Metrics
 
@@ -35,7 +35,7 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Requirements mapped: 12/12 (100%)
 - Active phases planned: 4
 - Completed phases in milestone: 1/4
-- Completed plans in current phase: 4/4
+- Completed plans in current phase: 1/3
 
 ## Accumulated Context
 
@@ -54,17 +54,20 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Build Resume shell accessibility checks are enforced through targeted axe tests with deterministic provider mocks.
 - Phase 30 mandatory visual states are captured in Playwright snapshots with seeded auth and mocked APIs.
 - Phase 31 context is captured with decisions for grouped task-oriented IA, active-route mapping rules, and mobile drawer parity behavior.
+- Phase 31 plan 31-01 established one typed grouped IA model for desktop and mobile rendering paths.
+- Phase 31 plan 31-01 centralized active-route matching with segment-boundary and parameterized alias support.
 
 ### Phase Structure
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
 | 30 | Cohesive, accessible app-wide theme behavior | THEME-01, THEME-02, THEME-03 | Complete |
-| 31 | Faster, predictable navigation across desktop/mobile | NAV-01, NAV-02, NAV-03 | Not started |
+| 31 | Faster, predictable navigation across desktop/mobile | NAV-01, NAV-02, NAV-03 | In progress |
 | 32 | Inline bullet creation inside Build Resume flow | BUL-01, BUL-02, BUL-03, BUL-04 | Not started |
 | 33 | Output consistency and reliable user feedback | UXI-01, UXI-02 | Not started |
 | Phase 30-theme-foundation-and-ux-contract P03 | 4m | 3 tasks | 9 files |
 | Phase 30-theme-foundation-and-ux-contract P04 | 16m | 3 tasks | 16 files |
+| Phase 31-navigation-information-architecture-rework P01 | 1 min | 2 tasks | 3 files |
 
 ### Requirement Coverage
 
@@ -74,7 +77,7 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 | THEME-02 | Phase 30 | Complete |
 | THEME-03 | Phase 30 | Complete |
 | NAV-01 | Phase 31 | Pending |
-| NAV-02 | Phase 31 | Pending |
+| NAV-02 | Phase 31 | Complete |
 | NAV-03 | Phase 31 | Pending |
 | BUL-01 | Phase 32 | Pending |
 | BUL-02 | Phase 32 | Pending |
@@ -85,6 +88,6 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 ## Session Continuity
 
-- Next command: `/gsd:plan-phase 31`
-- Use Phase 31 context file as planning input: `.planning/phases/31-navigation-information-architecture-rework/31-CONTEXT.md`
+- Next command: `/gsd:execute-phase 31`
+- Continue with: `.planning/phases/31-navigation-information-architecture-rework/31-02-PLAN.md`
 - Maintain traceability updates in `.planning/REQUIREMENTS.md` as phases progress.

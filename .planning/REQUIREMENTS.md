@@ -16,7 +16,7 @@ Requirements for v2.2 UX Foundation. Each maps to roadmap phases.
 ### Navigation UX
 
 - [ ] **NAV-01**: User can find primary destinations quickly from a reorganized, task-oriented navbar.
-- [ ] **NAV-02**: User always sees correct active navigation state for current route on desktop and mobile.
+- [x] **NAV-02**: User always sees correct active navigation state for current route on desktop and mobile.
 - [ ] **NAV-03**: User can use the mobile drawer with the same information architecture and predictable behavior as desktop navigation.
 
 ### In-Flow Bullet Creation
@@ -62,7 +62,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | THEME-02 | Phase 30 | Complete |
 | THEME-03 | Phase 30 | Complete |
 | NAV-01 | Phase 31 | Pending |
-| NAV-02 | Phase 31 | Pending |
+| NAV-02 | Phase 31 | Complete |
 | NAV-03 | Phase 31 | Pending |
 | BUL-01 | Phase 32 | Pending |
 | BUL-02 | Phase 32 | Pending |
