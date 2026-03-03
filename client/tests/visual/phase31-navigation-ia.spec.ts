@@ -109,11 +109,13 @@ test('captures grouped desktop IA with active destination state', async ({ page 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/jobs');
 
+  const desktopAppBar = page.locator('header');
+
   await expect(page.getByRole('button', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByText('Overview')).toBeVisible();
-  await expect(page.getByText('Prepare')).toBeVisible();
-  await expect(page.getByText('Build')).toBeVisible();
-  await expect(page.getByText('Profile')).toBeVisible();
+  await expect(desktopAppBar.locator('.MuiTypography-overline', { hasText: 'Overview' })).toBeVisible();
+  await expect(desktopAppBar.locator('.MuiTypography-overline', { hasText: 'Prepare' })).toBeVisible();
+  await expect(desktopAppBar.locator('.MuiTypography-overline', { hasText: 'Build' })).toBeVisible();
+  await expect(desktopAppBar.locator('.MuiTypography-overline', { hasText: 'Profile' })).toBeVisible();
 
   await expect(page).toHaveScreenshot('phase31-navigation-desktop-grouped-active.png', { fullPage: true });
 });
