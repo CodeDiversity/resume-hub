@@ -7,7 +7,7 @@
 ## Phases
 
 - [x] **Phase 30: Theme Foundation and UX Contract** - Establish semantic theme tokens and accessible interaction states across app shell and Build Resume. (completed 2026-03-03)
-- [ ] **Phase 31: Navigation Information Architecture Rework** - Reorganize navigation for task-oriented discovery with correct active states on desktop and mobile.
+- [x] **Phase 31: Navigation Information Architecture Rework** - Reorganize navigation for task-oriented discovery with correct active states on desktop and mobile. (completed 2026-03-03)
 - [ ] **Phase 32: In-Flow Bullet Creation in Build Resume** - Enable inline bullet creation, immediate list availability, and optional work-history association.
 - [ ] **Phase 33: UX Integrity and Feedback Reliability** - Validate preview/PDF consistency and clear success/error feedback after v2.2 UX changes.
 
@@ -40,7 +40,7 @@ Plans:
 Plans:
 - [x] 31-01-PLAN.md — Define grouped IA model and centralized segment-aware active-route matcher contracts.
 - [x] 31-02-PLAN.md — Refactor NavigationBar desktop/mobile rendering to grouped IA with active-state parity and a11y coverage.
-- [ ] 31-03-PLAN.md — Add Phase 31 visual/component regression gates for grouped navigation IA parity.
+- [x] 31-03-PLAN.md — Add Phase 31 visual/component regression gates for grouped navigation IA parity.
 
 ### Phase 32: In-Flow Bullet Creation in Build Resume
 **Goal**: Users can create and use new bullets without leaving the Build Resume Select Content flow.
@@ -68,10 +68,10 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 30. Theme Foundation and UX Contract | 4/4 | Complete    | 2026-03-03 |
-| 31. Navigation Information Architecture Rework | 2/3 | In Progress|  |
+| 31. Navigation Information Architecture Rework | 3/3 | Complete   | 2026-03-03 |
 | 32. In-Flow Bullet Creation in Build Resume | 0/TBD | Not started | - |
 | 33. UX Integrity and Feedback Reliability | 0/TBD | Not started | - |
 
 ---
 
-*Last updated: 2026-03-03 after completing Phase 31 plan 31-02*
+*Last updated: 2026-03-03 after completing Phase 31 plan 31-03*
