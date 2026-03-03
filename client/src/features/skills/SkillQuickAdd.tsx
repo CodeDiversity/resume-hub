@@ -1,7 +1,14 @@
-import { useState, type KeyboardEvent } from 'react';
-import { Box, TextField, MenuItem, Select, FormControl, InputLabel } from '@mui/material';
-import type { CreateSkillDto } from '../../services/skills';
-import { SkillCategory, Proficiency } from '../../services/skills';
+import { useState, type KeyboardEvent } from "react";
+import {
+  Box,
+  TextField,
+  MenuItem,
+  Select,
+  FormControl,
+  InputLabel,
+} from "@mui/material";
+import type { CreateSkillDto } from "../../services/skills";
+import { SkillCategory, Proficiency } from "../../services/skills";
 
 interface SkillQuickAddProps {
   category: SkillCategory;
@@ -9,24 +16,26 @@ interface SkillQuickAddProps {
 }
 
 const proficiencyOptions: { value: Proficiency; label: string }[] = [
-  { value: Proficiency.BEGINNER, label: 'Beginner' },
-  { value: Proficiency.INTERMEDIATE, label: 'Intermediate' },
-  { value: Proficiency.ADVANCED, label: 'Advanced' },
-  { value: Proficiency.EXPERT, label: 'Expert' },
+  { value: Proficiency.BEGINNER, label: "Beginner" },
+  { value: Proficiency.INTERMEDIATE, label: "Intermediate" },
+  { value: Proficiency.ADVANCED, label: "Advanced" },
+  { value: Proficiency.EXPERT, label: "Expert" },
 ];
 
 export default function SkillQuickAdd({ category, onAdd }: SkillQuickAddProps) {
-  const [name, setName] = useState('');
-  const [proficiency, setProficiency] = useState<Proficiency>(Proficiency.INTERMEDIATE);
+  const [name, setName] = useState("");
+  const [proficiency, setProficiency] = useState<Proficiency>(
+    Proficiency.INTERMEDIATE,
+  );
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && name.trim()) {
+    if (e.key === "Enter" && name.trim()) {
       onAdd({
         name: name.trim(),
         category,
         proficiency,
       });
-      setName('');
+      setName("");
       setProficiency(Proficiency.INTERMEDIATE);
     }
   };
@@ -36,7 +45,7 @@ export default function SkillQuickAdd({ category, onAdd }: SkillQuickAddProps) {
   };
 
   return (
-    <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+    <Box sx={{ display: "flex", gap: 1, mb: 2 }}>
       <TextField
         fullWidth
         size="small"
@@ -45,8 +54,8 @@ export default function SkillQuickAdd({ category, onAdd }: SkillQuickAddProps) {
         onChange={(e) => setName(e.target.value)}
         onKeyDown={handleKeyDown}
         sx={{
-          '& .MuiOutlinedInput-root': {
-            backgroundColor: 'background.paper',
+          "& .MuiOutlinedInput-root": {
+            backgroundColor: "background.paper",
           },
         }}
       />

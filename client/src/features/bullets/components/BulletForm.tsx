@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -12,35 +12,59 @@ import {
   Chip,
   Stack,
   Autocomplete,
-} from '@mui/material';
-import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../../services/bullets';
-import { getWorkHistoryList, type WorkHistory } from '../../../services/workHistory';
+} from "@mui/material";
+import type {
+  Bullet,
+  CreateBulletDto,
+  UpdateBulletDto,
+} from "../../../services/bullets";
+import {
+  getWorkHistoryList,
+  type WorkHistory,
+} from "../../../services/workHistory";
 
 interface BulletFormProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: CreateBulletDto | UpdateBulletDto, workHistoryIds: string[]) => Promise<void>;
+  onSubmit: (
+    data: CreateBulletDto | UpdateBulletDto,
+    workHistoryIds: string[],
+  ) => Promise<void>;
   bullet?: Bullet | null;
 }
 
-const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
+const TAG_OPTIONS = [
+  "tech",
+  "domain",
+  "impact",
+  "seniority",
+  "leadership",
+  "communication",
+];
 const MAX_BULLET_LENGTH = 500;
 
-export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFormProps) {
-  const [text, setText] = useState('');
+export default function BulletForm({
+  open,
+  onClose,
+  onSubmit,
+  bullet,
+}: BulletFormProps) {
+  const [text, setText] = useState("");
   const [strength, setStrength] = useState(3);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [newTag, setNewTag] = useState('');
+  const [newTag, setNewTag] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [textError, setTextError] = useState('');
+  const [textError, setTextError] = useState("");
   const [workHistories, setWorkHistories] = useState<WorkHistory[]>([]);
-  const [selectedWorkHistories, setSelectedWorkHistories] = useState<WorkHistory[]>([]);
+  const [selectedWorkHistories, setSelectedWorkHistories] = useState<
+    WorkHistory[]
+  >([]);
   const [loadingWorkHistories, setLoadingWorkHistories] = useState(false);
 
   const validateText = (value: string): string => {
-    if (!value.trim()) return 'Content is required';
-    if (value.length > MAX_BULLET_LENGTH) return 'Max 500 characters exceeded';
-    return '';
+    if (!value.trim()) return "Content is required";
+    if (value.length > MAX_BULLET_LENGTH) return "Max 500 characters exceeded";
+    return "";
   };
 
   const handleTextBlur = () => {
@@ -68,17 +92,17 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
       // Pre-populate selected work histories
       if (bullet.workHistories && workHistories.length > 0) {
         const selected = workHistories.filter((wh) =>
-          bullet.workHistories?.some((whb) => whb.id === wh.id)
+          bullet.workHistories?.some((whb) => whb.id === wh.id),
         );
         setSelectedWorkHistories(selected);
       }
     } else {
-      setText('');
+      setText("");
       setStrength(3);
       setSelectedTags([]);
       setSelectedWorkHistories([]);
     }
-    setNewTag('');
+    setNewTag("");
   }, [bullet, open, workHistories]);
 
   const handleSubmit = async () => {
@@ -104,20 +128,20 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
     );
   };
 
   const addCustomTag = () => {
     if (newTag.trim() && !selectedTags.includes(newTag.trim())) {
       setSelectedTags((prev) => [...prev, newTag.trim()]);
-      setNewTag('');
+      setNewTag("");
     }
   };
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{bullet ? 'Edit Bullet' : 'Add New Bullet'}</DialogTitle>
+      <DialogTitle>{bullet ? "Edit Bullet" : "Add New Bullet"}</DialogTitle>
       <DialogContent>
         <Box sx={{ mt: 1 }}>
           <TextField
@@ -126,7 +150,10 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
             rows={3}
             fullWidth
             value={text}
-            onChange={(e) => { setText(e.target.value); if (textError) setTextError(''); }}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (textError) setTextError("");
+            }}
             onBlur={handleTextBlur}
             error={!!textError}
             helperText={textError || `${text.length}/${MAX_BULLET_LENGTH}`}
@@ -142,44 +169,58 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
             max={5}
             step={1}
             marks={[
-              { value: 1, label: '1' },
-              { value: 2, label: '2' },
-              { value: 3, label: '3' },
-              { value: 4, label: '4' },
-              { value: 5, label: '5' },
+              { value: 1, label: "1" },
+              { value: 2, label: "2" },
+              { value: 3, label: "3" },
+              { value: 4, label: "4" },
+              { value: 5, label: "5" },
             ]}
             sx={{ mb: 3 }}
           />
 
           <Typography gutterBottom>Tags</Typography>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ flexWrap: "wrap", gap: 1, mb: 2 }}
+          >
             {TAG_OPTIONS.map((tag) => (
               <Chip
                 key={tag}
                 label={tag}
                 onClick={() => toggleTag(tag)}
-                color={selectedTags.includes(tag) ? 'primary' : 'default'}
-                variant={selectedTags.includes(tag) ? 'filled' : 'outlined'}
-                sx={{ cursor: 'pointer' }}
+                color={selectedTags.includes(tag) ? "primary" : "default"}
+                variant={selectedTags.includes(tag) ? "filled" : "outlined"}
+                sx={{ cursor: "pointer" }}
               />
             ))}
           </Stack>
 
-          <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+          <Box sx={{ display: "flex", gap: 1, mb: 2 }}>
             <TextField
               size="small"
               label="Custom tag"
               value={newTag}
               onChange={(e) => setNewTag(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomTag())}
+              onKeyPress={(e) =>
+                e.key === "Enter" && (e.preventDefault(), addCustomTag())
+              }
             />
-            <Button variant="outlined" onClick={addCustomTag} disabled={!newTag.trim()}>
+            <Button
+              variant="outlined"
+              onClick={addCustomTag}
+              disabled={!newTag.trim()}
+            >
               Add
             </Button>
           </Box>
 
           {selectedTags.length > 0 && (
-            <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ flexWrap: "wrap", gap: 1 }}
+            >
               {selectedTags.map((tag) => (
                 <Chip
                   key={tag}
@@ -215,7 +256,11 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
             renderInput={(params) => (
               <TextField
                 {...params}
-                placeholder={workHistories.length === 0 ? 'No work history available' : 'Select work histories'}
+                placeholder={
+                  workHistories.length === 0
+                    ? "No work history available"
+                    : "Select work histories"
+                }
                 size="small"
               />
             )}
@@ -229,7 +274,7 @@ export default function BulletForm({ open, onClose, onSubmit, bullet }: BulletFo
           variant="contained"
           disabled={!text.trim() || submitting}
         >
-          {submitting ? 'Saving...' : bullet ? 'Update' : 'Create'}
+          {submitting ? "Saving..." : bullet ? "Update" : "Create"}
         </Button>
       </DialogActions>
     </Dialog>

@@ -1,7 +1,7 @@
-import { Box, Typography } from '@mui/material';
-import SkillPill from './SkillPill';
-import type { Skill } from '../../services/skills';
-import { SkillCategory } from '../../services/skills';
+import { Box, Typography } from "@mui/material";
+import SkillPill from "./SkillPill";
+import type { Skill } from "../../services/skills";
+import { SkillCategory } from "../../services/skills";
 
 interface SkillCategoryTabProps {
   category: SkillCategory;
@@ -11,10 +11,10 @@ interface SkillCategoryTabProps {
 }
 
 const categoryLabels: Record<SkillCategory, string> = {
-  TECHNICAL: 'Technical',
-  SOFT: 'Soft Skills',
-  LANGUAGE: 'Languages',
-  TOOL: 'Tools',
+  TECHNICAL: "Technical",
+  SOFT: "Soft Skills",
+  LANGUAGE: "Languages",
+  TOOL: "Tools",
 };
 
 export default function SkillCategoryTab({
@@ -28,11 +28,11 @@ export default function SkillCategoryTab({
       {skills.length === 0 ? (
         <Box
           sx={{
-            textAlign: 'center',
+            textAlign: "center",
             py: 4,
             px: 2,
-            border: '2px dashed',
-            borderColor: 'divider',
+            border: "2px dashed",
+            borderColor: "divider",
             borderRadius: 2,
           }}
         >
@@ -46,8 +46,8 @@ export default function SkillCategoryTab({
       ) : (
         <Box
           sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
+            display: "flex",
+            flexWrap: "wrap",
             gap: 1,
           }}
         >

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Box,
   Grid,
@@ -19,23 +19,47 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../bulletsApi';
-import BulletCard from './BulletCard';
-import BulletForm from './BulletForm';
-import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../../services/bullets';
-import { getWorkHistoryList, getBulletsByWorkHistory, linkBullet, unlinkBullet } from '../../../services/workHistory';
-import { useAppDispatch } from '../../../app/hooks';
-import { showSnackbar } from '../../ui/uiSlice';
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import {
+  useGetBulletsQuery,
+  useCreateBulletMutation,
+  useUpdateBulletMutation,
+  useDeleteBulletMutation,
+} from "../bulletsApi";
+import BulletCard from "./BulletCard";
+import BulletForm from "./BulletForm";
+import type {
+  Bullet,
+  CreateBulletDto,
+  UpdateBulletDto,
+} from "../../../services/bullets";
+import {
+  getWorkHistoryList,
+  getBulletsByWorkHistory,
+  linkBullet,
+  unlinkBullet,
+} from "../../../services/workHistory";
+import { useAppDispatch } from "../../../app/hooks";
+import { showSnackbar } from "../../ui/uiSlice";
 
-const ALL_TAGS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
+const ALL_TAGS = [
+  "tech",
+  "domain",
+  "impact",
+  "seniority",
+  "leadership",
+  "communication",
+];
 
 export default function BulletLibrary() {
   const dispatch = useAppDispatch();
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [selectedWorkHistoryId, setSelectedWorkHistoryId] = useState<string>('');
-  const [workHistories, setWorkHistories] = useState<{ id: string; company: string; title: string }[]>([]);
+  const [selectedWorkHistoryId, setSelectedWorkHistoryId] =
+    useState<string>("");
+  const [workHistories, setWorkHistories] = useState<
+    { id: string; company: string; title: string }[]
+  >([]);
   const [filteredBullets, setFilteredBullets] = useState<Bullet[] | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editingBullet, setEditingBullet] = useState<Bullet | null>(null);
@@ -52,7 +76,11 @@ export default function BulletLibrary() {
   }, []);
 
   const tagFilters = selectedTags.length > 0 ? selectedTags : undefined;
-  const { data: bullets = [], isLoading: loading, error } = useGetBulletsQuery(tagFilters);
+  const {
+    data: bullets = [],
+    isLoading: loading,
+    error,
+  } = useGetBulletsQuery(tagFilters);
 
   // Fetch bullets by work history when filter changes
   useEffect(() => {
@@ -72,11 +100,14 @@ export default function BulletLibrary() {
 
   const handleTagChange = (tag: string) => {
     setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
     );
   };
 
-  const handleSubmit = async (data: CreateBulletDto | UpdateBulletDto, workHistoryIds: string[]) => {
+  const handleSubmit = async (
+    data: CreateBulletDto | UpdateBulletDto,
+    workHistoryIds: string[],
+  ) => {
     try {
       let bulletId: string;
       if (editingBullet) {
@@ -85,11 +116,17 @@ export default function BulletLibrary() {
       } else {
         const result = await createBullet(data as CreateBulletDto).unwrap();
         bulletId = result.id;
-        dispatch(showSnackbar({ message: 'Bullet created successfully!', severity: 'success' }));
+        dispatch(
+          showSnackbar({
+            message: "Bullet created successfully!",
+            severity: "success",
+          }),
+        );
       }
 
       // Handle work history associations
-      const currentWorkHistoryIds = editingBullet?.workHistories?.map((wh) => wh.id) || [];
+      const currentWorkHistoryIds =
+        editingBullet?.workHistories?.map((wh) => wh.id) || [];
       const newWorkHistoryIds = workHistoryIds || [];
 
       // Unlink from work histories that were removed
@@ -148,9 +185,9 @@ export default function BulletLibrary() {
   };
 
   return (
-    <Box sx={{ display: 'flex', gap: 3 }}>
+    <Box sx={{ display: "flex", gap: 3 }}>
       {/* Filter Sidebar */}
-      <Paper sx={{ p: 2, width: 200, flexShrink: 0, height: 'fit-content' }}>
+      <Paper sx={{ p: 2, width: 200, flexShrink: 0, height: "fit-content" }}>
         <Typography variant="subtitle2" gutterBottom>
           Filter by Tags
         </Typography>
@@ -166,7 +203,7 @@ export default function BulletLibrary() {
                 />
               }
               label={tag}
-              sx={{ '& .MuiFormControlLabel-label': { fontSize: 14 } }}
+              sx={{ "& .MuiFormControlLabel-label": { fontSize: 14 } }}
             />
           ))}
         </FormGroup>
@@ -181,7 +218,7 @@ export default function BulletLibrary() {
         )}
 
         {/* Work History Filter */}
-        <Box sx={{ mt: 3, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+        <Box sx={{ mt: 3, pt: 2, borderTop: 1, borderColor: "divider" }}>
           <Typography variant="subtitle2" gutterBottom>
             Filter by Work History
           </Typography>
@@ -206,7 +243,7 @@ export default function BulletLibrary() {
           {selectedWorkHistoryId && (
             <Button
               size="small"
-              onClick={() => setSelectedWorkHistoryId('')}
+              onClick={() => setSelectedWorkHistoryId("")}
               sx={{ mt: 1 }}
             >
               Clear filter
@@ -217,9 +254,19 @@ export default function BulletLibrary() {
 
       {/* Bullet Grid */}
       <Box sx={{ flex: 1 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            mb: 3,
+          }}
+        >
           <Typography variant="h5">
-            My Bullets {filteredBullets !== null ? `(${filteredBullets.length})` : bullets.length > 0 && `(${bullets.length})`}
+            My Bullets{" "}
+            {filteredBullets !== null
+              ? `(${filteredBullets.length})`
+              : bullets.length > 0 && `(${bullets.length})`}
           </Typography>
           <Button
             variant="contained"
@@ -237,17 +284,37 @@ export default function BulletLibrary() {
                 <Paper
                   sx={{
                     p: 2,
-                    border: '1px solid',
-                    borderColor: 'divider',
+                    border: "1px solid",
+                    borderColor: "divider",
                   }}
                 >
-                  <Skeleton variant="text" width="60%" height={28} animation="wave" />
+                  <Skeleton
+                    variant="text"
+                    width="60%"
+                    height={28}
+                    animation="wave"
+                  />
                   <Skeleton variant="text" width="90%" animation="wave" />
                   <Skeleton variant="text" width="80%" animation="wave" />
-                  <Skeleton variant="text" width="40%" sx={{ mt: 1 }} animation="wave" />
-                  <Box sx={{ mt: 1.5, display: 'flex', gap: 0.5 }}>
-                    <Skeleton variant="rounded" width={60} height={24} animation="wave" />
-                    <Skeleton variant="rounded" width={60} height={24} animation="wave" />
+                  <Skeleton
+                    variant="text"
+                    width="40%"
+                    sx={{ mt: 1 }}
+                    animation="wave"
+                  />
+                  <Box sx={{ mt: 1.5, display: "flex", gap: 0.5 }}>
+                    <Skeleton
+                      variant="rounded"
+                      width={60}
+                      height={24}
+                      animation="wave"
+                    />
+                    <Skeleton
+                      variant="rounded"
+                      width={60}
+                      height={24}
+                      animation="wave"
+                    />
                   </Box>
                 </Paper>
               </Grid>
@@ -257,30 +324,36 @@ export default function BulletLibrary() {
 
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
-            {(error as Error)?.message || 'Failed to load bullets'}
+            {(error as Error)?.message || "Failed to load bullets"}
           </Alert>
         )}
 
-        {!loading && !error && (filteredBullets !== null ? filteredBullets.length === 0 : bullets.length === 0) && (
-          <Alert severity="info">
-            {selectedWorkHistoryId
-              ? 'No bullets linked to this work history.'
-              : selectedTags.length > 0
-                ? 'No bullets match the selected filters.'
-                : 'No bullets yet. Add your first bullet to get started!'}
-          </Alert>
-        )}
+        {!loading &&
+          !error &&
+          (filteredBullets !== null
+            ? filteredBullets.length === 0
+            : bullets.length === 0) && (
+            <Alert severity="info">
+              {selectedWorkHistoryId
+                ? "No bullets linked to this work history."
+                : selectedTags.length > 0
+                  ? "No bullets match the selected filters."
+                  : "No bullets yet. Add your first bullet to get started!"}
+            </Alert>
+          )}
 
         <Grid container spacing={2}>
-          {(filteredBullets !== null ? filteredBullets : bullets).map((bullet) => (
-            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={bullet.id}>
-              <BulletCard
-                bullet={bullet}
-                onEdit={handleEdit}
-                onDelete={handleDeleteClick}
-              />
-            </Grid>
-          ))}
+          {(filteredBullets !== null ? filteredBullets : bullets).map(
+            (bullet) => (
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={bullet.id}>
+                <BulletCard
+                  bullet={bullet}
+                  onEdit={handleEdit}
+                  onDelete={handleDeleteClick}
+                />
+              </Grid>
+            ),
+          )}
         </Grid>
       </Box>
 
@@ -293,11 +366,15 @@ export default function BulletLibrary() {
       />
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+      >
         <DialogTitle>Delete Bullet?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Are you sure you want to delete this bullet? This action cannot be undone.
+            Are you sure you want to delete this bullet? This action cannot be
+            undone.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
@@ -307,7 +384,7 @@ export default function BulletLibrary() {
             color="error"
             disabled={deleting}
           >
-            {deleting ? 'Deleting...' : 'Delete'}
+            {deleting ? "Deleting..." : "Delete"}
           </Button>
         </DialogActions>
       </Dialog>

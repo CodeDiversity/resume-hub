@@ -1,5 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Box, Typography, CircularProgress, Alert, Button } from '@mui/material';
+import { useState, useEffect } from "react";
+import {
+  Box,
+  Typography,
+  CircularProgress,
+  Alert,
+  Button,
+} from "@mui/material";
 import {
   getWorkHistoryList,
   createWorkHistory,
@@ -7,10 +13,10 @@ import {
   deleteWorkHistory,
   type WorkHistory,
   type CreateWorkHistoryDto,
-} from '../../services/workHistory';
-import WorkHistoryList from './components/WorkHistoryList';
-import WorkHistoryForm from './components/WorkHistoryForm';
-import ImportDialog from './components/ImportDialog';
+} from "../../services/workHistory";
+import WorkHistoryList from "./components/WorkHistoryList";
+import WorkHistoryForm from "./components/WorkHistoryForm";
+import ImportDialog from "./components/ImportDialog";
 
 export default function WorkHistoryPage() {
   const [workHistory, setWorkHistory] = useState<WorkHistory[]>([]);
@@ -18,7 +24,8 @@ export default function WorkHistoryPage() {
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | undefined>();
   const [formOpen, setFormOpen] = useState(false);
-  const [editingWorkHistory, setEditingWorkHistory] = useState<WorkHistory | null>(null);
+  const [editingWorkHistory, setEditingWorkHistory] =
+    useState<WorkHistory | null>(null);
   const [importOpen, setImportOpen] = useState(false);
 
   const fetchWorkHistory = async () => {
@@ -28,7 +35,9 @@ export default function WorkHistoryPage() {
       const data = await getWorkHistoryList();
       setWorkHistory(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load work history');
+      setError(
+        err instanceof Error ? err.message : "Failed to load work history",
+      );
     } finally {
       setLoading(false);
     }
@@ -62,21 +71,28 @@ export default function WorkHistoryPage() {
       if (editingWorkHistory) {
         const updated = await updateWorkHistory(editingWorkHistory.id, data);
         setWorkHistory((prev) =>
-          prev.map((item) => (item.id === editingWorkHistory.id ? updated : item))
+          prev.map((item) =>
+            item.id === editingWorkHistory.id ? updated : item,
+          ),
         );
       } else {
         const created = await createWorkHistory(data);
         setWorkHistory((prev) => [...prev, created]);
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to save work history';
+      const message =
+        err instanceof Error ? err.message : "Failed to save work history";
       setFormError(message);
       throw err;
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this work history entry?')) {
+    if (
+      !window.confirm(
+        "Are you sure you want to delete this work history entry?",
+      )
+    ) {
       return;
     }
 
@@ -84,17 +100,22 @@ export default function WorkHistoryPage() {
       await deleteWorkHistory(id);
       setWorkHistory((prev) => prev.filter((item) => item.id !== id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete work history');
+      setError(
+        err instanceof Error ? err.message : "Failed to delete work history",
+      );
     }
   };
 
-  const handleImportComplete = (_importedCount: number, _skippedCount: number) => {
+  const handleImportComplete = (
+    _importedCount: number,
+    _skippedCount: number,
+  ) => {
     fetchWorkHistory();
   };
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+      <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
         <CircularProgress />
       </Box>
     );
@@ -110,7 +131,14 @@ export default function WorkHistoryPage() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 3,
+        }}
+      >
         <Typography variant="h4" component="h1">
           Work History
         </Typography>

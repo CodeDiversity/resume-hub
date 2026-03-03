@@ -233,28 +233,28 @@ function SortableJobAccordion({
                     py: 0.5,
                     pl: 0.5,
                     bgcolor: isHidden
-                      ? theme.palette.semantic?.action?.disabledFill ??
-                        theme.palette.action.disabledBackground
+                      ? (theme.palette.semantic?.action?.disabledFill ??
+                        theme.palette.action.disabledBackground)
                       : isSelected
-                        ? theme.palette.semantic?.action?.selected ??
-                          theme.palette.action.selected
+                        ? (theme.palette.semantic?.action?.selected ??
+                          theme.palette.action.selected)
                         : "inherit",
                     borderRadius: 1,
                     border: "1px solid",
                     borderColor: isHidden
-                      ? theme.palette.semantic?.action?.disabledFill ??
-                        theme.palette.action.disabledBackground
+                      ? (theme.palette.semantic?.action?.disabledFill ??
+                        theme.palette.action.disabledBackground)
                       : isSelected
-                        ? theme.palette.semantic?.action?.primary ??
-                          theme.palette.primary.main
+                        ? (theme.palette.semantic?.action?.primary ??
+                          theme.palette.primary.main)
                         : "transparent",
                     "&:hover": !isHidden
                       ? {
                           bgcolor: isSelected
-                            ? theme.palette.semantic?.action?.selected ??
-                              theme.palette.action.selected
-                            : theme.palette.semantic?.action?.hover ??
-                              theme.palette.action.hover,
+                            ? (theme.palette.semantic?.action?.selected ??
+                              theme.palette.action.selected)
+                            : (theme.palette.semantic?.action?.hover ??
+                              theme.palette.action.hover),
                         }
                       : undefined,
                     "&:focus-within": {
@@ -292,7 +292,12 @@ function SortableJobAccordion({
           </List>
         )}
         {isHidden && (
-          <Typography id={hiddenHintId} variant="caption" color="text.secondary" sx={{ pl: 0.5 }}>
+          <Typography
+            id={hiddenHintId}
+            variant="caption"
+            color="text.secondary"
+            sx={{ pl: 0.5 }}
+          >
             Show this role to edit selected bullets.
           </Typography>
         )}
@@ -320,7 +325,8 @@ export default function WorkHistorySelector({
   const handleToggleVisibility = (jobId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     const targetJob = orderedWorkHistory.find((job) => job.id === jobId);
-    const targetBulletIds = targetJob?.bullets?.map((bullet) => bullet.id) ?? [];
+    const targetBulletIds =
+      targetJob?.bullets?.map((bullet) => bullet.id) ?? [];
     const isCurrentlyVisible = jobVisibility[jobId] !== false;
 
     if (isCurrentlyVisible && targetBulletIds.length > 0) {

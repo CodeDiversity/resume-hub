@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -6,12 +6,12 @@ import {
   Box,
   IconButton,
   Collapse,
-} from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import type { WorkHistory } from '../../../services/workHistory';
+} from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import type { WorkHistory } from "../../../services/workHistory";
 
 interface WorkHistoryCardProps {
   workHistory: WorkHistory;
@@ -20,9 +20,9 @@ interface WorkHistoryCardProps {
 }
 
 function formatDate(dateString: string | null): string {
-  if (!dateString) return 'Present';
+  if (!dateString) return "Present";
   const date = new Date(dateString);
-  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 }
 
 function formatDateRange(startDate: string, endDate: string | null): string {
@@ -48,9 +48,13 @@ export default function WorkHistoryCard({
         mb: 2,
       }}
     >
-      <CardContent sx={{ pb: expanded ? 1 : '16px !important' }}>
-        <Box display="flex" justifyContent="space-between" alignItems="flex-start">
-          <Box flex={1} onClick={handleExpandClick} sx={{ cursor: 'pointer' }}>
+      <CardContent sx={{ pb: expanded ? 1 : "16px !important" }}>
+        <Box
+          display="flex"
+          justifyContent="space-between"
+          alignItems="flex-start"
+        >
+          <Box flex={1} onClick={handleExpandClick} sx={{ cursor: "pointer" }}>
             <Typography variant="h6" component="div">
               {workHistory.title}
             </Typography>
@@ -62,7 +66,9 @@ export default function WorkHistoryCard({
             </Typography>
             {workHistory.location && (
               <Box display="flex" alignItems="center" mt={1}>
-                <LocationOnIcon sx={{ fontSize: 16, mr: 0.5, color: 'text.secondary' }} />
+                <LocationOnIcon
+                  sx={{ fontSize: 16, mr: 0.5, color: "text.secondary" }}
+                />
                 <Typography variant="body2" color="text.secondary">
                   {workHistory.location}
                 </Typography>
@@ -73,14 +79,18 @@ export default function WorkHistoryCard({
             <IconButton onClick={() => onEdit(workHistory)} size="small">
               <EditIcon fontSize="small" />
             </IconButton>
-            <IconButton onClick={() => onDelete(workHistory.id)} size="small" color="error">
+            <IconButton
+              onClick={() => onDelete(workHistory.id)}
+              size="small"
+              color="error"
+            >
               <DeleteIcon fontSize="small" />
             </IconButton>
             <IconButton onClick={handleExpandClick} size="small">
               <ExpandMoreIcon
                 sx={{
-                  transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 200ms',
+                  transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
+                  transition: "transform 200ms",
                 }}
               />
             </IconButton>

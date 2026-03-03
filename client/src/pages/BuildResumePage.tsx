@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Box,
   Typography,
@@ -7,18 +7,25 @@ import {
   Alert,
   Skeleton,
   Paper,
-} from '@mui/material';
-import ResumeBuilder from '../features/resumes/components/ResumeBuilder';
-import { useGetResumeQuery } from '../features/resumes/resumesApi';
-import type { Resume } from '../services/resumes';
-import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';
+} from "@mui/material";
+import ResumeBuilder from "../features/resumes/components/ResumeBuilder";
+import { useGetResumeQuery } from "../features/resumes/resumesApi";
+import type { Resume } from "../services/resumes";
+import {
+  BreadcrumbsNav,
+  type BreadcrumbItem,
+} from "../components/common/BreadcrumbsNav";
 
 export default function BuildResumePage() {
   const [searchParams] = useSearchParams();
-  const jobId = searchParams.get('job');
+  const jobId = searchParams.get("job");
 
-  const resumeId = searchParams.get('resume');
-  const { data: resume, isLoading: loading, error } = useGetResumeQuery(resumeId || '', { skip: !resumeId });
+  const resumeId = searchParams.get("resume");
+  const {
+    data: resume,
+    isLoading: loading,
+    error,
+  } = useGetResumeQuery(resumeId || "", { skip: !resumeId });
 
   const [savedResume, setSavedResume] = useState<Resume | undefined>(resume);
 
@@ -27,18 +34,41 @@ export default function BuildResumePage() {
   };
 
   const breadcrumbs: BreadcrumbItem[] = [
-    { label: 'Dashboard', to: '/dashboard' },
-    { label: 'Resume Builder' },
+    { label: "Dashboard", to: "/dashboard" },
+    { label: "Resume Builder" },
   ];
 
   if (loading) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Skeleton variant="text" width={200} height={40} animation="wave" sx={{ mb: 2 }} />
-        <Skeleton variant="text" width={300} height={24} animation="wave" sx={{ mb: 4 }} />
+        <Skeleton
+          variant="text"
+          width={200}
+          height={40}
+          animation="wave"
+          sx={{ mb: 2 }}
+        />
+        <Skeleton
+          variant="text"
+          width={300}
+          height={24}
+          animation="wave"
+          sx={{ mb: 4 }}
+        />
         <Paper sx={{ p: 3 }}>
-          <Skeleton variant="text" width="30%" height={32} animation="wave" sx={{ mb: 2 }} />
-          <Skeleton variant="rectangular" height={200} animation="wave" sx={{ mb: 2 }} />
+          <Skeleton
+            variant="text"
+            width="30%"
+            height={32}
+            animation="wave"
+            sx={{ mb: 2 }}
+          />
+          <Skeleton
+            variant="rectangular"
+            height={200}
+            animation="wave"
+            sx={{ mb: 2 }}
+          />
           <Skeleton variant="text" width="60%" height={24} animation="wave" />
         </Paper>
       </Container>
@@ -60,7 +90,7 @@ export default function BuildResumePage() {
 
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
-          {(error as Error)?.message || 'Failed to load resume'}
+          {(error as Error)?.message || "Failed to load resume"}
         </Alert>
       )}
 
