@@ -8,7 +8,7 @@
 
 - [x] **Phase 30: Theme Foundation and UX Contract** - Establish semantic theme tokens and accessible interaction states across app shell and Build Resume. (completed 2026-03-03)
 - [x] **Phase 31: Navigation Information Architecture Rework** - Reorganize navigation for task-oriented discovery with correct active states on desktop and mobile. (completed 2026-03-03)
-- [ ] **Phase 32: In-Flow Bullet Creation in Build Resume** - Enable inline bullet creation, immediate list availability, and optional work-history association.
+- [x] **Phase 32: In-Flow Bullet Creation in Build Resume** - Enable inline bullet creation, immediate list availability, and optional work-history association. (completed 2026-03-03)
 - [ ] **Phase 33: UX Integrity and Feedback Reliability** - Validate preview/PDF consistency and clear success/error feedback after v2.2 UX changes.
 
 ## Phase Details
@@ -55,7 +55,7 @@ Plans:
 Plans:
 - [x] 32-01-PLAN.md — Add Select Content in-flow trigger, modal shell, step lock, and discard-confirm guardrails.
 - [x] 32-02-PLAN.md — Implement create/link orchestration with immediate selection visibility and partial-success handling.
-- [ ] 32-03-PLAN.md — Add component/a11y/visual regression gates for inline creation and post-create reveal states.
+- [x] 32-03-PLAN.md — Add component/a11y/visual regression gates for inline creation and post-create reveal states.
 
 ### Phase 33: UX Integrity and Feedback Reliability
 **Goal**: Users can trust output consistency and action feedback after theming, navigation, and inline creation changes.
@@ -73,9 +73,9 @@ Plans:
 |-------|----------------|--------|-----------|
 | 30. Theme Foundation and UX Contract | 4/4 | Complete    | 2026-03-03 |
 | 31. Navigation Information Architecture Rework | 3/3 | Complete    | 2026-03-03 |
-| 32. In-Flow Bullet Creation in Build Resume | 2/3 | In Progress|  |
+| 32. In-Flow Bullet Creation in Build Resume | 3/3 | Complete   | 2026-03-03 |
 | 33. UX Integrity and Feedback Reliability | 0/TBD | Not started | - |
 
 ---
 
-*Last updated: 2026-03-03 after completing Phase 32 plan 32-02*
+*Last updated: 2026-03-03 after completing Phase 32 plan 32-03*
