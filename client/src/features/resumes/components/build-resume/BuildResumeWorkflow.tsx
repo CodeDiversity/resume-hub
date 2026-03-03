@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Grid, Paper, Typography } from '@mui/material';
 
 import { useGetBulletsQuery } from '../../../bullets/bulletsApi';
@@ -65,6 +65,7 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
   const { draft, actions } = useResumeBuilderDraft(initialDraft);
   const [completedSteps, setCompletedSteps] = useState<Set<ResumeBuilderStageId>>(new Set());
   const [workHistory, setWorkHistory] = useState<WorkHistoryWithBullets[]>([]);
+  const hasInitializedWorkHistoryDefaults = useRef(false);
 
   const { data: bullets = [], isLoading: bulletsLoading } = useGetBulletsQuery();
   const { data: jobs = [] } = useGetJobsQuery();
@@ -74,9 +75,15 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
   useEffect(() => {
     let mounted = true;
     const loadWorkHistory = async () => {
-      const entries = await getWorkHistoryList();
-      if (mounted && entries.length > 0) {
-        setWorkHistory(entries as WorkHistoryWithBullets[]);
+      try {
+        const entries = await getWorkHistoryList();
+        if (mounted && entries.length > 0) {
+          setWorkHistory(entries as WorkHistoryWithBullets[]);
+        }
+      } catch {
+        if (mounted) {
+          setWorkHistory([]);
+        }
       }
     };
 
@@ -86,7 +93,30 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
     };
   }, []);
 
+  useEffect(() => {
+    if (resume?.id || hasInitializedWorkHistoryDefaults.current || workHistory.length === 0) {
+      return;
+    }
+
+    const linkedBulletIds = Array.from(
+      new Set(workHistory.flatMap((item) => (item.bullets ?? []).map((bullet) => bullet.id))),
+    );
+    if (linkedBulletIds.length === 0) {
+      return;
+    }
+
+    actions.setWorkHistoryBulletIds(linkedBulletIds);
+    hasInitializedWorkHistoryDefaults.current = true;
+  }, [actions, resume?.id, workHistory]);
+
   const currentIndex = STAGES.findIndex((stage) => stage.id === draft.currentStep);
+  const selectedBulletCount = useMemo(() => {
+    const ids = new Set([
+      ...draft.selections.bulletIds,
+      ...draft.selections.workHistoryBulletIds,
+    ]);
+    return ids.size;
+  }, [draft.selections.bulletIds, draft.selections.workHistoryBulletIds]);
 
   const selectedJobCount = useMemo(() => {
     if (!draft.selections.workHistoryBulletIds.length || !workHistory.length) {
@@ -139,7 +169,7 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
             stages={STAGES}
             currentStep={draft.currentStep}
             completedSteps={completedSteps}
-            selectedBulletCount={draft.selections.bulletIds.length}
+            selectedBulletCount={selectedBulletCount}
             selectedJobCount={selectedJobCount}
             onSelectStep={goToStep}
           />
@@ -158,6 +188,8 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
                 onSelectedBulletIdsChange={actions.setSelectedBulletIds}
                 onSelectedWorkHistoryBulletIdsChange={actions.setWorkHistoryBulletIds}
                 onJobChange={(jobId) => actions.updateMetadata({ jobId })}
+                selectedBulletCount={selectedBulletCount}
+                selectedJobCount={selectedJobCount}
               />
             )}
 

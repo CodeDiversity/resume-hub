@@ -85,12 +85,13 @@ const createWrapper = () => {
 };
 
 describe('BuildResumeWorkflow', () => {
-  it('renders canonical stage labels and starts on Select Content', () => {
+  it('renders canonical stage labels and starts on Select Content', async () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
     expect(screen.getByText('Organize Sections')).toBeInTheDocument();
     expect(screen.getByText('Review & Export')).toBeInTheDocument();
+    expect(await screen.findByText('1 jobs')).toBeInTheDocument();
   });
 
   it('gates jump navigation to completed stages and supports linear next/back', async () => {
@@ -112,7 +113,7 @@ describe('BuildResumeWorkflow', () => {
     const user = userEvent.setup();
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
-    expect(screen.getByText('WorkHistorySelectorCount:2')).toBeInTheDocument();
+    expect(await screen.findByText('WorkHistorySelectorCount:2')).toBeInTheDocument();
     expect(screen.getByText('BulletSelectorCount:0')).toBeInTheDocument();
     expect(screen.getByText('2 bullets')).toBeInTheDocument();
     expect(screen.getByText('1 jobs')).toBeInTheDocument();

@@ -15,6 +15,8 @@ interface SelectContentStepProps {
   onSelectedBulletIdsChange: (ids: string[]) => void;
   onSelectedWorkHistoryBulletIdsChange: (ids: string[]) => void;
   onJobChange: (jobId: string | null) => void;
+  selectedBulletCount: number;
+  selectedJobCount: number;
 }
 
 export default function SelectContentStep({
@@ -27,6 +29,8 @@ export default function SelectContentStep({
   onSelectedBulletIdsChange,
   onSelectedWorkHistoryBulletIdsChange,
   onJobChange,
+  selectedBulletCount,
+  selectedJobCount,
 }: SelectContentStepProps) {
   return (
     <Box>
@@ -35,6 +39,9 @@ export default function SelectContentStep({
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Choose bullets and targeted work history evidence before organizing sections.
+      </Typography>
+      <Typography variant="body2" sx={{ mb: 2, fontWeight: 600 }}>
+        {selectedBulletCount} bullets selected across {selectedJobCount} work history jobs.
       </Typography>
 
       <TextField
