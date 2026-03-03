@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: milestone
 status: executing
-last_updated: "2026-03-03T17:25:46Z"
-last_activity: 2026-03-03 — Completed 30-02 navigation semantic state contract and regression tests
+last_updated: "2026-03-03T17:32:26Z"
+last_activity: 2026-03-03 — Completed 30-03 Build Resume semantic state contract and regression tests
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Session State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 **Milestone:** v2.2 UX Foundation
 **Phase:** 30 — Theme Foundation and UX Contract
-**Plan:** 02 complete; next 30-03
+**Plan:** 03 complete; next 30-04
 **Status:** In progress
-**Last activity:** 2026-03-03 — Completed 30-02 navigation semantic state contract and regression tests
+**Last activity:** 2026-03-03 — Completed 30-03 Build Resume semantic state contract and regression tests
 
 ## Performance Metrics
 
@@ -35,7 +35,7 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Requirements mapped: 12/12 (100%)
 - Active phases planned: 4
 - Completed phases in milestone: 0/4
-- Completed plans in current phase: 2/4
+- Completed plans in current phase: 3/4
 
 ## Accumulated Context
 
@@ -49,6 +49,8 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - State precedence and focus-visible behavior are explicit exported primitives protected by regression tests.
 - Desktop and mobile navigation now share semantic active-state language (`aria-current`, stronger weight, and subtle indicator) without changing route IA.
 - Navigation controls expose stable focus-target classes with scoped focus-visible ring styling to keep keyboard accessibility regression-safe.
+- Build Resume workflow surfaces now use consistent semantic status hierarchy across Select Content, Organize Sections, and Review & Export.
+- Build Resume and Work History selector controls now expose stable class hooks and explicit `aria-disabled` semantics to harden interaction-state accessibility regressions.
 
 ### Phase Structure
 
@@ -58,6 +60,7 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 | 31 | Faster, predictable navigation across desktop/mobile | NAV-01, NAV-02, NAV-03 | Not started |
 | 32 | Inline bullet creation inside Build Resume flow | BUL-01, BUL-02, BUL-03, BUL-04 | Not started |
 | 33 | Output consistency and reliable user feedback | UXI-01, UXI-02 | Not started |
+| Phase 30-theme-foundation-and-ux-contract P03 | 4m | 3 tasks | 9 files |
 
 ### Requirement Coverage
 
@@ -78,6 +81,6 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 ## Session Continuity
 
-- Next command: `/gsd:execute-plan 30-03`
+- Next command: `/gsd:execute-plan 30-04`
 - Continue Phase 30 plans sequentially through 30-04, then proceed to phases 31, 32, and 33.
 - Maintain traceability updates in `.planning/REQUIREMENTS.md` as phases progress.
