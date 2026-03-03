@@ -49,9 +49,9 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ### Active
 
-- [ ] Concierge test with 5-10 users (guided bullet intake + tracker)
-- [ ] Resume versioning (multiple versions per application)
-- [ ] Analytics (screen rate, interview rate, response time, ghost rate)
+- [ ] App-wide semantic theme and color consistency (v2.2)
+- [ ] Add-new-bullet during Build Resume flow (v2.2)
+- [ ] Navigation and navbar UX rework for clearer app flow (v2.2)
 
 ### Out of Scope
 
@@ -68,7 +68,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **Lines of Code:** ~38,000+ TypeScript (added ~2,000 in v2.1)
 - **Tests:** 266+ tests passing
 - **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01), v2.1 (2026-03-03)
-- **Status:** v2.1 shipped — Work History Integration complete
+- **Status:** v2.2 planning in progress
 
 ## Constraints
 
@@ -95,9 +95,16 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-## Current Milestone: Planning Next
+## Current Milestone: v2.2 UX Foundation
 
-**Status:** v2.1 shipped — Ready for new milestone
+**Goal:** Establish a cohesive visual theme, enable in-flow bullet authoring during resume building, and make navigation significantly more intuitive.
+
+**Target features:**
+- App theming and accessible color-token consistency
+- In-flow "Add Bullet" in Build Resume (create/select/link without context switching)
+- Navigation bar and app navigation information architecture rework
+
+**Status:** Requirements definition and roadmap planning
 
 ---
 
@@ -130,4 +137,4 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-*Last updated: 2026-03-03 after v2.1 milestone shipped*
+*Last updated: 2026-03-03 after v2.2 milestone initialization*
