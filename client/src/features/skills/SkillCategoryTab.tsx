@@ -8,7 +8,6 @@ interface SkillCategoryTabProps {
   skills: Skill[];
   onEdit: (skill: Skill) => void;
   onDelete: (id: string) => void;
-  onAdd: (category: SkillCategory) => void;
 }
 
 const categoryLabels: Record<SkillCategory, string> = {
@@ -23,7 +22,6 @@ export default function SkillCategoryTab({
   skills,
   onEdit,
   onDelete,
-  onAdd,
 }: SkillCategoryTabProps) {
   return (
     <Box sx={{ py: 2 }}>

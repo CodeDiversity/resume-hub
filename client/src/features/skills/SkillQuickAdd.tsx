@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ChangeEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { Box, TextField, MenuItem, Select, FormControl, InputLabel } from '@mui/material';
 import type { CreateSkillDto } from '../../services/skills';
 import { SkillCategory, Proficiency } from '../../services/skills';

@@ -306,7 +306,7 @@ export default function WorkHistorySelector({
   onSelectionChange,
   sectionVisible = true,
 }: WorkHistorySelectorProps) {
-  const [workHistory, setWorkHistory] = useState<WorkHistory[]>([]);
+  const [, setWorkHistory] = useState<WorkHistory[]>([]);
   const [orderedWorkHistory, setOrderedWorkHistory] = useState<WorkHistory[]>(
     [],
   );

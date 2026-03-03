@@ -5,7 +5,6 @@ import {
   type ResumeBuilderAction,
   type ResumeBuilderDraft,
   type ResumeBuilderMetadata,
-  type ResumeBuilderSelections,
   type ResumeBuilderStageId,
   type ResumeSectionNode,
 } from '../components/build-resume/types';

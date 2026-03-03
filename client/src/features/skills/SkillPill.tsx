@@ -1,4 +1,4 @@
-import { Chip, Box } from '@mui/material';
+import { Chip } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import type { Skill } from '../../services/skills';
 import { Proficiency } from '../../services/skills';

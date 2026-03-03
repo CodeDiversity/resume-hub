@@ -21,7 +21,6 @@ import {
   InputLabel,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import FilterListIcon from '@mui/icons-material/FilterList';
 import { useGetBulletsQuery, useCreateBulletMutation, useUpdateBulletMutation, useDeleteBulletMutation } from '../bulletsApi';
 import BulletCard from './BulletCard';
 import BulletForm from './BulletForm';

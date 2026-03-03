@@ -5,7 +5,7 @@ import { pdf } from '@react-pdf/renderer';
 import { useGetBulletsQuery } from '../../../bullets/bulletsApi';
 import { useGetJobsQuery } from '../../../jobs/jobsApi';
 import { useCreateResumeMutation, useUpdateResumeMutation } from '../../../resumes/resumesApi';
-import type { Resume } from '../../../../services/resumes';
+import type { Resume, CreateResumeDto } from '../../../../services/resumes';
 import { getWorkHistoryList, type WorkHistoryWithBullets } from '../../../../services/workHistory';
 import { getProjects, type Project } from '../../../../services/projects';
 import { getSkills, type Skill } from '../../../../services/skills';
@@ -243,7 +243,7 @@ export default function BuildResumeWorkflow({ resume, initialJobId, onSaved }: B
     }
 
     const payload = mapDraftToResumePayload(draft, 'create');
-    const created = await createResume(payload).unwrap();
+    const created = await createResume(payload as CreateResumeDto).unwrap();
     onSaved?.(created);
   };
 

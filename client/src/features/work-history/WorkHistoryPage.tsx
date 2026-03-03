@@ -88,7 +88,7 @@ export default function WorkHistoryPage() {
     }
   };
 
-  const handleImportComplete = (importedCount: number, skippedCount: number) => {
+  const handleImportComplete = (_importedCount: number, _skippedCount: number) => {
     fetchWorkHistory();
   };
 

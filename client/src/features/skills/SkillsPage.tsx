@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { Box, Tabs, Tab, Typography, CircularProgress } from '@mui/material';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import SkillCategoryTab from './SkillCategoryTab';
@@ -138,7 +138,6 @@ export default function SkillsPage() {
         skills={skillsByCategory[currentTab]}
         onEdit={handleEdit}
         onDelete={handleDelete}
-        onAdd={handleAdd}
       />
 
       <SkillEditModal

@@ -13,7 +13,7 @@ import {
   Stack,
   Autocomplete,
 } from '@mui/material';
-import type { Bullet, CreateBulletDto, UpdateBulletDto, WorkHistorySummary } from '../../../services/bullets';
+import type { Bullet, CreateBulletDto, UpdateBulletDto } from '../../../services/bullets';
 import { getWorkHistoryList, type WorkHistory } from '../../../services/workHistory';
 
 interface BulletFormProps {

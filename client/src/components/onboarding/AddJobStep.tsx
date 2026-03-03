@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Box, Typography, Alert } from '@mui/material';
 import JobForm from '../../features/jobs/components/JobForm';
 import { createJob } from '../../services/jobs';
-import type { CreateJobDto } from '../../services/jobs';
+import type { CreateJobDto, UpdateJobDto } from '../../services/jobs';
 
 interface AddJobStepProps {
   onComplete: () => void;
@@ -12,10 +12,10 @@ interface AddJobStepProps {
 export default function AddJobStep({ onComplete, onSkip }: AddJobStepProps) {
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (data: CreateJobDto) => {
+  const handleSubmit = async (data: CreateJobDto | UpdateJobDto) => {
     try {
       setError(null);
-      await createJob(data);
+      await createJob(data as CreateJobDto);
       onComplete();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create job');
