@@ -103,11 +103,13 @@ describe('BuildResumeWorkflow', () => {
     const backButton = screen.getByRole('button', { name: 'Back' });
     expect(backButton).toBeDisabled();
     expect(backButton).toHaveAttribute('aria-describedby');
+    expect(backButton).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText('Back is unavailable on the first step.')).toBeInTheDocument();
 
     const upcomingStepButton = screen.getByRole('button', { name: /Step 3 Review & Export Upcoming/i });
     expect(upcomingStepButton).toBeDisabled();
     expect(upcomingStepButton).toHaveAttribute('aria-describedby');
+    expect(upcomingStepButton).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText('Complete previous steps to unlock Organize Sections.')).toBeInTheDocument();
     expect(screen.getByText('Complete previous steps to unlock Review & Export.')).toBeInTheDocument();
 
@@ -117,6 +119,7 @@ describe('BuildResumeWorkflow', () => {
     const nextButton = screen.getByRole('button', { name: 'Next' });
     expect(nextButton).toBeDisabled();
     expect(nextButton).toHaveAttribute('aria-describedby');
+    expect(nextButton).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText('Next is unavailable on the final step.')).toBeInTheDocument();
   });
 

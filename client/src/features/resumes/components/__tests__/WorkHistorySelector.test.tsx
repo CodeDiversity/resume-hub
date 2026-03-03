@@ -96,6 +96,7 @@ describe('WorkHistorySelector', () => {
     const disabledCheckboxes = screen.getAllByRole('checkbox').filter((checkbox) => checkbox.hasAttribute('disabled'));
     expect(disabledCheckboxes.length).toBeGreaterThan(0);
     expect(disabledCheckboxes.every((checkbox) => checkbox.hasAttribute('aria-describedby'))).toBe(true);
+    expect(disabledCheckboxes.every((checkbox) => checkbox.getAttribute('aria-disabled') === 'true')).toBe(true);
     expect(screen.getByText('Show this role to edit selected bullets.')).toBeInTheDocument();
   });
 
