@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Work History Integration
-status: completed
-last_updated: "2026-03-03T02:32:42.274Z"
-last_activity: 2026-03-03 — Completed 29-01 plan (ResumePreview Bullet Filtering)
+status: in_progress
+last_updated: "2026-03-03T15:43:42.000Z"
+last_activity: 2026-03-03 — Completed 01-02 plan (Workflow shell + Select Content stage)
 progress:
   total_phases: 8
   completed_phases: 7
@@ -19,15 +19,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Core value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current focus:** v2.1 Work History Integration - COMPLETE
+**Current focus:** Phase 1 Reimagine Build Resume UX/UI - in progress
 
 ## Position
 
-**Milestone:** v2.1 Work History Integration
-**Phase:** 29 - Wire ResumePreview to Work History
-**Plan:** 01 (Completed)
-**Status:** v2.1 milestone complete
-**Last activity:** 2026-03-03 — Completed 29-01 plan (ResumePreview Bullet Filtering)
+**Milestone:** v1.0 milestone
+**Phase:** 01 - Reimagine build resume page UX/UI to make the workflow intuitive
+**Plan:** 02 (Completed)
+**Status:** In progress (2/4 plans complete in phase 01)
+**Last activity:** 2026-03-03 — Completed 01-02 plan (Workflow shell + Select Content stage)
 
 ## Session Log
 
@@ -41,6 +41,8 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 - 2026-03-02: Phase 27 Plan 01 completed (WorkHistorySelector Alignment Fix)
 - 2026-03-02: Phase 28 Plan 01 completed (Bullet Selection Bug Fix)
 - 2026-03-03: Phase 29 Plan 01 completed (ResumePreview Bullet Filtering)
+- 2026-03-03: Phase 01 Plan 01 completed (Contracts + draft reducer + DTO validation)
+- 2026-03-03: Phase 01 Plan 02 completed (Workflow shell + Select Content stage)
 
 ## Phase Structure
 
@@ -80,6 +82,8 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 - Three-phase structure follows natural delivery boundaries: UI selection, section management, PDF output
 - Depth: for 12 requirements comprehensive (3 phases)
 - Coverage: 100% - all 12 v2.1 requirements mapped
+- ResumeBuilder now routes `/resumes/build` through BuildResumeWorkflow staged orchestration
+- Progress-rail jumps remain gated to current/completed stages to preserve linear flow
 
 ### Requirements Mapping
 
@@ -109,3 +113,4 @@ Last activity: 2026-03-02 - Completed Phase 25 Plan 01 (PDF Rendering), v2.1 shi
 - Phase 29 added: Wire ResumePreview to Work History - filter bullets using sections.bulletIds
 - Phase 29 completed: Added bullet filtering to ResumePreview matching ResumePDF pattern
 - Phase 1 added: Reimagine build resume page UX/UI to make the workflow intuitive
+- Phase 1 plan 02 completed: Shipped staged workflow shell and Select Content selector-independence safeguards

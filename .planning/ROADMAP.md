@@ -28,11 +28,11 @@
 **Plans:** 4 plans
 
 Plans:
-- [ ] 01-01 — Contracts, canonical draft reducer, DTO validation alignment
-- [ ] 01-02 — Workflow shell + Select Content stage
+- [x] 01-01 — Contracts, canonical draft reducer, DTO validation alignment
+- [x] 01-02 — Workflow shell + Select Content stage
 - [ ] 01-04 — Organize Sections + Work History visibility semantics
 - [ ] 01-03 — Review & Export + Preview/PDF shared render model
 
 ---
 
-*Last updated: 2026-03-03 - v2.1 milestone complete*
+*Last updated: 2026-03-03 - Phase 01 Plan 02 complete*
