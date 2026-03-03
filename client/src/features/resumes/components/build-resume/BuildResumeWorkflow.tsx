@@ -1,5 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Box, Grid, Paper, Stack, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Grid,
+  Paper,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { pdf } from "@react-pdf/renderer";
 
 import {
@@ -179,6 +191,9 @@ export default function BuildResumeWorkflow({
   const [previewOpen, setPreviewOpen] = useState(false);
   const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] =
     useState(false);
+  const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
+    useState(false);
+  const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
   const hasInitializedWorkHistoryDefaults = useRef(false);
 
   const { data: bullets = [] } = useGetBulletsQuery();
@@ -321,11 +336,31 @@ export default function BuildResumeWorkflow({
   };
 
   const handleOpenCreateBulletDialog = () => {
+    setIsCreateBulletDialogDirty(false);
+    setIsDiscardConfirmOpen(false);
     setIsCreateBulletDialogOpen(true);
   };
 
-  const handleCloseCreateBulletDialog = () => {
+  const closeCreateBulletDialog = () => {
+    setIsDiscardConfirmOpen(false);
+    setIsCreateBulletDialogDirty(false);
     setIsCreateBulletDialogOpen(false);
+  };
+
+  const handleCloseCreateBulletDialog = () => {
+    if (isCreateBulletDialogDirty) {
+      setIsDiscardConfirmOpen(true);
+      return;
+    }
+    closeCreateBulletDialog();
+  };
+
+  const handleCancelDiscard = () => {
+    setIsDiscardConfirmOpen(false);
+  };
+
+  const handleConfirmDiscard = () => {
+    closeCreateBulletDialog();
   };
 
   const handleCreateBulletSubmit = async (
@@ -333,6 +368,7 @@ export default function BuildResumeWorkflow({
     _workHistoryIds: string[],
   ) => {
     await createBullet(data as CreateBulletDto).unwrap();
+    closeCreateBulletDialog();
   };
 
   const saveDraft = async () => {
@@ -495,8 +531,11 @@ export default function BuildResumeWorkflow({
           </Paper>
 
           <StepFooterActions
-            disableBack={currentIndex <= 0}
-            disableNext={currentIndex >= STAGES.length - 1}
+            disableBack={isCreateBulletDialogOpen || currentIndex <= 0}
+            disableNext={
+              isCreateBulletDialogOpen || currentIndex >= STAGES.length - 1
+            }
+            modalNavigationLocked={isCreateBulletDialogOpen}
             onBack={handleBack}
             onNext={handleNext}
           />
@@ -519,8 +558,29 @@ export default function BuildResumeWorkflow({
       <BulletForm
         open={isCreateBulletDialogOpen}
         onClose={handleCloseCreateBulletDialog}
+        onDirtyChange={setIsCreateBulletDialogDirty}
         onSubmit={handleCreateBulletSubmit}
       />
+      <Dialog
+        open={isDiscardConfirmOpen}
+        onClose={handleCancelDiscard}
+        aria-labelledby="discard-bullet-edits-title"
+      >
+        <DialogTitle id="discard-bullet-edits-title">
+          Discard bullet edits?
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary">
+            You have unsaved bullet edits. Discard changes to close the dialog.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCancelDiscard}>Keep editing</Button>
+          <Button color="error" onClick={handleConfirmDiscard}>
+            Discard changes
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

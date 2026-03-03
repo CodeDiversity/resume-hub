@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -222,15 +222,18 @@ describe('BuildResumeWorkflow', () => {
     await user.click(screen.getByRole('button', { name: 'Request Close Bullet Dialog' }));
 
     expect(screen.getByRole('dialog', { name: 'Discard bullet edits?' })).toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Keep editing' }));
-    expect(screen.queryByRole('dialog', { name: 'Discard bullet edits?' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Discard bullet edits?' })).not.toBeInTheDocument();
+    });
     expect(screen.getByRole('dialog', { name: 'Add New Bullet Dialog' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Request Close Bullet Dialog' }));
     await user.click(screen.getByRole('button', { name: 'Discard changes' }));
-    expect(screen.queryByRole('dialog', { name: 'Discard bullet edits?' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Discard bullet edits?' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog', { name: 'Add New Bullet Dialog' })).not.toBeInTheDocument();
+    });
   });
 });

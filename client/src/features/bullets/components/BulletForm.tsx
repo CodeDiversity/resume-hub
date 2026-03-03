@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -26,6 +26,7 @@ import {
 interface BulletFormProps {
   open: boolean;
   onClose: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
   onSubmit: (
     data: CreateBulletDto | UpdateBulletDto,
     workHistoryIds: string[],
@@ -46,6 +47,7 @@ const MAX_BULLET_LENGTH = 500;
 export default function BulletForm({
   open,
   onClose,
+  onDirtyChange,
   onSubmit,
   bullet,
 }: BulletFormProps) {
@@ -60,6 +62,34 @@ export default function BulletForm({
     WorkHistory[]
   >([]);
   const [loadingWorkHistories, setLoadingWorkHistories] = useState(false);
+  const initialWorkHistoryIds = useMemo(
+    () =>
+      bullet?.workHistories
+        ?.map((workHistory) => workHistory.id)
+        .sort()
+        .join(",") ?? "",
+    [bullet?.workHistories],
+  );
+  const selectedWorkHistoryIds = useMemo(
+    () =>
+      selectedWorkHistories
+        .map((workHistory) => workHistory.id)
+        .sort()
+        .join(","),
+    [selectedWorkHistories],
+  );
+  const initialTagIds = useMemo(
+    () =>
+      bullet?.tags
+        ?.map((tag) => tag.name)
+        .sort()
+        .join(",") ?? "",
+    [bullet?.tags],
+  );
+  const selectedTagIds = useMemo(
+    () => [...selectedTags].sort().join(","),
+    [selectedTags],
+  );
 
   const validateText = (value: string): string => {
     if (!value.trim()) return "Content is required";
@@ -103,7 +133,35 @@ export default function BulletForm({
       setSelectedWorkHistories([]);
     }
     setNewTag("");
+    onDirtyChange?.(false);
   }, [bullet, open, workHistories]);
+
+  useEffect(() => {
+    if (!open) {
+      onDirtyChange?.(false);
+      return;
+    }
+
+    const initialText = bullet?.text ?? "";
+    const initialStrength = bullet?.strength || 3;
+    const isDirty =
+      text !== initialText ||
+      strength !== initialStrength ||
+      selectedTagIds !== initialTagIds ||
+      selectedWorkHistoryIds !== initialWorkHistoryIds;
+    onDirtyChange?.(isDirty);
+  }, [
+    bullet?.strength,
+    bullet?.text,
+    initialTagIds,
+    initialWorkHistoryIds,
+    onDirtyChange,
+    open,
+    selectedTagIds,
+    selectedWorkHistoryIds,
+    strength,
+    text,
+  ]);
 
   const handleSubmit = async () => {
     const textValidation = validateText(text);

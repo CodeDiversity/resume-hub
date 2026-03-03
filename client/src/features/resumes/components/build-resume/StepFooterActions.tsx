@@ -3,6 +3,7 @@ import { Button, Paper, Stack, Typography } from '@mui/material';
 interface StepFooterActionsProps {
   disableBack: boolean;
   disableNext: boolean;
+  modalNavigationLocked?: boolean;
   onBack: () => void;
   onNext: () => void;
 }
@@ -10,6 +11,7 @@ interface StepFooterActionsProps {
 export default function StepFooterActions({
   disableBack,
   disableNext,
+  modalNavigationLocked = false,
   onBack,
   onNext,
 }: StepFooterActionsProps) {
@@ -36,7 +38,9 @@ export default function StepFooterActions({
           </Button>
           {disableBack && (
             <Typography id={backHintId} variant="caption" color="text.secondary">
-              Back is unavailable on the first step.
+              {modalNavigationLocked
+                ? 'Back is unavailable while bullet creation is open.'
+                : 'Back is unavailable on the first step.'}
             </Typography>
           )}
         </Stack>
@@ -53,7 +57,9 @@ export default function StepFooterActions({
           </Button>
           {disableNext && (
             <Typography id={nextHintId} variant="caption" color="text.secondary">
-              Next is unavailable on the final step.
+              {modalNavigationLocked
+                ? 'Next is unavailable while bullet creation is open.'
+                : 'Next is unavailable on the final step.'}
             </Typography>
           )}
         </Stack>
