@@ -6,7 +6,7 @@
 
 ## Phases
 
-- [ ] **Phase 30: Theme Foundation and UX Contract** - Establish semantic theme tokens and accessible interaction states across app shell and Build Resume.
+- [x] **Phase 30: Theme Foundation and UX Contract** - Establish semantic theme tokens and accessible interaction states across app shell and Build Resume. (completed 2026-03-03)
 - [ ] **Phase 31: Navigation Information Architecture Rework** - Reorganize navigation for task-oriented discovery with correct active states on desktop and mobile.
 - [ ] **Phase 32: In-Flow Bullet Creation in Build Resume** - Enable inline bullet creation, immediate list availability, and optional work-history association.
 - [ ] **Phase 33: UX Integrity and Feedback Reliability** - Validate preview/PDF consistency and clear success/error feedback after v2.2 UX changes.
@@ -26,7 +26,7 @@ Plans:
 - [x] 30-01-PLAN.md — Establish semantic theme contract, token families, and app-level theme wiring.
 - [x] 30-02-PLAN.md — Apply themed interaction-state contract to authenticated navigation (desktop + mobile drawer).
 - [x] 30-03-PLAN.md — Apply themed interaction-state contract across Build Resume steps and Work History selector.
-- [ ] 30-04-PLAN.md — Add accessibility verification harness/tests and a Phase 30 manual contrast/focus checklist.
+- [x] 30-04-PLAN.md — Add accessibility verification harness/tests and a Phase 30 manual contrast/focus checklist.
 
 ### Phase 31: Navigation Information Architecture Rework
 **Goal**: Users can navigate the product quickly and predictably with a task-oriented navigation structure.
@@ -63,11 +63,11 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 30. Theme Foundation and UX Contract | 3/4 | In Progress|  |
+| 30. Theme Foundation and UX Contract | 4/4 | Complete   | 2026-03-03 |
 | 31. Navigation Information Architecture Rework | 0/TBD | Not started | - |
 | 32. In-Flow Bullet Creation in Build Resume | 0/TBD | Not started | - |
 | 33. UX Integrity and Feedback Reliability | 0/TBD | Not started | - |
 
 ---
 
-*Last updated: 2026-03-03 for v2.2 roadmap creation*
+*Last updated: 2026-03-03 after completing Phase 30 plan 30-04*

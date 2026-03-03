@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: milestone
 status: executing
-last_updated: "2026-03-03T17:32:26Z"
-last_activity: 2026-03-03 — Completed 30-03 Build Resume semantic state contract and regression tests
+last_updated: "2026-03-03T18:01:17Z"
+last_activity: 2026-03-03 — Completed 30-04 accessibility and UX contract verification assets
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
 ---
 
 # Session State
@@ -25,17 +25,17 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 **Milestone:** v2.2 UX Foundation
 **Phase:** 30 — Theme Foundation and UX Contract
-**Plan:** 03 complete; next 30-04
-**Status:** In progress
-**Last activity:** 2026-03-03 — Completed 30-03 Build Resume semantic state contract and regression tests
+**Plan:** 04 complete
+**Status:** Phase 30 complete
+**Last activity:** 2026-03-03 — Completed 30-04 accessibility and UX contract verification assets
 
 ## Performance Metrics
 
 - Requirements in milestone (v1): 12
 - Requirements mapped: 12/12 (100%)
 - Active phases planned: 4
-- Completed phases in milestone: 0/4
-- Completed plans in current phase: 3/4
+- Completed phases in milestone: 1/4
+- Completed plans in current phase: 4/4
 
 ## Accumulated Context
 
@@ -51,16 +51,19 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 - Navigation controls expose stable focus-target classes with scoped focus-visible ring styling to keep keyboard accessibility regression-safe.
 - Build Resume workflow surfaces now use consistent semantic status hierarchy across Select Content, Organize Sections, and Review & Export.
 - Build Resume and Work History selector controls now expose stable class hooks and explicit `aria-disabled` semantics to harden interaction-state accessibility regressions.
+- Build Resume shell accessibility checks are enforced through targeted axe tests with deterministic provider mocks.
+- Phase 30 mandatory visual states are captured in Playwright snapshots with seeded auth and mocked APIs.
 
 ### Phase Structure
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 30 | Cohesive, accessible app-wide theme behavior | THEME-01, THEME-02, THEME-03 | In progress |
+| 30 | Cohesive, accessible app-wide theme behavior | THEME-01, THEME-02, THEME-03 | Complete |
 | 31 | Faster, predictable navigation across desktop/mobile | NAV-01, NAV-02, NAV-03 | Not started |
 | 32 | Inline bullet creation inside Build Resume flow | BUL-01, BUL-02, BUL-03, BUL-04 | Not started |
 | 33 | Output consistency and reliable user feedback | UXI-01, UXI-02 | Not started |
 | Phase 30-theme-foundation-and-ux-contract P03 | 4m | 3 tasks | 9 files |
+| Phase 30-theme-foundation-and-ux-contract P04 | 16m | 3 tasks | 16 files |
 
 ### Requirement Coverage
 
@@ -81,6 +84,6 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 ## Session Continuity
 
-- Next command: `/gsd:execute-plan 30-04`
-- Continue Phase 30 plans sequentially through 30-04, then proceed to phases 31, 32, and 33.
+- Next command: `/gsd:plan-phase 31`
+- Begin Phase 31 (Navigation Information Architecture Rework) planning and execution.
 - Maintain traceability updates in `.planning/REQUIREMENTS.md` as phases progress.
