@@ -274,6 +274,7 @@ export default function ResumePreview({
             // Render Work History section
             if (section.title === 'Work History' && hasWorkHistorySection && workHistory.length > 0) {
               const whSection = sections.find(s => s.title === 'Work History');
+              const selectedBulletIds = new Set(whSection?.bulletIds || []);
               return (
                 <Box key={index} sx={{ mb: 3 }}>
                   <Typography
@@ -288,8 +289,8 @@ export default function ResumePreview({
                     Work History
                   </Typography>
                   {workHistory.map((job) => {
-                    // Show all bullets from the job - WorkHistorySelector already filters which jobs to include
-                    const jobBullets = job.bullets || [];
+                    // Filter bullets for this job that are selected in section
+                    const jobBullets = job.bullets?.filter(b => selectedBulletIds.has(b.id)) || [];
 
                     return (
                       <Box key={job.id} sx={{ mb: 2 }}>
