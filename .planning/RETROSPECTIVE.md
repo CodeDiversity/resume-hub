@@ -47,6 +47,45 @@
 
 ---
 
+## Milestone: v2.1 — Work History Integration
+
+**Shipped:** 2026-03-03
+**Phases:** 8 | **Plans:** 8 | **Tasks:** ~50 commits
+
+### What Was Built
+- Work History Selection: Checkbox list of jobs, expand to see bullets, select/deselect bullets per job
+- Section Management: Drag-drop reordering, visibility toggles per job
+- PDF Rendering: Work History section with company, title, dates, location, selected bullets
+- Resume Preview: Work History display with selected bullets (matching PDF)
+- Integration fixes: Fixed ResumePreview workHistory prop, bullet filtering
+- UI polish: Fixed alignment in WorkHistorySelector
+- Bug fix: Independent selection for WorkHistorySelector and BulletSelector
+
+### What Worked
+- Gap-closure phases (26-29) allowed shipping with known issues closed
+- Audit before milestone completion caught critical integration gaps
+- Single-plan phases (mostly) enabled fast execution
+
+### What Was Inefficient
+- Phase 27 added mid-stream (UI polish request) - should have been part of initial scope
+- Phase 29 gap closure could have been caught earlier with more thorough pre-ship testing
+
+### Patterns Established
+- Set-based bullet filtering pattern (O(1) lookup with Set.has())
+- Section-based bullet selection via sections.bulletIds array
+
+### Key Lessons
+1. Audit phase before milestone completion catches integration issues
+2. Gap-closure phases enable shipping with confidence
+3. Phase numbering: base phases (23-25) + fix phases (26-29) for clear scope
+
+### Cost Observations
+- Model mix: primarily Sonnet for execution
+- Sessions: ~8
+- Notable: Fast milestone - completed in 1 day with gap closure
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -54,13 +93,19 @@
 | Milestone | Sessions | Phases | Key Change |
 |-----------|----------|--------|------------|
 | v1.0 | ~25 | 6 | Initial MVP build with GSD workflow |
+| v2.0 | ~10 | 10 | Resume Builder Enhancement |
+| v2.1 | ~8 | 8 | Work History Integration with gap closure |
 
 ### Cumulative Quality
 
 | Milestone | Tests | Coverage | Zero-Dep Additions |
 |-----------|-------|----------|-------------------|
 | v1.0 | 266 | N/A | 0 |
+| v2.0 | 266+ | N/A | 0 |
+| v2.1 | 266+ | N/A | 0 |
 
 ### Top Lessons (Verified Across Milestones)
 
-1. First milestone - no cross-milestone data yet
+1. Gap-closure phases (26-29) should be planned upfront or caught via pre-ship audit
+2. Single-plan phases enable faster execution
+3. Audit before milestone completion catches critical integration issues
