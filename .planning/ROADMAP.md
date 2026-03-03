@@ -129,7 +129,7 @@ Plans:
 | 26 | v2.1 | 1/1 | Complete | 2026-03-02 |
 | 27 | UI Polish | 1/1 | Complete    | 2026-03-02 |
 | 28 | Bug Fix | Complete    | 2026-03-02 | 2026-03-02 |
-| 29 | v2.1 Gap Fix | 1/1 | Complete | 2026-03-03 |
+| 29 | v2.1 Gap Fix | Complete    | 2026-03-03 | 2026-03-03 |
 
 ---
 

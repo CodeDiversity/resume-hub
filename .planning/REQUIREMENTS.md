@@ -23,10 +23,10 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 
 ### PDF Rendering
 
-- [ ] **PDFR-01**: Work History section renders in PDF output
-- [ ] **PDFR-02**: Each job entry shows company name, job title, dates, location
-- [ ] **PDFR-03**: Selected bullets render under each job entry in PDF
-- [ ] **PDFR-04**: PDF output matches Resume Preview layout
+- [x] **PDFR-01**: Work History section renders in PDF output
+- [x] **PDFR-02**: Each job entry shows company name, job title, dates, location
+- [x] **PDFR-03**: Selected bullets render under each job entry in PDF
+- [x] **PDFR-04**: PDF output matches Resume Preview layout
 
 ## Out of Scope
 
@@ -49,10 +49,10 @@ Requirements for v2.1 Work History Integration. Each maps to roadmap phases.
 | SECT-01 | Phase 24 | Complete |
 | SECT-02 | Phase 24 | Complete |
 | SECT-03 | Phase 24 | Complete |
-| PDFR-01 | Phase 29 | Pending |
-| PDFR-02 | Phase 29 | Pending |
-| PDFR-03 | Phase 29 | Pending |
-| PDFR-04 | Phase 29 | Pending |
+| PDFR-01 | Phase 29 | Complete |
+| PDFR-02 | Phase 29 | Complete |
+| PDFR-03 | Phase 29 | Complete |
+| PDFR-04 | Phase 29 | Complete |
 
 **Coverage:**
 - v1 requirements: 12 total
