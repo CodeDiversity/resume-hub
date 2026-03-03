@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom';
+import { expect, vi } from 'vitest';
+import * as axeMatchers from 'vitest-axe/matchers';
+
+expect.extend(axeMatchers);
 
 // Mock localStorage
 const localStorageMock = {
