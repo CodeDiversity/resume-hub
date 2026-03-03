@@ -65,6 +65,10 @@ export default function NavigationBar() {
       outline: `${theme.palette.semantic.action.focusRing} solid 3px`,
       outlineOffset: 2,
     },
+    '&.nav-focus-visible.Mui-focusVisible': {
+      outline: `${theme.palette.semantic.action.focusRing} solid 3px`,
+      outlineOffset: 2,
+    },
   };
 
   const drawer = (
@@ -85,6 +89,8 @@ export default function NavigationBar() {
             <ListItemButton
               onClick={() => handleNavigation(item.path)}
               selected={isActive(item.path)}
+              className="nav-focus-visible"
+              focusVisibleClassName="nav-focus-visible"
               aria-current={isActive(item.path) ? 'page' : undefined}
               sx={{
                 borderRadius: 1.5,
@@ -132,6 +138,8 @@ export default function NavigationBar() {
         <ListItem disablePadding>
           <ListItemButton
             onClick={handleLogout}
+            className="nav-focus-visible"
+            focusVisibleClassName="nav-focus-visible"
             sx={{
               borderRadius: 1.5,
               color: 'semantic.text.strong',
@@ -174,6 +182,8 @@ export default function NavigationBar() {
               edge="start"
               aria-label="Open navigation menu"
               onClick={() => setMobileOpen(true)}
+              className="nav-focus-visible"
+              focusVisibleClassName="nav-focus-visible"
               sx={{
                 mr: 2,
                 color: 'semantic.text.strong',
@@ -212,6 +222,8 @@ export default function NavigationBar() {
                 <Button
                   key={item.path}
                   onClick={() => handleNavigation(item.path)}
+                  className="nav-focus-visible"
+                  focusVisibleClassName="nav-focus-visible"
                   aria-current={isActive(item.path) ? 'page' : undefined}
                   sx={{
                     color: isActive(item.path) ? 'semantic.action.primary' : 'semantic.text.strong',
@@ -262,6 +274,8 @@ export default function NavigationBar() {
               </Typography>
               <Button
                 onClick={handleLogout}
+                className="nav-focus-visible"
+                focusVisibleClassName="nav-focus-visible"
                 sx={{
                   color: 'semantic.text.strong',
                   fontWeight: 600,
