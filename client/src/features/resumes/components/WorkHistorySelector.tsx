@@ -191,6 +191,7 @@ function SortableJobAccordion({
           size="small"
           onClick={onToggleVisibility}
           sx={{ ml: 0.5, p: 0.5 }}
+          aria-label={`${isHidden ? "Show" : "Hide"} ${job.company} ${job.title}`}
         >
           {isHidden ? <VisibilityOffIcon /> : <VisibilityIcon />}
         </IconButton>
@@ -261,6 +262,19 @@ export default function WorkHistorySelector({
   // Handle visibility toggle for individual job
   const handleToggleVisibility = (jobId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    const targetJob = orderedWorkHistory.find((job) => job.id === jobId);
+    const targetBulletIds = targetJob?.bullets?.map((bullet) => bullet.id) ?? [];
+    const isCurrentlyVisible = jobVisibility[jobId] !== false;
+
+    if (isCurrentlyVisible && targetBulletIds.length > 0) {
+      const nextSelectedIds = selectedBulletIds.filter(
+        (id) => !targetBulletIds.includes(id),
+      );
+      if (nextSelectedIds.length !== selectedBulletIds.length) {
+        onSelectionChange(nextSelectedIds);
+      }
+    }
+
     setJobVisibility((prev) => ({
       ...prev,
       [jobId]: prev[jobId] === false,

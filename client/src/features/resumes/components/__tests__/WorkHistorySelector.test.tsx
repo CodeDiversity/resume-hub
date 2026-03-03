@@ -1,0 +1,80 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import WorkHistorySelector from '../WorkHistorySelector';
+
+vi.mock('../../../../services/workHistory', () => ({
+  getWorkHistoryList: vi.fn().mockResolvedValue([
+    {
+      id: 'job-1',
+      company: 'Acme',
+      title: 'Engineer',
+      startDate: '2022-01-01',
+      endDate: null,
+      userId: 'u1',
+      createdAt: '2022-01-01',
+      updatedAt: '2022-01-01',
+      bullets: [
+        { id: 'b1', text: 'Bullet 1', strength: 5 },
+        { id: 'b2', text: 'Bullet 2', strength: 4 },
+      ],
+    },
+    {
+      id: 'job-2',
+      company: 'Beta',
+      title: 'Developer',
+      startDate: '2021-01-01',
+      endDate: '2021-12-31',
+      userId: 'u1',
+      createdAt: '2021-01-01',
+      updatedAt: '2021-12-31',
+      bullets: [{ id: 'b3', text: 'Bullet 3', strength: 3 }],
+    },
+  ]),
+}));
+
+describe('WorkHistorySelector', () => {
+  it('supports deterministic checked and indeterminate job-level transitions', async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+
+    const { rerender } = render(
+      <WorkHistorySelector selectedBulletIds={['b1']} onSelectionChange={onSelectionChange} sectionVisible />,
+    );
+
+    await screen.findByText('Acme');
+
+    const firstJobCheckbox = screen.getAllByRole('checkbox')[0];
+    expect(firstJobCheckbox).toHaveAttribute('data-indeterminate', 'true');
+
+    await user.click(firstJobCheckbox);
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['b1', 'b2']);
+
+    rerender(<WorkHistorySelector selectedBulletIds={['b1', 'b2']} onSelectionChange={onSelectionChange} sectionVisible />);
+
+    await waitFor(() => {
+      const checkbox = screen.getAllByRole('checkbox')[0];
+      expect(checkbox).toHaveAttribute('data-indeterminate', 'false');
+      expect(checkbox).toBeChecked();
+    });
+  });
+
+  it('hiding a job removes that job bullets from active selection and remains deterministic when toggled repeatedly', async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+
+    render(
+      <WorkHistorySelector selectedBulletIds={['b1', 'b2', 'b3']} onSelectionChange={onSelectionChange} sectionVisible />,
+    );
+
+    await screen.findByText('Acme');
+
+    await user.click(screen.getByRole('button', { name: 'Hide Acme Engineer' }));
+    await user.click(screen.getByRole('button', { name: 'Show Acme Engineer' }));
+    await user.click(screen.getByRole('button', { name: 'Hide Acme Engineer' }));
+
+    expect(onSelectionChange).toHaveBeenCalledWith(['b3']);
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['b3']);
+  });
+});
