@@ -1,315 +1,216 @@
-# Domain Pitfalls: Work History Integration to Resume Builder
+# Pitfalls Research
 
-**Domain:** Adding Work History selection to existing Resume Builder
-**Project:** Resume Hub v2.1
-**Researched:** 2026-03-02
-**Confidence:** MEDIUM (codebase analysis + domain expertise, web search unavailable)
-
----
-
-## Overview
-
-This document identifies pitfalls specific to integrating Work History selection into an existing Resume Builder. The key challenge is that the current architecture stores resume sections as flat bullet lists, while Work History requires a hierarchical structure (company > title > dates > bullets per job).
-
----
+**Domain:** Brownfield UX enhancement on existing Resume Hub app (v2.2)
+**Researched:** 2026-03-03
+**Confidence:** HIGH
 
 ## Critical Pitfalls
 
-### Pitfall 1: Section Data Structure Mismatch
+### Pitfall 1: Tokenless Theming Sprawl
 
 **What goes wrong:**
-The current Resume model stores sections as JSON:
-```typescript
-{ title: string; bulletIds: string[]; visible?: boolean }
-```
-
-Work History requires a nested structure per job entry:
-```typescript
-{
-  title: string;  // e.g., "Experience"
-  visible: boolean;
-  entries: Array<{
-    workHistoryId: string;
-    bulletIds: string[];  // bullets selected for THIS job
-  }>
-}
-```
+Theme changes are implemented ad hoc with hardcoded colors in many components, creating visual drift and making future palette updates expensive.
 
 **Why it happens:**
-The current schema assumes a flat bullet list per section. Work History is fundamentally different - each job can have its own set of bullets, and jobs themselves are selectable.
+The codebase already has large UI files and historically incremental UI work; quick style overrides feel faster than introducing shared tokens.
 
-**Consequences:**
-- Cannot simply add Work History to sections array without schema change
-- PDF rendering needs to handle two different section types (flat bullets vs job entries)
-- Backend needs to store different data structure
+**How to avoid:**
+Create a single theme contract first (semantic tokens, light/dark-safe defaults, component-level overrides) and ban raw hex usage in feature components unless justified.
 
-**Prevention:**
-Define the new section structure before implementation:
-```typescript
-type Section =
-  | { type: 'bullets'; title: string; bulletIds: string[]; visible?: boolean }
-  | { type: 'workHistory'; title: string; entries: WorkHistoryEntry[]; visible?: boolean };
+**Warning signs:**
+New PRs introduce repeated color literals, inconsistent button/alert colors across pages, or one-off `sx` overrides duplicating intent.
 
-interface WorkHistoryEntry {
-  workHistoryId: string;
-  bulletIds: string[];
-}
-```
-
-**Detection:**
-- Unit tests fail when rendering mixed section types
-- PDF output shows wrong data structure
-- Resume save/load produces unexpected results
-
-**Phase to address:** Phase 1 - Schema & Data Model
+**Phase to address:**
+v2.2 Phase 30 - Theme Foundation and Tokenization.
 
 ---
 
-### Pitfall 2: Orphaned Resume References After Work History Delete
+### Pitfall 2: Resume Builder Regression From In-Flow "Add New Bullet"
 
 **What goes wrong:**
-When a user deletes a WorkHistory entry that is referenced in a saved Resume, the resume still holds the old workHistoryId. The PDF may render with missing data or throw errors.
+Adding bullet creation inside the Resume Builder breaks current selection semantics (selected bullets/work history syncing), causing deselection bugs or stale preview data.
 
 **Why it happens:**
-- No foreign key relationship between Resume sections and WorkHistory
-- Resume sections stored as JSON without referential integrity
-- Delete operation on WorkHistory doesn't cascade or clean up resume references
+`ResumeBuilder.tsx` is already large and manages interdependent state; adding creation flows introduces more async state transitions in a fragile area.
 
-**Consequences:**
-- PDF export fails for resumes with deleted work history
-- User sees empty company entries in resume
-- Data inconsistency between WorkHistory table and Resume.sections
+**How to avoid:**
+Isolate bullet creation into a focused child flow (modal/drawer + explicit success callback), then update canonical builder state through one reducer/action path rather than multiple local mutations.
 
-**Prevention:**
-1. **Soft delete** WorkHistory records instead of hard delete
-2. **Add validation** on resume load - flag resumes with invalid workHistoryIds
-3. **Migration script** to clean up orphaned references when loading resumes
-4. **Warning dialog** before delete: "This work history is used in X resumes. Deleting it will remove it from those resumes."
+**Warning signs:**
+After creating a bullet, selected checkboxes reset, preview/PDF mismatch reappears, or newly created bullet is missing until full page refresh.
 
-**Detection:**
-- Resume load logs warnings about missing workHistoryId
-- PDF render shows "[Deleted Job]" placeholder
-
-**Phase to address:** Phase 2 - Delete Handling & Data Integrity
+**Phase to address:**
+v2.2 Phase 31 - Build Flow Bullet Creation Integration.
 
 ---
 
-### Pitfall 3: Bullet Selection UX Confusion
+### Pitfall 3: Navigation Rework Reintroduces Route/Layout Duplication
 
 **What goes wrong:**
-Users already have two ways to select bullets:
-1. Global bullet library selection (current)
-2. Job-bullet association in Work History
-
-When adding Work History to resume, users may be confused about which bullets to select - do they select from the global library or from job-linked bullets?
+Navbar UX changes are patched route-by-route, recreating duplicated wrappers and inconsistent nav behavior between pages/breakpoints.
 
 **Why it happens:**
-- Two overlapping selection mechanisms exist
-- No clear indication which bullets appear where in the final resume
-- Auto-distribution logic (lines 253-264 in ResumeBuilder.tsx) may interfere with job-specific selections
+`App.tsx` already has repeated protected-route/layout patterns; UX rework pressure can encourage local fixes instead of route architecture cleanup.
 
-**Consequences:**
-- Users select bullets globally but expect them under specific jobs
-- Duplicate bullets appear in resume (global + job-specific)
-- UX friction leads to abandoned resumes
+**How to avoid:**
+Refactor to a single authenticated layout shell before visual polish, then apply navbar behavior once (active state, mobile drawer, spacing, logout/menu behavior).
 
-**Prevention:**
-1. **Unified selection UI** - show bullets grouped by job in the selector
-2. **Clear indication** - highlight which bullets are linked to which job
-3. **Disable auto-distribution** when Work History section is enabled
-4. **Migration path** - convert existing global bullet selections to job-specific on first use
+**Warning signs:**
+Different pages render nav with different spacing, active-link rules differ, mobile drawer works on some routes but not others.
 
-**Detection:**
-- Users report bullets appearing in wrong sections
-- Support tickets about duplicate bullets
-
-**Phase to address:** Phase 1 - UX Design & Phase 3 - Integration
+**Phase to address:**
+v2.2 Phase 32 - Navigation Shell Refactor and Navbar UX Rework.
 
 ---
 
-### Pitfall 4: PDF Rendering for Hierarchical Work History
+### Pitfall 4: Cross-Feature Visual/Interaction Inconsistency
 
 **What goes wrong:**
-The current ResumePDF component (lines 227-348) iterates over sections and renders bullets linearly. Work History requires:
-- Company name + title + dates as header
-- Bullets nested under each job entry
+Theming, navbar, and in-flow bullet creation land independently and produce mismatched interaction patterns (focus states, spacing rhythm, feedback states).
 
 **Why it happens:**
-- PDF component wasn't designed for nested job entries
-- Current loop assumes flat bullet array per section
+Multiple UX-heavy changes touch separate feature folders; without shared acceptance criteria, each change can be “locally correct” but globally inconsistent.
 
-**Consequences:**
-- Work History section doesn't render correctly in PDF
-- Missing company names, dates, or wrong bullet grouping
+**How to avoid:**
+Define a v2.2 UX contract (component states, spacing scale, typography hierarchy, snackbar/form feedback rules) and enforce it in PR checklist + review.
 
-**Prevention:**
-Add Work History rendering to ResumePDF before implementation:
-```typescript
-// Inside the sections map
-if (section.title === 'Experience' && section.type === 'workHistory') {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Experience</Text>
-      {section.entries.map((entry) => {
-        const workHistory = workHistoryMap.get(entry.workHistoryId);
-        if (!workHistory) return null;
-        return (
-          <View key={entry.workHistoryId} style={styles.jobEntry}>
-            <View style={styles.jobHeader}>
-              <Text style={styles.jobTitle}>{workHistory.title}</Text>
-              <Text style={styles.jobDate}>...</Text>
-            </View>
-            <Text style={styles.jobCompany}>{workHistory.company}</Text>
-            {entry.bulletIds.map(...) }
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-```
+**Warning signs:**
+Primary actions look different by page, inconsistent hover/focus treatment, inconsistent empty/loading/error visuals.
 
-**Detection:**
-- PDF preview shows wrong format for Work History
-- Missing company/location/date fields
-
-**Phase to address:** Phase 2 - PDF Integration
+**Phase to address:**
+v2.2 Phase 30 (define standards) and Phase 33 (integration audit).
 
 ---
 
-## Moderate Pitfalls
-
-### Pitfall 5: Backward Compatibility with Existing Resumes
+### Pitfall 5: Incomplete Regression Coverage for Fragile Paths
 
 **What goes wrong:**
-Existing resumes have sections with flat bullet arrays. After adding Work History support, loading these old resumes may break or show unexpected behavior.
+Feature work ships with passing unit tests but misses critical workflow regressions: build-flow selection, preview/PDF parity, and responsive navbar behavior.
 
 **Why it happens:**
-- Old sections lack `type` field to distinguish bullet sections from work history sections
-- Default initialization assumes flat structure
+Known test gaps exist in page-level and service-level coverage, while fragile areas (Resume PDF + Resume Builder) are complex and lightly covered.
 
-**Consequences:**
-- Existing resumes fail to load correctly
-- Users lose access to previously saved resumes
+**How to avoid:**
+Add targeted integration/e2e checks for: create bullet in builder, selection persistence, preview/PDF parity, route navigation consistency on desktop/mobile.
 
-**Prevention:**
-1. Add type field with migration logic:
-```typescript
-const sections = oldResume.sections.map(s => ({
-  ...s,
-  type: (s as any).type || 'bullets'  // default to bullets for old data
-}));
-```
-2. Version the schema in Resume model
-3. Run migration on first load
+**Warning signs:**
+Manual QA repeatedly catches state mismatches, visual regressions, or route-specific breakage not detected by CI.
 
-**Phase to address:** Phase 1 - Data Migration
+**Phase to address:**
+v2.2 Phase 33 - Regression Hardening and UAT Verification.
 
 ---
 
-### Pitfall 6: Work History API Not Integrated into Resume Builder
+### Pitfall 6: Performance Degradation From New UI Layers
 
 **What goes wrong:**
-WorkHistory has its own service (`/client/src/services/workHistory.ts`) but ResumeBuilder doesn't fetch or use WorkHistory data. Adding Work History selection requires API integration that doesn't exist yet.
+Theming and navbar changes add render churn, and in-flow bullet creation triggers expensive re-renders in already large components.
 
 **Why it happens:**
-- Work History was built as standalone feature in v2.0
-- No API endpoint to fetch work history for resume context
-- Missing RTK Query hook for work history in resume context
+Large component boundaries and broad state updates amplify the cost of additional providers, callbacks, and derived state.
 
-**Consequences:**
-- Cannot select Work History entries in UI
-- PDF has no work history data to render
+**How to avoid:**
+Stabilize boundaries (memoized selectors/components, smaller feature slices), and profile key routes after each v2.2 phase before merging.
 
-**Prevention:**
-1. Create work history API hook: `useGetWorkHistoryQuery()`
-2. Add work history fetch to ResumeBuilder useEffect
-3. Pass workHistory data to ResumePDF component
+**Warning signs:**
+Noticeable lag toggling selections, sluggish drawer/nav interactions on mobile, delayed preview updates after bullet creation.
 
-**Phase to address:** Phase 1 - API Integration
+**Phase to address:**
+v2.2 Phase 31 (builder flow) and Phase 32 (navbar), verified in Phase 33.
 
----
+## Technical Debt Patterns
 
-### Pitfall 7: Resume Preview Component Mismatch
+Shortcuts that seem reasonable but create long-term problems.
 
-**What goes wrong:**
-ResumePreview.tsx shows the same sections as ResumePDF but may not handle Work History structure, causing preview to differ from exported PDF.
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Hardcode colors in `sx` near feature code | Fast visual tweaks | Theme drift, costly rebrand, inconsistent accessibility | Only as temporary spike code removed before merge |
+| Add inline bullet-creation logic directly in `ResumeBuilder.tsx` | Faster initial implementation | More state coupling in a 400+ line fragile component | Never for production merge |
+| Patch navbar behavior per page route | Quick bug fixes | Route duplication and inconsistent UX | Only hotfixes with follow-up refactor ticket in same milestone |
+| Skip mobile nav verification | Faster release | Broken drawer/overflow in production | Never |
 
-**Why it happens:**
-- ResumePreview was built for flat bullet sections
-- Two separate rendering implementations (preview vs PDF)
+## Integration Gotchas
 
-**Consequences:**
-- User sees different output in preview vs PDF export
-- Confusing user experience
+Common mistakes when connecting to internal services and app subsystems.
 
-**Prevention:**
-- Update ResumePreview to match ResumePDF Work History handling
-- Or extract shared rendering logic to ensure consistency
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Resume Builder + Bullet create API | Optimistically append new bullet without reconciling canonical selected IDs | Re-fetch/normalize bullet entities and merge through one selection update path |
+| Navbar + Router layout | Mixing old per-route wrappers with new layout shell | Migrate all protected routes to a single shell before UX polish |
+| Theme provider + feature styles | Combining global tokens with many local color overrides | Use semantic tokens and component overrides, minimize per-feature color literals |
+| Preview + PDF rendering | Updating preview logic only | Keep shared mapping/utilities so preview and PDF consume the same section semantics |
 
-**Phase to address:** Phase 2 - Preview & Export Consistency
+## Performance Traps
 
----
+Patterns that work at small scale but fail as usage grows.
 
-## Minor Pitfalls
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| Recomputing section/bullet derivations on every keystroke | Builder lag while editing/creating bullets | Memoize derived maps/selectors and isolate updates | Noticeable with 150+ bullets and multiple work-history entries |
+| Full app re-render on theme/nav state changes | Nav interactions feel heavy; panel flicker | Keep theme object stable, split stateful nav concerns | Noticeable on lower-end mobile devices |
+| Triggering full data refetch after each in-flow bullet save | Network chatter and stale UI flashes | Use targeted cache invalidation/update for bullet lists | Frequent in fast multi-bullet editing sessions |
 
-### Pitfall 8: Missing Work History Fields in PDF
+## Security Mistakes
 
-**What goes wrong:**
-WorkHistory model has fields (location, description) that may not render in PDF, making resume look incomplete.
+Domain-specific security issues beyond general web security.
 
-**Prevention:**
-Add location and description to Work History PDF styles and rendering.
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| Rendering user-authored bullet text with unsafe HTML transforms | XSS in preview/build views | Keep bullet rendering as plain text; sanitize any rich text path |
+| Relaxing auth guard during navbar refactor | Unauthenticated route access | Keep `ProtectedRoute` semantics intact with centralized layout migration |
+| Logging full resume payloads for debugging in client/server | Sensitive user data exposure | Redact payload logs and keep structured minimal diagnostics |
 
-### Pitfall 9: Date Format Inconsistency
+## UX Pitfalls
 
-**What goes wrong:**
-Work History dates may render differently than other sections due to different date handling.
+Common user experience mistakes in this domain.
 
-**Prevention:**
-Use existing `formatDate` utility consistently across all sections.
+| Pitfall | User Impact | Better Approach |
+|---------|-------------|-----------------|
+| "Add New Bullet" opens contextless form | User loses where bullet will appear | Prefill source context (job/work history) and confirm placement on save |
+| Theme changes reduce contrast in secondary states | Hard-to-read forms, accessibility failures | Validate contrast for all semantic states (default, hover, disabled, error) |
+| Navbar rework hides current location cues | Users get lost in build workflow | Preserve active state + page title + breadcrumb/step context where relevant |
 
-### Pitfall 10: Empty Work History Section Handling
+## "Looks Done But Isn't" Checklist
 
-**What goes wrong:**
-If user adds Work History section but selects no jobs, PDF may show empty section or error.
+Things that appear complete but are missing critical pieces.
 
-**Prevention:**
-Add guard: `if (section.entries.length === 0) return null;`
+- [ ] **Theme rollout:** All semantic states verified (hover/focus/disabled/error), not just default state colors.
+- [ ] **In-flow bullet creation:** Newly created bullet appears selected and persists through save/reload.
+- [ ] **Preview/PDF parity:** Same selected bullets/work-history content in both outputs after add/edit flows.
+- [ ] **Navbar UX:** Desktop + mobile behavior verified across all protected routes.
+- [ ] **Regression coverage:** CI includes tests for build-flow selection persistence and navigation shell consistency.
 
----
+## Recovery Strategies
 
-## Phase-Specific Warnings
+When pitfalls occur despite prevention, how to recover.
 
-| Phase Topic | Likely Pitfall | Mitigation |
-|-------------|---------------|------------|
-| Phase 1: Schema & Data Model | Pitfall 1, 5 | Define section types upfront, add migration |
-| Phase 1: API Integration | Pitfall 6 | Add work history query hook early |
-| Phase 1: UX Design | Pitfall 3 | Design unified bullet selection before coding |
-| Phase 2: Delete Handling | Pitfall 2 | Implement soft delete or cleanup validation |
-| Phase 2: PDF Integration | Pitfall 4 | Add Work History rendering to PDF first |
-| Phase 2: Preview Consistency | Pitfall 7 | Update ResumePreview in same phase as PDF |
-| Phase 3: Full Integration | Pitfall 3 | Test end-to-end with real data |
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| Tokenless theming sprawl | MEDIUM | Introduce semantic token map, replace repeated literals in touched features, add lint/check rule for raw color literals |
+| Builder selection regression after add-bullet | HIGH | Revert to last known good selection reducer path, add failing regression test first, then reintroduce flow behind feature flag |
+| Navbar inconsistency across routes | MEDIUM | Consolidate routes under single layout shell, remove duplicate wrappers, run route matrix QA |
+| Preview/PDF mismatch | HIGH | Centralize mapping utility used by both renderers, add golden test snapshot for representative resume payload |
 
----
+## Pitfall-to-Phase Mapping
 
-## Integration Checklist
+How v2.2 phases should address these pitfalls.
 
-Before completing Work History integration:
-
-- [ ] Section data structure supports both bullet and work history types
-- [ ] Resume model handles backward compatibility
-- [ ] Work History API integrated into ResumeBuilder
-- [ ] Work History section renders correctly in PDF
-- [ ] Resume Preview matches PDF output
-- [ ] Delete Work History shows usage warning
-- [ ] Orphaned references handled gracefully
-- [ ] Bullet selection UX is clear and unified
-
----
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Tokenless Theming Sprawl | Phase 30 - Theme Foundation and Tokenization | No new raw color literals in touched files; consistent semantic token usage in review |
+| Build-Flow Selection Regression | Phase 31 - Build Flow Bullet Creation Integration | Add-bullet path keeps selections stable across create/save/reload |
+| Route/Layout Duplication in Navbar Rework | Phase 32 - Navigation Shell Refactor and Navbar UX Rework | All protected routes use one shell; nav parity desktop/mobile confirmed |
+| Cross-Feature UX Inconsistency | Phase 30 + Phase 33 | UX checklist passes across builder, nav, and global forms/feedback |
+| Regression Coverage Gaps | Phase 33 - Regression Hardening and UAT Verification | CI includes targeted integration/e2e cases for v2.2 critical flows |
+| Performance Degradation | Phase 31/32, validated in Phase 33 | Profiling pass shows acceptable interaction latency on key builder/nav paths |
 
 ## Sources
 
-- Codebase analysis: ResumeBuilder.tsx, ResumePDF.tsx, schema.prisma
-- Resume model: server/src/resumes/resumes.service.ts
-- Work History service: client/src/services/workHistory.ts
+- `.planning/PROJECT.md` (project scope, current status, stack, milestone context)
+- `.planning/codebase/CONCERNS.md` (known fragile areas, duplication, testing and performance risks)
+- `.planning/research/PITFALLS.md` (historical pitfalls from v2.1 integration)
+- `.planning/research/ARCHITECTURE.md` (existing navigation/layout and resume-builder architecture patterns)
+
+---
+*Pitfalls research for: Resume Hub v2.2 brownfield UX changes (theming, add-new-bullet flow, navbar rework)*
+*Researched: 2026-03-03*
