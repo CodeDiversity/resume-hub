@@ -6,7 +6,22 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import BuildResumeWorkflow from '../BuildResumeWorkflow';
 
 vi.mock('../../../../../services/workHistory', () => ({
-  getWorkHistoryList: vi.fn().mockResolvedValue([]),
+  getWorkHistoryList: vi.fn().mockResolvedValue([
+    {
+      id: 'job-1',
+      company: 'A',
+      title: 'Engineer',
+      startDate: '2022-01-01',
+      endDate: null,
+      userId: 'u1',
+      createdAt: '2022-01-01',
+      updatedAt: '2022-01-01',
+      bullets: [
+        { id: 'wh-bullet-1', text: 'Led migration', strength: 5 },
+        { id: 'wh-bullet-2', text: 'Improved latency', strength: 4 },
+      ],
+    },
+  ]),
 }));
 
 vi.mock('../../../../jobs/jobsApi', () => ({
@@ -23,11 +38,37 @@ vi.mock('../../../../resumes/resumesApi', () => ({
 }));
 
 vi.mock('../../WorkHistorySelector', () => ({
-  default: () => <div>WorkHistorySelectorMock</div>,
+  default: ({
+    selectedBulletIds,
+    onSelectionChange,
+  }: {
+    selectedBulletIds: string[];
+    onSelectionChange: (ids: string[]) => void;
+  }) => (
+    <div>
+      <div>WorkHistorySelectorCount:{selectedBulletIds.length}</div>
+      <button type="button" onClick={() => onSelectionChange(['wh-bullet-1'])}>
+        Set Work History Bullets
+      </button>
+    </div>
+  ),
 }));
 
 vi.mock('../../BulletSelector', () => ({
-  default: () => <div>BulletSelectorMock</div>,
+  default: ({
+    selectedIds,
+    onSelectionChange,
+  }: {
+    selectedIds: string[];
+    onSelectionChange: (ids: string[]) => void;
+  }) => (
+    <div>
+      <div>BulletSelectorCount:{selectedIds.length}</div>
+      <button type="button" onClick={() => onSelectionChange(['global-bullet-1'])}>
+        Set Global Bullets
+      </button>
+    </div>
+  ),
 }));
 
 const createWrapper = () => {
@@ -65,5 +106,22 @@ describe('BuildResumeWorkflow', () => {
 
     await user.click(screen.getByRole('button', { name: /Step 1 Select Content Completed/i }));
     expect(screen.getByRole('heading', { name: 'Select Content' })).toBeInTheDocument();
+  });
+
+  it('keeps work history and global bullet selection independent and updates summary counters', async () => {
+    const user = userEvent.setup();
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    expect(screen.getByText('WorkHistorySelectorCount:2')).toBeInTheDocument();
+    expect(screen.getByText('BulletSelectorCount:0')).toBeInTheDocument();
+    expect(screen.getByText('2 bullets')).toBeInTheDocument();
+    expect(screen.getByText('1 jobs')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Set Global Bullets' }));
+
+    expect(screen.getByText('WorkHistorySelectorCount:2')).toBeInTheDocument();
+    expect(screen.getByText('BulletSelectorCount:1')).toBeInTheDocument();
+    expect(screen.getByText('3 bullets')).toBeInTheDocument();
+    expect(screen.getByText('1 jobs')).toBeInTheDocument();
   });
 });
