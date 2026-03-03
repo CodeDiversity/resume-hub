@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Work History Integration
 status: in_progress
-last_updated: "2026-03-03T15:49:22.000Z"
-last_activity: 2026-03-03 — Completed 01-04 plan (Organize Sections + Work History visibility semantics)
+last_updated: "2026-03-03T15:56:56.000Z"
+last_activity: 2026-03-03 — Completed 01-03 plan (Review & Export + Preview/PDF shared render model)
 progress:
   total_phases: 8
   completed_phases: 7
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 9
+  completed_plans: 9
 ---
 
 # Session State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Milestone:** v1.0 milestone
 **Phase:** 01 - Reimagine build resume page UX/UI to make the workflow intuitive
-**Plan:** 04 (Completed)
-**Status:** In progress (3/4 plans complete in phase 01)
-**Last activity:** 2026-03-03 — Completed 01-04 plan (Organize Sections + Work History visibility semantics)
+**Plan:** 03 (Completed)
+**Status:** Complete (4/4 plans complete in phase 01)
+**Last activity:** 2026-03-03 — Completed 01-03 plan (Review & Export + Preview/PDF shared render model)
 
 ## Session Log
 
@@ -44,6 +44,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 - 2026-03-03: Phase 01 Plan 01 completed (Contracts + draft reducer + DTO validation)
 - 2026-03-03: Phase 01 Plan 02 completed (Workflow shell + Select Content stage)
 - 2026-03-03: Phase 01 Plan 04 completed (Organize Sections + Work History visibility semantics)
+- 2026-03-03: Phase 01 Plan 03 completed (Review & Export + Preview/PDF shared render model)
 
 ## Phase Structure
 
@@ -87,6 +88,8 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 - Progress-rail jumps remain gated to current/completed stages to preserve linear flow
 - Organize stage now owns deterministic section reorder/visibility controls through `OrganizeSectionsStep`
 - Hiding a Work History job now removes linked bullet IDs from active selection state
+- Preview and PDF now consume one shared render model (`buildResumeRenderModel`) for deterministic section and bullet parity
+- Review & Export now enforces save-before-export with inline retryable failures and snackbar success feedback
 
 ### Requirements Mapping
 
@@ -118,3 +121,4 @@ Last activity: 2026-03-02 - Completed Phase 25 Plan 01 (PDF Rendering), v2.1 shi
 - Phase 1 added: Reimagine build resume page UX/UI to make the workflow intuitive
 - Phase 1 plan 02 completed: Shipped staged workflow shell and Select Content selector-independence safeguards
 - Phase 1 plan 04 completed: Shipped Organize Sections stage and Work History hide-deselect semantics
+- Phase 1 plan 03 completed: Shipped Review & Export save-first flow and shared Preview/PDF render model parity
