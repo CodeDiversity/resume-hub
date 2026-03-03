@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Work History Integration
 status: in_progress
-last_updated: "2026-03-03T15:43:42.000Z"
-last_activity: 2026-03-03 — Completed 01-02 plan (Workflow shell + Select Content stage)
+last_updated: "2026-03-03T15:49:22.000Z"
+last_activity: 2026-03-03 — Completed 01-04 plan (Organize Sections + Work History visibility semantics)
 progress:
   total_phases: 8
   completed_phases: 7
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Session State
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Milestone:** v1.0 milestone
 **Phase:** 01 - Reimagine build resume page UX/UI to make the workflow intuitive
-**Plan:** 02 (Completed)
-**Status:** In progress (2/4 plans complete in phase 01)
-**Last activity:** 2026-03-03 — Completed 01-02 plan (Workflow shell + Select Content stage)
+**Plan:** 04 (Completed)
+**Status:** In progress (3/4 plans complete in phase 01)
+**Last activity:** 2026-03-03 — Completed 01-04 plan (Organize Sections + Work History visibility semantics)
 
 ## Session Log
 
@@ -43,6 +43,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 - 2026-03-03: Phase 29 Plan 01 completed (ResumePreview Bullet Filtering)
 - 2026-03-03: Phase 01 Plan 01 completed (Contracts + draft reducer + DTO validation)
 - 2026-03-03: Phase 01 Plan 02 completed (Workflow shell + Select Content stage)
+- 2026-03-03: Phase 01 Plan 04 completed (Organize Sections + Work History visibility semantics)
 
 ## Phase Structure
 
@@ -84,6 +85,8 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 - Coverage: 100% - all 12 v2.1 requirements mapped
 - ResumeBuilder now routes `/resumes/build` through BuildResumeWorkflow staged orchestration
 - Progress-rail jumps remain gated to current/completed stages to preserve linear flow
+- Organize stage now owns deterministic section reorder/visibility controls through `OrganizeSectionsStep`
+- Hiding a Work History job now removes linked bullet IDs from active selection state
 
 ### Requirements Mapping
 
@@ -114,3 +117,4 @@ Last activity: 2026-03-02 - Completed Phase 25 Plan 01 (PDF Rendering), v2.1 shi
 - Phase 29 completed: Added bullet filtering to ResumePreview matching ResumePDF pattern
 - Phase 1 added: Reimagine build resume page UX/UI to make the workflow intuitive
 - Phase 1 plan 02 completed: Shipped staged workflow shell and Select Content selector-independence safeguards
+- Phase 1 plan 04 completed: Shipped Organize Sections stage and Work History hide-deselect semantics
