@@ -7,6 +7,7 @@ import type { Education } from '../../../services/education';
 import type { Training } from '../../../services/training';
 import type { WorkHistory } from '../../../services/workHistory';
 import { formatDate } from '../../../utils/dateFormatter';
+import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../utils/resumeRenderModel';
 
 // Register fonts
 Font.register({
@@ -208,8 +209,6 @@ interface ResumePDFProps {
 }
 
 export default function ResumePDF({ name, job, bullets, sections, projects = [], skills = [], education = [], training = [], workHistory = [] }: ResumePDFProps) {
-  const bulletMap = new Map(bullets.map((b) => [b.id, b]));
-
   // Helper function to group skills by category
   const groupSkillsByCategory = (skills: Skill[]) => {
     const grouped: Record<string, Skill[]> = {};
@@ -222,15 +221,15 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
     return grouped;
   };
 
-  // Filter visible sections
-  const visibleSections = sections.filter((section) => section.visible !== false);
+  const renderModel = buildResumeRenderModel({ sections, bullets, workHistory });
+  const visibleSections = renderModel.visibleSections;
 
   // Check if Projects, Skills, Education sections exist in visible sections
   const hasProjectsSection = visibleSections.some((s) => s.title === 'Projects');
   const hasSkillsSection = visibleSections.some((s) => s.title === 'Skills');
   const hasEducationSection = visibleSections.some((s) => s.title === 'Education');
   const hasTrainingSection = visibleSections.some((s) => s.title === 'Training');
-  const hasWorkHistorySection = visibleSections.some((s) => s.title === 'Work History');
+  const hasWorkHistorySection = visibleSections.some((s) => s.title === WORK_HISTORY_TITLE);
 
   return (
     <Document>
@@ -250,9 +249,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
 
         {/* Sections */}
         {visibleSections.map((section, index) => {
-          const sectionBullets = section.bulletIds
-            .map((id) => bulletMap.get(id))
-            .filter(Boolean) as Bullet[];
+          const sectionBullets = renderModel.sectionBullets.get(section.title) ?? [];
 
           // Render Projects section
           if (section.title === 'Projects' && hasProjectsSection && projects.length > 0) {
@@ -357,17 +354,12 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
           }
 
           // Render Work History section
-          if (section.title === 'Work History' && hasWorkHistorySection && workHistory.length > 0) {
-            // Get selected bullet IDs for Work History section
-            const whSection = sections.find(s => s.title === 'Work History');
-            const selectedBulletIds = new Set(whSection?.bulletIds || []);
-
+          if (section.title === WORK_HISTORY_TITLE && hasWorkHistorySection && renderModel.workHistory.length > 0) {
             return (
               <View key={index} style={styles.section}>
-                <Text style={styles.sectionTitle}>Work History</Text>
-                {workHistory.map((job) => {
-                  // Filter bullets for this job that are selected in section
-                  const jobBullets = job.bullets?.filter(b => selectedBulletIds.has(b.id)) || [];
+                <Text style={styles.sectionTitle}>{WORK_HISTORY_TITLE}</Text>
+                {renderModel.workHistory.map((job) => {
+                  const jobBullets = job.bullets;
 
                   return (
                     <View key={job.id} style={styles.workHistoryItem}>

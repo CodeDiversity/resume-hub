@@ -19,6 +19,7 @@ import type { Education } from '../../../services/education';
 import type { Training } from '../../../services/training';
 import type { WorkHistoryWithBullets } from '../../../services/workHistory';
 import { formatDate } from '../../../utils/dateFormatter';
+import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../utils/resumeRenderModel';
 
 interface ResumePreviewProps {
   open: boolean;
@@ -47,8 +48,6 @@ export default function ResumePreview({
   training = [],
   workHistory = [],
 }: ResumePreviewProps) {
-  const bulletMap = new Map(bullets.map((b) => [b.id, b]));
-
   // Helper function to group skills by category
   const groupSkillsByCategory = (skills: Skill[]) => {
     const grouped: Record<string, Skill[]> = {};
@@ -61,15 +60,15 @@ export default function ResumePreview({
     return grouped;
   };
 
-  // Filter visible sections
-  const visibleSections = sections.filter((section) => section.visible !== false);
+  const renderModel = buildResumeRenderModel({ sections, bullets, workHistory });
+  const visibleSections = renderModel.visibleSections;
 
   // Check if Projects, Skills, Education sections exist in visible sections
   const hasProjectsSection = visibleSections.some((s) => s.title === 'Projects');
   const hasSkillsSection = visibleSections.some((s) => s.title === 'Skills');
   const hasEducationSection = visibleSections.some((s) => s.title === 'Education');
   const hasTrainingSection = visibleSections.some((s) => s.title === 'Training');
-  const hasWorkHistorySection = visibleSections.some((s) => s.title === 'Work History');
+  const hasWorkHistorySection = visibleSections.some((s) => s.title === WORK_HISTORY_TITLE);
 
   return (
     <Dialog
@@ -115,9 +114,7 @@ export default function ResumePreview({
 
           {/* Sections */}
           {visibleSections.map((section, index) => {
-            const sectionBullets = section.bulletIds
-              .map((id) => bulletMap.get(id))
-              .filter(Boolean) as Bullet[];
+            const sectionBullets = renderModel.sectionBullets.get(section.title) ?? [];
 
             // Render Projects section
             if (section.title === 'Projects' && hasProjectsSection && projects.length > 0) {
@@ -272,9 +269,7 @@ export default function ResumePreview({
             }
 
             // Render Work History section
-            if (section.title === 'Work History' && hasWorkHistorySection && workHistory.length > 0) {
-              const whSection = sections.find(s => s.title === 'Work History');
-              const selectedBulletIds = new Set(whSection?.bulletIds || []);
+            if (section.title === WORK_HISTORY_TITLE && hasWorkHistorySection && renderModel.workHistory.length > 0) {
               return (
                 <Box key={index} sx={{ mb: 3 }}>
                   <Typography
@@ -286,11 +281,10 @@ export default function ResumePreview({
                       mb: 1.5,
                     }}
                   >
-                    Work History
+                    {WORK_HISTORY_TITLE}
                   </Typography>
-                  {workHistory.map((job) => {
-                    // Filter bullets for this job that are selected in section
-                    const jobBullets = job.bullets?.filter(b => selectedBulletIds.has(b.id)) || [];
+                  {renderModel.workHistory.map((job) => {
+                    const jobBullets = job.bullets;
 
                     return (
                       <Box key={job.id} sx={{ mb: 2 }}>

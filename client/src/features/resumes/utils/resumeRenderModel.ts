@@ -57,7 +57,7 @@ export function buildResumeRenderModel({
 
   const sectionBullets = new Map<string, Bullet[]>();
   for (const section of visibleSections) {
-    const selectedBullets = section.bulletIds
+    const selectedBullets = Array.from(new Set(section.bulletIds))
       .map((id) => bulletMap.get(id))
       .filter((bullet): bullet is Bullet => Boolean(bullet));
     sectionBullets.set(section.title, selectedBullets);
