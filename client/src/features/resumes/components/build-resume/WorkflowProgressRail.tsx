@@ -53,6 +53,7 @@ export default function WorkflowProgressRail({
                 className="workflow-step-control"
                 onClick={() => onSelectStep(stage.id)}
                 disabled={!isSelectable}
+                aria-disabled={!isSelectable ? 'true' : undefined}
                 aria-describedby={!isSelectable ? hintId : undefined}
                 sx={(theme) => ({
                   width: '100%',

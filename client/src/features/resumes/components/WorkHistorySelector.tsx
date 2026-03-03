@@ -163,6 +163,7 @@ function SortableJobAccordion({
           aria-describedby={isHidden ? hiddenHintId : undefined}
           inputProps={{
             "aria-describedby": isHidden ? hiddenHintId : undefined,
+            "aria-disabled": isHidden ? "true" : undefined,
             className: "work-history-selector-checkbox",
           }}
           onClick={(e) => {
@@ -269,6 +270,7 @@ function SortableJobAccordion({
                     aria-describedby={isHidden ? hiddenHintId : undefined}
                     inputProps={{
                       "aria-describedby": isHidden ? hiddenHintId : undefined,
+                      "aria-disabled": isHidden ? "true" : undefined,
                       className: "work-history-selector-checkbox",
                     }}
                     onChange={() => onBulletToggle(bullet.id)}

@@ -29,6 +29,7 @@ export default function StepFooterActions({
             variant="outlined"
             onClick={onBack}
             disabled={disableBack}
+            aria-disabled={disableBack ? 'true' : undefined}
             aria-describedby={disableBack ? backHintId : undefined}
           >
             Back
@@ -45,6 +46,7 @@ export default function StepFooterActions({
             variant="contained"
             onClick={onNext}
             disabled={disableNext}
+            aria-disabled={disableNext ? 'true' : undefined}
             aria-describedby={disableNext ? nextHintId : undefined}
           >
             Next
