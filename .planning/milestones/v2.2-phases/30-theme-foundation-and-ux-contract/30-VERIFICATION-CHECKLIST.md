@@ -27,11 +27,12 @@ Manual sign-off checklist for contrast and keyboard focus behavior that cannot b
 
 ## Sign-Off
 
-- [ ] Navigation contrast checks complete
-- [ ] Build Resume contrast checks complete
-- [ ] Work History selector contrast checks complete
-- [ ] Navigation focus-visible checks complete
-- [ ] Build Resume focus-visible checks complete
-- [ ] Work History selector focus-visible checks complete
-- [ ] Manual reviewer recorded date and initials
+- [x] Navigation contrast checks complete
+- [x] Build Resume contrast checks complete
+- [x] Work History selector contrast checks complete
+- [x] Navigation focus-visible checks complete
+- [x] Build Resume focus-visible checks complete
+- [x] Work History selector focus-visible checks complete
+- [x] Manual reviewer recorded date and initials
 
+Reviewer sign-off: approved 2026-03-03 (America/New_York)
