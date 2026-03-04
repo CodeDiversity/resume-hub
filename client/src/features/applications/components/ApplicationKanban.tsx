@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Box,
   Card,
@@ -7,7 +7,7 @@ import {
   IconButton,
   Chip,
   type ChipProps,
-} from '@mui/material';
+} from "@mui/material";
 import {
   DndContext,
   DragOverlay,
@@ -18,22 +18,28 @@ import {
   useSensors,
   type DragStartEvent,
   type DragEndEvent,
-} from '@dnd-kit/core';
+} from "@dnd-kit/core";
 import {
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import DeleteIcon from '@mui/icons-material/Delete';
-import type { Application } from '@/services/applications';
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import DeleteIcon from "@mui/icons-material/Delete";
+import type { Application } from "@/services/applications";
 
-const STAGES = ['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'] as const;
+const STAGES = [
+  "APPLIED",
+  "INTERVIEW",
+  "OFFER",
+  "REJECTED",
+  "GHOSTED",
+] as const;
 
 interface ApplicationKanbanProps {
   applications: Application[];
-  onUpdateStage: (id: string, stage: Application['stage']) => void;
+  onUpdateStage: (id: string, stage: Application["stage"]) => void;
   onDelete: (id: string) => void;
   onEdit: (application: Application) => void;
 }
@@ -44,7 +50,11 @@ interface ApplicationCardProps {
   onEdit: () => void;
 }
 
-function ApplicationCard({ application, onDelete, onEdit }: ApplicationCardProps) {
+function ApplicationCard({
+  application,
+  onDelete,
+  onEdit,
+}: ApplicationCardProps) {
   const {
     attributes,
     listeners,
@@ -60,20 +70,20 @@ function ApplicationCard({ application, onDelete, onEdit }: ApplicationCardProps
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const getStageColor = (stage: string): ChipProps['color'] => {
+  const getStageColor = (stage: string): ChipProps["color"] => {
     switch (stage) {
-      case 'APPLIED':
-        return 'info';
-      case 'INTERVIEW':
-        return 'warning';
-      case 'OFFER':
-        return 'success';
-      case 'REJECTED':
-        return 'error';
-      case 'GHOSTED':
-        return 'default';
+      case "APPLIED":
+        return "info";
+      case "INTERVIEW":
+        return "warning";
+      case "OFFER":
+        return "success";
+      case "REJECTED":
+        return "error";
+      case "GHOSTED":
+        return "default";
       default:
-        return 'default';
+        return "default";
     }
   };
 
@@ -83,11 +93,17 @@ function ApplicationCard({ application, onDelete, onEdit }: ApplicationCardProps
       style={style}
       {...attributes}
       {...listeners}
-      sx={{ mb: 1, cursor: 'grab', '&:hover': { boxShadow: 3 } }}
+      sx={{ mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 } }}
       onClick={onEdit}
     >
-      <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+          }}
+        >
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle2" fontWeight="bold">
               {application.job.title}
@@ -95,7 +111,11 @@ function ApplicationCard({ application, onDelete, onEdit }: ApplicationCardProps
             <Typography variant="body2" color="text.secondary">
               {application.job.company}
             </Typography>
-            <Typography variant="caption" color="text.secondary" display="block">
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+            >
               {new Date(application.appliedDate).toLocaleDateString()}
             </Typography>
             {application.notes && (
@@ -103,11 +123,11 @@ function ApplicationCard({ application, onDelete, onEdit }: ApplicationCardProps
                 variant="body2"
                 sx={{
                   mt: 1,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  display: '-webkit-box',
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  display: "-webkit-box",
                   WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
+                  WebkitBoxOrient: "vertical",
                 }}
               >
                 {application.notes}
@@ -151,7 +171,7 @@ export function ApplicationKanban({
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   const getApplicationsByStage = (stage: string) => {
@@ -171,7 +191,7 @@ export function ApplicationKanban({
     }
 
     const applicationId = active.id as string;
-    const newStage = over.id as Application['stage'];
+    const newStage = over.id as Application["stage"];
 
     if (STAGES.includes(newStage)) {
       onUpdateStage(applicationId, newStage);
@@ -193,9 +213,9 @@ export function ApplicationKanban({
     >
       <Box
         sx={{
-          display: 'flex',
+          display: "flex",
           gap: 2,
-          overflowX: 'auto',
+          overflowX: "auto",
           pb: 2,
         }}
       >
@@ -204,13 +224,20 @@ export function ApplicationKanban({
             key={stage}
             sx={{
               minWidth: 280,
-              flex: '1 0 auto',
-              bgcolor: '#f5f5f5',
+              flex: "1 0 auto",
+              bgcolor: "#f5f5f5",
               borderRadius: 2,
               p: 1,
             }}
           >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                mb: 1,
+              }}
+            >
               <Typography variant="subtitle2" fontWeight="bold">
                 {stage.charAt(0) + stage.slice(1).toLowerCase()}
               </Typography>

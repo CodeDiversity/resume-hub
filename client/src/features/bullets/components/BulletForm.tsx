@@ -18,10 +18,7 @@ import type {
   CreateBulletDto,
   UpdateBulletDto,
 } from "@/services/bullets";
-import {
-  getWorkHistoryList,
-  type WorkHistory,
-} from "@/services/workHistory";
+import { getWorkHistoryList, type WorkHistory } from "@/services/workHistory";
 
 interface BulletFormProps {
   open: boolean;

@@ -293,20 +293,20 @@ export const analyzeResumeDraft = (
   draft: ResumeBuilderDraft,
   profile: UserProfileData
 ): MatchAnalysis => {
-  const selectedBullets = profile.bullets.filter(b => 
-    draft.selections.bulletIds.includes(b.id) || 
+  const selectedBullets = profile.bullets.filter(b =>
+    draft.selections.bulletIds.includes(b.id) ||
     draft.selections.workHistoryBulletIds.includes(b.id)
   );
-  
-  const selectedSkills = profile.skills.filter(s => 
+
+  const selectedSkills = profile.skills.filter(s =>
     draft.selections.skillIds.includes(s.id)
   );
-  
-  const selectedProjects = profile.projects.filter(p => 
+
+  const selectedProjects = profile.projects.filter(p =>
     draft.selections.projectIds.includes(p.id)
   );
-  
-  const selectedWorkHistory = profile.workHistory.filter(wh => 
+
+  const selectedWorkHistory = profile.workHistory.filter(wh =>
     draft.sections.some(s => s.type === 'work-history' && s.visible) &&
     wh.bullets?.some(b => draft.selections.workHistoryBulletIds.includes(b.id))
   );

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -12,10 +12,10 @@ import {
   FormHelperText,
   IconButton,
   Typography,
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import type { Project, CreateProjectDto } from '@/services/projects';
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
+import type { Project, CreateProjectDto } from "@/services/projects";
 
 interface ProjectFormProps {
   open: boolean;
@@ -32,35 +32,39 @@ export default function ProjectForm({
   editingProject,
   error,
 }: ProjectFormProps) {
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [startDate, setStartDate] = useState('');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [isCurrent, setIsCurrent] = useState(false);
-  const [endDate, setEndDate] = useState('');
-  const [url, setUrl] = useState('');
-  const [highlights, setHighlights] = useState<string[]>(['']);
+  const [endDate, setEndDate] = useState("");
+  const [url, setUrl] = useState("");
+  const [highlights, setHighlights] = useState<string[]>([""]);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
     if (editingProject) {
       setName(editingProject.name);
-      setDescription(editingProject.description || '');
-      setStartDate(editingProject.startDate.split('T')[0]);
+      setDescription(editingProject.description || "");
+      setStartDate(editingProject.startDate.split("T")[0]);
       setIsCurrent(!editingProject.endDate);
-      setEndDate(editingProject.endDate ? editingProject.endDate.split('T')[0] : '');
-      setUrl(editingProject.url || '');
-      setHighlights(editingProject.highlights && editingProject.highlights.length > 0
-        ? editingProject.highlights
-        : ['']);
+      setEndDate(
+        editingProject.endDate ? editingProject.endDate.split("T")[0] : "",
+      );
+      setUrl(editingProject.url || "");
+      setHighlights(
+        editingProject.highlights && editingProject.highlights.length > 0
+          ? editingProject.highlights
+          : [""],
+      );
     } else {
-      setName('');
-      setDescription('');
-      setStartDate('');
+      setName("");
+      setDescription("");
+      setStartDate("");
       setIsCurrent(false);
-      setEndDate('');
-      setUrl('');
-      setHighlights(['']);
+      setEndDate("");
+      setUrl("");
+      setHighlights([""]);
     }
     setErrors({});
   }, [editingProject, open]);
@@ -69,13 +73,13 @@ export default function ProjectForm({
     const newErrors: { [key: string]: string } = {};
 
     if (!name.trim()) {
-      newErrors.name = 'Project name is required';
+      newErrors.name = "Project name is required";
     }
     if (!startDate) {
-      newErrors.startDate = 'Start date is required';
+      newErrors.startDate = "Start date is required";
     }
     if (url && !isValidUrl(url)) {
-      newErrors.url = 'Please enter a valid URL';
+      newErrors.url = "Please enter a valid URL";
     }
 
     setErrors(newErrors);
@@ -92,12 +96,12 @@ export default function ProjectForm({
   };
 
   const handleAddHighlight = () => {
-    setHighlights([...highlights, '']);
+    setHighlights([...highlights, ""]);
   };
 
   const handleRemoveHighlight = (index: number) => {
     const newHighlights = highlights.filter((_, i) => i !== index);
-    setHighlights(newHighlights.length > 0 ? newHighlights : ['']);
+    setHighlights(newHighlights.length > 0 ? newHighlights : [""]);
   };
 
   const handleHighlightChange = (index: number, value: string) => {
@@ -117,11 +121,16 @@ export default function ProjectForm({
         name: name.trim(),
         description: description.trim() || undefined,
         startDate: new Date(startDate).toISOString(),
-        endDate: isCurrent ? null : (endDate ? new Date(endDate).toISOString() : null),
+        endDate: isCurrent
+          ? null
+          : endDate
+            ? new Date(endDate).toISOString()
+            : null,
         url: url.trim() || undefined,
-        highlights: highlights.filter(h => h.trim()).length > 0
-          ? highlights.filter(h => h.trim())
-          : undefined,
+        highlights:
+          highlights.filter((h) => h.trim()).length > 0
+            ? highlights.filter((h) => h.trim())
+            : undefined,
       });
       onClose();
     } catch {
@@ -137,10 +146,10 @@ export default function ProjectForm({
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <form onSubmit={handleSubmit}>
         <DialogTitle>
-          {editingProject ? 'Edit Project' : 'Add Project'}
+          {editingProject ? "Edit Project" : "Add Project"}
         </DialogTitle>
         <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
             <TextField
               label="Project Name"
               value={name}
@@ -195,12 +204,19 @@ export default function ProjectForm({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               error={!!errors.url}
-              helperText={errors.url || 'e.g., https://github.com/username/project'}
+              helperText={
+                errors.url || "e.g., https://github.com/username/project"
+              }
               fullWidth
               placeholder="https://"
             />
             <Box>
-              <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+              <Box
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={1}
+              >
                 <Typography variant="subtitle2">Highlights</Typography>
                 <Button
                   size="small"
@@ -211,10 +227,18 @@ export default function ProjectForm({
                 </Button>
               </Box>
               {highlights.map((highlight, index) => (
-                <Box key={index} display="flex" alignItems="center" gap={1} mb={1}>
+                <Box
+                  key={index}
+                  display="flex"
+                  alignItems="center"
+                  gap={1}
+                  mb={1}
+                >
                   <TextField
                     value={highlight}
-                    onChange={(e) => handleHighlightChange(index, e.target.value)}
+                    onChange={(e) =>
+                      handleHighlightChange(index, e.target.value)
+                    }
                     fullWidth
                     size="small"
                     placeholder="e.g., Reduced API response time by 40%"
@@ -230,9 +254,7 @@ export default function ProjectForm({
                 </Box>
               ))}
             </Box>
-            {error && (
-              <FormHelperText error>{error}</FormHelperText>
-            )}
+            {error && <FormHelperText error>{error}</FormHelperText>}
           </Box>
         </DialogContent>
         <DialogActions>
@@ -244,7 +266,7 @@ export default function ProjectForm({
             variant="contained"
             disabled={submitting || !isValid}
           >
-            {submitting ? 'Saving...' : editingProject ? 'Update' : 'Add'}
+            {submitting ? "Saving..." : editingProject ? "Update" : "Add"}
           </Button>
         </DialogActions>
       </form>

@@ -73,10 +73,14 @@ function ApplicationFormDialog({
   const { data: resumes = [] } = useGetResumesQuery();
   const [jobId, setJobId] = useState(() => application?.jobId ?? "");
   const [resumeId, setResumeId] = useState(() => application?.resumeId ?? "");
-  const [stage, setStage] = useState<string>(() => application?.stage ?? "APPLIED");
+  const [stage, setStage] = useState<string>(
+    () => application?.stage ?? "APPLIED",
+  );
   const [notes, setNotes] = useState(() => application?.notes ?? "");
   const [appliedDate, setAppliedDate] = useState(
-    () => application?.appliedDate.split("T")[0] ?? new Date().toISOString().split("T")[0]
+    () =>
+      application?.appliedDate.split("T")[0] ??
+      new Date().toISOString().split("T")[0],
   );
   const [errors, setErrors] = useState<{
     jobId?: string;
@@ -86,10 +90,10 @@ function ApplicationFormDialog({
   const validate = (): boolean => {
     const newErrors: typeof errors = {};
     if (!jobId.trim()) {
-      newErrors.jobId = 'Job is required';
+      newErrors.jobId = "Job is required";
     }
     if (!appliedDate.trim()) {
-      newErrors.appliedDate = 'Applied date is required';
+      newErrors.appliedDate = "Applied date is required";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -140,7 +144,11 @@ function ApplicationFormDialog({
                   </MenuItem>
                 ))}
               </Select>
-              {errors.jobId && <Typography color="error" variant="caption">{errors.jobId}</Typography>}
+              {errors.jobId && (
+                <Typography color="error" variant="caption">
+                  {errors.jobId}
+                </Typography>
+              )}
             </FormControl>
 
             <FormControl fullWidth>
@@ -183,7 +191,7 @@ function ApplicationFormDialog({
               fullWidth
               required
               error={!!errors.appliedDate}
-              helperText={errors.appliedDate || ''}
+              helperText={errors.appliedDate || ""}
             />
 
             <TextField

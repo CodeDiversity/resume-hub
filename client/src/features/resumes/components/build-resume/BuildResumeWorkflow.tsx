@@ -278,12 +278,11 @@ export default function BuildResumeWorkflow({
   const [tailoringPanelOpen, setTailoringPanelOpen] = useState(
     () => initialUrlParams.shouldOpenTailoring,
   );
-  const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] =
-    useState(
-      () =>
-        initialUrlParams.autoCreate === "bullet" &&
-        Boolean(initialUrlParams.keyword),
-    );
+  const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] = useState(
+    () =>
+      initialUrlParams.autoCreate === "bullet" &&
+      Boolean(initialUrlParams.keyword),
+  );
   const [bulletFormInitialTags, setBulletFormInitialTags] = useState<string[]>(
     () =>
       initialUrlParams.autoCreate === "bullet" && initialUrlParams.keyword
@@ -299,7 +298,7 @@ export default function BuildResumeWorkflow({
     string | undefined
   >(() =>
     initialUrlParams.autoCreate === "skill"
-      ? initialUrlParams.keyword ?? undefined
+      ? (initialUrlParams.keyword ?? undefined)
       : undefined,
   );
   const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
@@ -439,7 +438,11 @@ export default function BuildResumeWorkflow({
   );
   const currentStageLabel = STAGES[currentIndex]?.label ?? STAGES[0].label;
   const selectedBulletCount = useMemo(
-    () => new Set([...draft.selections.bulletIds, ...draft.selections.workHistoryBulletIds]).size,
+    () =>
+      new Set([
+        ...draft.selections.bulletIds,
+        ...draft.selections.workHistoryBulletIds,
+      ]).size,
     [draft.selections.bulletIds, draft.selections.workHistoryBulletIds],
   );
 
@@ -520,15 +523,21 @@ export default function BuildResumeWorkflow({
     if (hasHandledUrlParams.current) return;
 
     const { autoAddId, type, autoCreate, keyword } = initialUrlParams;
-    
+
     if (autoAddId && type) {
       if (type === "bullet") {
         if (!draft.selections.workHistoryBulletIds.includes(autoAddId)) {
-          actions.setWorkHistoryBulletIds([...draft.selections.workHistoryBulletIds, autoAddId]);
+          actions.setWorkHistoryBulletIds([
+            ...draft.selections.workHistoryBulletIds,
+            autoAddId,
+          ]);
         }
       } else if (type === "skill") {
         if (!draft.selections.skillIds.includes(autoAddId)) {
-          actions.setSelectedSkillIds([...draft.selections.skillIds, autoAddId]);
+          actions.setSelectedSkillIds([
+            ...draft.selections.skillIds,
+            autoAddId,
+          ]);
         }
       }
       hasHandledUrlParams.current = true;
@@ -542,25 +551,27 @@ export default function BuildResumeWorkflow({
     initialUrlParams,
   ]);
 
-  const handleCreateSkillSave = async (data: CreateSkillDto | UpdateSkillDto) => {
+  const handleCreateSkillSave = async (
+    data: CreateSkillDto | UpdateSkillDto,
+  ) => {
     try {
       const createdSkill = await createSkill(data as CreateSkillDto).unwrap();
       setSkills((prev) => [...prev, createdSkill]);
       actions.setSelectedSkillIds(
-        Array.from(new Set([...draft.selections.skillIds, createdSkill.id]))
+        Array.from(new Set([...draft.selections.skillIds, createdSkill.id])),
       );
       dispatch(
         showSnackbar({
           message: "Skill created and added to resume.",
           severity: "success",
-        })
+        }),
       );
     } catch {
       dispatch(
         showSnackbar({
           message: "Could not create skill.",
           severity: "error",
-        })
+        }),
       );
     }
   };
@@ -570,7 +581,10 @@ export default function BuildResumeWorkflow({
     workHistoryIds: string[],
   ) => {
     const handleLinkMutation = (workHistoryId: string, bulletId: string) => {
-      const mutationResult = linkBulletToWorkHistory({ workHistoryId, bulletId });
+      const mutationResult = linkBulletToWorkHistory({
+        workHistoryId,
+        bulletId,
+      });
       if (
         typeof mutationResult === "object" &&
         mutationResult !== null &&
@@ -584,7 +598,9 @@ export default function BuildResumeWorkflow({
 
     try {
       setCreateBulletInlineFeedback(null);
-      const createdBullet = await createBullet(data as CreateBulletDto).unwrap();
+      const createdBullet = await createBullet(
+        data as CreateBulletDto,
+      ).unwrap();
       const primaryWorkHistoryId = workHistoryIds[0] ?? null;
       setNewlyCreatedBulletId(createdBullet.id);
       setPrimaryAssociatedWorkHistoryId(primaryWorkHistoryId);
@@ -614,7 +630,9 @@ export default function BuildResumeWorkflow({
                 return entry;
               }
               const existingBullets = entry.bullets ?? [];
-              if (existingBullets.some((bullet) => bullet.id === createdBullet.id)) {
+              if (
+                existingBullets.some((bullet) => bullet.id === createdBullet.id)
+              ) {
                 return entry;
               }
               return {
@@ -748,9 +766,9 @@ export default function BuildResumeWorkflow({
           </Typography>
           {draft.metadata.jobId && (
             <Box sx={{ mt: 1 }}>
-              <Button 
-                variant="outlined" 
-                color="primary" 
+              <Button
+                variant="outlined"
+                color="primary"
                 startIcon={<BoltIcon />}
                 onClick={() => setTailoringPanelOpen(true)}
               >
@@ -792,7 +810,10 @@ export default function BuildResumeWorkflow({
             })}
           >
             {createBulletInlineFeedback && (
-              <Alert severity={createBulletInlineFeedback.severity} sx={{ mb: 2 }}>
+              <Alert
+                severity={createBulletInlineFeedback.severity}
+                sx={{ mb: 2 }}
+              >
                 {createBulletInlineFeedback.message}
               </Alert>
             )}
@@ -886,7 +907,9 @@ export default function BuildResumeWorkflow({
         isOpen={isCreateSkillDialogOpen}
         onClose={() => setIsCreateSkillDialogOpen(false)}
         onSave={handleCreateSkillSave}
-        skill={skillFormInitialName ? { name: skillFormInitialName } : undefined}
+        skill={
+          skillFormInitialName ? { name: skillFormInitialName } : undefined
+        }
       />
       {selectedJob && (
         <TailoringPanel

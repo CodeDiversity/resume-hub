@@ -1,29 +1,29 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
-import JobAnalysisView from '@/features/jobs/components/JobAnalysisView';
-import { useGetJobAnalysisQuery } from '@/features/jobs/jobsApi';
-import { useGetResumesQuery } from '@/features/resumes/resumesApi';
-import type { Job } from '@/services/jobs';
-import { ThemeProvider, createTheme } from '@mui/material';
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+import JobAnalysisView from "@/features/jobs/components/JobAnalysisView";
+import { useGetJobAnalysisQuery } from "@/features/jobs/jobsApi";
+import { useGetResumesQuery } from "@/features/resumes/resumesApi";
+import type { Job } from "@/services/jobs";
+import { ThemeProvider, createTheme } from "@mui/material";
 
 // Mock the hooks
-vi.mock('../jobsApi', async () => {
-  const actual = await vi.importActual('../jobsApi');
+vi.mock("../jobsApi", async () => {
+  const actual = await vi.importActual("../jobsApi");
   return {
     ...actual,
     useGetJobAnalysisQuery: vi.fn(),
   };
 });
 
-vi.mock('../../resumes/resumesApi', () => ({
+vi.mock("../../resumes/resumesApi", () => ({
   useGetResumesQuery: vi.fn(),
 }));
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom');
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
   return {
     ...actual,
     useNavigate: vi.fn(),
@@ -31,9 +31,11 @@ vi.mock('react-router-dom', async () => {
 });
 
 // Mock MUI X Gauge since it might be hard to test in JSDOM
-vi.mock('@mui/x-charts/Gauge', () => ({
-  Gauge: ({ value }: { value: number }) => <div data-testid="mock-gauge">{value}%</div>,
-  gaugeClasses: { valueText: 'valueText', valueArc: 'valueArc' },
+vi.mock("@mui/x-charts/Gauge", () => ({
+  Gauge: ({ value }: { value: number }) => (
+    <div data-testid="mock-gauge">{value}%</div>
+  ),
+  gaugeClasses: { valueText: "valueText", valueArc: "valueArc" },
 }));
 
 const theme = createTheme();
@@ -48,51 +50,51 @@ const store = configureStore({
 });
 
 const mockJob: Job = {
-  id: 'job-123',
-  company: 'Tech Corp',
-  title: 'Software Engineer',
-  jobDescription: 'Looking for React and TypeScript expert.',
+  id: "job-123",
+  company: "Tech Corp",
+  title: "Software Engineer",
+  jobDescription: "Looking for React and TypeScript expert.",
   keywords: [
-    { canonicalId: 'React', category: 'TECHNICAL', frequency: 1 },
-    { canonicalId: 'TypeScript', category: 'TECHNICAL', frequency: 1 },
+    { canonicalId: "React", category: "TECHNICAL", frequency: 1 },
+    { canonicalId: "TypeScript", category: "TECHNICAL", frequency: 1 },
   ],
-  userId: 'user-123',
-  createdAt: '2024-01-01T00:00:00.000Z',
-  updatedAt: '2024-01-01T00:00:00.000Z',
+  userId: "user-123",
+  createdAt: "2024-01-01T00:00:00.000Z",
+  updatedAt: "2024-01-01T00:00:00.000Z",
 };
 
 const mockAnalysis = {
   score: 85,
-  summary: 'Strong technical match with some missing soft skills.',
+  summary: "Strong technical match with some missing soft skills.",
   matched: [
     {
-      canonicalId: 'React',
+      canonicalId: "React",
       score: 1.0,
       isPriority: true,
-      provenance: [{ source: 'Work History', detail: 'Senior Developer at ABC' }],
-      category: 'TECHNICAL',
+      provenance: [
+        { source: "Work History", detail: "Senior Developer at ABC" },
+      ],
+      category: "TECHNICAL",
     },
   ],
   missing: [
     {
-      canonicalId: 'Communication',
+      canonicalId: "Communication",
       isPriority: false,
-      category: 'SOFT',
+      category: "SOFT",
     },
   ],
   suggestions: [],
 };
 
-describe('JobAnalysisView', () => {
+describe("JobAnalysisView", () => {
   const renderWithAll = (ui: React.ReactElement) => {
     return render(
       <Provider store={store}>
         <MemoryRouter>
-          <ThemeProvider theme={theme}>
-            {ui}
-          </ThemeProvider>
+          <ThemeProvider theme={theme}>{ui}</ThemeProvider>
         </MemoryRouter>
-      </Provider>
+      </Provider>,
     );
   };
 
@@ -103,26 +105,28 @@ describe('JobAnalysisView', () => {
     } as unknown as ReturnType<typeof useGetResumesQuery>);
   });
 
-  it('should render loading state', () => {
+  it("should render loading state", () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: true,
     } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
   });
 
-  it('should render error state', () => {
+  it("should render error state", () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: false,
       error: { status: 500 },
     } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
-    expect(screen.getByText(/Failed to load match analysis/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Failed to load match analysis/i),
+    ).toBeInTheDocument();
   });
 
-  it('should render analysis data when loaded', () => {
+  it("should render analysis data when loaded", () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: false,
       data: mockAnalysis,
@@ -131,33 +135,35 @@ describe('JobAnalysisView', () => {
     renderWithAll(<JobAnalysisView job={mockJob} />);
 
     // Check Gauge
-    expect(screen.getByTestId('mock-gauge')).toHaveTextContent('85%');
+    expect(screen.getByTestId("mock-gauge")).toHaveTextContent("85%");
 
     // Check Summary
     expect(screen.getByText(mockAnalysis.summary)).toBeInTheDocument();
 
     // Check Matched Skills
-    expect(screen.getByText('Matched Skills')).toBeInTheDocument();
-    expect(screen.getByText('React')).toBeInTheDocument();
+    expect(screen.getByText("Matched Skills")).toBeInTheDocument();
+    expect(screen.getByText("React")).toBeInTheDocument();
 
     // Check Missing Gaps
-    expect(screen.getByText('Missing Gaps')).toBeInTheDocument();
-    expect(screen.getByText('Communication')).toBeInTheDocument();
+    expect(screen.getByText("Missing Gaps")).toBeInTheDocument();
+    expect(screen.getByText("Communication")).toBeInTheDocument();
   });
 
-  it('should show alert if no job description', () => {
-    const jobNoDesc = { ...mockJob, jobDescription: '' };
+  it("should show alert if no job description", () => {
+    const jobNoDesc = { ...mockJob, jobDescription: "" };
     renderWithAll(<JobAnalysisView job={jobNoDesc} />);
-    expect(screen.getByText(/Add a job description to see the keyword analysis/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Add a job description to see the keyword analysis/i),
+    ).toBeInTheDocument();
   });
 
-  it('should display keywords from the job object even if analysis is loading', () => {
+  it("should display keywords from the job object even if analysis is loading", () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: true,
     } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
-    
+
     // Keywords section should still show counts
     expect(screen.getByText(/TECHNICAL: 2/)).toBeInTheDocument();
   });

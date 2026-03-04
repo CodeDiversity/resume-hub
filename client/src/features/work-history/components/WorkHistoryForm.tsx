@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -10,8 +10,8 @@ import {
   FormControlLabel,
   Checkbox,
   FormHelperText,
-} from '@mui/material';
-import type { WorkHistory, CreateWorkHistoryDto } from '@/services/workHistory';
+} from "@mui/material";
+import type { WorkHistory, CreateWorkHistoryDto } from "@/services/workHistory";
 
 interface WorkHistoryFormProps {
   open: boolean;
@@ -28,13 +28,13 @@ export default function WorkHistoryForm({
   editingWorkHistory,
   error,
 }: WorkHistoryFormProps) {
-  const [title, setTitle] = useState('');
-  const [company, setCompany] = useState('');
-  const [startDate, setStartDate] = useState('');
+  const [title, setTitle] = useState("");
+  const [company, setCompany] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [isCurrent, setIsCurrent] = useState(false);
-  const [endDate, setEndDate] = useState('');
-  const [location, setLocation] = useState('');
-  const [description, setDescription] = useState('');
+  const [endDate, setEndDate] = useState("");
+  const [location, setLocation] = useState("");
+  const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
@@ -42,19 +42,23 @@ export default function WorkHistoryForm({
     if (editingWorkHistory) {
       setTitle(editingWorkHistory.title);
       setCompany(editingWorkHistory.company);
-      setStartDate(editingWorkHistory.startDate.split('T')[0]);
+      setStartDate(editingWorkHistory.startDate.split("T")[0]);
       setIsCurrent(!editingWorkHistory.endDate);
-      setEndDate(editingWorkHistory.endDate ? editingWorkHistory.endDate.split('T')[0] : '');
-      setLocation(editingWorkHistory.location || '');
-      setDescription(editingWorkHistory.description || '');
+      setEndDate(
+        editingWorkHistory.endDate
+          ? editingWorkHistory.endDate.split("T")[0]
+          : "",
+      );
+      setLocation(editingWorkHistory.location || "");
+      setDescription(editingWorkHistory.description || "");
     } else {
-      setTitle('');
-      setCompany('');
-      setStartDate('');
+      setTitle("");
+      setCompany("");
+      setStartDate("");
       setIsCurrent(false);
-      setEndDate('');
-      setLocation('');
-      setDescription('');
+      setEndDate("");
+      setLocation("");
+      setDescription("");
     }
     setErrors({});
   }, [editingWorkHistory, open]);
@@ -63,16 +67,17 @@ export default function WorkHistoryForm({
     const newErrors: { [key: string]: string } = {};
 
     if (!title.trim()) {
-      newErrors.title = 'Job title is required';
+      newErrors.title = "Job title is required";
     }
     if (!company.trim()) {
-      newErrors.company = 'Company is required';
+      newErrors.company = "Company is required";
     }
     if (!startDate) {
-      newErrors.startDate = 'Start date is required';
+      newErrors.startDate = "Start date is required";
     }
     if (!isCurrent && !endDate) {
-      newErrors.endDate = 'End date is required unless you are currently working here';
+      newErrors.endDate =
+        "End date is required unless you are currently working here";
     }
 
     setErrors(newErrors);
@@ -90,7 +95,11 @@ export default function WorkHistoryForm({
         title: title.trim(),
         company: company.trim(),
         startDate: new Date(startDate).toISOString(),
-        endDate: isCurrent ? null : (endDate ? new Date(endDate).toISOString() : null),
+        endDate: isCurrent
+          ? null
+          : endDate
+            ? new Date(endDate).toISOString()
+            : null,
         location: location.trim() || undefined,
         description: description.trim() || undefined,
       });
@@ -102,16 +111,17 @@ export default function WorkHistoryForm({
     }
   };
 
-  const isValid = title.trim() && company.trim() && startDate && (isCurrent || endDate);
+  const isValid =
+    title.trim() && company.trim() && startDate && (isCurrent || endDate);
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <form onSubmit={handleSubmit}>
         <DialogTitle>
-          {editingWorkHistory ? 'Edit Work History' : 'Add Work History'}
+          {editingWorkHistory ? "Edit Work History" : "Add Work History"}
         </DialogTitle>
         <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
             <TextField
               label="Job Title"
               value={title}
@@ -179,9 +189,7 @@ export default function WorkHistoryForm({
               rows={3}
               placeholder="Brief description of your role and responsibilities"
             />
-            {error && (
-              <FormHelperText error>{error}</FormHelperText>
-            )}
+            {error && <FormHelperText error>{error}</FormHelperText>}
           </Box>
         </DialogContent>
         <DialogActions>
@@ -193,7 +201,7 @@ export default function WorkHistoryForm({
             variant="contained"
             disabled={submitting || !isValid}
           >
-            {submitting ? 'Saving...' : editingWorkHistory ? 'Update' : 'Add'}
+            {submitting ? "Saving..." : editingWorkHistory ? "Update" : "Add"}
           </Button>
         </DialogActions>
       </form>
