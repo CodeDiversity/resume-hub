@@ -12,7 +12,9 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import BoltIcon from "@mui/icons-material/Bolt";
 import { pdf } from "@react-pdf/renderer";
+import { useLocation } from "react-router-dom";
 
 import {
   useCreateBulletMutation,
@@ -51,6 +53,7 @@ import ReviewExportStep from "./steps/ReviewExportStep";
 import ResumePreview from "../ResumePreview";
 import ResumePDF from "../ResumePDF";
 import BulletForm from "../../../bullets/components/BulletForm";
+import { TailoringPanel } from "./TailoringPanel";
 import type { CreateBulletDto, UpdateBulletDto } from "../../../../services/bullets";
 import { useAppDispatch } from "../../../../app/hooks";
 import { showSnackbar } from "../../../ui/uiSlice";
@@ -133,6 +136,26 @@ const toInitialWorkHistoryBulletIds = (resume?: Resume): string[] => {
   return workHistorySection ? [...workHistorySection.bulletIds] : [];
 };
 
+const toInitialSkillIds = (resume?: Resume): string[] => {
+  if (!resume?.sections?.length) {
+    return [];
+  }
+  const skillsSection = resume.sections.find(
+    (section) => section.type === "skills" || section.title === "Skills",
+  );
+  return skillsSection ? [...skillsSection.bulletIds] : [];
+};
+
+const toInitialProjectIds = (resume?: Resume): string[] => {
+  if (!resume?.sections?.length) {
+    return [];
+  }
+  const projectsSection = resume.sections.find(
+    (section) => section.type === "projects" || section.title === "Projects",
+  );
+  return projectsSection ? [...projectsSection.bulletIds] : [];
+};
+
 const mergeWorkHistoryBulletsIntoSections = (
   sections: ResumeSectionNode[],
   workHistoryBulletIds: string[],
@@ -157,6 +180,42 @@ const mergeWorkHistoryBulletsIntoSections = (
     return { ...section, bulletIds: nextIds };
   });
 
+const mergeSkillsIntoSections = (
+  sections: ResumeSectionNode[],
+  skillIds: string[],
+): ResumeSectionNode[] =>
+  sections.map((section) => {
+    if (section.type !== "skills") {
+      return section;
+    }
+    const nextIds = [...skillIds];
+    if (
+      section.bulletIds.length === nextIds.length &&
+      section.bulletIds.every((id, index) => id === nextIds[index])
+    ) {
+      return section;
+    }
+    return { ...section, bulletIds: nextIds };
+  });
+
+const mergeProjectsIntoSections = (
+  sections: ResumeSectionNode[],
+  projectIds: string[],
+): ResumeSectionNode[] =>
+  sections.map((section) => {
+    if (section.type !== "projects") {
+      return section;
+    }
+    const nextIds = [...projectIds];
+    if (
+      section.bulletIds.length === nextIds.length &&
+      section.bulletIds.every((id, index) => id === nextIds[index])
+    ) {
+      return section;
+    }
+    return { ...section, bulletIds: nextIds };
+  });
+
 const toInitialDraft = (
   resume?: Resume,
   initialJobId?: string,
@@ -169,6 +228,8 @@ const toInitialDraft = (
   selections: {
     bulletIds: [...(resume?.selectedBullets ?? [])],
     workHistoryBulletIds: toInitialWorkHistoryBulletIds(resume),
+    skillIds: toInitialSkillIds(resume),
+    projectIds: toInitialProjectIds(resume),
   },
   sections: toInitialSections(resume),
 });
@@ -193,8 +254,10 @@ export default function BuildResumeWorkflow({
   const [education, setEducation] = useState<Education[]>([]);
   const [training, setTraining] = useState<Training[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [tailoringPanelOpen, setTailoringPanelOpen] = useState(false);
   const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] =
     useState(false);
+  const [bulletFormInitialTags, setBulletFormInitialTags] = useState<string[]>([]);
   const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
     useState(false);
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
@@ -296,9 +359,17 @@ export default function BuildResumeWorkflow({
   }, [actions, resume?.id, workHistory]);
 
   useEffect(() => {
-    const nextSections = mergeWorkHistoryBulletsIntoSections(
+    let nextSections = mergeWorkHistoryBulletsIntoSections(
       draft.sections,
       draft.selections.workHistoryBulletIds,
+    );
+    nextSections = mergeSkillsIntoSections(
+      nextSections,
+      draft.selections.skillIds,
+    );
+    nextSections = mergeProjectsIntoSections(
+      nextSections,
+      draft.selections.projectIds,
     );
 
     const hasChanged = nextSections.some(
@@ -307,7 +378,13 @@ export default function BuildResumeWorkflow({
     if (hasChanged) {
       actions.setSections(nextSections);
     }
-  }, [actions, draft.sections, draft.selections.workHistoryBulletIds]);
+  }, [
+    actions,
+    draft.sections,
+    draft.selections.workHistoryBulletIds,
+    draft.selections.skillIds,
+    draft.selections.projectIds,
+  ]);
 
   const currentIndex = STAGES.findIndex(
     (stage) => stage.id === draft.currentStep,
@@ -350,9 +427,31 @@ export default function BuildResumeWorkflow({
     actions.previousStep();
   };
 
-  const handleOpenCreateBulletDialog = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const autoAddId = params.get("autoAdd");
+    const type = params.get("type");
+    
+    if (autoAddId && type) {
+      if (type === "bullet") {
+        if (!draft.selections.workHistoryBulletIds.includes(autoAddId)) {
+          actions.setWorkHistoryBulletIds([...draft.selections.workHistoryBulletIds, autoAddId]);
+        }
+      } else if (type === "skill") {
+        if (!draft.selections.skillIds.includes(autoAddId)) {
+          actions.setSelectedSkillIds([...draft.selections.skillIds, autoAddId]);
+        }
+      }
+      setTailoringPanelOpen(true);
+    }
+  }, [location.search, actions, draft.selections]);
+
+  const handleOpenCreateBulletDialog = (initialTags: string[] = []) => {
     isCreateBulletDialogForceClosingRef.current = false;
     setCreateBulletInlineFeedback(null);
+    setBulletFormInitialTags(initialTags);
     setIsCreateBulletDialogDirty(false);
     setIsDiscardConfirmOpen(false);
     setIsCreateBulletDialogOpen(true);
@@ -569,6 +668,18 @@ export default function BuildResumeWorkflow({
             Move through each step to select evidence, organize sections, and
             export a polished resume.
           </Typography>
+          {draft.metadata.jobId && (
+            <Box sx={{ mt: 1 }}>
+              <Button 
+                variant="outlined" 
+                color="primary" 
+                startIcon={<BoltIcon />}
+                onClick={() => setTailoringPanelOpen(true)}
+              >
+                Tailoring Insights
+              </Button>
+            </Box>
+          )}
           <Alert severity="info">
             Step {Math.max(currentIndex + 1, 1)} of {STAGES.length}:{" "}
             {currentStageLabel}
@@ -612,13 +723,19 @@ export default function BuildResumeWorkflow({
                 selectedWorkHistoryBulletIds={
                   draft.selections.workHistoryBulletIds
                 }
+                selectedSkillIds={draft.selections.skillIds}
+                selectedProjectIds={draft.selections.projectIds}
                 highlightedBulletId={newlyCreatedBulletId}
                 expandedWorkHistoryId={primaryAssociatedWorkHistoryId}
                 selectedJobId={draft.metadata.jobId}
                 jobs={jobs}
+                skills={skills}
+                projects={projects}
                 onSelectedWorkHistoryBulletIdsChange={
                   actions.setWorkHistoryBulletIds
                 }
+                onSelectedSkillIdsChange={actions.setSelectedSkillIds}
+                onSelectedProjectIdsChange={actions.setSelectedProjectIds}
                 onJobChange={(jobId) => actions.updateMetadata({ jobId })}
                 onOpenCreateBullet={handleOpenCreateBulletDialog}
                 selectedBulletCount={selectedBulletCount}
@@ -684,7 +801,24 @@ export default function BuildResumeWorkflow({
         onClose={handleCloseCreateBulletDialog}
         onDirtyChange={setIsCreateBulletDialogDirty}
         onSubmit={handleCreateBulletSubmit}
+        initialTags={bulletFormInitialTags}
       />
+      {selectedJob && (
+        <TailoringPanel
+          open={tailoringPanelOpen}
+          onClose={() => setTailoringPanelOpen(false)}
+          job={selectedJob}
+          draft={draft}
+          actions={actions}
+          profile={{
+            bullets,
+            skills,
+            projects,
+            workHistory: workHistory as any,
+          }}
+          onOpenCreateBullet={handleOpenCreateBulletDialog}
+        />
+      )}
       <Dialog
         open={isDiscardConfirmOpen}
         onClose={handleCancelDiscard}

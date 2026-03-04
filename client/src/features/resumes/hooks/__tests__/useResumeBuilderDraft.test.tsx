@@ -75,4 +75,18 @@ describe('useResumeBuilderDraft', () => {
     ]);
     expect(result.current.draft.sections[2]?.visible).toBe(false);
   });
+
+  it('updates skill and project selections independently', () => {
+    const { result } = renderHook(() => useResumeBuilderDraft());
+
+    act(() => {
+      result.current.actions.setSelectedSkillIds(['s-1', 's-2']);
+      result.current.actions.setSelectedProjectIds(['p-1']);
+    });
+
+    expect(result.current.draft.selections.skillIds).toEqual(['s-1', 's-2']);
+    expect(result.current.draft.selections.projectIds).toEqual(['p-1']);
+    expect(result.current.draft.selections.bulletIds).toEqual([]);
+    expect(result.current.draft.selections.workHistoryBulletIds).toEqual([]);
+  });
 });

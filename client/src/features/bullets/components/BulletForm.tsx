@@ -32,6 +32,7 @@ interface BulletFormProps {
     workHistoryIds: string[],
   ) => Promise<void>;
   bullet?: Bullet | null;
+  initialTags?: string[];
 }
 
 const TAG_OPTIONS = [
@@ -50,6 +51,7 @@ export default function BulletForm({
   onDirtyChange,
   onSubmit,
   bullet,
+  initialTags = [],
 }: BulletFormProps) {
   const [text, setText] = useState("");
   const [strength, setStrength] = useState(3);
@@ -129,7 +131,7 @@ export default function BulletForm({
     } else {
       setText("");
       setStrength(3);
-      setSelectedTags([]);
+      setSelectedTags(initialTags);
       setSelectedWorkHistories([]);
     }
     setNewTag("");

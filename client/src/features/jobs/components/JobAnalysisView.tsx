@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Paper, Chip, Stack, Alert, CircularProgress, Divider, Grid, Card, CardContent, Button } from '@mui/material';
 import { 
   LightbulbOutlined as LightbulbIcon, 
@@ -10,6 +11,7 @@ import HighlightedText from './HighlightedText';
 import { MatchGauge } from './MatchGauge';
 import { MatchComparison } from './MatchComparison';
 import { useGetJobAnalysisQuery, ActionType, SuggestionCategory } from '../jobsApi';
+import { useGetResumesQuery } from '../../resumes/resumesApi';
 import type { Job } from '../../../services/jobs';
 import type { Suggestion } from '../jobsApi';
 
@@ -17,7 +19,9 @@ interface JobAnalysisViewProps {
   job: Job;
 }
 
-const SuggestionItem: React.FC<{ suggestion: Suggestion }> = ({ suggestion }) => {
+const SuggestionItem: React.FC<{ suggestion: Suggestion; jobId: string; resumeId?: string }> = ({ suggestion, jobId, resumeId }) => {
+  const navigate = useNavigate();
+
   const getIcon = () => {
     switch (suggestion.action) {
       case ActionType.ADD_TO_RESUME: return <AddIcon color="primary" />;
@@ -36,6 +40,28 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion }> = ({ suggestion }) =>
     }
   };
 
+  const handleAction = () => {
+    const baseUrl = '/resumes/build';
+    const params = new URLSearchParams();
+    params.append('job', jobId);
+    if (resumeId) params.append('resume', resumeId);
+
+    if (suggestion.action === ActionType.ADD_TO_RESUME) {
+      if (suggestion.metadata.bulletId) {
+        params.append('autoAdd', suggestion.metadata.bulletId);
+        params.append('type', 'bullet');
+      } else if (suggestion.metadata.skillId) {
+        params.append('autoAdd', suggestion.metadata.skillId);
+        params.append('type', 'skill');
+      }
+    } else if (suggestion.action === ActionType.CREATE_CONTENT) {
+      // For now, redirect and we might handle opening the form later
+      // Or we can just redirect to the build page and let the user use TailoringPanel
+    }
+
+    navigate(`${baseUrl}?${params.toString()}`);
+  };
+
   return (
     <Card variant="outlined" sx={{ mb: 2, borderLeft: '4px solid', borderColor: suggestion.category === SuggestionCategory.CONTENT_GAP ? 'warning.main' : 'primary.main' }}>
       <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
@@ -51,7 +77,12 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion }> = ({ suggestion }) =>
               </Typography>
             </Box>
           </Box>
-          <Button size="small" variant="text" sx={{ ml: 2, whiteSpace: 'nowrap' }}>
+          <Button 
+            size="small" 
+            variant="text" 
+            sx={{ ml: 2, whiteSpace: 'nowrap' }}
+            onClick={handleAction}
+          >
             {getButtonText()}
           </Button>
         </Box>
@@ -64,6 +95,9 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
   const { data: analysis, isLoading, error } = useGetJobAnalysisQuery(job.id, {
     skip: !job.id || !job.jobDescription
   });
+
+  const { data: resumes = [] } = useGetResumesQuery();
+  const existingResume = resumes.find(r => r.jobId === job.id);
 
   const keywords = job.keywords || [];
 
@@ -127,7 +161,12 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
               </Typography>
               <Box sx={{ mb: 2 }}>
                 {analysis.suggestions.map((suggestion) => (
-                  <SuggestionItem key={suggestion.id} suggestion={suggestion} />
+                  <SuggestionItem 
+                    key={suggestion.id} 
+                    suggestion={suggestion} 
+                    jobId={job.id} 
+                    resumeId={existingResume?.id} 
+                  />
                 ))}
               </Box>
             </>

@@ -1,5 +1,7 @@
 import type { Bullet } from '../../../services/bullets';
 import type { WorkHistory } from '../../../services/workHistory';
+import type { Skill } from '../../../services/skills';
+import type { Project } from '../../../services/projects';
 
 export const WORK_HISTORY_TITLE = 'Work History';
 
@@ -18,12 +20,16 @@ export interface ResumeRenderModel {
   visibleSections: RenderSectionInput[];
   sectionBullets: Map<string, Bullet[]>;
   workHistory: WorkHistoryRenderItem[];
+  skills: Skill[];
+  projects: Project[];
 }
 
 interface BuildResumeRenderModelArgs {
   sections: RenderSectionInput[];
   bullets: Bullet[];
   workHistory?: WorkHistory[];
+  skills?: Skill[];
+  projects?: Project[];
 }
 
 const isWorkHistorySection = (section: RenderSectionInput) => {
@@ -32,6 +38,14 @@ const isWorkHistorySection = (section: RenderSectionInput) => {
   }
 
   return section.title.trim().toLowerCase() === WORK_HISTORY_TITLE.toLowerCase();
+};
+
+const isSkillsSection = (section: RenderSectionInput) => {
+  return section.type === 'skills' || section.title.trim().toLowerCase() === 'skills';
+};
+
+const isProjectsSection = (section: RenderSectionInput) => {
+  return section.type === 'projects' || section.title.trim().toLowerCase() === 'projects';
 };
 
 const normalizeWorkHistoryTitle = (section: RenderSectionInput): RenderSectionInput => {
@@ -49,6 +63,8 @@ export function buildResumeRenderModel({
   sections,
   bullets,
   workHistory = [],
+  skills = [],
+  projects = [],
 }: BuildResumeRenderModelArgs): ResumeRenderModel {
   const bulletMap = new Map(bullets.map((bullet) => [bullet.id, bullet]));
   const visibleSections = sections
@@ -76,9 +92,19 @@ export function buildResumeRenderModel({
     })
     .filter((job) => job.bullets.length > 0);
 
+  const skillsSection = visibleSections.find((section) => isSkillsSection(section));
+  const selectedSkillIds = new Set(skillsSection?.bulletIds ?? []);
+  const filteredSkills = skills.filter((skill) => selectedSkillIds.has(skill.id));
+
+  const projectsSection = visibleSections.find((section) => isProjectsSection(section));
+  const selectedProjectIds = new Set(projectsSection?.bulletIds ?? []);
+  const filteredProjects = projects.filter((project) => selectedProjectIds.has(project.id));
+
   return {
     visibleSections,
     sectionBullets,
     workHistory: workHistorySection ? filteredWorkHistory : [],
+    skills: filteredSkills,
+    projects: filteredProjects,
   };
 }
