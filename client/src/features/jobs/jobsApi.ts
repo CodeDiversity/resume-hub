@@ -3,6 +3,61 @@ import type { Job, CreateJobDto, UpdateJobDto } from '../../services/jobs';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
+export interface Provenance {
+  source: string;
+  detail: string;
+}
+
+export interface MatchedKeyword {
+  canonicalId: string;
+  score: number;
+  isPriority: boolean;
+  provenance: Provenance[];
+  category: string;
+}
+
+export interface MissingKeyword {
+  canonicalId: string;
+  isPriority: boolean;
+  category: string;
+}
+
+export enum ActionType {
+  ADD_TO_RESUME = 'ADD_TO_RESUME',
+  CREATE_CONTENT = 'CREATE_CONTENT',
+  UPDATE_SKILLS = 'UPDATE_SKILLS',
+}
+
+export enum SuggestionCategory {
+  EXISTING_BULLET = 'EXISTING_BULLET',
+  EXISTING_SKILL = 'EXISTING_SKILL',
+  CONTENT_GAP = 'CONTENT_GAP',
+}
+
+export interface SuggestionMetadata {
+  bulletId?: string;
+  skillId?: string;
+  contentHint?: string;
+}
+
+export interface Suggestion {
+  id: string;
+  keyword: string;
+  category: SuggestionCategory;
+  action: ActionType;
+  title: string;
+  description: string;
+  metadata: SuggestionMetadata;
+}
+
+export interface JobAnalysis {
+  score: number;
+  summary: string;
+  matched: MatchedKeyword[];
+  missing: MissingKeyword[];
+  suggestions: Suggestion[];
+}
+
 export const jobsApi = createApi({
   reducerPath: 'jobsApi',
   baseQuery: fetchBaseQuery({
@@ -27,6 +82,10 @@ export const jobsApi = createApi({
     getJob: builder.query<Job, string>({
       query: (id) => `/jobs/${id}`,
       providesTags: (_, __, id) => [{ type: 'Job' as const, id }],
+    }),
+    getJobAnalysis: builder.query<JobAnalysis, string>({
+      query: (id) => `/jobs/${id}/analysis`,
+      providesTags: (_, __, id) => [{ type: 'Job' as const, id: `analysis-${id}` }],
     }),
     createJob: builder.mutation<Job, CreateJobDto>({
       query: (job) => ({
@@ -57,6 +116,7 @@ export const jobsApi = createApi({
 export const {
   useGetJobsQuery,
   useGetJobQuery,
+  useGetJobAnalysisQuery,
   useCreateJobMutation,
   useUpdateJobMutation,
   useDeleteJobMutation,
