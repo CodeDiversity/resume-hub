@@ -6,6 +6,7 @@ interface SnackbarState {
   open: boolean;
   message: string;
   severity: SnackbarSeverity;
+  autoHideDuration?: number;
 }
 
 interface UIState {
@@ -23,6 +24,7 @@ const initialState: UIState = {
     open: false,
     message: '',
     severity: 'info',
+    autoHideDuration: 6000,
   },
 };
 
@@ -45,11 +47,12 @@ const uiSlice = createSlice({
     setGlobalLoading: (state, action: PayloadAction<boolean>) => {
       state.globalLoading = action.payload;
     },
-    showSnackbar: (state, action: PayloadAction<{ message: string; severity?: SnackbarSeverity }>) => {
+    showSnackbar: (state, action: PayloadAction<{ message: string; severity?: SnackbarSeverity; autoHideDuration?: number }>) => {
       state.snackbar = {
         open: true,
         message: action.payload.message,
         severity: action.payload.severity || 'info',
+        autoHideDuration: action.payload.autoHideDuration || 6000,
       };
     },
     hideSnackbar: (state) => {

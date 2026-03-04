@@ -28,8 +28,8 @@ Requirements for v2.2 UX Foundation. Each maps to roadmap phases.
 
 ### UX Integrity
 
-- [ ] **UXI-01**: User sees Resume Preview and exported PDF remain consistent after in-flow bullet creation and navigation/theming updates.
-- [ ] **UXI-02**: User receives clear success/error feedback for inline bullet creation and save/export actions in Build Resume.
+- [x] **UXI-01**: User sees Resume Preview and exported PDF remain consistent after in-flow bullet creation and navigation/theming updates.
+- [x] **UXI-02**: User receives clear success/error feedback for inline bullet creation and save/export actions in Build Resume.
 
 ## v2 Requirements
 
@@ -68,8 +68,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BUL-02 | Phase 32 | Complete |
 | BUL-03 | Phase 32 | Complete |
 | BUL-04 | Phase 32 | Complete |
-| UXI-01 | Phase 33 | Pending |
-| UXI-02 | Phase 33 | Pending |
+| UXI-01 | Phase 33 | Complete |
+| UXI-02 | Phase 33 | Complete |
 
 **Coverage:**
 - v1 requirements: 12 total
@@ -78,4 +78,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-03*
-*Last updated: 2026-03-03 after v2.2 roadmap creation*
+*Last updated: 2026-03-03 after Phase 33 completion*

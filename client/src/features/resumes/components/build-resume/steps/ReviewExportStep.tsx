@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, Box, Button, Stack, Typography } from '@mui/material';
+import { Alert, AlertTitle, Box, Button, Stack, Typography, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
 import { useAppDispatch } from '../../../../../app/hooks';
 import { showSnackbar } from '../../../../ui/uiSlice';
@@ -13,7 +14,7 @@ interface ReviewExportStepProps {
   onExport: () => Promise<void>;
 }
 
-type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'exported';
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof Error && error.message) {
@@ -34,6 +35,8 @@ export default function ReviewExportStep({
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [lastAction, setLastAction] = useState<'save' | 'export' | null>(null);
+
   const controlsBusy = saveStatus === 'saving' || exporting;
   const busyHintId = 'review-export-actions-busy-hint';
   const hasEvidence = selectedBulletCount > 0;
@@ -41,10 +44,15 @@ export default function ReviewExportStep({
   const handleSave = async () => {
     setSaveStatus('saving');
     setSaveError(null);
+    setLastAction('save');
     try {
       await onSave();
       setSaveStatus('saved');
-      dispatch(showSnackbar({ message: 'Resume saved successfully', severity: 'success' }));
+      dispatch(showSnackbar({
+        message: 'Resume saved successfully',
+        severity: 'success',
+        autoHideDuration: 6000
+      }));
       return true;
     } catch (error) {
       setSaveStatus('error');
@@ -54,6 +62,7 @@ export default function ReviewExportStep({
   };
 
   const handleExport = async () => {
+    setLastAction('export');
     const saved = await handleSave();
     if (!saved) {
       return;
@@ -61,11 +70,25 @@ export default function ReviewExportStep({
     setExporting(true);
     try {
       await onExport();
-      dispatch(showSnackbar({ message: 'Resume exported successfully', severity: 'success' }));
+      setSaveStatus('exported');
+      dispatch(showSnackbar({
+        message: 'Resume exported successfully',
+        severity: 'success',
+        autoHideDuration: 6000
+      }));
     } catch (error) {
+      setSaveStatus('error');
       setSaveError(getErrorMessage(error, 'Failed to export resume. Please retry.'));
     } finally {
       setExporting(false);
+    }
+  };
+
+  const handleRetry = () => {
+    if (lastAction === 'export') {
+      void handleExport();
+    } else {
+      void handleSave();
     }
   };
 
@@ -78,28 +101,67 @@ export default function ReviewExportStep({
         Confirm section visibility and selected evidence before exporting.
       </Typography>
 
-      <Alert severity={hasEvidence ? 'info' : 'warning'} sx={{ mb: 2 }}>
-        {hasEvidence
-          ? 'Your selected evidence is ready for final review.'
-          : 'No bullets are selected yet. Add evidence in earlier steps before exporting.'}
-      </Alert>
+      {saveStatus === 'exported' ? (
+        <Alert
+          severity="success"
+          variant="outlined"
+          sx={{ mb: 3, border: '2px solid' }}
+          icon={<CheckCircleIcon fontSize="inherit" />}
+        >
+          <AlertTitle sx={{ fontWeight: 700 }}>Resume Exported Successfully!</AlertTitle>
+          <Typography variant="body2" sx={{ mb: 1 }}>
+            Your tailored resume is ready. What's next?
+          </Typography>
+          <List dense disablePadding>
+            <ListItem disablePadding sx={{ mb: 0.5 }}>
+              <ListItemIcon sx={{ minWidth: 32 }}><CheckCircleIcon sx={{ fontSize: 16 }} /></ListItemIcon>
+              <ListItemText
+                primary="Check your downloads folder for the PDF file."
+                primaryTypographyProps={{ variant: 'body2' }}
+              />
+            </ListItem>
+            <ListItem disablePadding sx={{ mb: 0.5 }}>
+              <ListItemIcon sx={{ minWidth: 32 }}><CheckCircleIcon sx={{ fontSize: 16 }} /></ListItemIcon>
+              <ListItemText
+                primary="Apply for the target job using this tailored version."
+                primaryTypographyProps={{ variant: 'body2' }}
+              />
+            </ListItem>
+            <ListItem disablePadding>
+              <ListItemIcon sx={{ minWidth: 32 }}><CheckCircleIcon sx={{ fontSize: 16 }} /></ListItemIcon>
+              <ListItemText
+                primary="Return to Dashboard to track your applications."
+                primaryTypographyProps={{ variant: 'body2' }}
+              />
+            </ListItem>
+          </List>
+        </Alert>
+      ) : (
+        <>
+          <Alert severity={hasEvidence ? 'info' : 'warning'} sx={{ mb: 2 }}>
+            {hasEvidence
+              ? 'Your selected evidence is ready for final review.'
+              : 'No bullets are selected yet. Add evidence in earlier steps before exporting.'}
+          </Alert>
 
-      <Stack
-        spacing={1}
-        sx={(theme) => ({
-          mb: 2,
-          px: 1.5,
-          py: 1.25,
-          borderRadius: 1.5,
-          border: '1px solid',
-          borderColor: theme.palette.semantic?.action?.selected ?? theme.palette.divider,
-          backgroundColor: theme.palette.semantic?.surface?.sunken ?? theme.palette.action.hover,
-        })}
-      >
-        <Typography variant="body2">{selectedBulletCount} selected bullets</Typography>
-        <Typography variant="body2">{selectedJobCount} selected work history jobs</Typography>
-        <Typography variant="body2">{visibleSectionCount} visible sections</Typography>
-      </Stack>
+          <Stack
+            spacing={1}
+            sx={(theme) => ({
+              mb: 2,
+              px: 1.5,
+              py: 1.25,
+              borderRadius: 1.5,
+              border: '1px solid',
+              borderColor: theme.palette.semantic?.action?.selected ?? theme.palette.divider,
+              backgroundColor: theme.palette.semantic?.surface?.sunken ?? theme.palette.action.hover,
+            })}
+          >
+            <Typography variant="body2">{selectedBulletCount} selected bullets</Typography>
+            <Typography variant="body2">{selectedJobCount} selected work history jobs</Typography>
+            <Typography variant="body2">{visibleSectionCount} visible sections</Typography>
+          </Stack>
+        </>
+      )}
 
       {saveStatus === 'saved' && !saveError && (
         <Alert severity="success" sx={{ mb: 2 }}>
@@ -107,8 +169,16 @@ export default function ReviewExportStep({
         </Alert>
       )}
 
-      {saveError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+      {saveStatus === 'error' && saveError && (
+        <Alert
+          severity="error"
+          sx={{ mb: 2 }}
+          action={
+            <Button color="inherit" size="small" onClick={handleRetry}>
+              RETRY
+            </Button>
+          }
+        >
           {saveError}
         </Alert>
       )}
@@ -144,19 +214,6 @@ export default function ReviewExportStep({
         >
           {exporting ? 'Exporting...' : 'Export Resume'}
         </Button>
-        {saveStatus === 'error' && (
-          <Button
-            className="workflow-review-retry-save"
-            type="button"
-            variant="text"
-            color="error"
-            onClick={() => void handleSave()}
-            disabled={exporting}
-            aria-describedby={exporting ? busyHintId : undefined}
-          >
-            Retry Save
-          </Button>
-        )}
       </Stack>
       {controlsBusy && (
         <Typography id={busyHintId} variant="caption" color="text.secondary">
@@ -166,3 +223,4 @@ export default function ReviewExportStep({
     </Box>
   );
 }
+
