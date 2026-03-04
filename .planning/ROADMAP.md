@@ -7,7 +7,7 @@
 ## Phases
 
 - [x] **Phase 34: Keyword Extraction & Highlighting** - Implement deterministic keyword extraction from JDs with inline highlighting.
-- [ ] **Phase 35: Match Analysis & Scoring** - Compare extracted keywords to user library and calculate weighted match score.
+- [x] **Phase 35: Match Analysis & Scoring** - Compare extracted keywords to user library and calculate weighted match score.
 - [ ] **Phase 36: Intelligent Content Gap Analysis** - Surface existing bullets/skills from library that match missing JD keywords.
 - [ ] **Phase 37: Resume Integration & Tailoring** - Enable one-click addition of suggested content to active resume builds.
 
@@ -32,7 +32,7 @@
 2. User sees an overall match percentage for their profile against the job.
 3. Match score correctly gives higher weight to keywords found in Work History vs those found only in Skills.
 **Plans**: 1 plan
-- [ ] 35-01-PLAN.md — Implement source-weighted scoring and Gauge visualization.
+- [x] 35-01-PLAN.md — Implement source-weighted scoring and Gauge visualization.
 
 ### Phase 36: Intelligent Content Gap Analysis
 **Goal**: User sees actionable items from their library to close keyword gaps.
@@ -59,10 +59,10 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 34. Keyword Extraction & Highlighting | 2/2 | Completed | 2026-03-03 |
-| 35. Match Analysis & Scoring | 0/1 | In Progress | - |
+| 35. Match Analysis & Scoring | 1/1 | Completed | 2026-03-04 |
 | 36. Intelligent Content Gap Analysis | 0/0 | Not started | - |
 | 37. Resume Integration & Tailoring | 0/0 | Not started | - |
 
 ---
 
-*Last updated: 2026-03-03 after Phase 35 planning*
+*Last updated: 2026-03-04 after Phase 35 completion*

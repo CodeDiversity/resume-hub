@@ -107,13 +107,14 @@ export class JobsService {
       return null;
     }
 
-    // Fetch full user profile
-    const [workHistories, projects, skills, education, training] = await Promise.all([
+    // Fetch full user profile and bullet library
+    const [workHistories, projects, skills, education, training, bullets] = await Promise.all([
       this.prisma.workHistory.findMany({ where: { userId } }),
       this.prisma.project.findMany({ where: { userId } }),
       this.prisma.skill.findMany({ where: { userId } }),
       this.prisma.education.findMany({ where: { userId } }),
       this.prisma.training.findMany({ where: { userId } }),
+      this.prisma.bullet.findMany({ where: { userId } }),
     ]);
 
     const userProfile = {
@@ -124,6 +125,10 @@ export class JobsService {
       training,
     };
 
-    return this.parserService.analyzeJobDescription(job.jobDescription, userProfile as any);
+    const library = {
+      bullets: bullets.map(b => ({ id: b.id, text: b.text })),
+    };
+
+    return this.parserService.analyzeJobDescription(job.jobDescription, userProfile as any, library);
   }
 }

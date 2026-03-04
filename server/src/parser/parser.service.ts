@@ -1,8 +1,36 @@
 import { Injectable } from '@nestjs/common';
 import { BulletsService } from '../bullets/bullets.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { KeywordMatch, Taxonomy } from './types';
+import {
+  KeywordMatch,
+  Taxonomy,
+  KeywordAnalysis,
+  UserProfile,
+  Proficiency,
+  MatchedKeyword,
+  MissingKeyword,
+  Provenance,
+  BulletLibrary,
+  Suggestion,
+  SuggestionCategory,
+  ActionType,
+} from './types';
 import * as taxonomyData from './data/taxonomy.json';
+
+const SOURCE_WEIGHTS = {
+  WorkHistory: 1.0,
+  Project: 0.8,
+  Skill: 0.5,
+  Education: 0.3,
+  Training: 0.3,
+};
+
+const PROFICIENCY_FACTORS = {
+  [Proficiency.EXPERT]: 1.0,
+  [Proficiency.ADVANCED]: 0.8,
+  [Proficiency.INTERMEDIATE]: 0.6,
+  [Proficiency.BEGINNER]: 0.4,
+};
 
 const STOPWORDS = new Set([
   'a', 'an', 'the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for',
@@ -38,19 +66,90 @@ const ACTION_VERBS = new Set([
   'spearheaded', 'championed', 'drove', 'influenced', 'negotiated', 'secured',
 ]);
 
-export interface KeywordAnalysis {
-  keywords: KeywordMatch[];
-  responsibilities: string[];
-  coverageScore: number;
-  matchedKeywords: string[];
-  missingKeywords: string[];
-  bulletSuggestions: string[];
-}
-
 @Injectable()
 export class ParserService {
   private taxonomyMap: Map<string, { canonical: string; category: string }> = new Map();
   private keywordRegex: RegExp;
+
+  /**
+   * Maps a user profile to a collection of keywords with scores and provenance
+   */
+  mapProfileToKeywords(profile: UserProfile): Map<string, { maxScore: number; provenance: Provenance[] }> {
+    const profileKeywords = new Map<string, { maxScore: number; provenance: Provenance[] }>();
+
+    const updateMaxScore = (canonicalId: string, score: number, provenance: Provenance) => {
+      const existing = profileKeywords.get(canonicalId) || { maxScore: 0, provenance: [] };
+      if (score > existing.maxScore) {
+        existing.maxScore = score;
+      }
+      // Add unique provenance
+      if (!existing.provenance.some(p => p.source === provenance.source && p.detail === provenance.detail)) {
+        existing.provenance.push(provenance);
+      }
+      profileKeywords.set(canonicalId, existing);
+    };
+
+    // 1. Work History (1.0)
+    for (const job of profile.workHistories) {
+      const keywords = this.extractKeywords(job.description || '');
+      for (const kw of keywords) {
+        updateMaxScore(kw.canonicalId, SOURCE_WEIGHTS.WorkHistory, {
+          source: 'WorkHistory',
+          detail: `${job.title} at ${job.company}`,
+        });
+      }
+    }
+
+    // 2. Projects (0.8)
+    for (const project of profile.projects) {
+      const text = `${project.description || ''} ${project.highlights.join(' ')}`;
+      const keywords = this.extractKeywords(text);
+      for (const kw of keywords) {
+        updateMaxScore(kw.canonicalId, SOURCE_WEIGHTS.Project, {
+          source: 'Project',
+          detail: project.name,
+        });
+      }
+    }
+
+    // 3. Skills (0.5 * proficiency factor)
+    for (const skill of profile.skills) {
+      // Find canonicalId if the skill name is an alias
+      const taxonomyInfo = this.taxonomyMap.get(skill.name.toLowerCase());
+      const canonicalId = taxonomyInfo ? taxonomyInfo.canonical : skill.name;
+      const factor = PROFICIENCY_FACTORS[skill.proficiency] || 0.6; // Default to intermediate if unknown
+      updateMaxScore(canonicalId, SOURCE_WEIGHTS.Skill * factor, {
+        source: 'Skill',
+        detail: `${skill.name} (${skill.proficiency.toLowerCase()})`,
+      });
+    }
+
+    // 4. Education (0.3)
+    for (const edu of profile.education) {
+      const text = `${edu.degree} in ${edu.fieldOfStudy} ${edu.description || ''}`;
+      const keywords = this.extractKeywords(text);
+      for (const kw of keywords) {
+        updateMaxScore(kw.canonicalId, SOURCE_WEIGHTS.Education, {
+          source: 'Education',
+          detail: `${edu.degree} at ${edu.institution}`,
+        });
+      }
+    }
+
+    // 5. Training (0.3)
+    for (const training of profile.training) {
+      const text = `${training.courseName} ${training.description || ''}`;
+      const keywords = this.extractKeywords(text);
+      for (const kw of keywords) {
+        updateMaxScore(kw.canonicalId, SOURCE_WEIGHTS.Training, {
+          source: 'Training',
+          detail: `${training.courseName} by ${training.provider}`,
+        });
+      }
+    }
+
+    return profileKeywords;
+  }
 
   constructor(
     private bulletsService: BulletsService,
@@ -182,55 +281,173 @@ export class ParserService {
   }
 
   /**
-   * Analyze job description and calculate coverage against user's bullets
+   * Analyze job description and calculate weighted score against user's profile
    */
-  async analyzeJobDescription(jobId: string, userId: string): Promise<KeywordAnalysis> {
-    // Get the job
-    const job = await this.prisma.job.findFirst({
-      where: {
-        id: jobId,
-        userId,
-      },
-    });
-
-    if (!job) {
-      throw new Error('Job not found');
+  analyzeJobDescription(jobDescription: string, profile: UserProfile, library?: BulletLibrary): KeywordAnalysis {
+    if (!jobDescription) {
+      return {
+        score: 0,
+        summary: "Please provide a job description to begin the analysis.",
+        matched: [],
+        missing: [],
+        suggestions: []
+      };
     }
 
-    const jobDescription = job.jobDescription || '';
-
-    // Extract keywords from JD
+    // 1. Extract and Count JD Keywords (for priority detection)
     const jdKeywords = this.extractKeywords(jobDescription);
+    const keywordFrequency = new Map<string, number>();
+    const jdCanonicalMap = new Map<string, { canonicalId: string; category: string }>();
 
-    // Extract responsibilities
-    const responsibilities = this.extractResponsibilities(jobDescription);
+    for (const kw of jdKeywords) {
+      const count = keywordFrequency.get(kw.canonicalId) || 0;
+      keywordFrequency.set(kw.canonicalId, count + 1);
+      jdCanonicalMap.set(kw.canonicalId, { 
+        canonicalId: kw.canonicalId, 
+        category: kw.category 
+      });
+    }
 
-    // Get user's bullet keywords
-    const bulletKeywords = await this.extractBulletKeywords(userId);
+    const uniqueJdCanonicals = Array.from(jdCanonicalMap.keys());
 
-    // Find matched and missing keywords (using canonical IDs for matching)
-    const uniqueJdCanonicals = [...new Set(jdKeywords.map(k => k.canonicalId))];
-    
-    const matchedKeywords = uniqueJdCanonicals.filter((kw) => bulletKeywords.includes(kw));
-    const missingKeywords = uniqueJdCanonicals.filter((kw) => !bulletKeywords.includes(kw));
+    // 2. Get User Profile Keywords and Scores
+    const profileKeywords = this.mapProfileToKeywords(profile);
 
-    // Calculate coverage score
-    const coverageScore = uniqueJdCanonicals.length > 0
-      ? Math.round((matchedKeywords.length / uniqueJdCanonicals.length) * 100)
+    // 3. Match and Score
+    const matched: MatchedKeyword[] = [];
+    const missing: MissingKeyword[] = [];
+    let totalScore = 0;
+
+    for (const canonicalId of uniqueJdCanonicals) {
+      const jdInfo = jdCanonicalMap.get(canonicalId)!;
+      const profileInfo = profileKeywords.get(canonicalId);
+      const isPriority = (keywordFrequency.get(canonicalId) || 0) > 1;
+
+      if (profileInfo) {
+        matched.push({
+          canonicalId,
+          score: profileInfo.maxScore,
+          isPriority,
+          provenance: profileInfo.provenance,
+          category: jdInfo.category,
+        });
+        totalScore += profileInfo.maxScore;
+      } else {
+        missing.push({
+          canonicalId,
+          isPriority,
+          category: jdInfo.category,
+        });
+      }
+    }
+
+    // 4. Calculate Final Score (0-100)
+    const finalScore = uniqueJdCanonicals.length > 0
+      ? Math.round((totalScore / uniqueJdCanonicals.length) * 100)
       : 0;
 
-    // Generate bullet suggestions based on missing keywords
-    const bulletSuggestions = missingKeywords.slice(0, 5).map(
-      (keyword) => `Demonstrated experience with ${keyword}`,
-    );
+    // 5. Generate Summary
+    const summary = this.generateSummary(finalScore, matched, missing);
+
+    // 6. Generate Suggestions
+    const suggestions = this.generateSuggestions(missing, library);
 
     return {
-      keywords: jdKeywords,
-      responsibilities,
-      coverageScore,
-      matchedKeywords,
-      missingKeywords,
-      bulletSuggestions,
+      score: finalScore,
+      summary,
+      matched,
+      missing,
+      suggestions,
     };
+  }
+
+  private generateSuggestions(missing: MissingKeyword[], library?: BulletLibrary): Suggestion[] {
+    const suggestions: Suggestion[] = [];
+    if (!library) return suggestions;
+
+    // Index library bullets by keyword
+    const bulletKeywordsMap = new Map<string, string[]>(); // canonicalId -> bulletIds[]
+    for (const bullet of library.bullets) {
+      const kw = this.extractKeywords(bullet.text);
+      for (const m of kw) {
+        const existing = bulletKeywordsMap.get(m.canonicalId) || [];
+        if (!existing.includes(bullet.id)) {
+          existing.push(bullet.id);
+          bulletKeywordsMap.set(m.canonicalId, existing);
+        }
+      }
+    }
+
+    for (const m of missing) {
+      // 1. Check if it's in the bullet library
+      const bulletIds = bulletKeywordsMap.get(m.canonicalId);
+      if (bulletIds && bulletIds.length > 0) {
+        suggestions.push({
+          id: `suggestion-bullet-${m.canonicalId}`,
+          keyword: m.canonicalId,
+          category: SuggestionCategory.EXISTING_BULLET,
+          action: ActionType.ADD_TO_RESUME,
+          title: `Add ${m.canonicalId} from Library`,
+          description: `You have ${bulletIds.length} existing bullet(s) in your library that mention ${m.canonicalId}. Adding one of these to your resume would help close this gap.`,
+          metadata: {
+            bulletId: bulletIds[0]
+          }
+        });
+      }
+      // 2. If it's priority but not in library, suggest creating content
+      else if (m.isPriority) {
+        suggestions.push({
+          id: `suggestion-gap-${m.canonicalId}`,
+          keyword: m.canonicalId,
+          category: SuggestionCategory.CONTENT_GAP,
+          action: ActionType.CREATE_CONTENT,
+          title: `Create content for ${m.canonicalId}`,
+          description: `${m.canonicalId} is mentioned multiple times in the job description but isn't reflected in your profile or bullet library.`,
+          metadata: {
+            contentHint: `Add a bullet point or project highlight detailing your experience with ${m.canonicalId}.`
+          }
+        });
+      }
+    }
+
+    return suggestions;
+  }
+
+  private generateSummary(score: number, matched: MatchedKeyword[], missing: MissingKeyword[]): string {
+    const categories = ['TECHNICAL', 'SOFT', 'TOOL'];
+    const categoryStats = categories.map(cat => {
+      const catMatched = matched.filter(m => m.category === cat).length;
+      const catMissing = missing.filter(m => m.category === cat).length;
+      const total = catMatched + catMissing;
+      return {
+        category: cat,
+        percentage: total > 0 ? (catMatched / total) * 100 : 100,
+        total
+      };
+    });
+
+    const technical = categoryStats.find(s => s.category === 'TECHNICAL')!;
+    const soft = categoryStats.find(s => s.category === 'SOFT')!;
+    const tools = categoryStats.find(s => s.category === 'TOOL')!;
+
+    if (score >= 85) return "Exceptional match across all categories; your profile is highly compatible with this role.";
+    if (score >= 70) {
+      if (technical.percentage < 70) return "Strong overall candidate, though your technical stack could be a closer match.";
+      return "Great match! Your experience aligns well with the most important aspects of this position.";
+    }
+
+    if (technical.percentage > 80 && tools.percentage < 40) {
+      return "Strong technical foundation, but you are missing experience with several key tools.";
+    }
+
+    if (technical.percentage < 50 && technical.total > 0) {
+      return "Your technical skills don't quite align with this role's requirements yet.";
+    }
+
+    if (score < 30) {
+      return "Low match. Consider gaining more experience in the core technologies mentioned before applying.";
+    }
+
+    return "Some relevant experience found, but substantial gaps exist in key required areas.";
   }
 }

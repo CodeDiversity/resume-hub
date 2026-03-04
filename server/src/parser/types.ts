@@ -37,6 +37,10 @@ export interface UserProfile {
   training: { courseName: string; provider: string; description: string | null }[];
 }
 
+export interface BulletLibrary {
+  bullets: { id: string; text: string }[];
+}
+
 export interface MatchedKeyword {
   canonicalId: string;
   score: number;

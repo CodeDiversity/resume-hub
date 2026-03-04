@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ParserService } from '../parser.service';
 import { BulletsService } from '../../bullets/bullets.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { KeywordMatch } from '../types';
+import { KeywordMatch, UserProfile, Proficiency } from '../types';
 
 describe('ParserService', () => {
   let service: ParserService;
@@ -215,83 +215,95 @@ describe('ParserService', () => {
     });
   });
 
-  describe('analyzeJobDescription', () => {
-    it('should analyze job description and calculate coverage', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue(mockJob);
-      mockBulletsService.findAll.mockResolvedValue([mockBullet]);
+  describe('mapProfileToKeywords', () => {
+    const mockProfile: UserProfile = {
+      workHistories: [
+        { title: 'Senior Dev', company: 'Big Corp', description: 'Used React and Node.js' }
+      ],
+      projects: [
+        { name: 'Side Project', description: 'Built with TypeScript', highlights: [] }
+      ],
+      skills: [
+        { name: 'React', proficiency: Proficiency.EXPERT },
+        { name: 'Python', proficiency: Proficiency.BEGINNER }
+      ],
+      education: [],
+      training: []
+    };
 
-      const result = await service.analyzeJobDescription('job-123', 'user-123');
-
-      expect(result.keywords.map(k => k.canonicalId)).toContain('React');
-      expect(result.keywords.map(k => k.canonicalId)).toContain('TypeScript');
-      expect(result.coverageScore).toBeGreaterThan(0);
-      expect(result.matchedKeywords).toContain('React');
-      expect(result.missingKeywords).toBeDefined();
-      expect(result.bulletSuggestions).toBeDefined();
+    it('should implement max pooling for scores', () => {
+      const keywords = service.mapProfileToKeywords(mockProfile);
+      
+      // React is in WorkHistory (1.0) and Skills (0.5 * 1.0 = 0.5)
+      // Max score should be 1.0
+      expect(keywords.get('React')?.maxScore).toBe(1.0);
+      expect(keywords.get('React')?.provenance).toHaveLength(2);
     });
 
-    it('should throw error if job not found', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue(null);
-
-      await expect(
-        service.analyzeJobDescription('non-existent', 'user-123'),
-      ).rejects.toThrow('Job not found');
+    it('should apply proficiency factors for skills', () => {
+      const keywords = service.mapProfileToKeywords(mockProfile);
+      
+      // Python is Skill only (0.5 * 0.4 = 0.2)
+      expect(keywords.get('Python')?.maxScore).toBeCloseTo(0.2);
     });
 
-    it('should calculate 100% coverage when all keywords match', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue({
-        ...mockJob,
-        jobDescription: 'React TypeScript',
+    it('should include provenance for all sources', () => {
+      const keywords = service.mapProfileToKeywords(mockProfile);
+      
+      const tsMatch = keywords.get('TypeScript');
+      expect(tsMatch?.provenance[0]).toEqual({
+        source: 'Project',
+        detail: 'Side Project'
       });
-      mockBulletsService.findAll.mockResolvedValue([
-        { ...mockBullet, text: 'React TypeScript Node.js' },
-      ]);
+    });
+  });
 
-      const result = await service.analyzeJobDescription('job-123', 'user-123');
+  describe('analyzeJobDescription (New)', () => {
+    const mockProfile: UserProfile = {
+      workHistories: [
+        { title: 'Dev', company: 'A', description: 'React expert' }
+      ],
+      projects: [],
+      skills: [
+        { name: 'React', proficiency: Proficiency.EXPERT },
+        { name: 'TypeScript', proficiency: Proficiency.ADVANCED }
+      ],
+      education: [],
+      training: []
+    };
 
-      expect(result.coverageScore).toBe(100);
+    it('should calculate weighted score correctly', () => {
+      const jd = 'Looking for React, TypeScript, and Python';
+      // React: max(1.0, 0.5*1.0) = 1.0
+      // TypeScript: max(0.5*0.8) = 0.4
+      // Python: 0.0
+      // Total: (1.0 + 0.4 + 0.0) / 3 * 100 = 46.66...
+      
+      const result = service.analyzeJobDescription(jd, mockProfile);
+      
+      expect(result.score).toBe(47);
+      expect(result.matched).toHaveLength(2);
+      expect(result.missing).toHaveLength(1);
+      expect(result.missing[0].canonicalId).toBe('Python');
     });
 
-    it('should calculate 0% coverage when no keywords match', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue({
-        ...mockJob,
-        jobDescription: 'Python Java SQL',
-      });
-      mockBulletsService.findAll.mockResolvedValue([
-        { ...mockBullet, text: 'React TypeScript' },
-      ]);
-
-      const result = await service.analyzeJobDescription('job-123', 'user-123');
-
-      expect(result.coverageScore).toBe(0);
+    it('should detect priority keywords (frequency > 1)', () => {
+      const jd = 'React is great. We love React. Also need Node.js.';
+      const result = service.analyzeJobDescription(jd, mockProfile);
+      
+      const reactMatch = result.matched.find(m => m.canonicalId === 'React');
+      expect(reactMatch?.isPriority).toBe(true);
+      
+      const nodeMissing = result.missing.find(m => m.canonicalId === 'Node.js');
+      expect(nodeMissing?.isPriority).toBe(false);
     });
 
-    it('should handle empty job description', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue({
-        ...mockJob,
-        jobDescription: '',
-      });
-      mockBulletsService.findAll.mockResolvedValue([mockBullet]);
-
-      const result = await service.analyzeJobDescription('job-123', 'user-123');
-
-      expect(result.keywords).toEqual([]);
-      expect(result.coverageScore).toBe(0);
-    });
-
-    it('should generate bullet suggestions for missing keywords', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue({
-        ...mockJob,
-        jobDescription: 'React TypeScript Python Java',
-      });
-      mockBulletsService.findAll.mockResolvedValue([
-        { ...mockBullet, text: 'React TypeScript' },
-      ]);
-
-      const result = await service.analyzeJobDescription('job-123', 'user-123');
-
-      expect(result.bulletSuggestions.length).toBeGreaterThan(0);
-      expect(result.bulletSuggestions[0].toLowerCase()).toContain('python');
+    it('should generate a summary sentence', () => {
+      const jd = 'React developer needed';
+      const result = service.analyzeJobDescription(jd, mockProfile);
+      
+      expect(typeof result.summary).toBe('string');
+      expect(result.summary.length).toBeGreaterThan(0);
     });
   });
 });
