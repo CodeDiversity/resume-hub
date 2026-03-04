@@ -94,15 +94,17 @@ describe('NavigationBar theme states', () => {
     expect(dashboardButton).toHaveClass('nav-focus-visible');
   });
 
-  it('renders grouped desktop IA labels in order with jobs as the active destination', () => {
+  it('renders single-row desktop IA destinations in order with jobs as the active destination', () => {
     renderNavigationBar({ route: '/jobs', mobile: false });
 
     const desktopBanner = screen.getByRole('banner');
-    const groupedLabels = within(desktopBanner)
-      .getAllByText(/Overview|Prepare|Build|Profile/, { selector: '.MuiTypography-overline' })
-      .map((label) => label.textContent);
+    const primaryLabels = ['Dashboard', 'Bullets', 'Jobs', 'Applications', 'Build Resume', 'Profile'];
+    const renderedPrimaryButtons = within(desktopBanner)
+      .getAllByRole('button')
+      .map((button) => button.textContent)
+      .filter((label): label is string => primaryLabels.includes(label ?? ''));
 
-    expect(groupedLabels).toEqual(['Overview', 'Prepare', 'Build', 'Profile']);
+    expect(renderedPrimaryButtons).toEqual(primaryLabels);
     expect(screen.getByRole('button', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Build Resume' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Resume Builder' })).not.toBeInTheDocument();

@@ -246,60 +246,66 @@ export default function NavigationBar() {
           </Typography>
 
           {!isMobile && (
-            <Box sx={{ display: 'flex', gap: 2, flexGrow: 1, alignItems: 'flex-start', overflowX: 'auto' }}>
-              {sortedByOrder(navigationGroups).map((group) => (
-                <Box key={group.id} sx={{ display: 'flex', flexDirection: 'column', minWidth: 'fit-content' }}>
-                  <Typography variant="overline" sx={{ color: 'semantic.text.muted', fontWeight: 700, px: 1.25 }}>
-                    {group.label}
-                  </Typography>
-                  <Box sx={{ display: 'flex', gap: 1 }}>
-                    {sortedByOrder(group.items).map((item) => (
-                      <Button
-                        key={item.id}
-                        onClick={() => handleNavigation(item.path)}
-                        className="nav-focus-visible"
-                        focusVisibleClassName="nav-focus-visible"
-                        aria-current={isDesktopItemActive(item) ? 'page' : undefined}
-                        sx={{
-                          color: isDesktopItemActive(item) ? 'semantic.action.primary' : 'semantic.text.strong',
-                          fontWeight: isDesktopItemActive(item) ? 700 : 500,
-                          textTransform: 'none',
-                          borderRadius: 1.5,
-                          position: 'relative',
-                          minWidth: 'fit-content',
-                          px: 1.25,
-                          '&:hover': {
-                            backgroundColor: 'semantic.action.hover',
-                          },
-                          '&.Mui-disabled': {
-                            backgroundColor: 'semantic.action.disabledFill',
-                            color: 'semantic.action.disabledText',
-                            cursor: 'not-allowed',
-                            pointerEvents: 'none',
-                          },
-                          ...focusVisibleStyle,
-                        }}
-                      >
-                        {item.label}
-                        {isDesktopItemActive(item) && (
-                          <Box
-                            component="span"
-                            data-testid={`desktop-nav-indicator-${item.path}`}
-                            aria-hidden
-                            sx={{
-                              position: 'absolute',
-                              left: 8,
-                              right: 8,
-                              bottom: 3,
-                              height: 2,
-                              borderRadius: 1,
-                              backgroundColor: 'semantic.action.primary',
-                            }}
-                          />
-                        )}
-                      </Button>
-                    ))}
-                  </Box>
+            <Box sx={{ display: 'flex', gap: 2, flexGrow: 1, alignItems: 'center', overflowX: 'auto' }}>
+              {sortedByOrder(navigationGroups).map((group, groupIndex) => (
+                <Box key={group.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 'fit-content' }}>
+                  {groupIndex > 0 && (
+                    <Box
+                      aria-hidden
+                      sx={{
+                        width: 1,
+                        height: 20,
+                        backgroundColor: 'semantic.action.selected',
+                        mx: 0.5,
+                      }}
+                    />
+                  )}
+                  {sortedByOrder(group.items).map((item) => (
+                    <Button
+                      key={item.id}
+                      onClick={() => handleNavigation(item.path)}
+                      className="nav-focus-visible"
+                      focusVisibleClassName="nav-focus-visible"
+                      aria-current={isDesktopItemActive(item) ? 'page' : undefined}
+                      sx={{
+                        color: isDesktopItemActive(item) ? 'semantic.action.primary' : 'semantic.text.strong',
+                        fontWeight: isDesktopItemActive(item) ? 700 : 500,
+                        textTransform: 'none',
+                        borderRadius: 1.5,
+                        position: 'relative',
+                        minWidth: 'fit-content',
+                        px: 1.25,
+                        '&:hover': {
+                          backgroundColor: 'semantic.action.hover',
+                        },
+                        '&.Mui-disabled': {
+                          backgroundColor: 'semantic.action.disabledFill',
+                          color: 'semantic.action.disabledText',
+                          cursor: 'not-allowed',
+                          pointerEvents: 'none',
+                        },
+                        ...focusVisibleStyle,
+                      }}
+                    >
+                      {item.label}
+                      {isDesktopItemActive(item) && (
+                        <Box
+                          component="span"
+                          data-testid={`desktop-nav-indicator-${item.path}`}
+                          aria-hidden
+                          sx={{
+                            position: 'absolute',
+                            left: 8,
+                            right: 8,
+                            bottom: 3,
+                            height: 2,
+                            borderRadius: 1,
+                            backgroundColor: 'semantic.action.primary',
+                          }}
+                        />
+                      )}
+                    </Button>
+                  ))}
                 </Box>
               ))}
             </Box>

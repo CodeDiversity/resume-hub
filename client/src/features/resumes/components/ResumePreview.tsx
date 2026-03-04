@@ -20,6 +20,7 @@ import type { Training } from '../../../services/training';
 import type { WorkHistoryWithBullets } from '../../../services/workHistory';
 import { formatDate } from '../../../utils/dateFormatter';
 import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../utils/resumeRenderModel';
+import { RESUME_STYLES } from '../utils/resumeStyles';
 
 interface ResumePreviewProps {
   open: boolean;
@@ -90,23 +91,48 @@ export default function ResumePreview({
         <Paper
           variant="outlined"
           sx={{
-            p: 4,
+            p: `${RESUME_STYLES.SPACING.PAGE_PADDING}px`,
             maxWidth: 800,
             mx: 'auto',
             bgcolor: 'white',
-            color: 'black',
+            color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
+            fontFamily: RESUME_STYLES.FONT_FAMILY,
+            '& .MuiTypography-root': {
+              fontFamily: RESUME_STYLES.FONT_FAMILY,
+            },
           }}
         >
           {/* Header */}
-          <Box sx={{ textAlign: 'center', mb: 3 }}>
-            <Typography variant="h4" sx={{ fontWeight: 600, mb: 1 }}>
+          <Box sx={{ textAlign: 'center', mb: `${RESUME_STYLES.SPACING.HEADER_MB}px` }}>
+            <Typography
+              variant="h4"
+              sx={{
+                fontWeight: 700,
+                fontSize: `${RESUME_STYLES.FONT_SIZES.NAME}px`,
+                mb: 0.5,
+                color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
+              }}
+            >
               {name || 'Your Name'}
             </Typography>
-            <Typography variant="body2">
-              your.email@example.com | (555) 123-4567 | Location, City
+            <Typography
+              variant="body2"
+              sx={{
+                fontSize: `${RESUME_STYLES.FONT_SIZES.SMALL}px`,
+                color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
+              }}
+            >
+              your.email@example.com | (555) 123-4567 | City, State
             </Typography>
             {job && (
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  mt: 0.5,
+                  fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
+                  color: RESUME_STYLES.COLORS.TEXT_MUTED,
+                }}
+              >
                 Target: {job.title} at {job.company}
               </Typography>
             )}
@@ -119,42 +145,64 @@ export default function ResumePreview({
             // Render Projects section
             if (section.title === 'Projects' && hasProjectsSection && projects.length > 0) {
               return (
-                <Box key={index} sx={{ mb: 3 }}>
+                <Box key={index} sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}>
                   <Typography
                     variant="h6"
                     sx={{
-                      fontWeight: 600,
-                      borderBottom: '2px solid #333',
+                      fontWeight: 700,
+                      fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                      borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
                       pb: 0.5,
-                      mb: 1.5,
+                      mb: 1,
                     }}
                   >
                     Projects
                   </Typography>
                   {projects.map((project) => (
-                    <Box key={project.id} sx={{ mb: 2 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                    <Box key={project.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.25 }}>
+                        <Typography
+                          variant="subtitle1"
+                          sx={{ fontWeight: 700, fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px` }}
+                        >
                           {project.name}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                          variant="body2"
+                          sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`, color: RESUME_STYLES.COLORS.TEXT_SECONDARY }}
+                        >
                           {formatDate(project.startDate)} - {project.endDate ? formatDate(project.endDate) : 'Present'}
                         </Typography>
                       </Box>
                       {project.description && (
-                        <Typography variant="body2" sx={{ mb: 1 }}>
+                        <Typography
+                          variant="body2"
+                          sx={{ mb: 0.5, fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
+                        >
                           {project.description}
                         </Typography>
                       )}
                       {project.highlights && project.highlights.length > 0 && (
                         <List dense disablePadding>
                           {project.highlights.map((highlight, hIndex) => (
-                            <ListItem key={hIndex} disablePadding sx={{ mb: 0.5 }}>
+                            <ListItem key={hIndex} disablePadding sx={{ mb: 0.25, alignItems: 'flex-start' }}>
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  mr: 1,
+                                  fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
+                                }}
+                              >
+                                {RESUME_STYLES.BULLET_SYMBOL}
+                              </Typography>
                               <ListItemText
-                                primary={`• ${highlight}`}
+                                primary={highlight}
                                 primaryTypographyProps={{
                                   variant: 'body2',
-                                  sx: { whiteSpace: 'pre-wrap' },
+                                  sx: {
+                                    whiteSpace: 'pre-wrap',
+                                    fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
+                                  },
                                 }}
                               />
                             </ListItem>
@@ -171,24 +219,28 @@ export default function ResumePreview({
             if (section.title === 'Skills' && hasSkillsSection && skills.length > 0) {
               const groupedSkills = groupSkillsByCategory(skills);
               return (
-                <Box key={index} sx={{ mb: 3 }}>
+                <Box key={index} sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}>
                   <Typography
                     variant="h6"
                     sx={{
-                      fontWeight: 600,
-                      borderBottom: '2px solid #333',
+                      fontWeight: 700,
+                      fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                      borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
                       pb: 0.5,
-                      mb: 1.5,
+                      mb: 1,
                     }}
                   >
                     Skills
                   </Typography>
                   {Object.entries(groupedSkills).map(([category, categorySkills]) => (
-                    <Box key={category} sx={{ mb: 1 }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                        {category}:
+                    <Box key={category} sx={{ mb: 0.5 }}>
+                      <Typography
+                        variant="subtitle2"
+                        sx={{ fontWeight: 700, fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`, display: 'inline' }}
+                      >
+                        {category}:{' '}
                       </Typography>
-                      <Typography variant="body2">
+                      <Typography variant="body2" sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`, display: 'inline' }}>
                         {categorySkills.map((skill) => skill.name).join(', ')}
                       </Typography>
                     </Box>
@@ -200,29 +252,36 @@ export default function ResumePreview({
             // Render Education section
             if (section.title === 'Education' && hasEducationSection && education.length > 0) {
               return (
-                <Box key={index} sx={{ mb: 3 }}>
+                <Box key={index} sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}>
                   <Typography
                     variant="h6"
                     sx={{
-                      fontWeight: 600,
-                      borderBottom: '2px solid #333',
+                      fontWeight: 700,
+                      fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                      borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
                       pb: 0.5,
-                      mb: 1.5,
+                      mb: 1,
                     }}
                   >
                     Education
                   </Typography>
                   {education.map((edu) => (
-                    <Box key={edu.id} sx={{ mb: 1 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                    <Box key={edu.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.25 }}>
+                        <Typography
+                          variant="subtitle1"
+                          sx={{ fontWeight: 700, fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px` }}
+                        >
                           {edu.institution}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                          variant="body2"
+                          sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`, color: RESUME_STYLES.COLORS.TEXT_SECONDARY }}
+                        >
                           {formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Present'}
                         </Typography>
                       </Box>
-                      <Typography variant="body2">
+                      <Typography variant="body2" sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}>
                         {edu.degree} in {edu.fieldOfStudy}
                         {edu.gpa && ` | GPA: ${edu.gpa}`}
                         {edu.honors && ` | ${edu.honors}`}
@@ -236,29 +295,36 @@ export default function ResumePreview({
             // Render Training section
             if (section.title === 'Training' && hasTrainingSection && training.length > 0) {
               return (
-                <Box key={index} sx={{ mb: 3 }}>
+                <Box key={index} sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}>
                   <Typography
                     variant="h6"
                     sx={{
-                      fontWeight: 600,
-                      borderBottom: '2px solid #333',
+                      fontWeight: 700,
+                      fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                      borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
                       pb: 0.5,
-                      mb: 1.5,
+                      mb: 1,
                     }}
                   >
                     Training
                   </Typography>
                   {training.map((t) => (
-                    <Box key={t.id} sx={{ mb: 1 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                    <Box key={t.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.25 }}>
+                        <Typography
+                          variant="subtitle1"
+                          sx={{ fontWeight: 700, fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px` }}
+                        >
                           {t.courseName}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                          variant="body2"
+                          sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`, color: RESUME_STYLES.COLORS.TEXT_SECONDARY }}
+                        >
                           {formatDate(t.startDate)} - {t.endDate ? formatDate(t.endDate) : 'Present'}
                         </Typography>
                       </Box>
-                      <Typography variant="body2">
+                      <Typography variant="body2" sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}>
                         {t.provider}
                         {t.credential && ` | Credential: ${t.credential}`}
                       </Typography>
@@ -271,14 +337,15 @@ export default function ResumePreview({
             // Render Work History section
             if (section.title === WORK_HISTORY_TITLE && hasWorkHistorySection && renderModel.workHistory.length > 0) {
               return (
-                <Box key={index} sx={{ mb: 3 }}>
+                <Box key={index} sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}>
                   <Typography
                     variant="h6"
                     sx={{
-                      fontWeight: 600,
-                      borderBottom: '2px solid #333',
+                      fontWeight: 700,
+                      fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                      borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
                       pb: 0.5,
-                      mb: 1.5,
+                      mb: 1,
                     }}
                   >
                     {WORK_HISTORY_TITLE}
@@ -287,24 +354,49 @@ export default function ResumePreview({
                     const jobBullets = job.bullets;
 
                     return (
-                      <Box key={job.id} sx={{ mb: 2 }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                      <Box key={job.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 0.25 }}>
+                          <Typography
+                            variant="subtitle1"
+                            sx={{ fontWeight: 700, fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px` }}
+                          >
                             {job.company} - {job.title}
                           </Typography>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography
+                            variant="body2"
+                            sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`, color: RESUME_STYLES.COLORS.TEXT_SECONDARY }}
+                          >
                             {formatDate(job.startDate)} - {job.endDate ? formatDate(job.endDate) : 'Present'}
                           </Typography>
                         </Box>
                         {job.location && (
-                          <Typography variant="body2" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              display: 'block',
+                              mb: 0.5,
+                              fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
+                              color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
+                            }}
+                          >
                             {job.location}
                           </Typography>
                         )}
                         {jobBullets.map((bullet) => (
-                          <Typography key={bullet.id} variant="body2" sx={{ ml: 2, mb: 0.25 }}>
-                            • {bullet.text}
-                          </Typography>
+                          <Box key={bullet.id} sx={{ display: 'flex', alignItems: 'flex-start', mb: 0.25, ml: 1 }}>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                mr: 1,
+                                fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
+                              }}
+                            >
+                              {RESUME_STYLES.BULLET_SYMBOL}
+                            </Typography>
+                            <Typography variant="body2" sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}>
+                              {bullet.text}
+                            </Typography>
+                          </Box>
                         ))}
                       </Box>
                     );
@@ -317,26 +409,39 @@ export default function ResumePreview({
             if (sectionBullets.length === 0) return null;
 
             return (
-              <Box key={index} sx={{ mb: 3 }}>
+              <Box key={index} sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}>
                 <Typography
                   variant="h6"
                   sx={{
-                    fontWeight: 600,
-                    borderBottom: '2px solid #333',
+                    fontWeight: 700,
+                    fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                    borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
                     pb: 0.5,
-                    mb: 1.5,
+                    mb: 1,
                   }}
                 >
                   {section.title}
                 </Typography>
                 <List dense disablePadding>
                   {sectionBullets.map((bullet) => (
-                    <ListItem key={bullet.id} disablePadding sx={{ mb: 1 }}>
+                    <ListItem key={bullet.id} disablePadding sx={{ mb: 0.5, alignItems: 'flex-start' }}>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          mr: 1,
+                          fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
+                        }}
+                      >
+                        {RESUME_STYLES.BULLET_SYMBOL}
+                      </Typography>
                       <ListItemText
-                        primary={`• ${bullet.text}`}
+                        primary={bullet.text}
                         primaryTypographyProps={{
                           variant: 'body2',
-                          sx: { whiteSpace: 'pre-wrap' },
+                          sx: {
+                            whiteSpace: 'pre-wrap',
+                            fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
+                          },
                         }}
                       />
                     </ListItem>
@@ -348,7 +453,7 @@ export default function ResumePreview({
 
           {bullets.length === 0 && (
             <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography color="text.secondary">
+              <Typography sx={{ color: RESUME_STYLES.COLORS.TEXT_SECONDARY }}>
                 Select bullets to preview your resume
               </Typography>
             </Box>
@@ -358,3 +463,4 @@ export default function ResumePreview({
     </Dialog>
   );
 }
+

@@ -8,10 +8,11 @@ import type { Training } from '../../../services/training';
 import type { WorkHistory } from '../../../services/workHistory';
 import { formatDate } from '../../../utils/dateFormatter';
 import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../utils/resumeRenderModel';
+import { RESUME_STYLES } from '../utils/resumeStyles';
 
 // Register fonts
 Font.register({
-  family: 'Helvetica',
+  family: RESUME_STYLES.FONT_FAMILY,
   fonts: [
     { src: 'https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Mu4mxP.ttf', fontWeight: 'normal' },
     { src: 'https://fonts.gstatic.com/s/roboto/v30/KFOlCnqEu92Fr1MmWUlfBBc9.ttf', fontWeight: 'bold' },
@@ -20,43 +21,44 @@ Font.register({
 
 const styles = StyleSheet.create({
   page: {
-    padding: 40,
-    fontFamily: 'Helvetica',
-    fontSize: 11,
+    padding: RESUME_STYLES.SPACING.PAGE_PADDING,
+    fontFamily: RESUME_STYLES.FONT_FAMILY,
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
     lineHeight: 1.5,
+    color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
   },
   header: {
-    marginBottom: 20,
+    marginBottom: RESUME_STYLES.SPACING.HEADER_MB,
     textAlign: 'center',
   },
   name: {
-    fontSize: 20,
+    fontSize: RESUME_STYLES.FONT_SIZES.NAME,
     fontWeight: 'bold',
     marginBottom: 4,
   },
   contact: {
-    fontSize: 10,
-    color: '#666',
+    fontSize: RESUME_STYLES.FONT_SIZES.SMALL,
+    color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
   },
   target: {
-    fontSize: 10,
-    color: '#888',
+    fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
+    color: RESUME_STYLES.COLORS.TEXT_MUTED,
     marginTop: 4,
   },
   section: {
-    marginBottom: 15,
+    marginBottom: RESUME_STYLES.SPACING.SECTION_MB,
   },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: RESUME_STYLES.FONT_SIZES.SECTION_TITLE,
     fontWeight: 'bold',
     borderBottomWidth: 1,
-    borderBottomColor: '#333',
+    borderBottomColor: RESUME_STYLES.COLORS.BORDER,
     paddingBottom: 4,
     marginBottom: 8,
   },
   bullet: {
     flexDirection: 'row',
-    marginBottom: 4,
+    marginBottom: RESUME_STYLES.SPACING.BULLET_MB,
     paddingLeft: 10,
   },
   bulletDot: {
@@ -68,7 +70,7 @@ const styles = StyleSheet.create({
   },
   // Project styles
   projectItem: {
-    marginBottom: 10,
+    marginBottom: RESUME_STYLES.SPACING.ITEM_MB,
   },
   projectHeader: {
     flexDirection: 'row',
@@ -76,16 +78,16 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   projectName: {
-    fontSize: 12,
+    fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
     fontWeight: 'bold',
   },
   projectDate: {
-    fontSize: 10,
-    color: '#666',
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
+    color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
   },
   projectDescription: {
-    fontSize: 10,
-    color: '#444',
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
+    color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
     marginBottom: 4,
   },
   projectHighlight: {
@@ -95,16 +97,16 @@ const styles = StyleSheet.create({
   },
   projectHighlightDot: {
     width: 8,
-    fontSize: 10,
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
   },
   projectHighlightText: {
     flex: 1,
-    fontSize: 10,
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
     textAlign: 'justify',
   },
   // Skill styles
   skillCategory: {
-    fontSize: 11,
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
     fontWeight: 'bold',
     marginBottom: 4,
     marginTop: 8,
@@ -114,17 +116,17 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   skillItem: {
-    fontSize: 10,
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
     marginRight: 8,
     marginBottom: 4,
-    color: '#444',
+    color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
   },
   skillSeparator: {
     marginRight: 8,
   },
   // Education styles
   educationItem: {
-    marginBottom: 8,
+    marginBottom: RESUME_STYLES.SPACING.ITEM_MB,
   },
   educationHeader: {
     flexDirection: 'row',
@@ -132,24 +134,20 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   educationSchool: {
-    fontSize: 12,
+    fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
     fontWeight: 'bold',
   },
   educationDate: {
-    fontSize: 10,
-    color: '#666',
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
+    color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
   },
   educationDegree: {
-    fontSize: 10,
-    color: '#444',
-  },
-  educationGpa: {
-    fontSize: 10,
-    color: '#666',
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
+    color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
   },
   // Training styles
   trainingItem: {
-    marginBottom: 8,
+    marginBottom: RESUME_STYLES.SPACING.ITEM_MB,
   },
   trainingHeader: {
     flexDirection: 'row',
@@ -157,24 +155,20 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   trainingCourse: {
-    fontSize: 12,
+    fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
     fontWeight: 'bold',
   },
   trainingDate: {
-    fontSize: 10,
-    color: '#666',
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
+    color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
   },
   trainingProvider: {
-    fontSize: 10,
-    color: '#444',
-  },
-  trainingCredential: {
-    fontSize: 10,
-    color: '#666',
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
+    color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
   },
   // Work History styles
   workHistoryItem: {
-    marginBottom: 10,
+    marginBottom: RESUME_STYLES.SPACING.ITEM_MB,
   },
   workHistoryHeader: {
     flexDirection: 'row',
@@ -182,16 +176,16 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   workHistoryTitle: {
-    fontSize: 12,
+    fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
     fontWeight: 'bold',
   },
   workHistoryDate: {
-    fontSize: 10,
-    color: '#666',
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
+    color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
   },
   workHistoryLocation: {
-    fontSize: 10,
-    color: '#444',
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
+    color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
     marginBottom: 4,
   },
 });
@@ -242,7 +236,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
           </Text>
           {job && (
             <Text style={styles.target}>
-              Target: {job.company} - {job.title}
+              Target: {job.title} at {job.company}
             </Text>
           )}
         </View>
@@ -271,7 +265,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
                       <>
                         {project.highlights.map((highlight, hIndex) => (
                           <View key={hIndex} style={styles.projectHighlight}>
-                            <Text style={styles.projectHighlightDot}>•</Text>
+                            <Text style={styles.projectHighlightDot}>{RESUME_STYLES.BULLET_SYMBOL}</Text>
                             <Text style={styles.projectHighlightText}>{highlight}</Text>
                           </View>
                         ))}
@@ -376,7 +370,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
                       )}
                       {jobBullets.map((bullet) => (
                         <View key={bullet.id} style={styles.bullet}>
-                          <Text style={styles.bulletDot}>-</Text>
+                          <Text style={styles.bulletDot}>{RESUME_STYLES.BULLET_SYMBOL}</Text>
                           <Text style={styles.bulletText}>{bullet.text}</Text>
                         </View>
                       ))}
@@ -395,7 +389,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
               <Text style={styles.sectionTitle}>{section.title}</Text>
               {sectionBullets.map((bullet) => (
                 <View key={bullet.id} style={styles.bullet}>
-                  <Text style={styles.bulletDot}>•</Text>
+                  <Text style={styles.bulletDot}>{RESUME_STYLES.BULLET_SYMBOL}</Text>
                   <Text style={styles.bulletText}>{bullet.text}</Text>
                 </View>
               ))}
@@ -406,3 +400,4 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
     </Document>
   );
 }
+
