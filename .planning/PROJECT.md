@@ -49,9 +49,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ### Active
 
-- [ ] App-wide semantic theme and color consistency (v2.2)
-- [ ] Add-new-bullet during Build Resume flow (v2.2)
-- [ ] Navigation and navbar UX rework for clearer app flow (v2.2)
+- [ ] Job Analysis & Keyword Matching (v2.3)
 
 ### Out of Scope
 
@@ -67,8 +65,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **Tech Stack:** Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL
 - **Lines of Code:** ~38,000+ TypeScript (added ~2,000 in v2.1)
 - **Tests:** 266+ tests passing
-- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01), v2.1 (2026-03-03)
-- **Status:** v2.2 planning in progress
+- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01), v2.1 (2026-03-03), v2.2 (2026-03-03)
+- **Status:** v2.3 planning in progress
 
 ## Constraints
 
@@ -92,19 +90,33 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 | Regex-based work history import | Lightweight parsing without AI | ✓ Confidence scoring implemented |
 | Decimal phase numbering for gaps | Clear insertion semantics | ✓ Used for gap closure phases |
 | Gap-closure phases | Close audit findings before milestone ship | ✓ Phases 26-29 added for fixes |
+| No AI writing for Keywords | Matching against existing bullet/skill library only | — Pending |
 
 ---
 
-## Current Milestone: v2.2 UX Foundation
+## Current Milestone: v2.3 Job Analysis & Keyword Matching
 
-**Goal:** Establish a cohesive visual theme, enable in-flow bullet authoring during resume building, and make navigation significantly more intuitive.
+**Goal:** Extract keywords from job descriptions and match them against the user's existing bullets and skills to provide actionable content suggestions within a dedicated Job Analysis view, enabling a seamless transition to the Resume Builder.
 
 **Target features:**
-- App theming and accessible color-token consistency
-- In-flow "Add Bullet" in Build Resume (create/select/link without context switching)
-- Navigation bar and app navigation information architecture rework
+- Parse keywords from pasted JDs or saved Jobs
+- Job Analysis view highlighting keyword matches and gaps
+- Suggestions for existing bullets and skills based on job keywords
+- Seamless transition from Job Analysis to Resume Builder
 
-**Status:** Requirements definition and roadmap planning
+**Status:** Defining requirements
+
+---
+
+## Previous Milestone: v2.2 UX Foundation
+
+**Status:** ✅ SHIPPED 2026-03-03
+
+**Delivered:**
+- Unified Theme Foundation: Centralized semantic theme contract and interaction states with automated a11y/visual regression gates.
+- Task-Oriented Navigation IA: Reorganized navigation for faster discovery with full desktop/mobile parity.
+- In-Flow Bullet Creation: Seamless inline bullet creation and work-history linking within the Build Resume workflow.
+- Output Integrity: Standardized Resume Preview and PDF parity, and hardened user feedback.
 
 ---
 
@@ -137,4 +149,4 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-*Last updated: 2026-03-03 after v2.2 milestone initialization*
+*Last updated: 2026-03-03 after v2.3 milestone initialization*
