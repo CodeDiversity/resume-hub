@@ -6,7 +6,7 @@ import {
   Typography,
   Fade,
 } from '@mui/material'
-import QuestionsForm from './QuestionsForm'
+import QuestionsForm from '@/components/forms/QuestionsForm'
 
 export default function EmailForm() {
   const [email, setEmail] = useState('')

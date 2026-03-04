@@ -23,11 +23,11 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import WorkIcon from '@mui/icons-material/Work';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
 import DescriptionIcon from '@mui/icons-material/Description';
-import JobForm from '../features/jobs/components/JobForm';
-import JobAnalysisView from '../features/jobs/components/JobAnalysisView';
-import { useGetJobQuery, useUpdateJobMutation, useDeleteJobMutation } from '../features/jobs/jobsApi';
-import type { UpdateJobDto } from '../services/jobs';
-import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';
+import JobForm from '@/features/jobs/components/JobForm';
+import JobAnalysisView from '@/features/jobs/components/JobAnalysisView';
+import { useGetJobQuery, useUpdateJobMutation, useDeleteJobMutation } from '@/features/jobs/jobsApi';
+import type { UpdateJobDto } from '@/services/jobs';
+import { BreadcrumbsNav, type BreadcrumbItem } from '@/components/common/BreadcrumbsNav';
 
 const remoteStatusColors: Record<string, 'success' | 'warning' | 'default'> = {
   REMOTE: 'success',

@@ -1,14 +1,14 @@
 import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer';
-import type { Bullet } from '../../../services/bullets';
-import type { Job } from '../../../services/jobs';
-import type { Project } from '../../../services/projects';
-import type { Skill } from '../../../services/skills';
-import type { Education } from '../../../services/education';
-import type { Training } from '../../../services/training';
-import type { WorkHistory } from '../../../services/workHistory';
-import { formatDate } from '../../../utils/dateFormatter';
-import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../utils/resumeRenderModel';
-import { RESUME_STYLES } from '../utils/resumeStyles';
+import type { Bullet } from '@/services/bullets';
+import type { Job } from '@/services/jobs';
+import type { Project } from '@/services/projects';
+import type { Skill } from '@/services/skills';
+import type { Education } from '@/services/education';
+import type { Training } from '@/services/training';
+import type { WorkHistory } from '@/services/workHistory';
+import { formatDate } from '@/utils/dateFormatter';
+import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
+import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 
 // Register fonts
 Font.register({
@@ -215,7 +215,7 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
     return grouped;
   };
 
-  const renderModel = buildResumeRenderModel({ sections, bullets, workHistory });
+  const renderModel = buildResumeRenderModel({ sections, bullets, workHistory, skills, projects });
   const visibleSections = renderModel.visibleSections;
 
   // Check if Projects, Skills, Education sections exist in visible sections
@@ -246,11 +246,11 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
           const sectionBullets = renderModel.sectionBullets.get(section.title) ?? [];
 
           // Render Projects section
-          if (section.title === 'Projects' && hasProjectsSection && projects.length > 0) {
+          if (section.title === 'Projects' && hasProjectsSection && renderModel.projects.length > 0) {
             return (
               <View key={index} style={styles.section}>
                 <Text style={styles.sectionTitle}>Projects</Text>
-                {projects.map((project) => (
+                {renderModel.projects.map((project) => (
                   <View key={project.id} style={styles.projectItem}>
                     <View style={styles.projectHeader}>
                       <Text style={styles.projectName}>{project.name}</Text>
@@ -278,8 +278,8 @@ export default function ResumePDF({ name, job, bullets, sections, projects = [],
           }
 
           // Render Skills section
-          if (section.title === 'Skills' && hasSkillsSection && skills.length > 0) {
-            const groupedSkills = groupSkillsByCategory(skills);
+          if (section.title === 'Skills' && hasSkillsSection && renderModel.skills.length > 0) {
+            const groupedSkills = groupSkillsByCategory(renderModel.skills);
             return (
               <View key={index} style={styles.section}>
                 <Text style={styles.sectionTitle}>Skills</Text>

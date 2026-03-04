@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
-import ProjectCard from './ProjectCard';
-import type { Project } from '../../services/projects';
+import ProjectCard from '@/features/projects/ProjectCard';
+import type { Project } from '@/services/projects';
 
 interface ProjectListProps {
   projects: Project[];

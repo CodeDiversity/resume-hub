@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -10,8 +10,8 @@ import {
   FormControlLabel,
   Checkbox,
   FormHelperText,
-} from '@mui/material';
-import type { Training, CreateTrainingDto } from '../../services/training';
+} from "@mui/material";
+import type { Training, CreateTrainingDto } from "@/services/training";
 
 interface TrainingFormProps {
   open: boolean;
@@ -28,13 +28,13 @@ export default function TrainingForm({
   editingTraining,
   error,
 }: TrainingFormProps) {
-  const [courseName, setCourseName] = useState('');
-  const [provider, setProvider] = useState('');
-  const [startDate, setStartDate] = useState('');
+  const [courseName, setCourseName] = useState("");
+  const [provider, setProvider] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [isCurrent, setIsCurrent] = useState(false);
-  const [endDate, setEndDate] = useState('');
-  const [credential, setCredential] = useState('');
-  const [description, setDescription] = useState('');
+  const [endDate, setEndDate] = useState("");
+  const [credential, setCredential] = useState("");
+  const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
@@ -42,19 +42,21 @@ export default function TrainingForm({
     if (editingTraining) {
       setCourseName(editingTraining.courseName);
       setProvider(editingTraining.provider);
-      setStartDate(editingTraining.startDate.split('T')[0]);
+      setStartDate(editingTraining.startDate.split("T")[0]);
       setIsCurrent(!editingTraining.endDate);
-      setEndDate(editingTraining.endDate ? editingTraining.endDate.split('T')[0] : '');
-      setCredential(editingTraining.credential || '');
-      setDescription(editingTraining.description || '');
+      setEndDate(
+        editingTraining.endDate ? editingTraining.endDate.split("T")[0] : "",
+      );
+      setCredential(editingTraining.credential || "");
+      setDescription(editingTraining.description || "");
     } else {
-      setCourseName('');
-      setProvider('');
-      setStartDate('');
+      setCourseName("");
+      setProvider("");
+      setStartDate("");
       setIsCurrent(false);
-      setEndDate('');
-      setCredential('');
-      setDescription('');
+      setEndDate("");
+      setCredential("");
+      setDescription("");
     }
     setErrors({});
   }, [editingTraining, open]);
@@ -63,13 +65,13 @@ export default function TrainingForm({
     const newErrors: { [key: string]: string } = {};
 
     if (!courseName.trim()) {
-      newErrors.courseName = 'Course name is required';
+      newErrors.courseName = "Course name is required";
     }
     if (!provider.trim()) {
-      newErrors.provider = 'Provider is required';
+      newErrors.provider = "Provider is required";
     }
     if (!startDate) {
-      newErrors.startDate = 'Start date is required';
+      newErrors.startDate = "Start date is required";
     }
 
     setErrors(newErrors);
@@ -87,28 +89,33 @@ export default function TrainingForm({
         courseName: courseName.trim(),
         provider: provider.trim(),
         startDate: new Date(startDate).toISOString(),
-        endDate: isCurrent ? null : (endDate ? new Date(endDate).toISOString() : null),
+        endDate: isCurrent
+          ? null
+          : endDate
+            ? new Date(endDate).toISOString()
+            : null,
         credential: credential.trim() || undefined,
         description: description.trim() || undefined,
       });
       onClose();
-    } catch (err) {
+    } catch {
       // Error is handled by parent component
     } finally {
       setSubmitting(false);
     }
   };
 
-  const isValid = courseName.trim() && provider.trim() && startDate && (isCurrent || endDate);
+  const isValid =
+    courseName.trim() && provider.trim() && startDate && (isCurrent || endDate);
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <form onSubmit={handleSubmit}>
         <DialogTitle>
-          {editingTraining ? 'Edit Training' : 'Add Training'}
+          {editingTraining ? "Edit Training" : "Add Training"}
         </DialogTitle>
         <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
             <TextField
               label="Course Name"
               value={courseName}
@@ -124,7 +131,7 @@ export default function TrainingForm({
               value={provider}
               onChange={(e) => setProvider(e.target.value)}
               error={!!errors.provider}
-              helperText={errors.provider || 'e.g., Udemy, Coursera, AWS, etc.'}
+              helperText={errors.provider || "e.g., Udemy, Coursera, AWS, etc."}
               required
               fullWidth
             />
@@ -174,9 +181,7 @@ export default function TrainingForm({
               rows={3}
               placeholder="Additional details about this training"
             />
-            {error && (
-              <FormHelperText error>{error}</FormHelperText>
-            )}
+            {error && <FormHelperText error>{error}</FormHelperText>}
           </Box>
         </DialogContent>
         <DialogActions>
@@ -188,7 +193,7 @@ export default function TrainingForm({
             variant="contained"
             disabled={submitting || !isValid}
           >
-            {submitting ? 'Saving...' : editingTraining ? 'Update' : 'Add'}
+            {submitting ? "Saving..." : editingTraining ? "Update" : "Add"}
           </Button>
         </DialogActions>
       </form>

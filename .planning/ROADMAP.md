@@ -1,68 +1,34 @@
-# Roadmap: Resume Hub v2.3 Job Analysis & Keyword Matching
+# Roadmap: Resume Hub v2.4 User Profile & Settings
 
 ## Milestone
 
-- **v2.3 Job Analysis & Keyword Matching** — Phases 34-37 (planned)
+- **v2.4 User Profile & Settings** — Phases 42-45
 
 ## Phases
 
-- [x] **Phase 34: Keyword Extraction & Highlighting** - Implement deterministic keyword extraction from JDs with inline highlighting.
-- [x] **Phase 35: Match Analysis & Scoring** - Compare extracted keywords to user library and calculate weighted match score.
-- [ ] **Phase 36: Intelligent Content Gap Analysis** - Surface existing bullets/skills from library that match missing JD keywords.
-- [ ] **Phase 37: Resume Integration & Tailoring** - Enable one-click addition of suggested content to active resume builds.
+- [ ] **Phase 42: Profile Foundation** - Create the basic profile page with view and edit capabilities for user information.
+- [ ] **Phase 43: Profile Picture** - Implement profile picture uploading and management.
+- [ ] **Phase 44: Account Settings** - Implement email and password change functionality.
+- [ ] **Phase 45: Data Management** - Implement data portability (download) and account deletion.
 
 ## Phase Details
 
-### Phase 34: Keyword Extraction & Highlighting
-**Goal**: User sees which keywords are present and missing in a job description.
-**Depends on**: Nothing (start of milestone)
-**Requirements**: ANALYSIS-01, ANALYSIS-04
-**Success Criteria** (what must be TRUE):
-1. User can paste a JD and immediately see tech/soft skills extracted without AI assistance.
-2. User sees extracted keywords highlighted inline within the original JD text.
-3. Extracted keywords are persisted when a JD is saved as a Job application.
-**Plans**: 2 plans
+### Phase 42: Profile Foundation
+**Goal**: User can view and edit their basic profile information.
+**Depends on**: Nothing
+**Requirements**: PROFILE-01, PROFILE-02
 
-### Phase 35: Match Analysis & Scoring
-**Goal**: User understands their match quality with a specific job via weighted scoring.
-**Depends on**: Phase 34
-**Requirements**: ANALYSIS-02, ANALYSIS-03, SUGGEST-03
-**Success Criteria** (what must be TRUE):
-1. User can view a "Matched" vs "Missing" side-by-side list of keywords for any JD.
-2. User sees an overall match percentage for their profile against the job.
-3. Match score correctly gives higher weight to keywords found in Work History vs those found only in Skills.
-**Plans**: 1 plan
-- [x] 35-01-PLAN.md — Implement source-weighted scoring and Gauge visualization.
+### Phase 43: Profile Picture
+**Goal**: User can upload and manage their profile picture.
+**Depends on**: Phase 42
+**Requirements**: PROFILE-03
 
-### Phase 36: Intelligent Content Gap Analysis
-**Goal**: User sees actionable items from their library to close keyword gaps.
-**Depends on**: Phase 35
-**Requirements**: SUGGEST-01, SUGGEST-02, SUGGEST-04
-**Success Criteria** (what must be TRUE):
-1. User sees library bullets that match missing JD keywords.
-2. User sees library skills that match missing JD keywords.
-3. User receives a prioritized checklist of actions (e.g., "Add skill X", "Add bullet Y") to close gaps.
-**Plans**: TBD
+### Phase 44: Account Settings
+**Goal**: User can manage their account credentials.
+**Depends on**: Phase 42
+**Requirements**: SETTINGS-01, SETTINGS-02
 
-### Phase 37: Resume Integration & Tailoring
-**Goal**: User can quickly apply gap-closing content to their resume build.
-**Depends on**: Phase 36
-**Requirements**: SUGGEST-05
-**Success Criteria** (what must be TRUE):
-1. User can add suggested library items (bullets/skills) to their active resume build with a single click.
-2. Added items immediately update the Resume Preview and match score.
-3. User can remove added suggestions before finalizing the resume.
-**Plans**: TBD
-
-## Progress
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 34. Keyword Extraction & Highlighting | 2/2 | Completed | 2026-03-03 |
-| 35. Match Analysis & Scoring | 1/1 | Completed | 2026-03-04 |
-| 36. Intelligent Content Gap Analysis | 0/0 | Not started | - |
-| 37. Resume Integration & Tailoring | 0/0 | Not started | - |
-
----
-
-*Last updated: 2026-03-04 after Phase 35 completion*
+### Phase 45: Data Management
+**Goal**: User can download their data and delete their account.
+**Depends on**: Phase 42
+**Requirements**: SETTINGS-03, SETTINGS-04

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import * as parserModule from '../../services/parser';
-import { useJDParser } from '../useJDParser';
+import * as parserModule from '@/services/parser';
+import { useJDParser } from '@/hooks/useJDParser';
 
 vi.mock('../../services/parser');
 

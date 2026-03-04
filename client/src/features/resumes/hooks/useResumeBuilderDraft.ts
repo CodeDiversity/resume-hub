@@ -7,7 +7,7 @@ import {
   type ResumeBuilderMetadata,
   type ResumeBuilderStageId,
   type ResumeSectionNode,
-} from '../components/build-resume/types';
+} from '@/features/resumes/components/build-resume/types';
 
 const defaultDraft: ResumeBuilderDraft = {
   currentStep: 'select-content',
@@ -18,6 +18,8 @@ const defaultDraft: ResumeBuilderDraft = {
   selections: {
     bulletIds: [],
     workHistoryBulletIds: [],
+    skillIds: [],
+    projectIds: [],
   },
   sections: [],
 };
@@ -108,6 +110,24 @@ const reducer = (state: ResumeBuilderDraft, action: ResumeBuilderAction): Resume
         },
       };
     }
+    case 'selections/set-skills': {
+      return {
+        ...state,
+        selections: {
+          ...state.selections,
+          skillIds: [...action.payload],
+        },
+      };
+    }
+    case 'selections/set-projects': {
+      return {
+        ...state,
+        selections: {
+          ...state.selections,
+          projectIds: [...action.payload],
+        },
+      };
+    }
     case 'sections/set': {
       return {
         ...state,
@@ -139,8 +159,10 @@ const toDraft = (initialDraft?: ResumeBuilderDraft): ResumeBuilderDraft => {
     currentStep: initialDraft.currentStep,
     metadata: { ...initialDraft.metadata },
     selections: {
-      bulletIds: [...initialDraft.selections.bulletIds],
-      workHistoryBulletIds: [...initialDraft.selections.workHistoryBulletIds],
+      bulletIds: [...(initialDraft.selections.bulletIds || [])],
+      workHistoryBulletIds: [...(initialDraft.selections.workHistoryBulletIds || [])],
+      skillIds: [...(initialDraft.selections.skillIds || [])],
+      projectIds: [...(initialDraft.selections.projectIds || [])],
     },
     sections: cloneSections(initialDraft.sections),
   };
@@ -160,6 +182,8 @@ export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
       setSelectedBulletIds: (ids: string[]) => dispatch({ type: 'selections/set-bullets', payload: ids }),
       setWorkHistoryBulletIds: (ids: string[]) =>
         dispatch({ type: 'selections/set-work-history-bullets', payload: ids }),
+      setSelectedSkillIds: (ids: string[]) => dispatch({ type: 'selections/set-skills', payload: ids }),
+      setSelectedProjectIds: (ids: string[]) => dispatch({ type: 'selections/set-projects', payload: ids }),
       setSections: (sections: ResumeSectionNode[]) => dispatch({ type: 'sections/set', payload: sections }),
       reorderSections: (from: number, to: number) =>
         dispatch({ type: 'sections/reorder', payload: { from, to } }),

@@ -1,5 +1,5 @@
-import BuildResumeWorkflow from './build-resume/BuildResumeWorkflow';
-import type { Resume } from '../../../services/resumes';
+import BuildResumeWorkflow from '@/features/resumes/components/build-resume/BuildResumeWorkflow';
+import type { Resume } from '@/services/resumes';
 
 interface ResumeBuilderProps {
   resume?: Resume;

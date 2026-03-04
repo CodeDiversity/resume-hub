@@ -9,10 +9,10 @@ import {
   TextField,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { BulletTemplateForm } from '../features/bullets/components/BulletTemplateForm';
-import { BulletPreview } from '../features/bullets/components/BulletPreview';
-import { useGetTemplatesQuery, useCreateFromTemplateMutation } from '../features/bullets/bulletsApi';
-import type { BulletTemplate } from '../services/bullets';
+import { BulletTemplateForm } from '@/features/bullets/components/BulletTemplateForm';
+import { BulletPreview } from '@/features/bullets/components/BulletPreview';
+import { useGetTemplatesQuery, useCreateFromTemplateMutation } from '@/features/bullets/bulletsApi';
+import type { BulletTemplate } from '@/services/bullets';
 
 export function AddBulletPage() {
   const navigate = useNavigate();

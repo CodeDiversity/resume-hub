@@ -1,7 +1,7 @@
 import { Card, CardContent, Typography, Box, IconButton, Chip } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import type { Training } from '../../services/training';
+import type { Training } from '@/services/training';
 
 interface TrainingCardProps {
   training: Training;

@@ -8,8 +8,8 @@ import reducer, {
   setFilters,
   setLoading,
   setError,
-} from './jobsSlice';
-import type { Job } from '../../services/jobs';
+} from '@/features/jobs/jobsSlice';
+import type { Job } from '@/services/jobs';
 
 const mockJob: Job = {
   id: 'job-1',

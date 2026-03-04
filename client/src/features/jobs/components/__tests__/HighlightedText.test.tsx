@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import HighlightedText from '../HighlightedText';
-import type { KeywordMatch } from '../../../../services/jobs';
+import HighlightedText from '@/features/jobs/components/HighlightedText';
+import type { KeywordMatch } from '@/services/jobs';
 
 describe('HighlightedText', () => {
   const text = 'We are looking for a React developer who knows Jira.';

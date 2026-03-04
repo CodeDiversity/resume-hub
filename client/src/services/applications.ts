@@ -1,4 +1,4 @@
-import { getAuthHeader } from './auth';
+import { getAuthHeader } from '@/services/auth';
 
 const API_URL = 'http://localhost:3001';
 

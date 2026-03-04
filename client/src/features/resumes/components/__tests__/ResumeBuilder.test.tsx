@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-import ResumeBuilder from '../ResumeBuilder';
-import type { Resume } from '../../../../services/resumes';
+import ResumeBuilder from '@/features/resumes/components/ResumeBuilder';
+import type { Resume } from '@/services/resumes';
 
 const buildResumeWorkflowSpy = vi.fn();
 

@@ -1,5 +1,19 @@
 # Milestones
 
+## v2.3 Job Analysis & Keyword Matching (Shipped: 2026-03-04)
+
+**Phases completed:** 6 phases, 9 plans
+
+**Key accomplishments:**
+- **Keyword Extraction & Highlighting**: Implemented a robust, non-LLM keyword extraction engine and a UI to highlight matched keywords directly within the job description.
+- **Weighted Match Analysis**: Created a weighted scoring system that provides users with a match score and a side-by-side comparison of matched vs. missing keywords.
+- **Intelligent Content Gaps**: Developed a content gap analysis feature that suggests existing bullets and skills from the user's library to fill gaps in their resume.
+- **Seamless Resume Tailoring**: Integrated a "Tailoring Panel" into the resume builder, allowing users to add suggested content with a single click.
+- **In-Flow Content Creation**: Hardened the tailoring workflow by enabling users to create new bullets and skills directly from the tailoring panel.
+- **Existing Skill Suggestions**: Implemented logic to suggest existing skills from the user's profile that are relevant to the job description but not yet included in the resume.
+
+---
+
 ## v2.1 Work History Integration (Shipped: 2026-03-03)
 
 **Phases completed:** 7 phases, 7 plans, 3 tasks
@@ -46,4 +60,3 @@
 - (none recorded)
 
 ---
-

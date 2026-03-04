@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Alert, Button } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import JobList from '../features/jobs/components/JobList';
-import JobForm from '../features/jobs/components/JobForm';
-import { useGetJobsQuery, useCreateJobMutation, useUpdateJobMutation, useDeleteJobMutation } from '../features/jobs/jobsApi';
-import type { Job, CreateJobDto, UpdateJobDto } from '../services/jobs';
-import { useAppDispatch } from '../app/hooks';
-import { showSnackbar } from '../features/ui/uiSlice';
+import JobList from '@/features/jobs/components/JobList';
+import JobForm from '@/features/jobs/components/JobForm';
+import { useGetJobsQuery, useCreateJobMutation, useUpdateJobMutation, useDeleteJobMutation } from '@/features/jobs/jobsApi';
+import type { Job, CreateJobDto, UpdateJobDto } from '@/services/jobs';
+import { useAppDispatch } from '@/app/hooks';
+import { showSnackbar } from '@/features/ui/uiSlice';
 
 export default function JobsPage() {
   const navigate = useNavigate();

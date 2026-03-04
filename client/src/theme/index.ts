@@ -1,1 +1,1 @@
-export { semanticTheme } from './semanticTheme'
+export { semanticTheme } from '@/theme/semanticTheme'

@@ -10,6 +10,8 @@ export interface ResumeBuilderMetadata {
 export interface ResumeBuilderSelections {
   bulletIds: string[];
   workHistoryBulletIds: string[];
+  skillIds: string[];
+  projectIds: string[];
 }
 
 export interface ResumeSectionNode {
@@ -35,6 +37,8 @@ export type ResumeBuilderAction =
   | { type: 'metadata/update'; payload: Partial<ResumeBuilderMetadata> }
   | { type: 'selections/set-bullets'; payload: string[] }
   | { type: 'selections/set-work-history-bullets'; payload: string[] }
+  | { type: 'selections/set-skills'; payload: string[] }
+  | { type: 'selections/set-projects'; payload: string[] }
   | { type: 'sections/set'; payload: ResumeSectionNode[] }
   | { type: 'sections/reorder'; payload: { from: number; to: number } }
   | { type: 'sections/set-visibility'; payload: { index: number; visible: boolean } };

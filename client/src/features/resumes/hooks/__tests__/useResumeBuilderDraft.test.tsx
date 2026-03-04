@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 
-import { useResumeBuilderDraft } from '../useResumeBuilderDraft';
-import type { ResumeBuilderDraft } from '../../components/build-resume/types';
+import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
+import type { ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 
 describe('useResumeBuilderDraft', () => {
   it('keeps work history selections independent from global bullets', () => {
@@ -74,5 +74,19 @@ describe('useResumeBuilderDraft', () => {
       'Experience',
     ]);
     expect(result.current.draft.sections[2]?.visible).toBe(false);
+  });
+
+  it('updates skill and project selections independently', () => {
+    const { result } = renderHook(() => useResumeBuilderDraft());
+
+    act(() => {
+      result.current.actions.setSelectedSkillIds(['s-1', 's-2']);
+      result.current.actions.setSelectedProjectIds(['p-1']);
+    });
+
+    expect(result.current.draft.selections.skillIds).toEqual(['s-1', 's-2']);
+    expect(result.current.draft.selections.projectIds).toEqual(['p-1']);
+    expect(result.current.draft.selections.bulletIds).toEqual([]);
+    expect(result.current.draft.selections.workHistoryBulletIds).toEqual([]);
   });
 });

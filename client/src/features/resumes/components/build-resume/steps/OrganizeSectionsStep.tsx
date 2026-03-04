@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 
-import WorkHistorySelector from '../../WorkHistorySelector';
-import type { ResumeSectionNode } from '../types';
+import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
+import type { ResumeSectionNode } from '@/features/resumes/components/build-resume/types';
 
 interface OrganizeSectionsStepProps {
   sections: ResumeSectionNode[];

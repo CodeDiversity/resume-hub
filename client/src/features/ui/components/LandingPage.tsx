@@ -1,5 +1,5 @@
 import { Box, Container, Typography } from '@mui/material'
-import EmailForm from '../../../components/forms/EmailForm'
+import EmailForm from '@/components/forms/EmailForm'
 
 export default function LandingPage() {
   return (

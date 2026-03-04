@@ -9,10 +9,10 @@ import {
   Paper,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { useRegisterMutation } from '../authApi';
-import { getOnboardingCompleted } from '../../../hooks/useOnboarding';
-import { useAppDispatch } from '../../../app/hooks';
-import { showSnackbar } from '../../ui/uiSlice';
+import { useRegisterMutation } from '@/features/auth/authApi';
+import { getOnboardingCompleted } from '@/hooks/useOnboarding';
+import { useAppDispatch } from '@/app/hooks';
+import { showSnackbar } from '@/features/ui/uiSlice';
 
 export default function RegisterForm() {
   const navigate = useNavigate();

@@ -324,14 +324,29 @@ export class ParserService {
       const isPriority = (keywordFrequency.get(canonicalId) || 0) > 1;
 
       if (profileInfo) {
-        matched.push({
-          canonicalId,
-          score: profileInfo.maxScore,
-          isPriority,
-          provenance: profileInfo.provenance,
-          category: jdInfo.category,
-        });
-        totalScore += profileInfo.maxScore;
+        // It's in the profile. But is it only from the raw skills list?
+        const isOnlyFromSkillList =
+          profileInfo.provenance.every((p) => p.source === 'Skill') &&
+          profileInfo.provenance.length > 0;
+
+        if (isOnlyFromSkillList) {
+          // This is a candidate for an EXISTING_SKILL suggestion.
+          // We treat it as "missing" from the resume's narrative content.
+          missing.push({
+            canonicalId,
+            isPriority,
+            category: jdInfo.category,
+          });
+        } else {
+          matched.push({
+            canonicalId,
+            score: profileInfo.maxScore,
+            isPriority,
+            provenance: profileInfo.provenance,
+            category: jdInfo.category,
+          });
+          totalScore += profileInfo.maxScore;
+        }
       } else {
         missing.push({
           canonicalId,
@@ -350,7 +365,7 @@ export class ParserService {
     const summary = this.generateSummary(finalScore, matched, missing);
 
     // 6. Generate Suggestions
-    const suggestions = this.generateSuggestions(missing, library);
+    const suggestions = this.generateSuggestions(missing, profile, library);
 
     return {
       score: finalScore,
@@ -361,8 +376,41 @@ export class ParserService {
     };
   }
 
-  private generateSuggestions(missing: MissingKeyword[], library?: BulletLibrary): Suggestion[] {
+  private generateSuggestions(
+    missing: MissingKeyword[],
+    profile: UserProfile,
+    library?: BulletLibrary,
+  ): Suggestion[] {
     const suggestions: Suggestion[] = [];
+
+    const userCanonicalSkills = new Set<string>();
+    for (const skill of profile.skills) {
+      const taxonomyInfo = this.taxonomyMap.get(skill.name.toLowerCase());
+      const canonicalId = taxonomyInfo ? taxonomyInfo.canonical : skill.name;
+      userCanonicalSkills.add(canonicalId.toLowerCase());
+    }
+
+    const remainingMissing: MissingKeyword[] = [];
+
+    // 1. Check for skills that exist in the user's profile
+    for (const m of missing) {
+      if (userCanonicalSkills.has(m.canonicalId.toLowerCase())) {
+        suggestions.push({
+          id: `suggestion-existing-skill-${m.canonicalId}`,
+          keyword: m.canonicalId,
+          category: SuggestionCategory.EXISTING_SKILL,
+          action: ActionType.UPDATE_SKILLS,
+          title: `Add your existing ${m.canonicalId} skill`,
+          description: `The job description mentions ${m.canonicalId}, which is already in your skill profile. Add it to your resume to improve your match.`,
+          metadata: {
+            skillId: m.canonicalId,
+          },
+        });
+      } else {
+        remainingMissing.push(m);
+      }
+    }
+
     if (!library) return suggestions;
 
     // Index library bullets by keyword
@@ -378,7 +426,7 @@ export class ParserService {
       }
     }
 
-    for (const m of missing) {
+    for (const m of remainingMissing) {
       // 1. Check if it's in the bullet library
       const bulletIds = bulletKeywordsMap.get(m.canonicalId);
       if (bulletIds && bulletIds.length > 0) {
@@ -390,8 +438,8 @@ export class ParserService {
           title: `Add ${m.canonicalId} from Library`,
           description: `You have ${bulletIds.length} existing bullet(s) in your library that mention ${m.canonicalId}. Adding one of these to your resume would help close this gap.`,
           metadata: {
-            bulletId: bulletIds[0]
-          }
+            bulletId: bulletIds[0],
+          },
         });
       }
       // 2. If it's priority but not in library, suggest creating content
@@ -404,8 +452,8 @@ export class ParserService {
           title: `Create content for ${m.canonicalId}`,
           description: `${m.canonicalId} is mentioned multiple times in the job description but isn't reflected in your profile or bullet library.`,
           metadata: {
-            contentHint: `Add a bullet point or project highlight detailing your experience with ${m.canonicalId}.`
-          }
+            contentHint: `Add a bullet point or project highlight detailing your experience with ${m.canonicalId}.`,
+          },
         });
       }
     }

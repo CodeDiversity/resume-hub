@@ -8,8 +8,8 @@ import reducer, {
   setTemplates,
   setLoading,
   setError,
-} from './bulletsSlice';
-import type { Bullet, BulletTemplate } from '../../services/bullets';
+} from '@/features/bullets/bulletsSlice';
+import type { Bullet, BulletTemplate } from '@/services/bullets';
 
 const mockBullet: Bullet = {
   id: 'bullet-1',

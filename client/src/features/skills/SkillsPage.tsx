@@ -1,21 +1,21 @@
 import { useState, useCallback } from "react";
 import { Box, Tabs, Tab, Typography, CircularProgress } from "@mui/material";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import SkillCategoryTab from "./SkillCategoryTab";
-import SkillQuickAdd from "./SkillQuickAdd";
-import SkillEditModal from "./SkillEditModal";
+import SkillCategoryTab from "@/features/skills/SkillCategoryTab";
+import SkillQuickAdd from "@/features/skills/SkillQuickAdd";
+import SkillEditModal from "@/features/skills/SkillEditModal";
 import {
   getSkills,
   createSkill,
   updateSkill,
   deleteSkill,
-} from "../../services/skills";
+} from "@/services/skills";
 import type {
   Skill,
   CreateSkillDto,
   UpdateSkillDto,
-} from "../../services/skills";
-import { SkillCategory } from "../../services/skills";
+} from "@/services/skills";
+import { SkillCategory } from "@/services/skills";
 
 type TabValue = "TECHNICAL" | "SOFT" | "LANGUAGE" | "TOOL";
 

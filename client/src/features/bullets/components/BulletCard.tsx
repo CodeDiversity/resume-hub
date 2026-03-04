@@ -4,7 +4,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import WorkIcon from '@mui/icons-material/Work';
-import type { Bullet } from '../../../services/bullets';
+import type { Bullet } from '@/services/bullets';
 
 interface BulletCardProps {
   bullet: Bullet;

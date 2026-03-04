@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -17,16 +17,16 @@ import {
   LinearProgress,
   IconButton,
   Stack,
-} from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
+} from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import CheckIcon from "@mui/icons-material/Check";
+import CloseIcon from "@mui/icons-material/Close";
 import {
   parseWorkHistory,
   importWorkHistory,
   type ParsedWorkHistoryEntry,
   type CreateWorkHistoryDto,
-} from '../../../services/workHistory';
+} from "@/services/workHistory";
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -64,20 +64,29 @@ interface EditedEntry {
   location: string;
 }
 
-export default function ImportDialog({ open, onClose, onImportComplete }: ImportDialogProps) {
+export default function ImportDialog({
+  open,
+  onClose,
+  onImportComplete,
+}: ImportDialogProps) {
   const [tabValue, setTabValue] = useState(0);
-  const [text, setText] = useState('');
-  const [parsedEntries, setParsedEntries] = useState<ParsedWorkHistoryEntry[]>([]);
+  const [text, setText] = useState("");
+  const [parsedEntries, setParsedEntries] = useState<ParsedWorkHistoryEntry[]>(
+    [],
+  );
   const [editedEntries, setEditedEntries] = useState<EditedEntry[]>([]);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
-  const [importResult, setImportResult] = useState<{ imported: number; skipped: number } | null>(null);
+  const [importResult, setImportResult] = useState<{
+    imported: number;
+    skipped: number;
+  } | null>(null);
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
-    setText('');
+    setText("");
     setParsedEntries([]);
     setEditedEntries([]);
     setEditingIndex(null);
@@ -87,7 +96,7 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
 
   const handleParse = async () => {
     if (!text.trim()) {
-      setError('Please paste some text to parse');
+      setError("Please paste some text to parse");
       return;
     }
 
@@ -103,16 +112,20 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
         company: entry.company,
         title: entry.title,
         startDate: entry.startDate,
-        endDate: entry.endDate || '',
-        location: entry.location || '',
+        endDate: entry.endDate || "",
+        location: entry.location || "",
       }));
       setEditedEntries(initialEdits);
 
       if (result.entries.length === 0) {
-        setError('No work history entries could be parsed from the text. Please check the format and try again.');
+        setError(
+          "No work history entries could be parsed from the text. Please check the format and try again.",
+        );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to parse work history');
+      setError(
+        err instanceof Error ? err.message : "Failed to parse work history",
+      );
     } finally {
       setLoading(false);
     }
@@ -141,14 +154,16 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
       });
       onImportComplete(result.imported.length, result.skipped.length);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to import work history');
+      setError(
+        err instanceof Error ? err.message : "Failed to import work history",
+      );
     } finally {
       setImporting(false);
     }
   };
 
   const handleClose = () => {
-    setText('');
+    setText("");
     setParsedEntries([]);
     setEditedEntries([]);
     setEditingIndex(null);
@@ -157,17 +172,19 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
     onClose();
   };
 
-  const getConfidenceColor = (confidence: number): 'success' | 'warning' | 'error' => {
-    if (confidence >= 70) return 'success';
-    if (confidence >= 40) return 'warning';
-    return 'error';
+  const getConfidenceColor = (
+    confidence: number,
+  ): "success" | "warning" | "error" => {
+    if (confidence >= 70) return "success";
+    if (confidence >= 40) return "warning";
+    return "error";
   };
 
   const handleEdit = (index: number) => {
     setEditingIndex(index);
   };
 
-  const handleSaveEdit = (_index: number) => {
+  const handleSaveEdit = () => {
     setEditingIndex(null);
   };
 
@@ -177,14 +194,18 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
       company: entry.company,
       title: entry.title,
       startDate: entry.startDate,
-      endDate: entry.endDate || '',
-      location: entry.location || '',
+      endDate: entry.endDate || "",
+      location: entry.location || "",
     }));
     setEditedEntries(resetEntries);
     setEditingIndex(null);
   };
 
-  const handleFieldChange = (index: number, field: keyof EditedEntry, value: string) => {
+  const handleFieldChange = (
+    index: number,
+    field: keyof EditedEntry,
+    value: string,
+  ) => {
     const updatedEntries = [...editedEntries];
     updatedEntries[index] = { ...updatedEntries[index], [field]: value };
     setEditedEntries(updatedEntries);
@@ -194,7 +215,7 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
       <DialogTitle>Import Work History</DialogTitle>
       <DialogContent>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
           <Tabs value={tabValue} onChange={handleTabChange}>
             <Tab label="Paste Resume Text" id="import-tab-0" />
             <Tab label="LinkedIn" id="import-tab-1" />
@@ -203,8 +224,8 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
 
         <TabPanel value={tabValue} index={0}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Paste your resume text or work experience section. The parser will try to extract job titles,
-            companies, dates, and locations.
+            Paste your resume text or work experience section. The parser will
+            try to extract job titles, companies, dates, and locations.
           </Typography>
           <TextField
             multiline
@@ -219,8 +240,8 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
 
         <TabPanel value={tabValue} index={1}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Copy and paste your LinkedIn experience section. This includes job titles, companies,
-            dates, and descriptions.
+            Copy and paste your LinkedIn experience section. This includes job
+            titles, companies, dates, and descriptions.
           </Typography>
           <TextField
             multiline
@@ -250,11 +271,18 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
         {parsedEntries.length > 0 && !importResult && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="subtitle1" gutterBottom>
-              Parsed Entries ({parsedEntries.length}) - Click edit to modify before importing
+              Parsed Entries ({parsedEntries.length}) - Click edit to modify
+              before importing
             </Typography>
             {parsedEntries.map((entry, index) => (
-              <Card key={index} sx={{ mb: 1, bgcolor: editingIndex === index ? 'action.hover' : 'grey.50' }}>
-                <CardContent sx={{ pb: 1, '&:last-child': { pb: 1 } }}>
+              <Card
+                key={index}
+                sx={{
+                  mb: 1,
+                  bgcolor: editingIndex === index ? "action.hover" : "grey.50",
+                }}
+              >
+                <CardContent sx={{ pb: 1, "&:last-child": { pb: 1 } }}>
                   {editingIndex === index ? (
                     // Edit mode - show TextField inputs
                     <Stack spacing={1.5}>
@@ -262,15 +290,19 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
                         label="Job Title"
                         size="small"
                         fullWidth
-                        value={editedEntries[index]?.title || ''}
-                        onChange={(e) => handleFieldChange(index, 'title', e.target.value)}
+                        value={editedEntries[index]?.title || ""}
+                        onChange={(e) =>
+                          handleFieldChange(index, "title", e.target.value)
+                        }
                       />
                       <TextField
                         label="Company"
                         size="small"
                         fullWidth
-                        value={editedEntries[index]?.company || ''}
-                        onChange={(e) => handleFieldChange(index, 'company', e.target.value)}
+                        value={editedEntries[index]?.company || ""}
+                        onChange={(e) =>
+                          handleFieldChange(index, "company", e.target.value)
+                        }
                       />
                       <Stack direction="row" spacing={1}>
                         <TextField
@@ -278,16 +310,24 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
                           size="small"
                           fullWidth
                           placeholder="Jan 2020"
-                          value={editedEntries[index]?.startDate || ''}
-                          onChange={(e) => handleFieldChange(index, 'startDate', e.target.value)}
+                          value={editedEntries[index]?.startDate || ""}
+                          onChange={(e) =>
+                            handleFieldChange(
+                              index,
+                              "startDate",
+                              e.target.value,
+                            )
+                          }
                         />
                         <TextField
                           label="End Date"
                           size="small"
                           fullWidth
                           placeholder="Present"
-                          value={editedEntries[index]?.endDate || ''}
-                          onChange={(e) => handleFieldChange(index, 'endDate', e.target.value)}
+                          value={editedEntries[index]?.endDate || ""}
+                          onChange={(e) =>
+                            handleFieldChange(index, "endDate", e.target.value)
+                          }
                         />
                       </Stack>
                       <TextField
@@ -295,10 +335,18 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
                         size="small"
                         fullWidth
                         placeholder="San Francisco, CA"
-                        value={editedEntries[index]?.location || ''}
-                        onChange={(e) => handleFieldChange(index, 'location', e.target.value)}
+                        value={editedEntries[index]?.location || ""}
+                        onChange={(e) =>
+                          handleFieldChange(index, "location", e.target.value)
+                        }
                       />
-                      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          gap: 1,
+                        }}
+                      >
                         <Button
                           size="small"
                           startIcon={<CloseIcon />}
@@ -318,19 +366,34 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
                     </Stack>
                   ) : (
                     // View mode - show read-only display with edit button
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                      }}
+                    >
                       <Box>
-                        <Typography variant="subtitle2">{editedEntries[index]?.title || entry.title}</Typography>
+                        <Typography variant="subtitle2">
+                          {editedEntries[index]?.title || entry.title}
+                        </Typography>
                         <Typography variant="body2" color="text.secondary">
                           {editedEntries[index]?.company || entry.company}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
                           {editedEntries[index]?.startDate || entry.startDate}
-                          {editedEntries[index]?.endDate ? ` - ${editedEntries[index]?.endDate}` : (entry.endDate ? ` - ${entry.endDate}` : ' - Present')}
-                          {(editedEntries[index]?.location || entry.location) && ` | ${editedEntries[index]?.location || entry.location}`}
+                          {editedEntries[index]?.endDate
+                            ? ` - ${editedEntries[index]?.endDate}`
+                            : entry.endDate
+                              ? ` - ${entry.endDate}`
+                              : " - Present"}
+                          {(editedEntries[index]?.location || entry.location) &&
+                            ` | ${editedEntries[index]?.location || entry.location}`}
                         </Typography>
                       </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Box
+                        sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                      >
                         <Chip
                           label={`${entry.confidence}%`}
                           size="small"
@@ -360,7 +423,7 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
             variant="contained"
             disabled={loading || !text.trim()}
           >
-            {loading ? 'Parsing...' : 'Parse'}
+            {loading ? "Parsing..." : "Parse"}
           </Button>
         )}
         {parsedEntries.length > 0 && !importResult && (
@@ -369,7 +432,9 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
             variant="contained"
             disabled={importing}
           >
-            {importing ? 'Importing...' : `Import ${parsedEntries.length} Entries`}
+            {importing
+              ? "Importing..."
+              : `Import ${parsedEntries.length} Entries`}
           </Button>
         )}
       </DialogActions>

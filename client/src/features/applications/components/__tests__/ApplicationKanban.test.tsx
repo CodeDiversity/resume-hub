@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ApplicationKanban } from '../ApplicationKanban';
-import type { Application } from '../../../../services/applications';
+import { ApplicationKanban } from '@/features/applications/components/ApplicationKanban';
+import type { Application } from '@/services/applications';
 
 const mockApplication: Application = {
   id: 'app-123',

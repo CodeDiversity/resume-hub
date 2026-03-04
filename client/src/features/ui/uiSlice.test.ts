@@ -7,7 +7,7 @@ import reducer, {
   setGlobalLoading,
   showSnackbar,
   hideSnackbar,
-} from './uiSlice';
+} from '@/features/ui/uiSlice';
 
 describe('uiSlice', () => {
   describe('reducers', () => {
@@ -19,6 +19,7 @@ describe('uiSlice', () => {
         open: false,
         message: '',
         severity: 'info' as const,
+        autoHideDuration: 6000,
       },
     };
 
@@ -102,7 +103,12 @@ describe('uiSlice', () => {
     it('should handle hideSnackbar', () => {
       const stateWithSnackbar = {
         ...initialState,
-        snackbar: { open: true, message: 'Error!', severity: 'error' as const },
+        snackbar: {
+          open: true,
+          message: 'Error!',
+          severity: 'error' as const,
+          autoHideDuration: 6000,
+        },
       };
       const state = reducer(stateWithSnackbar, hideSnackbar());
       expect(state.snackbar.open).toBe(false);

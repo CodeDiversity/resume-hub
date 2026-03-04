@@ -41,7 +41,7 @@ import {
   getWorkHistoryList,
   type WorkHistory,
   type Bullet,
-} from "../../../services/workHistory";
+} from "@/services/workHistory";
 
 interface WorkHistorySelectorProps {
   selectedBulletIds: string[];

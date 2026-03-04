@@ -11,8 +11,8 @@ import {
   FormLabel,
   Fade,
 } from '@mui/material'
-import { submitLead } from '../../services/api'
-import SuccessMessage from './SuccessMessage'
+import { submitLead } from '@/services/api'
+import SuccessMessage from '@/components/forms/SuccessMessage'
 
 interface QuestionsFormProps {
   email: string

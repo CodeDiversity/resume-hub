@@ -7,7 +7,7 @@ import {
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import type { Education } from '../../services/education';
+import type { Education } from '@/services/education';
 
 interface EducationCardProps {
   education: Education;

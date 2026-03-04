@@ -8,13 +8,13 @@ import {
   Skeleton,
   Paper,
 } from "@mui/material";
-import ResumeBuilder from "../features/resumes/components/ResumeBuilder";
-import { useGetResumeQuery } from "../features/resumes/resumesApi";
-import type { Resume } from "../services/resumes";
+import ResumeBuilder from "@/features/resumes/components/ResumeBuilder";
+import { useGetResumeQuery } from "@/features/resumes/resumesApi";
+import type { Resume } from "@/services/resumes";
 import {
   BreadcrumbsNav,
   type BreadcrumbItem,
-} from "../components/common/BreadcrumbsNav";
+} from "@/components/common/BreadcrumbsNav";
 
 export default function BuildResumePage() {
   const [searchParams] = useSearchParams();

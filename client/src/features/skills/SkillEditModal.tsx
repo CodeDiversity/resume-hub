@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -12,53 +12,70 @@ import {
   MenuItem,
   Box,
   FormHelperText,
-} from '@mui/material';
-import type { Skill, CreateSkillDto, UpdateSkillDto } from '../../services/skills';
-import { SkillCategory, Proficiency } from '../../services/skills';
+} from "@mui/material";
+import type { Skill, CreateSkillDto, UpdateSkillDto } from "@/services/skills";
+import { SkillCategory, Proficiency } from "@/services/skills";
 
 interface SkillEditModalProps {
-  skill?: Skill;
+  skill?: Partial<Skill>;
   isOpen: boolean;
   onClose: () => void;
   onSave: (data: CreateSkillDto | UpdateSkillDto) => void;
 }
 
 const categoryOptions: { value: SkillCategory; label: string }[] = [
-  { value: 'TECHNICAL', label: 'Technical' },
-  { value: 'SOFT', label: 'Soft Skill' },
-  { value: 'LANGUAGE', label: 'Language' },
-  { value: 'TOOL', label: 'Tool' },
+  { value: "TECHNICAL", label: "Technical" },
+  { value: "SOFT", label: "Soft Skill" },
+  { value: "LANGUAGE", label: "Language" },
+  { value: "TOOL", label: "Tool" },
 ];
 
 const proficiencyOptions: { value: Proficiency; label: string }[] = [
-  { value: 'BEGINNER', label: 'Beginner' },
-  { value: 'INTERMEDIATE', label: 'Intermediate' },
-  { value: 'ADVANCED', label: 'Advanced' },
-  { value: 'EXPERT', label: 'Expert' },
+  { value: "BEGINNER", label: "Beginner" },
+  { value: "INTERMEDIATE", label: "Intermediate" },
+  { value: "ADVANCED", label: "Advanced" },
+  { value: "EXPERT", label: "Expert" },
 ];
 
-export default function SkillEditModal({ skill, isOpen, onClose, onSave }: SkillEditModalProps) {
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState<SkillCategory>('TECHNICAL');
-  const [proficiency, setProficiency] = useState<Proficiency>('INTERMEDIATE');
-  const [error, setError] = useState('');
+export default function SkillEditModal({
+  skill,
+  isOpen,
+  onClose,
+  onSave,
+}: SkillEditModalProps) {
+  if (!isOpen) {
+    return null;
+  }
 
-  useEffect(() => {
-    if (skill) {
-      setName(skill.name);
-      setCategory(skill.category);
-      setProficiency(skill.proficiency);
-    } else {
-      setName('');
-      setCategory('TECHNICAL');
-      setProficiency('INTERMEDIATE');
-    }
-    setError('');
-  }, [skill, isOpen]);
+  return (
+    <SkillEditDialog
+      key={skill?.id ?? `new-${skill?.name ?? ""}`}
+      skill={skill}
+      onClose={onClose}
+      onSave={onSave}
+    />
+  );
+}
+
+interface SkillEditDialogProps {
+  skill?: Partial<Skill>;
+  onClose: () => void;
+  onSave: (data: CreateSkillDto | UpdateSkillDto) => void;
+}
+
+function SkillEditDialog({ skill, onClose, onSave }: SkillEditDialogProps) {
+  const [name, setName] = useState(() => skill?.name ?? "");
+  const [category, setCategory] = useState<SkillCategory>(
+    () => skill?.category ?? "TECHNICAL",
+  );
+  const [proficiency, setProficiency] = useState<Proficiency>(
+    () => skill?.proficiency ?? "INTERMEDIATE",
+  );
+  const [error, setError] = useState("");
 
   const handleSave = () => {
     if (!name.trim()) {
-      setError('Skill name is required');
+      setError("Skill name is required");
       return;
     }
 
@@ -71,17 +88,17 @@ export default function SkillEditModal({ skill, isOpen, onClose, onSave }: Skill
   };
 
   return (
-    <Dialog open={isOpen} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{skill ? 'Edit Skill' : 'Add Skill'}</DialogTitle>
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{skill?.id ? "Edit Skill" : "Add Skill"}</DialogTitle>
       <DialogContent>
-        <Box sx={{ pt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box sx={{ pt: 1, display: "flex", flexDirection: "column", gap: 2 }}>
           <TextField
             fullWidth
             label="Skill Name"
             value={name}
             onChange={(e) => {
               setName(e.target.value);
-              setError('');
+              setError("");
             }}
             error={!!error}
             helperText={error}
@@ -114,14 +131,16 @@ export default function SkillEditModal({ skill, isOpen, onClose, onSave }: Skill
                 </MenuItem>
               ))}
             </Select>
-            <FormHelperText>How proficient are you with this skill?</FormHelperText>
+            <FormHelperText>
+              How proficient are you with this skill?
+            </FormHelperText>
           </FormControl>
         </Box>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
         <Button onClick={handleSave} variant="contained">
-          {skill ? 'Save Changes' : 'Add Skill'}
+          {skill?.id ? "Save Changes" : "Add Skill"}
         </Button>
       </DialogActions>
     </Dialog>

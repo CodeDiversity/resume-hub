@@ -13,10 +13,10 @@ import {
   createEducation,
   updateEducation,
   deleteEducation,
-} from '../../services/education';
-import type { Education, CreateEducationDto } from '../../services/education';
-import EducationList from './EducationList';
-import EducationForm from './EducationForm';
+} from '@/services/education';
+import type { Education, CreateEducationDto } from '@/services/education';
+import EducationList from '@/features/education/EducationList';
+import EducationForm from '@/features/education/EducationForm';
 
 export default function EducationPage() {
   const [education, setEducation] = useState<Education[]>([]);

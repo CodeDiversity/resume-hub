@@ -17,11 +17,8 @@ import type {
   Bullet,
   CreateBulletDto,
   UpdateBulletDto,
-} from "../../../services/bullets";
-import {
-  getWorkHistoryList,
-  type WorkHistory,
-} from "../../../services/workHistory";
+} from "@/services/bullets";
+import { getWorkHistoryList, type WorkHistory } from "@/services/workHistory";
 
 interface BulletFormProps {
   open: boolean;
@@ -32,6 +29,7 @@ interface BulletFormProps {
     workHistoryIds: string[],
   ) => Promise<void>;
   bullet?: Bullet | null;
+  initialTags?: string[];
 }
 
 const TAG_OPTIONS = [
@@ -50,6 +48,7 @@ export default function BulletForm({
   onDirtyChange,
   onSubmit,
   bullet,
+  initialTags = [],
 }: BulletFormProps) {
   const [text, setText] = useState("");
   const [strength, setStrength] = useState(3);
@@ -129,12 +128,12 @@ export default function BulletForm({
     } else {
       setText("");
       setStrength(3);
-      setSelectedTags([]);
+      setSelectedTags(initialTags);
       setSelectedWorkHistories([]);
     }
     setNewTag("");
     onDirtyChange?.(false);
-  }, [bullet, open, workHistories]);
+  }, [bullet, initialTags, onDirtyChange, open, workHistories]);
 
   useEffect(() => {
     if (!open) {

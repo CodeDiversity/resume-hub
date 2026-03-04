@@ -1,6 +1,6 @@
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
 
-import type { ResumeBuilderStageId } from './types';
+import type { ResumeBuilderStageId } from '@/features/resumes/components/build-resume/types';
 
 interface StageOption {
   id: ResumeBuilderStageId;

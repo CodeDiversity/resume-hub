@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { Application } from '../../services/applications';
+import type { Application } from '@/services/applications';
 
 interface ApplicationsState {
   items: Application[];

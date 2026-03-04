@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Container, Typography, Paper, Button, CircularProgress } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { useGetJobQuery } from '../features/jobs/jobsApi';
-import { useJDParser } from '../hooks/useJDParser';
-import JDParser from '../components/parser/JDParser';
+import { useGetJobQuery } from '@/features/jobs/jobsApi';
+import { useJDParser } from '@/hooks/useJDParser';
+import JDParser from '@/components/parser/JDParser';
 
 export default function ParseJDPage() {
   const { id } = useParams<{ id: string }>();

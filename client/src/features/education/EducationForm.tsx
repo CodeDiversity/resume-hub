@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -11,8 +11,8 @@ import {
   Checkbox,
   FormHelperText,
   Autocomplete,
-} from '@mui/material';
-import type { Education, CreateEducationDto } from '../../services/education';
+} from "@mui/material";
+import type { Education, CreateEducationDto } from "@/services/education";
 
 interface EducationFormProps {
   open: boolean;
@@ -23,18 +23,18 @@ interface EducationFormProps {
 }
 
 const DEGREE_OPTIONS = [
-  'High School Diploma',
-  'Associate of Arts',
-  'Associate of Science',
-  'Bachelor of Arts',
-  'Bachelor of Science',
-  'Bachelor of Fine Arts',
-  'Master of Arts',
-  'Master of Science',
-  'Master of Business Administration',
-  'Doctor of Philosophy',
-  'Doctor of Medicine',
-  'Juris Doctor',
+  "High School Diploma",
+  "Associate of Arts",
+  "Associate of Science",
+  "Bachelor of Arts",
+  "Bachelor of Science",
+  "Bachelor of Fine Arts",
+  "Master of Arts",
+  "Master of Science",
+  "Master of Business Administration",
+  "Doctor of Philosophy",
+  "Doctor of Medicine",
+  "Juris Doctor",
 ];
 
 export default function EducationForm({
@@ -44,16 +44,16 @@ export default function EducationForm({
   editingEducation,
   error,
 }: EducationFormProps) {
-  const [institution, setInstitution] = useState('');
-  const [degree, setDegree] = useState('');
-  const [degreeInput, setDegreeInput] = useState('');
-  const [fieldOfStudy, setFieldOfStudy] = useState('');
-  const [startDate, setStartDate] = useState('');
+  const [institution, setInstitution] = useState("");
+  const [degree, setDegree] = useState("");
+  const [degreeInput, setDegreeInput] = useState("");
+  const [fieldOfStudy, setFieldOfStudy] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [isCurrent, setIsCurrent] = useState(false);
-  const [endDate, setEndDate] = useState('');
-  const [gpa, setGpa] = useState('');
-  const [honors, setHonors] = useState('');
-  const [description, setDescription] = useState('');
+  const [endDate, setEndDate] = useState("");
+  const [gpa, setGpa] = useState("");
+  const [honors, setHonors] = useState("");
+  const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
@@ -63,23 +63,25 @@ export default function EducationForm({
       setDegree(editingEducation.degree);
       setDegreeInput(editingEducation.degree);
       setFieldOfStudy(editingEducation.fieldOfStudy);
-      setStartDate(editingEducation.startDate.split('T')[0]);
+      setStartDate(editingEducation.startDate.split("T")[0]);
       setIsCurrent(!editingEducation.endDate);
-      setEndDate(editingEducation.endDate ? editingEducation.endDate.split('T')[0] : '');
-      setGpa(editingEducation.gpa?.toString() || '');
-      setHonors(editingEducation.honors || '');
-      setDescription(editingEducation.description || '');
+      setEndDate(
+        editingEducation.endDate ? editingEducation.endDate.split("T")[0] : "",
+      );
+      setGpa(editingEducation.gpa?.toString() || "");
+      setHonors(editingEducation.honors || "");
+      setDescription(editingEducation.description || "");
     } else {
-      setInstitution('');
-      setDegree('');
-      setDegreeInput('');
-      setFieldOfStudy('');
-      setStartDate('');
+      setInstitution("");
+      setDegree("");
+      setDegreeInput("");
+      setFieldOfStudy("");
+      setStartDate("");
       setIsCurrent(false);
-      setEndDate('');
-      setGpa('');
-      setHonors('');
-      setDescription('');
+      setEndDate("");
+      setGpa("");
+      setHonors("");
+      setDescription("");
     }
     setErrors({});
   }, [editingEducation, open]);
@@ -88,19 +90,19 @@ export default function EducationForm({
     const newErrors: { [key: string]: string } = {};
 
     if (!institution.trim()) {
-      newErrors.institution = 'Institution is required';
+      newErrors.institution = "Institution is required";
     }
     if (!degree.trim() && !degreeInput.trim()) {
-      newErrors.degree = 'Degree is required';
+      newErrors.degree = "Degree is required";
     }
     if (!fieldOfStudy.trim()) {
-      newErrors.fieldOfStudy = 'Field of study is required';
+      newErrors.fieldOfStudy = "Field of study is required";
     }
     if (!startDate) {
-      newErrors.startDate = 'Start date is required';
+      newErrors.startDate = "Start date is required";
     }
     if (gpa && (isNaN(Number(gpa)) || Number(gpa) < 0 || Number(gpa) > 4.0)) {
-      newErrors.gpa = 'GPA must be between 0 and 4.0';
+      newErrors.gpa = "GPA must be between 0 and 4.0";
     }
 
     setErrors(newErrors);
@@ -119,29 +121,38 @@ export default function EducationForm({
         degree: degree || degreeInput,
         fieldOfStudy: fieldOfStudy.trim(),
         startDate: new Date(startDate).toISOString(),
-        endDate: isCurrent ? null : (endDate ? new Date(endDate).toISOString() : null),
+        endDate: isCurrent
+          ? null
+          : endDate
+            ? new Date(endDate).toISOString()
+            : null,
         gpa: gpa ? parseFloat(gpa) : undefined,
         honors: honors.trim() || undefined,
         description: description.trim() || undefined,
       });
       onClose();
-    } catch (err) {
+    } catch {
       // Error is handled by parent component
     } finally {
       setSubmitting(false);
     }
   };
 
-  const isValid = institution.trim() && (degree.trim() || degreeInput.trim()) && fieldOfStudy.trim() && startDate && (isCurrent || endDate);
+  const isValid =
+    institution.trim() &&
+    (degree.trim() || degreeInput.trim()) &&
+    fieldOfStudy.trim() &&
+    startDate &&
+    (isCurrent || endDate);
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <form onSubmit={handleSubmit}>
         <DialogTitle>
-          {editingEducation ? 'Edit Education' : 'Add Education'}
+          {editingEducation ? "Edit Education" : "Add Education"}
         </DialogTitle>
         <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
             <TextField
               label="Institution"
               value={institution}
@@ -156,16 +167,20 @@ export default function EducationForm({
               freeSolo
               options={DEGREE_OPTIONS}
               value={degree}
-              onChange={(_, newValue) => setDegree(newValue || '')}
-              onInputChange={(_, newInputValue) => setDegreeInput(newInputValue)}
+              onChange={(_, newValue) => setDegree(newValue || "")}
+              onInputChange={(_, newInputValue) =>
+                setDegreeInput(newInputValue)
+              }
               inputValue={degreeInput}
-              onChangeCapture={(e) => setDegreeInput((e.target as HTMLInputElement).value)}
+              onChangeCapture={(e) =>
+                setDegreeInput((e.target as HTMLInputElement).value)
+              }
               renderInput={(params) => (
                 <TextField
                   {...params}
                   label="Degree"
                   error={!!errors.degree}
-                  helperText={errors.degree || 'Select or type a degree'}
+                  helperText={errors.degree || "Select or type a degree"}
                   required
                 />
               )}
@@ -215,7 +230,7 @@ export default function EducationForm({
               value={gpa}
               onChange={(e) => setGpa(e.target.value)}
               error={!!errors.gpa}
-              helperText={errors.gpa || 'Optional - e.g., 3.8'}
+              helperText={errors.gpa || "Optional - e.g., 3.8"}
               fullWidth
               inputProps={{ min: 0, max: 4.0, step: 0.01 }}
             />
@@ -235,9 +250,7 @@ export default function EducationForm({
               rows={3}
               placeholder="Additional details about your education"
             />
-            {error && (
-              <FormHelperText error>{error}</FormHelperText>
-            )}
+            {error && <FormHelperText error>{error}</FormHelperText>}
           </Box>
         </DialogContent>
         <DialogActions>
@@ -249,7 +262,7 @@ export default function EducationForm({
             variant="contained"
             disabled={submitting || !isValid}
           >
-            {submitting ? 'Saving...' : editingEducation ? 'Update' : 'Add'}
+            {submitting ? "Saving..." : editingEducation ? "Update" : "Add"}
           </Button>
         </DialogActions>
       </form>

@@ -1,4 +1,4 @@
-import type { NavigationDestination, NavigationGroup } from './navigationModel';
+import type { NavigationDestination, NavigationGroup } from '@/components/navigation/navigationModel';
 
 export interface ActiveNavigationMatch {
   activeGroupId: string;

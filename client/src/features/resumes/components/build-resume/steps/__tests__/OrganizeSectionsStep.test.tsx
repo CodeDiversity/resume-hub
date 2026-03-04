@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import OrganizeSectionsStep from '../OrganizeSectionsStep';
-import type { ResumeSectionNode } from '../../types';
+import OrganizeSectionsStep from '@/features/resumes/components/build-resume/steps/OrganizeSectionsStep';
+import type { ResumeSectionNode } from '@/features/resumes/components/build-resume/types';
 
 vi.mock('../../../WorkHistorySelector', () => ({
   default: ({

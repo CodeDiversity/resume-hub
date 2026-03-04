@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Alert, AlertTitle, Box, Button, Stack, Typography, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
-import { useAppDispatch } from '../../../../../app/hooks';
-import { showSnackbar } from '../../../../ui/uiSlice';
+import { useAppDispatch } from '@/app/hooks';
+import { showSnackbar } from '@/features/ui/uiSlice';
 
 interface ReviewExportStepProps {
   selectedBulletCount: number;
   selectedJobCount: number;
+  selectedSkillCount: number;
+  selectedProjectCount: number;
   visibleSectionCount: number;
   onPreview: () => void;
   onSave: () => Promise<void>;
@@ -26,6 +28,8 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 export default function ReviewExportStep({
   selectedBulletCount,
   selectedJobCount,
+  selectedSkillCount,
+  selectedProjectCount,
   visibleSectionCount,
   onPreview,
   onSave,
@@ -158,6 +162,8 @@ export default function ReviewExportStep({
           >
             <Typography variant="body2">{selectedBulletCount} selected bullets</Typography>
             <Typography variant="body2">{selectedJobCount} selected work history jobs</Typography>
+            <Typography variant="body2">{selectedSkillCount} selected skills</Typography>
+            <Typography variant="body2">{selectedProjectCount} selected projects</Typography>
             <Typography variant="body2">{visibleSectionCount} visible sections</Typography>
           </Stack>
         </>

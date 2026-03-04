@@ -1,7 +1,7 @@
 import { Box, Button, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import type { WorkHistory } from '../../../services/workHistory';
-import WorkHistoryCard from './WorkHistoryCard';
+import type { WorkHistory } from '@/services/workHistory';
+import WorkHistoryCard from '@/features/work-history/components/WorkHistoryCard';
 
 interface WorkHistoryListProps {
   workHistory: WorkHistory[];

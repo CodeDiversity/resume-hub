@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
-import TrainingCard from './TrainingCard';
-import type { Training } from '../../services/training';
+import TrainingCard from '@/features/training/TrainingCard';
+import type { Training } from '@/services/training';
 
 interface TrainingListProps {
   training: Training[];

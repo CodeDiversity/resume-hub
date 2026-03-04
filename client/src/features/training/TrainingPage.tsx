@@ -13,10 +13,10 @@ import {
   createTraining,
   updateTraining,
   deleteTraining,
-} from '../../services/training';
-import type { Training, CreateTrainingDto } from '../../services/training';
-import TrainingList from './TrainingList';
-import TrainingForm from './TrainingForm';
+} from '@/services/training';
+import type { Training, CreateTrainingDto } from '@/services/training';
+import TrainingList from '@/features/training/TrainingList';
+import TrainingForm from '@/features/training/TrainingForm';
 
 export default function TrainingPage() {
   const [training, setTraining] = useState<Training[]>([]);

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import JDParser from '../JDParser';
-import type { KeywordAnalysis } from '../../../services/parser';
+import JDParser from '@/components/parser/JDParser';
+import type { KeywordAnalysis } from '@/services/parser';
 
 const mockAnalysis: KeywordAnalysis = {
   keywords: ['react', 'typescript', 'node'],

@@ -7,7 +7,7 @@ import {
   getStoredUser,
   isAuthenticated,
   getAuthHeader,
-} from '../auth';
+} from '@/services/auth';
 
 // Mock fetch
 globalThis.fetch = vi.fn();

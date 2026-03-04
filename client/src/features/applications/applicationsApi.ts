@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { Application, CreateApplicationDto, UpdateApplicationDto } from '../../services/applications';
+import type { Application, CreateApplicationDto, UpdateApplicationDto } from '@/services/applications';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 

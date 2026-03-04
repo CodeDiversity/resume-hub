@@ -1,62 +1,85 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
-import ResumePDF from './ResumePDF';
-import { RESUME_STYLES } from '../utils/resumeStyles';
+import { describe, it, expect, vi } from "vitest";
+import { render } from "@testing-library/react";
+import type { CSSProperties, ReactNode } from "react";
+import ResumePDF from "@/features/resumes/components/ResumePDF";
+import { RESUME_STYLES } from "@/features/resumes/utils/resumeStyles";
+
+interface MockPdfElementProps {
+  children?: ReactNode;
+  style?: CSSProperties;
+}
 
 // Mock react-pdf to avoid rendering issues in JSDOM
-vi.mock('@react-pdf/renderer', () => ({
-  Document: ({ children }: any) => <div data-testid="pdf-document">{children}</div>,
-  Page: ({ children, style }: any) => (
+vi.mock("@react-pdf/renderer", () => ({
+  Document: ({ children }: MockPdfElementProps) => (
+    <div data-testid="pdf-document">{children}</div>
+  ),
+  Page: ({ children, style }: MockPdfElementProps) => (
     <div data-testid="pdf-page" style={style}>
       {children}
     </div>
   ),
-  View: ({ children, style }: any) => (
+  View: ({ children, style }: MockPdfElementProps) => (
     <div data-testid="pdf-view" style={style}>
       {children}
     </div>
   ),
-  Text: ({ children, style }: any) => (
+  Text: ({ children, style }: MockPdfElementProps) => (
     <div data-testid="pdf-text" style={style}>
       {children}
     </div>
   ),
   StyleSheet: {
-    create: (styles: any) => styles,
+    create: <T extends object>(styles: T) => styles,
   },
   Font: {
     register: vi.fn(),
   },
 }));
 
-describe('ResumePDF', () => {
+describe("ResumePDF", () => {
   const mockProps = {
-    name: 'John Doe',
-    job: { id: '1', title: 'Software Engineer', company: 'Tech Inc', description: '', userId: '1', createdAt: '', updatedAt: '' },
+    name: "John Doe",
+    job: {
+      id: "1",
+      title: "Software Engineer",
+      company: "Tech Inc",
+      description: "",
+      userId: "1",
+      createdAt: "",
+      updatedAt: "",
+    },
     bullets: [
-      { id: 'b1', text: 'Developed features', sectionId: 's1', userId: '1', createdAt: '', updatedAt: '' },
+      {
+        id: "b1",
+        text: "Developed features",
+        sectionId: "s1",
+        userId: "1",
+        createdAt: "",
+        updatedAt: "",
+      },
     ],
-    sections: [
-      { title: 'Experience', bulletIds: ['b1'], visible: true },
-    ],
+    sections: [{ title: "Experience", bulletIds: ["b1"], visible: true }],
   };
 
-  it('renders with the correct font family in styles', () => {
+  it("renders with the correct font family in styles", () => {
     const { getByTestId } = render(<ResumePDF {...mockProps} />);
-    const page = getByTestId('pdf-page');
+    const page = getByTestId("pdf-page");
     expect(page.style.fontFamily).toBe(RESUME_STYLES.FONT_FAMILY);
   });
 
-  it('uses the standardized bullet symbol', () => {
+  it("uses the standardized bullet symbol", () => {
     const { getAllByTestId } = render(<ResumePDF {...mockProps} />);
-    const texts = getAllByTestId('pdf-text');
-    const bulletText = texts.find(t => t.textContent === RESUME_STYLES.BULLET_SYMBOL);
+    const texts = getAllByTestId("pdf-text");
+    const bulletText = texts.find(
+      (t) => t.textContent === RESUME_STYLES.BULLET_SYMBOL,
+    );
     expect(bulletText).toBeDefined();
   });
 
-  it('renders the header correctly', () => {
+  it("renders the header correctly", () => {
     const { getByText } = render(<ResumePDF {...mockProps} />);
-    expect(getByText('John Doe')).toBeDefined();
+    expect(getByText("John Doe")).toBeDefined();
     expect(getByText(/Software Engineer/)).toBeDefined();
     expect(getByText(/Tech Inc/)).toBeDefined();
   });

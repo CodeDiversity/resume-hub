@@ -1,6 +1,6 @@
 import { Snackbar, Alert, type AlertColor } from '@mui/material';
-import { useAppSelector, useAppDispatch } from '../../../app/hooks';
-import { hideSnackbar } from '../../ui/uiSlice';
+import { useAppSelector, useAppDispatch } from '@/app/hooks';
+import { hideSnackbar } from '@/features/ui/uiSlice';
 
 export function SnackbarProvider() {
   const dispatch = useAppDispatch();

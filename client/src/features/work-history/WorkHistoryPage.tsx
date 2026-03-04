@@ -13,10 +13,10 @@ import {
   deleteWorkHistory,
   type WorkHistory,
   type CreateWorkHistoryDto,
-} from "../../services/workHistory";
-import WorkHistoryList from "./components/WorkHistoryList";
-import WorkHistoryForm from "./components/WorkHistoryForm";
-import ImportDialog from "./components/ImportDialog";
+} from "@/services/workHistory";
+import WorkHistoryList from "@/features/work-history/components/WorkHistoryList";
+import WorkHistoryForm from "@/features/work-history/components/WorkHistoryForm";
+import ImportDialog from "@/features/work-history/components/ImportDialog";
 
 export default function WorkHistoryPage() {
   const [workHistory, setWorkHistory] = useState<WorkHistory[]>([]);
@@ -106,10 +106,7 @@ export default function WorkHistoryPage() {
     }
   };
 
-  const handleImportComplete = (
-    _importedCount: number,
-    _skippedCount: number,
-  ) => {
+  const handleImportComplete = () => {
     fetchWorkHistory();
   };
 

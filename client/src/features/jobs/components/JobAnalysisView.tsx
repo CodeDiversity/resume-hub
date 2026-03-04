@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Paper, Chip, Stack, Alert, CircularProgress, Divider, Grid, Card, CardContent, Button } from '@mui/material';
 import { 
   LightbulbOutlined as LightbulbIcon, 
@@ -6,18 +7,21 @@ import {
   EditNote as CreateIcon, 
   CheckCircleOutline as DoneIcon 
 } from '@mui/icons-material';
-import HighlightedText from './HighlightedText';
-import { MatchGauge } from './MatchGauge';
-import { MatchComparison } from './MatchComparison';
-import { useGetJobAnalysisQuery, ActionType, SuggestionCategory } from '../jobsApi';
-import type { Job } from '../../../services/jobs';
-import type { Suggestion } from '../jobsApi';
+import HighlightedText from '@/features/jobs/components/HighlightedText';
+import { MatchGauge } from '@/features/jobs/components/MatchGauge';
+import { MatchComparison } from '@/features/jobs/components/MatchComparison';
+import { useGetJobAnalysisQuery, ActionType, SuggestionCategory } from '@/features/jobs/jobsApi';
+import { useGetResumesQuery } from '@/features/resumes/resumesApi';
+import type { Job } from '@/services/jobs';
+import type { Suggestion } from '@/features/jobs/jobsApi';
 
 interface JobAnalysisViewProps {
   job: Job;
 }
 
-const SuggestionItem: React.FC<{ suggestion: Suggestion }> = ({ suggestion }) => {
+const SuggestionItem: React.FC<{ suggestion: Suggestion; jobId: string; resumeId?: string }> = ({ suggestion, jobId, resumeId }) => {
+  const navigate = useNavigate();
+
   const getIcon = () => {
     switch (suggestion.action) {
       case ActionType.ADD_TO_RESUME: return <AddIcon color="primary" />;
@@ -30,10 +34,37 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion }> = ({ suggestion }) =>
   const getButtonText = () => {
     switch (suggestion.action) {
       case ActionType.ADD_TO_RESUME: return 'Add to Resume';
-      case ActionType.CREATE_CONTENT: return 'Create Bullet';
+      case ActionType.CREATE_CONTENT: 
+        return suggestion.metadata.category === 'SOFT' ? 'Add Skill' : 'Add Bullet';
       case ActionType.UPDATE_SKILLS: return 'Update Skills';
       default: return 'Take Action';
     }
+  };
+
+  const handleAction = () => {
+    const baseUrl = '/resumes/build';
+    const params = new URLSearchParams();
+    params.append('job', jobId);
+    if (resumeId) params.append('resume', resumeId);
+
+    if (suggestion.action === ActionType.ADD_TO_RESUME) {
+      if (suggestion.metadata.bulletId) {
+        params.append('autoAdd', suggestion.metadata.bulletId);
+        params.append('type', 'bullet');
+      } else if (suggestion.metadata.skillId) {
+        params.append('autoAdd', suggestion.metadata.skillId);
+        params.append('type', 'skill');
+      }
+    } else if (suggestion.action === ActionType.CREATE_CONTENT) {
+      const keyword = suggestion.metadata.keyword;
+      const category = suggestion.metadata.category;
+      if (keyword) {
+        params.append('autoCreate', category === 'SOFT' ? 'skill' : 'bullet');
+        params.append('keyword', keyword);
+      }
+    }
+
+    navigate(`${baseUrl}?${params.toString()}`);
   };
 
   return (
@@ -51,7 +82,12 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion }> = ({ suggestion }) =>
               </Typography>
             </Box>
           </Box>
-          <Button size="small" variant="text" sx={{ ml: 2, whiteSpace: 'nowrap' }}>
+          <Button 
+            size="small" 
+            variant="text" 
+            sx={{ ml: 2, whiteSpace: 'nowrap' }}
+            onClick={handleAction}
+          >
             {getButtonText()}
           </Button>
         </Box>
@@ -64,6 +100,9 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
   const { data: analysis, isLoading, error } = useGetJobAnalysisQuery(job.id, {
     skip: !job.id || !job.jobDescription
   });
+
+  const { data: resumes = [] } = useGetResumesQuery();
+  const existingResume = resumes.find(r => r.jobId === job.id);
 
   const keywords = job.keywords || [];
 
@@ -127,7 +166,12 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
               </Typography>
               <Box sx={{ mb: 2 }}>
                 {analysis.suggestions.map((suggestion) => (
-                  <SuggestionItem key={suggestion.id} suggestion={suggestion} />
+                  <SuggestionItem 
+                    key={suggestion.id} 
+                    suggestion={suggestion} 
+                    jobId={job.id} 
+                    resumeId={existingResume?.id} 
+                  />
                 ))}
               </Box>
             </>

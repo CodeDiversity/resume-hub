@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { semanticTheme } from '../semanticTheme'
+import { semanticTheme } from '@/theme/semanticTheme'
 
 describe('semantic theme primitives', () => {
   it('defines required semantic families for surface, text, action, and status', () => {
