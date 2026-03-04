@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { BulletsService } from '../bullets/bullets.service';
-import { JobsService } from '../jobs/jobs.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { KeywordMatch, Taxonomy } from './types';
+import * as taxonomyData from './data/taxonomy.json';
 
 const STOPWORDS = new Set([
   'a', 'an', 'the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for',
@@ -37,7 +39,7 @@ const ACTION_VERBS = new Set([
 ]);
 
 export interface KeywordAnalysis {
-  keywords: string[];
+  keywords: KeywordMatch[];
   responsibilities: string[];
   coverageScore: number;
   matchedKeywords: string[];
@@ -47,28 +49,95 @@ export interface KeywordAnalysis {
 
 @Injectable()
 export class ParserService {
+  private taxonomyMap: Map<string, { canonical: string; category: string }> = new Map();
+  private keywordRegex: RegExp;
+
   constructor(
     private bulletsService: BulletsService,
-    private jobsService: JobsService,
-  ) { }
+    private prisma: PrismaService,
+  ) {
+    this.initializeTaxonomy();
+  }
+
+  private initializeTaxonomy() {
+    const categories = ['TECHNICAL', 'SOFT', 'TOOL'] as const;
+    const allTerms: string[] = [];
+
+    for (const category of categories) {
+      const items = (taxonomyData as unknown as Taxonomy)[category];
+      for (const item of items) {
+        // Add canonical
+        this.taxonomyMap.set(item.canonical.toLowerCase(), {
+          canonical: item.canonical,
+          category,
+        });
+        allTerms.push(item.canonical);
+
+        // Add aliases
+        for (const alias of item.aliases) {
+          this.taxonomyMap.set(alias.toLowerCase(), {
+            canonical: item.canonical,
+            category,
+          });
+          allTerms.push(alias);
+        }
+      }
+    }
+
+    // Sort by length descending for longest-match-first
+    allTerms.sort((a, b) => b.length - a.length);
+
+    // Escape special characters for regex
+    const escapedTerms = allTerms.map(term =>
+      term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    );
+
+    // Create a regex that matches any of these terms
+    // We use word boundaries where possible, but carefully for terms like "C++" or ".NET"
+    // For terms starting/ending with non-word chars, we don't use \b
+    const regexParts = escapedTerms.map(term => {
+      const startBoundary = /^[a-zA-Z0-9]/.test(term) ? '\\b' : '';
+      const endBoundary = /[a-zA-Z0-9]$/.test(term) ? '\\b' : '';
+      return `${startBoundary}${term}${endBoundary}`;
+    });
+
+    this.keywordRegex = new RegExp(`(${regexParts.join('|')})`, 'gi');
+  }
 
   /**
-   * Tokenize text and extract keywords by removing stopwords
+   * Extract keywords from text using taxonomy and longest-match-first strategy
    */
-  extractKeywords(text: string): string[] {
+  extractKeywords(text: string): KeywordMatch[] {
     if (!text) return [];
 
-    // Normalize and tokenize
-    const words = text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .split(/\s+/)
-      .filter((word) => word.length > 2);
+    const matches: KeywordMatch[] = [];
+    let match;
 
-    // Remove stopwords and get unique keywords
-    const keywords = [...new Set(words.filter((word) => !STOPWORDS.has(word)))];
+    // Reset regex index
+    this.keywordRegex.lastIndex = 0;
 
-    return keywords;
+    while ((match = this.keywordRegex.exec(text)) !== null) {
+      const matchedText = match[0];
+      const startIndex = match.index;
+      const taxonomyInfo = this.taxonomyMap.get(matchedText.toLowerCase());
+
+      if (taxonomyInfo) {
+        matches.push({
+          text: matchedText,
+          category: taxonomyInfo.category,
+          startIndex,
+          length: matchedText.length,
+          canonicalId: taxonomyInfo.canonical,
+        });
+      }
+    }
+
+    // Filter out overlapping matches (though regex with | usually handles this, 
+    // we want to be sure and ensure longest-match-first if there was any ambiguity)
+    // Actually, exec with | and global flag will skip ahead, so it naturally handles non-overlapping.
+    // Since we sorted by length and joined with |, it should favor longest matches.
+
+    return matches;
   }
 
   /**
@@ -96,17 +165,20 @@ export class ParserService {
 
   /**
    * Extract keywords from user's bullet library
+   * Returns unique canonical IDs
    */
   async extractBulletKeywords(userId: string): Promise<string[]> {
     const bullets = await this.bulletsService.findAll(userId);
-    const allKeywords: string[] = [];
+    const allCanonicalIds: Set<string> = new Set();
 
     for (const bullet of bullets) {
-      const keywords = this.extractKeywords(bullet.text);
-      allKeywords.push(...keywords);
+      const matches = this.extractKeywords(bullet.text);
+      for (const match of matches) {
+        allCanonicalIds.add(match.canonicalId);
+      }
     }
 
-    return [...new Set(allKeywords)];
+    return Array.from(allCanonicalIds);
   }
 
   /**
@@ -114,7 +186,12 @@ export class ParserService {
    */
   async analyzeJobDescription(jobId: string, userId: string): Promise<KeywordAnalysis> {
     // Get the job
-    const job = await this.jobsService.findOne(jobId, userId);
+    const job = await this.prisma.job.findFirst({
+      where: {
+        id: jobId,
+        userId,
+      },
+    });
 
     if (!job) {
       throw new Error('Job not found');
@@ -131,13 +208,15 @@ export class ParserService {
     // Get user's bullet keywords
     const bulletKeywords = await this.extractBulletKeywords(userId);
 
-    // Find matched and missing keywords
-    const matchedKeywords = jdKeywords.filter((kw) => bulletKeywords.includes(kw));
-    const missingKeywords = jdKeywords.filter((kw) => !bulletKeywords.includes(kw));
+    // Find matched and missing keywords (using canonical IDs for matching)
+    const uniqueJdCanonicals = [...new Set(jdKeywords.map(k => k.canonicalId))];
+    
+    const matchedKeywords = uniqueJdCanonicals.filter((kw) => bulletKeywords.includes(kw));
+    const missingKeywords = uniqueJdCanonicals.filter((kw) => !bulletKeywords.includes(kw));
 
     // Calculate coverage score
-    const coverageScore = jdKeywords.length > 0
-      ? Math.round((matchedKeywords.length / jdKeywords.length) * 100)
+    const coverageScore = uniqueJdCanonicals.length > 0
+      ? Math.round((matchedKeywords.length / uniqueJdCanonicals.length) * 100)
       : 0;
 
     // Generate bullet suggestions based on missing keywords

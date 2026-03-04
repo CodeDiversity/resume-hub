@@ -1,78 +1,76 @@
 # Research Summary: Job Analysis & Keyword Matching (v2.3)
 
 **Project:** Resume Hub
-**Status:** Research Synthesis Complete
+**Status:** Research Synthesis Complete (Non-LLM Revision)
 **Date:** 2025-03-03
 
 ## Executive Summary
 
-The Resume Hub is evolving into a smart resume optimization platform with the introduction of **v2.3 Job Analysis & Keyword Matching**. This phase focuses on closing the "relevance gap" by allowing users to analyze job descriptions (JDs) and automatically surface the most relevant content from their existing bullet and skill libraries. 
+The Resume Hub is evolving into a smart resume optimization platform with the introduction of **v2.3 Job Analysis & Keyword Matching**. This phase focuses on closing the "relevance gap" by allowing users to analyze job descriptions (JDs) and automatically surface the most relevant content from their existing bullet and skill libraries.
 
-The recommended approach leverages a hybrid of **LLM-based structured extraction** (using OpenAI and Vercel AI SDK) for job requirements and **Vector-based semantic matching** (using `pgvector` and `compute-cosine-similarity`) for surfacing existing user content. This ensures high accuracy and understands synonyms (e.g., "AWS" vs "Cloud") that simple keyword matching would miss. Key risks include lexical bias and performance overhead from frequent re-parsing; these will be mitigated by implementing a Skill Normalization layer and persisting pre-calculated embeddings for the user's library.
-
-The UI will transition from a simple builder to an intelligent advisor, with foundational work from v2.2 (theming and navigation) providing the necessary design system for a complex split-screen Analysis View.
+**Crucial Constraint:** This milestone will strictly employ **deterministic, rule-based matching** using a tech-specific taxonomy, regex, and fuzzy string comparison. **No LLM or AI-writing tools will be used.** This ensures the system remains fast, cost-effective, and fully transparent to the user, while adhering to the project's core "No AI writing" value.
 
 ## Key Findings
 
 ### Technology Stack (STACK.md)
-*   **AI Core:** OpenAI (`6.25.0`) for embeddings/extraction, Vercel AI SDK (`6.0.108`) for patterns, and Zod (`4.3.6`) for schema enforcement.
-*   **Matching Engine:** `compute-cosine-similarity` for local math and `pgvector` (Postgres extension) for efficient database-level similarity searches.
-*   **Infrastructure:** Prisma integration with PostgreSQL `vector` extension for scalable bullet/skill matching.
+*   **Matching Engine:** `natural` or `compromise` (NLP libraries) for tokenization and entity recognition without external API calls.
+*   **Fuzzy Search:** `fuse.js` or `fast-levenshtein` for handling slight variations (e.g., "Javascript" vs "JavaScript").
+*   **Data Structure:** A local, extensible JSON-based **Tech Taxonomy** (Ontology) to map related terms (e.g., "Next.js" -> "React").
 
 ### Feature Landscape (FEATURES.md)
 *   **Table Stakes:** Keyword extraction, match scoring (percentage), and matched/missing lists with JD highlighting.
 *   **Differentiators:** **Bullet Library Suggestions** (surfacing existing bullets that match missing JD keywords) and Skill Library integration.
-*   **Anti-Features:** No AI-generated bullets (preserve user voice) and no black-box scoring; transparency in match calculations is mandatory.
+*   **Anti-Features:** **No AI-generated bullets** and **no black-box scoring**. Transparency in how keywords are matched is a primary differentiator.
 
 ### Architecture Patterns (ARCHITECTURE.md)
-*   **Theming:** Centralized design tokens and a theme factory (`app/theme/`) for consistency across new analysis views.
-*   **Workflow:** In-flow bullet creation within the "Build Resume" page to reduce context switching, utilizing optimistic cache refreshes.
-*   **Navigation:** Grouped, metadata-driven navigation for better Information Architecture and mobile parity.
+*   **Parser Service:** Enhancing the existing `ParserService` in NestJS to support multi-model matching (Bullets + Skills).
+*   **Job Analysis View:** A dedicated split-screen interface acting as a bridge between the Jobs list and the Resume Builder.
+*   **State Management:** RTK Query for fetching and caching analysis results, ensuring the UI remains responsive during the matching process.
 
 ### Critical Pitfalls (PITFALLS.md)
-*   **Lexical Bias:** Avoid exact-string matching; use skill normalization and ontologies to handle synonyms.
-*   **Context Blindness:** Use section detection (e.g., "Requirements" vs "Company") and N-grams for compound skills.
-*   **Performance:** Pre-calculate and persist keywords/embeddings in a `keywords` column or table to avoid parsing the entire library on every request.
+*   **Synonym Gap:** Rule-based systems struggle with "AWS" vs "Amazon Web Services" without a robust ontology/thesaurus.
+*   **False Positives:** Common words like "Lead" or "Go" being flagged as technical skills if the dictionary is too broad.
+*   **Performance:** Re-matching a large bullet library on every keystroke in a JD; mitigation includes debouncing and pre-indexing keywords.
 
 ## Roadmap Implications
 
 ### Suggested Phase Structure
 
-1.  **Phase 1: UI Foundation & Theming (v2.2)**
-    *   **Rationale:** Establish the UI system and in-flow authoring before adding complex analysis views.
-    *   **Delivers:** Tokenized theme, navigation rework, and inline bullet creation.
-    *   **Pitfalls to Avoid:** Hard-coded styles and context-breaking navigations.
+1.  **Phase 34: Keyword Extraction & Highlighting**
+    *   **Rationale:** Build the core extraction engine and inline JD highlighter using the local taxonomy.
+    *   **Delivers:** Deterministic extraction and visual feedback in the JD view.
 
-2.  **Phase 2: Extraction & Vector Infrastructure (v2.3 Start)**
-    *   **Rationale:** Enable the infrastructure for AI analysis and vector storage.
-    *   **Delivers:** `pgvector` integration, Zod-backed extraction pipeline, and keyword/embedding persistence for existing bullets.
-    *   **Pitfalls to Avoid:** Performance degradation; must ensure GIN indexing and pre-calculation.
+2.  **Phase 35: Match Analysis & Scoring**
+    *   **Rationale:** Implement the weighted scoring logic and side-by-side coverage views.
+    *   **Delivers:** Match percentage and "Matched vs Missing" lists.
 
-3.  **Phase 3: Matching Engine & Analysis UI**
-    *   **Rationale:** Connect the extracted JD data with the user's library and provide the feedback loop.
-    *   **Delivers:** Dedicated "Analysis & Match" view, coverage scoring, and "Missing but in Library" suggestions.
-    *   **Pitfalls to Avoid:** Synonym gap (mitigated by vector similarity) and information overload (limit suggestions to top 5-7).
+3.  **Phase 36: Intelligent Content Gap Analysis**
+    *   **Rationale:** Connect the extraction engine to the user's libraries to surface suggestions.
+    *   **Delivers:** "Missing but in Library" suggestions for bullets and skills.
+
+4.  **Phase 37: Resume Integration & Tailoring**
+    *   **Rationale:** Enable the user to act on suggestions within the Resume Builder workflow.
+    *   **Delivers:** One-click "Add to Resume" actions and live score updates.
 
 ### Research Flags
-*   **Deep Research Needed:** Phase 2 (pgvector + Prisma optimization) and Phase 3 (Matching Engine logic / "Importance Scoring").
-*   **Standard Patterns:** Phase 1 (MUI Theming / Navigation) follows well-documented patterns and can skip deep research.
+*   **Deep Research Needed:** Phase 34 (Tech taxonomy/ontology source selection) and Phase 35 (Fuzzy matching thresholds/performance).
+*   **Standard Patterns:** MUI Split-screen layouts and RTK Query patterns.
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| **Stack** | HIGH | Modern, industry-standard choices (OpenAI + pgvector). |
-| **Features** | HIGH | Clear differentiation from generic ATS checkers. |
-| **Architecture** | MEDIUM | Transitioning from v2.2 UI work to v2.3 AI integration needs clear boundary definition. |
-| **Pitfalls** | HIGH | Well-documented issues in NLP/Recruitment tech. |
+| **Stack** | HIGH | Deterministic libraries are stable and performant. |
+| **Features** | HIGH | High user value in surfacing their *own* existing work. |
+| **Architecture** | HIGH | Fits seamlessly into the existing NestJS/React/RTK setup. |
+| **Pitfalls** | MEDIUM | Lexical bias is the main challenge for rule-based matching. |
 
 ### Gaps to Address
-*   **Skill Hierarchy:** A formal tech-specific ontology (like MIND) needs to be selected or built to handle "Related Skills" (e.g., Next.js implies React).
-*   **UI State Sync:** Technical design required for how "Suggested Bullets" selected in the Analysis view persist into the Resume Builder draft state without losing unsaved changes.
+*   **Taxonomy Source:** Selecting or building a robust, maintainable tech-specific lexicon.
+*   **Fuzzy Thresholds:** Balancing precision vs. recall in string matching to avoid annoying "almost-matches."
 
 ## Sources
-*   [Vercel AI SDK Documentation](https://sdk.vercel.ai/docs)
-*   [Prisma pgvector Guide](https://www.prisma.io/docs/guides/other/pgvector)
-*   [MIND Tech Ontology (Synonyms & Hierarchies)](https://github.com/MIND-TechAI/MIND-tech-ontology)
-*   [Jobscan / TealHQ Feature Audits](https://www.jobscan.co/)
+*   [Natural Node.js Library (Tokenization/Stemming)](https://github.com/NaturalNode/natural)
+*   [Fuse.js (Fuzzy Search)](https://fusejs.io/)
+*   [Compromise (Lightweight NLP)](https://compromise.cool/)
 *   Internal Code Audit: `server/src/parser/parser.service.ts`

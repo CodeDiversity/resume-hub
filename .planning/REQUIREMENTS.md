@@ -7,7 +7,7 @@
 
 ### Analysis & Extraction
 
-- [ ] **ANALYSIS-01**: User can extract tech/soft skills from a JD (pasted or saved) using non-LLM, deterministic matching.
+- [x] **ANALYSIS-01**: User can extract tech/soft skills from a JD (pasted or saved) using non-LLM, deterministic matching.
 - [ ] **ANALYSIS-02**: User can see a Matched vs Missing list comparing the JD to their resume content.
 - [ ] **ANALYSIS-03**: User can view a keyword coverage match score.
 - [ ] **ANALYSIS-04**: User can see keywords highlighted inline within the JD text.
@@ -39,7 +39,7 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ANALYSIS-01 | Phase 34 | Pending |
+| ANALYSIS-01 | Phase 34 | Complete |
 | ANALYSIS-02 | Phase 35 | Pending |
 | ANALYSIS-03 | Phase 35 | Pending |
 | ANALYSIS-04 | Phase 34 | Pending |

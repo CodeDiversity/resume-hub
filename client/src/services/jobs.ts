@@ -2,6 +2,14 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 export type RemoteStatus = 'REMOTE' | 'HYBRID' | 'ONSITE';
 
+export interface KeywordMatch {
+  text: string;
+  category: string;
+  startIndex: number;
+  length: number;
+  canonicalId: string;
+}
+
 export interface Job {
   id: string;
   company: string;
@@ -11,6 +19,7 @@ export interface Job {
   jobDescription?: string;
   jobUrl?: string;
   dateFound?: string;
+  keywords?: KeywordMatch[];
   userId: string;
   createdAt: string;
   updatedAt: string;
@@ -24,6 +33,7 @@ export interface CreateJobDto {
   jobDescription?: string;
   jobUrl?: string;
   dateFound?: string;
+  keywords?: KeywordMatch[];
 }
 
 export interface UpdateJobDto {
@@ -34,6 +44,7 @@ export interface UpdateJobDto {
   jobDescription?: string;
   jobUrl?: string;
   dateFound?: string;
+  keywords?: KeywordMatch[];
 }
 
 function getAuthHeaders(): HeadersInit {

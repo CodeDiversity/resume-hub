@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsDateString, MaxLength, IsUrl } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsDateString, MaxLength, IsUrl, IsArray } from 'class-validator';
 
 export class UpdateJobDto {
   @IsOptional()
@@ -33,4 +33,8 @@ export class UpdateJobDto {
   @IsOptional()
   @IsDateString()
   dateFound?: string;
+
+  @IsOptional()
+  @IsArray()
+  keywords?: any[];
 }

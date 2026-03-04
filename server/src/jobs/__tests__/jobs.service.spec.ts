@@ -3,6 +3,7 @@ import { JobsService } from '../jobs.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateJobDto } from '../dto/create-job.dto';
 import { UpdateJobDto } from '../dto/update-job.dto';
+import { ParserService } from '../../parser/parser.service';
 
 describe('JobsService', () => {
   let service: JobsService;
@@ -12,6 +13,9 @@ describe('JobsService', () => {
     findFirst: jest.Mock;
     update: jest.Mock;
     delete: jest.Mock;
+  };
+  let mockParserService: {
+    extractKeywords: jest.Mock;
   };
 
   const mockJob = {
@@ -26,6 +30,7 @@ describe('JobsService', () => {
     userId: 'user-123',
     createdAt: new Date(),
     updatedAt: new Date(),
+    keywords: [],
   };
 
   const createJobDto: CreateJobDto = {
@@ -51,6 +56,10 @@ describe('JobsService', () => {
       delete: jest.fn(),
     };
 
+    mockParserService = {
+      extractKeywords: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         JobsService,
@@ -60,6 +69,10 @@ describe('JobsService', () => {
             job: mockPrismaJob,
           },
         },
+        {
+          provide: ParserService,
+          useValue: mockParserService,
+        },
       ],
     }).compile();
 
@@ -68,22 +81,27 @@ describe('JobsService', () => {
   });
 
   describe('create', () => {
-    it('should create a new job', async () => {
-      mockPrismaJob.create.mockResolvedValue(mockJob);
+    it('should create a new job and extract keywords', async () => {
+      const keywords = [{ text: 'React', category: 'TECHNICAL', startIndex: 13, length: 5, canonicalId: 'React' }];
+      mockParserService.extractKeywords.mockReturnValue(keywords);
+      mockPrismaJob.create.mockResolvedValue({ ...mockJob, keywords });
 
       const result = await service.create('user-123', createJobDto);
 
-      expect(result).toEqual(mockJob);
+      expect(result.keywords).toEqual(keywords);
+      expect(mockParserService.extractKeywords).toHaveBeenCalledWith(createJobDto.jobDescription);
       expect(mockPrismaJob.create).toHaveBeenCalledWith({
         data: {
           ...createJobDto,
           userId: 'user-123',
+          keywords: keywords,
           dateFound: expect.any(Date),
         },
       });
     });
 
     it('should use current date when dateFound is not provided', async () => {
+      mockParserService.extractKeywords.mockReturnValue([]);
       mockPrismaJob.create.mockResolvedValue(mockJob);
 
       await service.create('user-123', { company: 'Test', title: 'Dev' });
@@ -146,14 +164,27 @@ describe('JobsService', () => {
   });
 
   describe('update', () => {
-    it('should update a job if it belongs to the user', async () => {
-      const updatedJob = { ...mockJob, ...updateJobDto };
+    it('should update a job and re-extract keywords if jobDescription changed', async () => {
+      const updatedDto = { ...updateJobDto, jobDescription: 'New description with Node.js' };
+      const keywords = [{ text: 'Node.js', category: 'TECHNICAL', startIndex: 21, length: 7, canonicalId: 'Node.js' }];
+      const updatedJob = { ...mockJob, ...updatedDto, keywords };
+      
       mockPrismaJob.findFirst.mockResolvedValue(mockJob);
+      mockParserService.extractKeywords.mockReturnValue(keywords);
       mockPrismaJob.update.mockResolvedValue(updatedJob);
 
-      const result = await service.update('job-123', 'user-123', updateJobDto);
+      const result = await service.update('job-123', 'user-123', updatedDto);
 
-      expect(result).toEqual(updatedJob);
+      expect(result.keywords).toEqual(keywords);
+      expect(mockParserService.extractKeywords).toHaveBeenCalledWith(updatedDto.jobDescription);
+      expect(mockPrismaJob.update).toHaveBeenCalledWith({
+        where: { id: 'job-123', userId: 'user-123' },
+        data: expect.objectContaining({
+          ...updateJobDto,
+          jobDescription: updatedDto.jobDescription,
+          keywords: keywords,
+        }),
+      });
     });
 
     it('should return null if job does not belong to user', async () => {
@@ -185,7 +216,7 @@ describe('JobsService', () => {
       const result = await service.remove('job-123', 'user-123');
 
       expect(result).toEqual(mockJob);
-      expect(mockPrismaJob.delete).toHaveBeenCalledWith({ where: { id: 'job-123' } });
+      expect(mockPrismaJob.delete).toHaveBeenCalledWith({ where: { id: 'job-123', userId: 'user-123' } });
     });
 
     it('should return null if job does not belong to user', async () => {

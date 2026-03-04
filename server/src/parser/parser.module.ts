@@ -3,12 +3,11 @@ import { ParserService } from './parser.service';
 import { ParserController } from './parser.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { BulletsModule } from '../bullets/bullets.module';
-import { JobsModule } from '../jobs/jobs.module';
 
 @Module({
-  imports: [PrismaModule, BulletsModule, JobsModule],
+  imports: [PrismaModule, BulletsModule],
   providers: [ParserService],
   controllers: [ParserController],
-  exports: [ParserService, JobsModule],
+  exports: [ParserService],
 })
 export class ParserModule {}

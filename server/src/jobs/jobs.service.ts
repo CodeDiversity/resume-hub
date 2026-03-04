@@ -2,16 +2,24 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateJobDto } from './dto/create-job.dto';
 import { UpdateJobDto } from './dto/update-job.dto';
+import { ParserService } from '../parser/parser.service';
 
 @Injectable()
 export class JobsService {
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private prisma: PrismaService,
+    private parserService: ParserService,
+  ) { }
 
   async create(userId: string, createJobDto: CreateJobDto) {
+    const { jobDescription } = createJobDto;
+    const keywords = jobDescription ? this.parserService.extractKeywords(jobDescription) : [];
+
     const job = await this.prisma.job.create({
       data: {
         ...createJobDto,
         userId,
+        keywords: keywords as any,
         dateFound: createJobDto.dateFound ? new Date(createJobDto.dateFound) : new Date(),
       },
     });
@@ -54,11 +62,19 @@ export class JobsService {
     }
 
     const { dateFound, ...jobData } = updateJobDto;
+    const { jobDescription } = jobData;
+
+    let keywordsUpdate = {};
+    if (jobDescription !== undefined) {
+      const keywords = jobDescription ? this.parserService.extractKeywords(jobDescription) : [];
+      keywordsUpdate = { keywords: keywords as any };
+    }
 
     const job = await this.prisma.job.update({
       where: { id, userId },
       data: {
         ...jobData,
+        ...keywordsUpdate,
         ...(dateFound && { dateFound: new Date(dateFound) }),
       },
     });

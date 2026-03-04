@@ -1,15 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ParserService } from '../parser.service';
 import { BulletsService } from '../../bullets/bullets.service';
-import { JobsService } from '../../jobs/jobs.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { KeywordMatch } from '../types';
 
 describe('ParserService', () => {
   let service: ParserService;
   let mockBulletsService: {
     findAll: jest.Mock;
   };
-  let mockJobsService: {
-    findOne: jest.Mock;
+  let mockPrismaJob: {
+    findFirst: jest.Mock;
   };
 
   const mockBullet = {
@@ -46,8 +47,8 @@ describe('ParserService', () => {
       findAll: jest.fn(),
     };
 
-    mockJobsService = {
-      findOne: jest.fn(),
+    mockPrismaJob = {
+      findFirst: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -58,8 +59,10 @@ describe('ParserService', () => {
           useValue: mockBulletsService,
         },
         {
-          provide: JobsService,
-          useValue: mockJobsService,
+          provide: PrismaService,
+          useValue: {
+            job: mockPrismaJob,
+          },
         },
       ],
     }).compile();
@@ -69,54 +72,82 @@ describe('ParserService', () => {
   });
 
   describe('extractKeywords', () => {
-    it('should extract keywords from text', () => {
+    it('should extract keywords from taxonomy case-insensitively', () => {
       const text = 'Built React application with TypeScript and Node.js';
-      const keywords = service.extractKeywords(text);
+      const matches = service.extractKeywords(text);
 
-      expect(keywords).toContain('react');
-      expect(keywords).toContain('typescript');
-      expect(keywords).toContain('node');
-      expect(keywords).toContain('built');  // built is not in stopwords
-      expect(keywords).toContain('application');  // application is not in stopwords
-      expect(keywords).not.toContain('with');
+      const texts = matches.map(m => m.text);
+      expect(texts).toContain('React');
+      expect(texts).toContain('TypeScript');
+      expect(texts).toContain('Node.js');
+      
+      const canonicals = matches.map(m => m.canonicalId);
+      expect(canonicals).toContain('React');
+      expect(canonicals).toContain('TypeScript');
+      expect(canonicals).toContain('Node.js');
+    });
+
+    it('should use longest-match-first strategy', () => {
+      const text = 'Experience with React Native and React';
+      const matches = service.extractKeywords(text);
+
+      const texts = matches.map(m => m.text);
+      expect(texts).toContain('React Native');
+      expect(texts).toContain('React');
+      
+      // Ensure "React Native" is matched as one token, and "React" doesn't double-match inside it
+      expect(matches.find(m => m.text === 'React Native')).toBeDefined();
+      expect(matches.filter(m => m.text === 'React').length).toBe(1);
+    });
+
+    it('should map aliases to canonical IDs', () => {
+      const text = 'Strong JS and Typescript skills';
+      const matches = service.extractKeywords(text);
+
+      const jsMatch = matches.find(m => m.text === 'JS');
+      expect(jsMatch).toBeDefined();
+      expect(jsMatch?.canonicalId).toBe('JavaScript');
+
+      const tsMatch = matches.find(m => m.text === 'Typescript');
+      expect(tsMatch).toBeDefined();
+      expect(tsMatch?.canonicalId).toBe('TypeScript');
+    });
+
+    it('should handle special characters', () => {
+      const text = 'Skills: C++, .NET, and Node.js';
+      const matches = service.extractKeywords(text);
+
+      expect(matches.find(m => m.text === 'C++')).toBeDefined();
+      expect(matches.find(m => m.text === '.NET')).toBeDefined();
+      expect(matches.find(m => m.text === 'Node.js')).toBeDefined();
     });
 
     it('should return empty array for empty text', () => {
-      const keywords = service.extractKeywords('');
-      expect(keywords).toEqual([]);
+      const matches = service.extractKeywords('');
+      expect(matches).toEqual([]);
     });
 
-    it('should return empty array for null/undefined', () => {
-      expect(service.extractKeywords(null as any)).toEqual([]);
-      expect(service.extractKeywords(undefined as any)).toEqual([]);
-    });
+    it('should return KeywordMatch objects with correct offsets', () => {
+      const text = 'React and Node.js';
+      const matches = service.extractKeywords(text);
 
-    it('should remove duplicates', () => {
-      const text = 'React React React TypeScript TypeScript';
-      const keywords = service.extractKeywords(text);
+      const reactMatch = matches.find(m => m.text === 'React');
+      expect(reactMatch).toEqual(expect.objectContaining({
+        text: 'React',
+        startIndex: 0,
+        length: 5,
+        category: 'TECHNICAL',
+        canonicalId: 'React'
+      }));
 
-      expect(keywords).toContain('react');
-      expect(keywords).toContain('typescript');
-      expect(keywords.length).toBe(2);
-    });
-
-    it('should filter out short words (less than 3 chars)', () => {
-      const text = 'a an the React Node';
-      const keywords = service.extractKeywords(text);
-
-      expect(keywords).toContain('react');
-      expect(keywords).toContain('node');
-      expect(keywords).not.toContain('a');
-      expect(keywords).not.toContain('an');
-    });
-
-    it('should remove special characters', () => {
-      const text = 'React! @Node# (TypeScript)';
-      const keywords = service.extractKeywords(text);
-
-      expect(keywords).toContain('react');
-      expect(keywords).toContain('node');
-      expect(keywords).toContain('typescript');
+      const nodeMatch = matches.find(m => m.text === 'Node.js');
+      expect(nodeMatch).toEqual(expect.objectContaining({
+        text: 'Node.js',
+        startIndex: 10,
+        length: 7,
+        category: 'TECHNICAL',
+        canonicalId: 'Node.js'
+      }));
     });
   });
 
@@ -157,8 +188,8 @@ describe('ParserService', () => {
       const keywords = await service.extractBulletKeywords('user-123');
 
       expect(mockBulletsService.findAll).toHaveBeenCalledWith('user-123');
-      expect(keywords).toContain('react');
-      expect(keywords).toContain('typescript');
+      expect(keywords).toContain('React');
+      expect(keywords).toContain('TypeScript');
     });
 
     it('should return empty array if user has no bullets', async () => {
@@ -186,21 +217,21 @@ describe('ParserService', () => {
 
   describe('analyzeJobDescription', () => {
     it('should analyze job description and calculate coverage', async () => {
-      mockJobsService.findOne.mockResolvedValue(mockJob);
+      mockPrismaJob.findFirst.mockResolvedValue(mockJob);
       mockBulletsService.findAll.mockResolvedValue([mockBullet]);
 
       const result = await service.analyzeJobDescription('job-123', 'user-123');
 
-      expect(result.keywords).toContain('react');
-      expect(result.keywords).toContain('typescript');
+      expect(result.keywords.map(k => k.canonicalId)).toContain('React');
+      expect(result.keywords.map(k => k.canonicalId)).toContain('TypeScript');
       expect(result.coverageScore).toBeGreaterThan(0);
-      expect(result.matchedKeywords).toContain('react');
+      expect(result.matchedKeywords).toContain('React');
       expect(result.missingKeywords).toBeDefined();
       expect(result.bulletSuggestions).toBeDefined();
     });
 
     it('should throw error if job not found', async () => {
-      mockJobsService.findOne.mockResolvedValue(null);
+      mockPrismaJob.findFirst.mockResolvedValue(null);
 
       await expect(
         service.analyzeJobDescription('non-existent', 'user-123'),
@@ -208,12 +239,12 @@ describe('ParserService', () => {
     });
 
     it('should calculate 100% coverage when all keywords match', async () => {
-      mockJobsService.findOne.mockResolvedValue({
+      mockPrismaJob.findFirst.mockResolvedValue({
         ...mockJob,
         jobDescription: 'React TypeScript',
       });
       mockBulletsService.findAll.mockResolvedValue([
-        { ...mockBullet, text: 'React TypeScript Node' },
+        { ...mockBullet, text: 'React TypeScript Node.js' },
       ]);
 
       const result = await service.analyzeJobDescription('job-123', 'user-123');
@@ -222,9 +253,9 @@ describe('ParserService', () => {
     });
 
     it('should calculate 0% coverage when no keywords match', async () => {
-      mockJobsService.findOne.mockResolvedValue({
+      mockPrismaJob.findFirst.mockResolvedValue({
         ...mockJob,
-        jobDescription: 'Python Django SQL',
+        jobDescription: 'Python Java SQL',
       });
       mockBulletsService.findAll.mockResolvedValue([
         { ...mockBullet, text: 'React TypeScript' },
@@ -236,7 +267,7 @@ describe('ParserService', () => {
     });
 
     it('should handle empty job description', async () => {
-      mockJobsService.findOne.mockResolvedValue({
+      mockPrismaJob.findFirst.mockResolvedValue({
         ...mockJob,
         jobDescription: '',
       });
@@ -249,9 +280,9 @@ describe('ParserService', () => {
     });
 
     it('should generate bullet suggestions for missing keywords', async () => {
-      mockJobsService.findOne.mockResolvedValue({
+      mockPrismaJob.findFirst.mockResolvedValue({
         ...mockJob,
-        jobDescription: 'React TypeScript Python Go',
+        jobDescription: 'React TypeScript Python Java',
       });
       mockBulletsService.findAll.mockResolvedValue([
         { ...mockBullet, text: 'React TypeScript' },
@@ -260,7 +291,7 @@ describe('ParserService', () => {
       const result = await service.analyzeJobDescription('job-123', 'user-123');
 
       expect(result.bulletSuggestions.length).toBeGreaterThan(0);
-      expect(result.bulletSuggestions[0]).toContain('python');
+      expect(result.bulletSuggestions[0].toLowerCase()).toContain('python');
     });
   });
 });
