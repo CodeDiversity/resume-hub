@@ -92,7 +92,7 @@ export default function SelectContentStep({
       </Alert>
       
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-        <Button variant="contained" onClick={onOpenCreateBullet}>
+        <Button variant="contained" onClick={() => onOpenCreateBullet()}>
           Add New Bullet
         </Button>
       </Stack>
