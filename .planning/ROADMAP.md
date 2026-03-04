@@ -1,83 +1,67 @@
-# Roadmap: Resume Hub v2.2 UX Foundation
+# Roadmap: Resume Hub v2.3 Job Analysis & Keyword Matching
 
 ## Milestone
 
-- **v2.2 UX Foundation** — Phases 30-33 (planned)
+- **v2.3 Job Analysis & Keyword Matching** — Phases 34-37 (planned)
 
 ## Phases
 
-- [x] **Phase 30: Theme Foundation and UX Contract** - Establish semantic theme tokens and accessible interaction states across app shell and Build Resume. (completed 2026-03-03)
-- [x] **Phase 31: Navigation Information Architecture Rework** - Reorganize navigation for task-oriented discovery with correct active states on desktop and mobile. (completed 2026-03-03)
-- [x] **Phase 32: In-Flow Bullet Creation in Build Resume** - Enable inline bullet creation, immediate list availability, and optional work-history association. (completed 2026-03-03)
-- [x] **Phase 33: UX Integrity and Feedback Reliability** - Validate preview/PDF consistency and clear success/error feedback after v2.2 UX changes. (completed 2026-03-03)
+- [ ] **Phase 34: Keyword Extraction & Highlighting** - Implement deterministic keyword extraction from JDs with inline highlighting.
+- [ ] **Phase 35: Match Analysis & Scoring** - Compare extracted keywords to user library and calculate weighted match score.
+- [ ] **Phase 36: Intelligent Content Gap Analysis** - Surface existing bullets/skills from library that match missing JD keywords.
+- [ ] **Phase 37: Resume Integration & Tailoring** - Enable one-click addition of suggested content to active resume builds.
 
 ## Phase Details
 
-### Phase 30: Theme Foundation and UX Contract
-**Goal**: Users experience a cohesive and accessible visual system across the core app shell and Build Resume workflow.
-**Depends on**: Nothing (first phase)
-**Requirements**: THEME-01, THEME-02, THEME-03
+### Phase 34: Keyword Extraction & Highlighting
+**Goal**: User sees which keywords are present and missing in a job description.
+**Depends on**: Nothing (start of milestone)
+**Requirements**: ANALYSIS-01, ANALYSIS-04
 **Success Criteria** (what must be TRUE):
-1. User sees consistent semantic colors for primary surfaces and actions in app shell and Build Resume.
-2. User can read key text and status states with accessible contrast in common workflows.
-3. User sees consistent hover, focus, selected, and disabled states across nav and Build Resume controls.
-**Plans**: 4 plans
-Plans:
-- [x] 30-01-PLAN.md — Establish semantic theme contract, token families, and app-level theme wiring.
-- [x] 30-02-PLAN.md — Apply themed interaction-state contract to authenticated navigation (desktop + mobile drawer).
-- [x] 30-03-PLAN.md — Apply themed interaction-state contract across Build Resume steps and Work History selector.
-- [x] 30-04-PLAN.md — Add accessibility verification harness/tests and a Phase 30 manual contrast/focus checklist.
+1. User can paste a JD and immediately see tech/soft skills extracted without AI assistance.
+2. User sees extracted keywords highlighted inline within the original JD text.
+3. Extracted keywords are persisted when a JD is saved as a Job application.
+**Plans**: TBD
 
-### Phase 31: Navigation Information Architecture Rework
-**Goal**: Users can navigate the product quickly and predictably with a task-oriented navigation structure.
-**Depends on**: Phase 30
-**Requirements**: NAV-01, NAV-02, NAV-03
+### Phase 35: Match Analysis & Scoring
+**Goal**: User understands their match quality with a specific job via weighted scoring.
+**Depends on**: Phase 34
+**Requirements**: ANALYSIS-02, ANALYSIS-03, SUGGEST-03
 **Success Criteria** (what must be TRUE):
-1. User can identify and reach primary destinations quickly from the reorganized navbar.
-2. User always sees the correct active nav item for the current route on desktop and mobile.
-3. User experiences the same navigation grouping and route discoverability in mobile drawer as desktop.
-**Plans**: 3 plans
-Plans:
-- [x] 31-01-PLAN.md — Define grouped IA model and centralized segment-aware active-route matcher contracts.
-- [x] 31-02-PLAN.md — Refactor NavigationBar desktop/mobile rendering to grouped IA with active-state parity and a11y coverage.
-- [x] 31-03-PLAN.md — Add Phase 31 visual/component regression gates for grouped navigation IA parity.
+1. User can view a "Matched" vs "Missing" side-by-side list of keywords for any JD.
+2. User sees an overall match percentage for their profile against the job.
+3. Match score correctly gives higher weight to keywords found in Work History vs those found only in Skills.
+**Plans**: TBD
 
-### Phase 32: In-Flow Bullet Creation in Build Resume
-**Goal**: Users can create and use new bullets without leaving the Build Resume Select Content flow.
-**Depends on**: Phase 31
-**Requirements**: BUL-01, BUL-02, BUL-03, BUL-04
+### Phase 36: Intelligent Content Gap Analysis
+**Goal**: User sees actionable items from their library to close keyword gaps.
+**Depends on**: Phase 35
+**Requirements**: SUGGEST-01, SUGGEST-02, SUGGEST-04
 **Success Criteria** (what must be TRUE):
-1. User can start bullet creation directly from Select Content without route changes.
-2. User can complete inline bullet creation and return to the same selection context seamlessly.
-3. Newly created bullet appears immediately in selectable lists without manual refresh.
-4. User can optionally associate the new bullet to a selected work history entry during creation.
-**Plans**: 3 plans
-Plans:
-- [x] 32-01-PLAN.md — Add Select Content in-flow trigger, modal shell, step lock, and discard-confirm guardrails.
-- [x] 32-02-PLAN.md — Implement create/link orchestration with immediate selection visibility and partial-success handling.
-- [x] 32-03-PLAN.md — Add component/a11y/visual regression gates for inline creation and post-create reveal states.
+1. User sees library bullets that match missing JD keywords.
+2. User sees library skills that match missing JD keywords.
+3. User receives a prioritized checklist of actions (e.g., "Add skill X", "Add bullet Y") to close gaps.
+**Plans**: TBD
 
-### Phase 33: UX Integrity and Feedback Reliability
-**Goal**: Users can trust output consistency and action feedback after theming, navigation, and inline creation changes.
-**Depends on**: Phase 32
-**Requirements**: UXI-01, UXI-02
+### Phase 37: Resume Integration & Tailoring
+**Goal**: User can quickly apply gap-closing content to their resume build.
+**Depends on**: Phase 36
+**Requirements**: SUGGEST-05
 **Success Criteria** (what must be TRUE):
-1. After inline bullet creation, user sees matching content between Resume Preview and exported PDF.
-2. User receives clear success feedback for inline bullet creation and save/export actions.
-3. User receives clear error feedback with retry path for failed inline bullet creation or save/export actions.
-**Plans**: 1 plan
-Plans:
-- [x] 33-01-PLAN.md — Standardize visual parity between Resume Preview (HTML) and PDF export, and harden the user feedback loop with reliable notifications, retry logic, and post-export guidance.
+1. User can add suggested library items (bullets/skills) to their active resume build with a single click.
+2. Added items immediately update the Resume Preview and match score.
+3. User can remove added suggestions before finalizing the resume.
+**Plans**: TBD
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 30. Theme Foundation and UX Contract | 4/4 | Complete    | 2026-03-03 |
-| 31. Navigation Information Architecture Rework | 3/3 | Complete    | 2026-03-03 |
-| 32. In-Flow Bullet Creation in Build Resume | 3/3 | Complete    | 2026-03-03 |
-| 33. UX Integrity and Feedback Reliability | 1/1 | Complete    | 2026-03-03 |
+| 34. Keyword Extraction & Highlighting | 0/0 | Not started | - |
+| 35. Match Analysis & Scoring | 0/0 | Not started | - |
+| 36. Intelligent Content Gap Analysis | 0/0 | Not started | - |
+| 37. Resume Integration & Tailoring | 0/0 | Not started | - |
 
 ---
 
-*Last updated: 2026-03-03 after completing Phase 33 plan 33-01*
+*Last updated: 2026-03-03 after v2.3 roadmap creation*
