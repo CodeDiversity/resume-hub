@@ -1,138 +1,78 @@
-# Project Research Summary
+# Research Summary: Job Analysis & Keyword Matching (v2.3)
 
 **Project:** Resume Hub
-**Domain:** Resume authoring web app (v2.2 UX foundation)
-**Researched:** 2026-03-03
-**Confidence:** HIGH
+**Status:** Research Synthesis Complete
+**Date:** 2025-03-03
 
 ## Executive Summary
 
-v2.2 should be executed as a focused UX-foundation milestone: standardize theming, enable in-flow bullet creation during Resume Builder, and rework global navigation for clearer task orientation. Research across stack, features, architecture, and pitfalls converges on a low-risk brownfield strategy that reuses current React + MUI + Redux/RTK Query patterns rather than introducing new frameworks.
+The Resume Hub is evolving into a smart resume optimization platform with the introduction of **v2.3 Job Analysis & Keyword Matching**. This phase focuses on closing the "relevance gap" by allowing users to analyze job descriptions (JDs) and automatically surface the most relevant content from their existing bullet and skill libraries. 
 
-The highest-value table stakes are: consistent accessible theme tokens, add-bullet without leaving build flow, reliable post-create synchronization, and predictable desktop/mobile nav behavior. The main risk is regression in fragile builder/nav paths due to state coupling and duplicated route/layout logic. Mitigation is phase ordering (theme -> nav shell -> builder flow -> hardening), single-source contracts (theme tokens + route metadata), and targeted regression coverage before milestone closure.
+The recommended approach leverages a hybrid of **LLM-based structured extraction** (using OpenAI and Vercel AI SDK) for job requirements and **Vector-based semantic matching** (using `pgvector` and `compute-cosine-similarity`) for surfacing existing user content. This ensures high accuracy and understands synonyms (e.g., "AWS" vs "Cloud") that simple keyword matching would miss. Key risks include lexical bias and performance overhead from frequent re-parsing; these will be mitigated by implementing a Skill Normalization layer and persisting pre-calculated embeddings for the user's library.
+
+The UI will transition from a simple builder to an intelligent advisor, with foundational work from v2.2 (theming and navigation) providing the necessary design system for a complex split-screen Analysis View.
 
 ## Key Findings
 
-### Recommended Stack
+### Technology Stack (STACK.md)
+*   **AI Core:** OpenAI (`6.25.0`) for embeddings/extraction, Vercel AI SDK (`6.0.108`) for patterns, and Zod (`4.3.6`) for schema enforcement.
+*   **Matching Engine:** `compute-cosine-similarity` for local math and `pgvector` (Postgres extension) for efficient database-level similarity searches.
+*   **Infrastructure:** Prisma integration with PostgreSQL `vector` extension for scalable bullet/skill matching.
 
-No npm stack expansion is required for v2.2. The correct approach is to extend existing platform primitives already in production.
+### Feature Landscape (FEATURES.md)
+*   **Table Stakes:** Keyword extraction, match scoring (percentage), and matched/missing lists with JD highlighting.
+*   **Differentiators:** **Bullet Library Suggestions** (surfacing existing bullets that match missing JD keywords) and Skill Library integration.
+*   **Anti-Features:** No AI-generated bullets (preserve user voice) and no black-box scoring; transparency in match calculations is mandatory.
 
-**Core technologies:**
-- `@mui/material` + Emotion: theme token system and component-level UX consistency without adding a second styling runtime.
-- `@reduxjs/toolkit` + existing UI slice: persist/manage UI preferences and nav UX state through current global state conventions.
-- `react-router-dom`: metadata-driven nav structure and active-state correctness.
-- RTK Query (`bulletsApi`, `resumesApi`): in-flow bullet create/link/sync with cache invalidation and predictable data refresh.
+### Architecture Patterns (ARCHITECTURE.md)
+*   **Theming:** Centralized design tokens and a theme factory (`app/theme/`) for consistency across new analysis views.
+*   **Workflow:** In-flow bullet creation within the "Build Resume" page to reduce context switching, utilizing optimistic cache refreshes.
+*   **Navigation:** Grouped, metadata-driven navigation for better Information Architecture and mobile parity.
 
-**Stack additions (code-level, not package-level):**
-- `client/src/app/theme/tokens.ts` and `client/src/app/theme/index.ts` for centralized semantic theming.
-- Optional nav composition helpers (`NavItemGroup`, `UserMenu`) to remove hard-coded duplication.
-- `AddBulletInlineDialog` in build-resume flow to keep creation in context.
+### Critical Pitfalls (PITFALLS.md)
+*   **Lexical Bias:** Avoid exact-string matching; use skill normalization and ontologies to handle synonyms.
+*   **Context Blindness:** Use section detection (e.g., "Requirements" vs "Company") and N-grams for compound skills.
+*   **Performance:** Pre-calculate and persist keywords/embeddings in a `keywords` column or table to avoid parsing the entire library on every request.
 
-### Expected Features
+## Roadmap Implications
 
-The milestone should stay constrained to UX foundation work that directly improves completion flow and navigation clarity.
+### Suggested Phase Structure
 
-**Must have (table stakes):**
-- App-wide theme token consistency with accessible state colors.
-- In-flow “Add Bullet” within Select Content step.
-- Immediate post-create synchronization so new bullets are visible/selectable without refresh.
-- Navbar IA refresh with stable active states.
-- Mobile drawer parity with desktop navigation model.
+1.  **Phase 1: UI Foundation & Theming (v2.2)**
+    *   **Rationale:** Establish the UI system and in-flow authoring before adding complex analysis views.
+    *   **Delivers:** Tokenized theme, navigation rework, and inline bullet creation.
+    *   **Pitfalls to Avoid:** Hard-coded styles and context-breaking navigations.
 
-**Should have (competitive):**
-- Context-aware quick-create with optional work-history prelinking.
-- Semantic workflow color cues for status/selection feedback.
+2.  **Phase 2: Extraction & Vector Infrastructure (v2.3 Start)**
+    *   **Rationale:** Enable the infrastructure for AI analysis and vector storage.
+    *   **Delivers:** `pgvector` integration, Zod-backed extraction pipeline, and keyword/embedding persistence for existing bullets.
+    *   **Pitfalls to Avoid:** Performance degradation; must ensure GIN indexing and pre-calculation.
 
-**Defer (v2+):**
-- User theme customization/builder.
-- Command palette or behavior-driven personalization.
-
-### Architecture Approach
-
-Use a contracts-first brownfield refactor: centralize theme tokens, centralize route/nav metadata, and keep side effects in container components (`BuildResumeWorkflow`) while step components remain presentational. Reuse existing API contracts and only add thin orchestration around create-link-select flows.
-
-**Major components:**
-1. Theme foundation (`app/theme/*`) — single source of design tokens and MUI overrides.
-2. Navigation shell (`NavigationBar` + shared route metadata) — one behavior model for desktop/mobile.
-3. Resume build integration (`SelectContentStep` + inline dialog + workflow callbacks) — create/link/select bullet in-place.
-
-### Critical Pitfalls
-
-1. **Tokenless theming sprawl** — prohibit ad-hoc color literals; require semantic tokens in touched UI files.
-2. **Builder state regression after inline create** — funnel create success through one canonical selection update path.
-3. **Nav route/layout duplication** — consolidate authenticated shell and nav metadata before visual polish.
-4. **Cross-feature UX inconsistency** — enforce a v2.2 UX contract for focus/spacing/feedback states.
-5. **Regression blind spots in fragile flows** — add targeted tests for create/select persistence, preview/PDF parity, and mobile nav.
-
-## Implications for Roadmap
-
-Based on research, suggested phase structure:
-
-### Phase 30: Theme Foundation and UX Contract
-**Rationale:** All downstream UX work depends on shared tokens and state semantics.
-**Delivers:** `app/theme` token/factory modules, `main.tsx` migration, core component override baseline, v2.2 UX acceptance checklist.
-**Addresses:** Theming table stakes and consistency requirements.
-**Avoids:** Tokenless sprawl and cross-feature visual drift.
-
-### Phase 31: Navigation Shell Refactor and Navbar Rework
-**Rationale:** Route/nav consistency should be stabilized before adding more workflow interactions.
-**Delivers:** Metadata-driven nav grouping/order, robust active-state matching, desktop/mobile parity under one auth shell.
-**Uses:** Existing `react-router-dom`, MUI AppBar/Drawer patterns.
-**Implements:** Architecture boundary between route metadata and nav rendering.
-
-### Phase 32: In-Flow Bullet Creation Integration
-**Rationale:** With visual and navigation foundations stable, builder-flow changes are safer and easier to validate.
-**Delivers:** Select Content “Add Bullet” CTA, inline dialog, create->optional-link->auto-select synchronization.
-**Uses:** Existing RTK Query bullet endpoints and workflow reducer patterns.
-**Implements:** In-flow authoring architecture in `BuildResumeWorkflow`.
-
-### Phase 33: Regression Hardening and UAT Verification
-**Rationale:** v2.2 risk is integration regression, not feature novelty.
-**Delivers:** Targeted integration tests and UAT matrix for builder selection persistence, preview/PDF parity, and responsive navigation.
-**Addresses:** Known fragile paths and performance watchpoints.
-
-### Phase Ordering Rationale
-
-- Theme contract first prevents rework and visual drift across nav and builder work.
-- Nav shell before builder reduces layout/route churn while integrating inline create UX.
-- Inline create after foundations limits state complexity to one major moving piece at a time.
-- Final hardening phase is required due known fragility in builder and route behavior.
+3.  **Phase 3: Matching Engine & Analysis UI**
+    *   **Rationale:** Connect the extracted JD data with the user's library and provide the feedback loop.
+    *   **Delivers:** Dedicated "Analysis & Match" view, coverage scoring, and "Missing but in Library" suggestions.
+    *   **Pitfalls to Avoid:** Synonym gap (mitigated by vector similarity) and information overload (limit suggestions to top 5-7).
 
 ### Research Flags
-
-Phases likely needing deeper research during planning:
-- **Phase 32:** Work-history prelink edge cases and mutation/cache reconciliation rules.
-- **Phase 33:** Minimum viable test matrix (integration vs e2e) for highest-risk flows.
-
-Phases with standard patterns (skip research-phase):
-- **Phase 30:** MUI tokenization and provider migration are established patterns in this codebase.
-- **Phase 31:** Metadata-driven nav rendering is straightforward with current router setup.
+*   **Deep Research Needed:** Phase 2 (pgvector + Prisma optimization) and Phase 3 (Matching Engine logic / "Importance Scoring").
+*   **Standard Patterns:** Phase 1 (MUI Theming / Navigation) follows well-documented patterns and can skip deep research.
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | v2.2 requires no dependency expansion; patterns already implemented in repo. |
-| Features | HIGH | Priorities and boundaries are clear across requirements and research artifacts. |
-| Architecture | HIGH | Existing component boundaries support incremental contracts-first refactor. |
-| Pitfalls | HIGH | Risks map directly to known fragile areas and have concrete mitigations. |
-
-**Overall confidence:** HIGH
+| **Stack** | HIGH | Modern, industry-standard choices (OpenAI + pgvector). |
+| **Features** | HIGH | Clear differentiation from generic ATS checkers. |
+| **Architecture** | MEDIUM | Transitioning from v2.2 UI work to v2.3 AI integration needs clear boundary definition. |
+| **Pitfalls** | HIGH | Well-documented issues in NLP/Recruitment tech. |
 
 ### Gaps to Address
-
-- Work-history prelink behavior when no role context is selected: define explicit UX fallback in phase planning.
-- Active-route matching edge cases (nested/dynamic routes): validate route matrix before finalizing nav metadata.
-- Performance acceptance thresholds for builder/nav interactions: define measurable targets in Phase 33 plan.
+*   **Skill Hierarchy:** A formal tech-specific ontology (like MIND) needs to be selected or built to handle "Related Skills" (e.g., Next.js implies React).
+*   **UI State Sync:** Technical design required for how "Suggested Bullets" selected in the Analysis view persist into the Resume Builder draft state without losing unsaved changes.
 
 ## Sources
-
-### Primary (HIGH confidence)
-- `.planning/research/STACK.md` — v2.2 stack decisions and integration points.
-- `.planning/research/FEATURES.md` — table stakes, prioritization, and scope boundaries.
-- `.planning/research/ARCHITECTURE.md` — recommended component boundaries and build order.
-- `.planning/research/PITFALLS.md` — regression risks and prevention strategy.
-
----
-*Research completed: 2026-03-03*
-*Ready for roadmap: yes*
+*   [Vercel AI SDK Documentation](https://sdk.vercel.ai/docs)
+*   [Prisma pgvector Guide](https://www.prisma.io/docs/guides/other/pgvector)
+*   [MIND Tech Ontology (Synonyms & Hierarchies)](https://github.com/MIND-TechAI/MIND-tech-ontology)
+*   [Jobscan / TealHQ Feature Audits](https://www.jobscan.co/)
+*   Internal Code Audit: `server/src/parser/parser.service.ts`
