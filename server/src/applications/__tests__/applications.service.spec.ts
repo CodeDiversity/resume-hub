@@ -69,6 +69,9 @@ describe('ApplicationsService', () => {
           provide: PrismaService,
           useValue: {
             application: mockPrismaApplication,
+            job: {
+              findFirst: jest.fn().mockResolvedValue(mockJob), // Mock the job model
+            },
           },
         },
       ],
@@ -87,10 +90,8 @@ describe('ApplicationsService', () => {
       expect(result).toEqual(mockApplication);
       expect(mockPrismaApplication.create).toHaveBeenCalledWith({
         data: {
-          jobId: 'job-123',
-          stage: 'APPLIED',
-          notes: 'Initial application',
-          appliedDate: '2024-01-15',
+          ...createApplicationDto,
+          appliedDate: new Date(createApplicationDto.appliedDate),
           userId: 'user-123',
         },
         include: { job: true },

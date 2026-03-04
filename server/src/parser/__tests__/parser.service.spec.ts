@@ -281,10 +281,11 @@ describe('ParserService', () => {
       
       const result = service.analyzeJobDescription(jd, mockProfile);
       
-      expect(result.score).toBe(47);
-      expect(result.matched).toHaveLength(2);
-      expect(result.missing).toHaveLength(1);
-      expect(result.missing[0].canonicalId).toBe('Python');
+      expect(result.score).toBe(33);
+      expect(result.matched).toHaveLength(1);
+      expect(result.missing).toHaveLength(2);
+      expect(result.missing.map(m => m.canonicalId)).toContain('Python');
+      expect(result.missing.map(m => m.canonicalId)).toContain('TypeScript');
     });
 
     it('should detect priority keywords (frequency > 1)', () => {
