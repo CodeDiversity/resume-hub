@@ -8,6 +8,22 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
+## Current State
+
+**Shipped Version:** v2.3 (2026-03-04)
+
+**Features:**
+- **Job Analysis & Keyword Matching**: Users can analyze job descriptions, see keyword matches and gaps, and get actionable suggestions to tailor their resumes.
+- **End-to-End Tailoring Workflow**: Seamlessly move from job analysis to resume building with a single click.
+- **In-Flow Content Creation**: Create new bullets and skills directly within the resume building workflow.
+
+## Next Milestone Goals
+
+- To be determined. Run `/gsd:new-milestone` to start planning the next milestone.
+
+<details>
+<summary>Previous Milestones & Project Details</summary>
+
 ## Requirements
 
 ### Validated
@@ -46,10 +62,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ Work History section management (reorder, visibility) — v2.1
 - ✓ Work History in PDF output — v2.1
 - ✓ Work History in Resume Preview — v2.1
-
-### Active
-
-- [ ] Job Analysis & Keyword Matching (v2.3)
+- ✓ Job Analysis & Keyword Matching (v2.3)
 
 ### Out of Scope
 
@@ -94,17 +107,17 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-## Current Milestone: v2.3 Job Analysis & Keyword Matching
+## Previous Milestone: v2.3 Job Analysis & Keyword Matching
 
-**Goal:** Extract keywords from job descriptions and match them against the user's existing bullets and skills to provide actionable content suggestions within a dedicated Job Analysis view, enabling a seamless transition to the Resume Builder.
+**Status:** ✅ SHIPPED 2026-03-04
 
-**Target features:**
-- Parse keywords from pasted JDs or saved Jobs
-- Job Analysis view highlighting keyword matches and gaps
-- Suggestions for existing bullets and skills based on job keywords
-- Seamless transition from Job Analysis to Resume Builder
-
-**Status:** Defining requirements
+**Delivered:**
+- Keyword Extraction & Highlighting
+- Weighted Match Analysis
+- Intelligent Content Gaps
+- Seamless Resume Tailoring
+- In-Flow Content Creation
+- Existing Skill Suggestions
 
 ---
 
@@ -147,6 +160,4 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - Resume Sections: Projects, Skills, Education, Training (full CRUD)
 - Section Management: Visibility toggles, drag-drop reordering, PDF export
 
----
-
-*Last updated: 2026-03-03 after v2.3 milestone initialization*
+</details>
