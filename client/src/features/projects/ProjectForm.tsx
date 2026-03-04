@@ -124,7 +124,7 @@ export default function ProjectForm({
           : undefined,
       });
       onClose();
-    } catch (err) {
+    } catch {
       // Error is handled by parent component
     } finally {
       setSubmitting(false);

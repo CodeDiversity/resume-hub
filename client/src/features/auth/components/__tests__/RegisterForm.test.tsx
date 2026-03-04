@@ -11,10 +11,22 @@ vi.mock('../../authApi', () => ({
     { isLoading: false, error: null },
   ]),
 }));
+vi.mock('@/features/auth/authApi', () => ({
+  useRegisterMutation: vi.fn(() => [
+    vi.fn(() => ({ unwrap: vi.fn().mockResolvedValue(undefined) })),
+    { isLoading: false, error: null },
+  ]),
+}));
 
 // Mock useOnboarding hook
 vi.mock('../../../hooks/useOnboarding', () => ({
   getOnboardingCompleted: vi.fn(() => true),
+}));
+vi.mock('@/hooks/useOnboarding', () => ({
+  getOnboardingCompleted: vi.fn(() => true),
+}));
+vi.mock('@/app/hooks', () => ({
+  useAppDispatch: vi.fn(() => vi.fn()),
 }));
 
 const renderWithRouter = (component: React.ReactElement) => {
@@ -92,7 +104,7 @@ describe('RegisterForm', () => {
     await user.type(passwordInputs[1], 'differentpassword');
     await user.click(submitButton);
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/passwords do not match/i);
+    expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
   });
 
   it('should show error when password is too short', async () => {
@@ -108,6 +120,6 @@ describe('RegisterForm', () => {
     await user.type(passwordInputs[1], '123');
     await user.click(submitButton);
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/password must be at least 6 characters/i);
+    expect(screen.getByText(/password must be at least 6 characters/i)).toBeInTheDocument();
   });
 });

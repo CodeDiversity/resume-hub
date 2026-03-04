@@ -1,8 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { TailoringPanel } from '@/features/resumes/components/build-resume/TailoringPanel';
 import { type Job } from '@/services/jobs';
 import { type ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
+import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
+import type { UserProfileData } from '@/features/resumes/utils/clientMatcher';
 import { Proficiency } from '@/services/skills';
 
 vi.mock('../../../../jobs/components/MatchGauge', () => ({
@@ -40,7 +43,7 @@ const mockDraft: ResumeBuilderDraft = {
   ],
 };
 
-const mockProfile = {
+const mockProfile: UserProfileData = {
   bullets: [
     { id: 'bullet-1', text: 'Used React to build apps' },
     { id: 'bullet-2', text: 'Worked with TypeScript' },
@@ -66,10 +69,18 @@ const mockProfile = {
   ],
 };
 
-const mockActions = {
+const mockActions: ReturnType<typeof useResumeBuilderDraft>['actions'] = {
+  nextStep: vi.fn(),
+  previousStep: vi.fn(),
+  setStep: vi.fn(),
+  setMetadata: vi.fn(),
+  updateMetadata: vi.fn(),
   setWorkHistoryBulletIds: vi.fn(),
   setSelectedBulletIds: vi.fn(),
   setSelectedSkillIds: vi.fn(),
+  setSelectedProjectIds: vi.fn(),
+  setSections: vi.fn(),
+  reorderSections: vi.fn(),
   setSectionVisibility: vi.fn(),
 };
 
@@ -85,9 +96,10 @@ describe('TailoringPanel', () => {
         onClose={() => {}}
         job={mockJob}
         draft={mockDraft}
-        actions={mockActions as any}
-        profile={mockProfile as any}
+        actions={mockActions}
+        profile={mockProfile}
         onOpenCreateBullet={() => {}}
+        onOpenCreateSkill={() => {}}
       />
     );
 
@@ -105,9 +117,10 @@ describe('TailoringPanel', () => {
         onClose={() => {}}
         job={mockJob}
         draft={mockDraft}
-        actions={mockActions as any}
-        profile={mockProfile as any}
+        actions={mockActions}
+        profile={mockProfile}
         onOpenCreateBullet={() => {}}
+        onOpenCreateSkill={() => {}}
       />
     );
 
@@ -121,9 +134,10 @@ describe('TailoringPanel', () => {
         onClose={() => {}}
         job={mockJob}
         draft={mockDraft}
-        actions={mockActions as any}
-        profile={mockProfile as any}
+        actions={mockActions}
+        profile={mockProfile}
         onOpenCreateBullet={() => {}}
+        onOpenCreateSkill={() => {}}
       />
     );
 
@@ -138,9 +152,10 @@ describe('TailoringPanel', () => {
         onClose={() => {}}
         job={mockJob}
         draft={mockDraft}
-        actions={mockActions as any}
-        profile={mockProfile as any}
+        actions={mockActions}
+        profile={mockProfile}
         onOpenCreateBullet={() => {}}
+        onOpenCreateSkill={() => {}}
       />
     );
 
@@ -154,9 +169,10 @@ describe('TailoringPanel', () => {
         onClose={() => {}}
         job={mockJob}
         draft={mockDraft}
-        actions={mockActions as any}
-        profile={mockProfile as any}
+        actions={mockActions}
+        profile={mockProfile}
         onOpenCreateBullet={() => {}}
+        onOpenCreateSkill={() => {}}
       />
     );
 
@@ -165,7 +181,8 @@ describe('TailoringPanel', () => {
     expect(mockActions.setWorkHistoryBulletIds).toHaveBeenCalledWith(['bullet-1', 'bullet-2']);
   });
 
-  it('calls onOpenCreateBullet when clicking a content gap', () => {
+  it('calls onOpenCreateBullet when selecting Add as Bullet from a content gap menu', async () => {
+    const user = userEvent.setup();
     const onOpenCreateBullet = vi.fn();
     render(
       <TailoringPanel
@@ -173,13 +190,15 @@ describe('TailoringPanel', () => {
         onClose={() => {}}
         job={mockJob}
         draft={mockDraft}
-        actions={mockActions as any}
-        profile={mockProfile as any}
+        actions={mockActions}
+        profile={mockProfile}
         onOpenCreateBullet={onOpenCreateBullet}
+        onOpenCreateSkill={() => {}}
       />
     );
 
-    fireEvent.click(screen.getByText('Node.js'));
+    await user.click(screen.getByText('Node.js'));
+    await user.click(screen.getByText('Add as Bullet'));
     
     expect(onOpenCreateBullet).toHaveBeenCalledWith(['Node.js']);
   });
@@ -192,9 +211,10 @@ describe('TailoringPanel', () => {
         onClose={onClose}
         job={mockJob}
         draft={mockDraft}
-        actions={mockActions as any}
-        profile={mockProfile as any}
+        actions={mockActions}
+        profile={mockProfile}
         onOpenCreateBullet={() => {}}
+        onOpenCreateSkill={() => {}}
       />
     );
 

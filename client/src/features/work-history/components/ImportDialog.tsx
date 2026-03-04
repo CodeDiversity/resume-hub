@@ -167,7 +167,7 @@ export default function ImportDialog({ open, onClose, onImportComplete }: Import
     setEditingIndex(index);
   };
 
-  const handleSaveEdit = (_index: number) => {
+  const handleSaveEdit = () => {
     setEditingIndex(null);
   };
 

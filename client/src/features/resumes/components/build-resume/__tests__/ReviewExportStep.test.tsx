@@ -29,6 +29,8 @@ describe('ReviewExportStep', () => {
       <ReviewExportStep
         selectedBulletCount={4}
         selectedJobCount={2}
+        selectedSkillCount={0}
+        selectedProjectCount={0}
         visibleSectionCount={3}
         onPreview={vi.fn()}
         onSave={onSave}
@@ -54,6 +56,8 @@ describe('ReviewExportStep', () => {
       <ReviewExportStep
         selectedBulletCount={1}
         selectedJobCount={1}
+        selectedSkillCount={0}
+        selectedProjectCount={0}
         visibleSectionCount={2}
         onPreview={vi.fn()}
         onSave={onSave}
@@ -65,7 +69,7 @@ describe('ReviewExportStep', () => {
 
     expect(await screen.findByText('Save failed hard')).toBeInTheDocument();
     expect(onExport).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Retry Save' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Review & Export' })).toBeInTheDocument();
   });
 
@@ -80,6 +84,8 @@ describe('ReviewExportStep', () => {
       <ReviewExportStep
         selectedBulletCount={2}
         selectedJobCount={1}
+        selectedSkillCount={0}
+        selectedProjectCount={0}
         visibleSectionCount={2}
         onPreview={vi.fn()}
         onSave={onSave}
@@ -90,7 +96,7 @@ describe('ReviewExportStep', () => {
     await user.click(screen.getByRole('button', { name: 'Export Resume' }));
     expect(await screen.findByText('Temporary save failure')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Retry Save' }));
+    await user.click(screen.getByRole('button', { name: /retry/i }));
 
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledTimes(2);

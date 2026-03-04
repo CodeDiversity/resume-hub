@@ -38,13 +38,36 @@ vi.mock('@/features/bullets/bulletsApi', () => ({
   useCreateBulletMutation: vi.fn(() => [vi.fn()]),
   useLinkBulletToWorkHistoryMutation: vi.fn(() => [vi.fn()]),
 }));
+vi.mock('@/features/skills/skillsApi', () => ({
+  useCreateSkillMutation: vi.fn(() => [vi.fn()]),
+}));
 
 vi.mock('../../../../resumes/resumesApi', () => ({
   useCreateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
   useUpdateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
 }));
+vi.mock('@/features/resumes/resumesApi', () => ({
+  useCreateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
+  useUpdateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
+}));
 
 vi.mock('../../WorkHistorySelector', () => ({
+  default: ({
+    selectedBulletIds,
+    onSelectionChange,
+  }: {
+    selectedBulletIds: string[];
+    onSelectionChange: (ids: string[]) => void;
+  }) => (
+    <div>
+      <p>WorkHistorySelectorCount:{selectedBulletIds.length}</p>
+      <button type="button" onClick={() => onSelectionChange(['wh-bullet-1'])}>
+        Set Work History Bullets
+      </button>
+    </div>
+  ),
+}));
+vi.mock('@/features/resumes/components/WorkHistorySelector', () => ({
   default: ({
     selectedBulletIds,
     onSelectionChange,

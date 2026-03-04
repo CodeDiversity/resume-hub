@@ -136,7 +136,7 @@ export default function BulletForm({
     }
     setNewTag("");
     onDirtyChange?.(false);
-  }, [bullet, open, workHistories]);
+  }, [bullet, initialTags, onDirtyChange, open, workHistories]);
 
   useEffect(() => {
     if (!open) {

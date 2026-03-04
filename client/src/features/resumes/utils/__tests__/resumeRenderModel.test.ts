@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
+import type { Skill } from '@/services/skills';
+import type { Project } from '@/services/projects';
 
 const bullets = [
   { id: 'b-1', text: 'Built feature A', strength: 5, userId: 'u1', tags: [], createdAt: '', updatedAt: '' },
@@ -94,10 +96,10 @@ describe('buildResumeRenderModel', () => {
   });
 
   it('filters skills by selected IDs when Skills section is present', () => {
-    const skills = [
+    const skills: Skill[] = [
       { id: 's-1', name: 'React' },
       { id: 's-2', name: 'TypeScript' },
-    ] as any[];
+    ] as Skill[];
     const model = buildResumeRenderModel({
       sections: [
         { title: 'Skills', bulletIds: ['s-1'], visible: true, order: 0, type: 'skills' },
@@ -111,10 +113,10 @@ describe('buildResumeRenderModel', () => {
   });
 
   it('filters projects by selected IDs when Projects section is present', () => {
-    const projects = [
+    const projects: Project[] = [
       { id: 'p-1', name: 'Project Alpha' },
       { id: 'p-2', name: 'Project Beta' },
-    ] as any[];
+    ] as Project[];
     const model = buildResumeRenderModel({
       sections: [
         { title: 'Projects', bulletIds: ['p-2'], visible: true, order: 0, type: 'projects' },

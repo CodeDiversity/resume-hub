@@ -311,15 +311,5 @@ export const analyzeResumeDraft = (
     wh.bullets?.some(b => draft.selections.workHistoryBulletIds.includes(b.id))
   );
 
-  // For Work History, we need to be more precise.
-  // In the current BuildResumeWorkflow, we have a 'work-history' section which contains bulletIds.
-  const workHistorySection = draft.sections.find(s => s.type === 'work-history');
-  const relevantWorkHistory = workHistorySection?.visible 
-    ? profile.workHistory // If visible, we might consider all? No, probably only if they have selected bullets.
-    : [];
-
-  // Actually, let's keep it simple: if it's in the draft's sections and visible, it's part of the resume.
-  // For now, let's just use the selected items from the IDs.
-  
   return matcher.analyze(job, selectedBullets, selectedSkills, selectedProjects, selectedWorkHistory);
 };

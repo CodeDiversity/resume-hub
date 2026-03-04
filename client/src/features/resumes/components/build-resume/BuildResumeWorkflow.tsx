@@ -14,7 +14,6 @@ import {
 } from "@mui/material";
 import BoltIcon from "@mui/icons-material/Bolt";
 import { pdf } from "@react-pdf/renderer";
-import { useLocation } from "react-router-dom";
 
 import {
   useCreateBulletMutation,
@@ -241,6 +240,26 @@ export default function BuildResumeWorkflow({
   initialJobId,
   onSaved,
 }: BuildResumeWorkflowProps) {
+  const searchParamsString =
+    typeof window !== "undefined" ? window.location.search : "";
+  const initialUrlParams = useMemo(() => {
+    const params = new URLSearchParams(searchParamsString);
+    const autoAddId = params.get("autoAdd");
+    const type = params.get("type");
+    const autoCreate = params.get("autoCreate");
+    const keyword = params.get("keyword");
+    const shouldOpenTailoring = Boolean(
+      (autoAddId && type) || (autoCreate && keyword),
+    );
+
+    return {
+      autoAddId,
+      type,
+      autoCreate,
+      keyword,
+      shouldOpenTailoring,
+    };
+  }, [searchParamsString]);
   const initialDraft = useMemo(
     () => toInitialDraft(resume, initialJobId),
     [resume, initialJobId],
@@ -256,12 +275,33 @@ export default function BuildResumeWorkflow({
   const [education, setEducation] = useState<Education[]>([]);
   const [training, setTraining] = useState<Training[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [tailoringPanelOpen, setTailoringPanelOpen] = useState(false);
+  const [tailoringPanelOpen, setTailoringPanelOpen] = useState(
+    () => initialUrlParams.shouldOpenTailoring,
+  );
   const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] =
-    useState(false);
-  const [bulletFormInitialTags, setBulletFormInitialTags] = useState<string[]>([]);
-  const [isCreateSkillDialogOpen, setIsCreateSkillDialogOpen] = useState(false);
-  const [skillFormInitialName, setSkillFormInitialName] = useState<string | undefined>(undefined);
+    useState(
+      () =>
+        initialUrlParams.autoCreate === "bullet" &&
+        Boolean(initialUrlParams.keyword),
+    );
+  const [bulletFormInitialTags, setBulletFormInitialTags] = useState<string[]>(
+    () =>
+      initialUrlParams.autoCreate === "bullet" && initialUrlParams.keyword
+        ? [initialUrlParams.keyword]
+        : [],
+  );
+  const [isCreateSkillDialogOpen, setIsCreateSkillDialogOpen] = useState(
+    () =>
+      initialUrlParams.autoCreate === "skill" &&
+      Boolean(initialUrlParams.keyword),
+  );
+  const [skillFormInitialName, setSkillFormInitialName] = useState<
+    string | undefined
+  >(() =>
+    initialUrlParams.autoCreate === "skill"
+      ? initialUrlParams.keyword ?? undefined
+      : undefined,
+  );
   const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
     useState(false);
   const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
@@ -276,7 +316,9 @@ export default function BuildResumeWorkflow({
     message: string;
   } | null>(null);
   const hasInitializedWorkHistoryDefaults = useRef(false);
-  const hasHandledUrlParams = useRef(false);
+  const hasHandledUrlParams = useRef(
+    Boolean(initialUrlParams.autoCreate && initialUrlParams.keyword),
+  );
 
   const { data: bullets = [] } = useGetBulletsQuery();
   const { data: jobs = [] } = useGetJobsQuery();
@@ -474,16 +516,10 @@ export default function BuildResumeWorkflow({
     setIsCreateSkillDialogOpen(true);
   };
 
-  const location = useLocation();
-
   useEffect(() => {
     if (hasHandledUrlParams.current) return;
 
-    const params = new URLSearchParams(location.search);
-    const autoAddId = params.get("autoAdd");
-    const type = params.get("type");
-    const autoCreate = params.get("autoCreate");
-    const keyword = params.get("keyword");
+    const { autoAddId, type, autoCreate, keyword } = initialUrlParams;
     
     if (autoAddId && type) {
       if (type === "bullet") {
@@ -495,18 +531,16 @@ export default function BuildResumeWorkflow({
           actions.setSelectedSkillIds([...draft.selections.skillIds, autoAddId]);
         }
       }
-      setTailoringPanelOpen(true);
       hasHandledUrlParams.current = true;
     } else if (autoCreate && keyword) {
-      if (autoCreate === "bullet") {
-        handleOpenCreateBulletDialog([keyword]);
-      } else if (autoCreate === "skill") {
-        handleOpenCreateSkillDialog(keyword);
-      }
-      setTailoringPanelOpen(true);
       hasHandledUrlParams.current = true;
     }
-  }, [location.search, actions, draft.selections.workHistoryBulletIds, draft.selections.skillIds]);
+  }, [
+    actions,
+    draft.selections.skillIds,
+    draft.selections.workHistoryBulletIds,
+    initialUrlParams,
+  ]);
 
   const handleCreateSkillSave = async (data: CreateSkillDto | UpdateSkillDto) => {
     try {
@@ -852,7 +886,7 @@ export default function BuildResumeWorkflow({
         isOpen={isCreateSkillDialogOpen}
         onClose={() => setIsCreateSkillDialogOpen(false)}
         onSave={handleCreateSkillSave}
-        skill={skillFormInitialName ? { name: skillFormInitialName } as any : undefined}
+        skill={skillFormInitialName ? { name: skillFormInitialName } : undefined}
       />
       {selectedJob && (
         <TailoringPanel
@@ -865,7 +899,7 @@ export default function BuildResumeWorkflow({
             bullets,
             skills,
             projects,
-            workHistory: workHistory as any,
+            workHistory,
           }}
           onOpenCreateBullet={handleOpenCreateBulletDialog}
           onOpenCreateSkill={handleOpenCreateSkillDialog}

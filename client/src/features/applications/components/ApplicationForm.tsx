@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -42,37 +42,46 @@ export function ApplicationForm({
   onSubmit,
   application,
 }: ApplicationFormProps) {
+  if (!open) {
+    return null;
+  }
+
+  const formKey = application?.id ?? "new";
+
+  return (
+    <ApplicationFormDialog
+      key={formKey}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      application={application}
+    />
+  );
+}
+
+interface ApplicationFormDialogProps {
+  onClose: () => void;
+  onSubmit: (data: CreateApplicationDto | UpdateApplicationDto) => void;
+  application?: Application;
+}
+
+function ApplicationFormDialog({
+  onClose,
+  onSubmit,
+  application,
+}: ApplicationFormDialogProps) {
   const { data: jobs = [] } = useGetJobsQuery();
   const { data: resumes = [] } = useGetResumesQuery();
-  const [jobId, setJobId] = useState("");
-  const [resumeId, setResumeId] = useState("");
-  const [stage, setStage] = useState<string>("APPLIED");
-  const [notes, setNotes] = useState("");
-  const [appliedDate, setAppliedDate] = useState("");
+  const [jobId, setJobId] = useState(() => application?.jobId ?? "");
+  const [resumeId, setResumeId] = useState(() => application?.resumeId ?? "");
+  const [stage, setStage] = useState<string>(() => application?.stage ?? "APPLIED");
+  const [notes, setNotes] = useState(() => application?.notes ?? "");
+  const [appliedDate, setAppliedDate] = useState(
+    () => application?.appliedDate.split("T")[0] ?? new Date().toISOString().split("T")[0]
+  );
   const [errors, setErrors] = useState<{
     jobId?: string;
     appliedDate?: string;
   }>({});
-
-  useEffect(() => {
-    // Clear errors when form opens
-    setErrors({});
-
-    if (application) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setJobId(application.jobId);
-      setResumeId(application.resumeId || "");
-      setStage(application.stage);
-      setNotes(application.notes || "");
-      setAppliedDate(application.appliedDate.split("T")[0]);
-    } else {
-      setJobId("");
-      setResumeId("");
-      setStage("APPLIED");
-      setNotes("");
-      setAppliedDate(new Date().toISOString().split("T")[0]);
-    }
-  }, [application, open]);
 
   const validate = (): boolean => {
     const newErrors: typeof errors = {};
@@ -111,7 +120,7 @@ export function ApplicationForm({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
         {application ? "Edit Application" : "Add Application"}
       </DialogTitle>

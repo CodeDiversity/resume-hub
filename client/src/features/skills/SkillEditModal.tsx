@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -38,23 +38,24 @@ const proficiencyOptions: { value: Proficiency; label: string }[] = [
 ];
 
 export default function SkillEditModal({ skill, isOpen, onClose, onSave }: SkillEditModalProps) {
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState<SkillCategory>('TECHNICAL');
-  const [proficiency, setProficiency] = useState<Proficiency>('INTERMEDIATE');
-  const [error, setError] = useState('');
+  if (!isOpen) {
+    return null;
+  }
 
-  useEffect(() => {
-    if (skill) {
-      setName(skill.name || '');
-      setCategory(skill.category || 'TECHNICAL');
-      setProficiency(skill.proficiency || 'INTERMEDIATE');
-    } else {
-      setName('');
-      setCategory('TECHNICAL');
-      setProficiency('INTERMEDIATE');
-    }
-    setError('');
-  }, [skill, isOpen]);
+  return <SkillEditDialog key={skill?.id ?? `new-${skill?.name ?? ''}`} skill={skill} onClose={onClose} onSave={onSave} />;
+}
+
+interface SkillEditDialogProps {
+  skill?: Partial<Skill>;
+  onClose: () => void;
+  onSave: (data: CreateSkillDto | UpdateSkillDto) => void;
+}
+
+function SkillEditDialog({ skill, onClose, onSave }: SkillEditDialogProps) {
+  const [name, setName] = useState(() => skill?.name ?? '');
+  const [category, setCategory] = useState<SkillCategory>(() => skill?.category ?? 'TECHNICAL');
+  const [proficiency, setProficiency] = useState<Proficiency>(() => skill?.proficiency ?? 'INTERMEDIATE');
+  const [error, setError] = useState('');
 
   const handleSave = () => {
     if (!name.trim()) {
@@ -71,7 +72,7 @@ export default function SkillEditModal({ skill, isOpen, onClose, onSave }: Skill
   };
 
   return (
-    <Dialog open={isOpen} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>{skill?.id ? 'Edit Skill' : 'Add Skill'}</DialogTitle>
       <DialogContent>
         <Box sx={{ pt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>

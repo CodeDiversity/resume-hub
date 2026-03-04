@@ -125,7 +125,7 @@ export default function EducationForm({
         description: description.trim() || undefined,
       });
       onClose();
-    } catch (err) {
+    } catch {
       // Error is handled by parent component
     } finally {
       setSubmitting(false);

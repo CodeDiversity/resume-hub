@@ -63,7 +63,12 @@ describe('sectionMapping', () => {
       const draft: ResumeBuilderDraft = {
         currentStep: 'select-content',
         metadata: { name: 'Backend Resume', jobId: 'job-1' },
-        selections: { bulletIds: ['b-1', 'b-1', 'b-2'], workHistoryBulletIds: ['wh-1'] },
+        selections: {
+          bulletIds: ['b-1', 'b-1', 'b-2'],
+          workHistoryBulletIds: ['wh-1'],
+          skillIds: [],
+          projectIds: [],
+        },
         sections: [
           { title: 'Work History', bulletIds: ['wh-1'], visible: true, order: 0, type: 'work-history' },
           { title: 'Experience', bulletIds: ['b-1', 'b-2'], visible: true, order: 1, type: 'experience' },
@@ -73,7 +78,7 @@ describe('sectionMapping', () => {
       expect(mapDraftToResumePayload(draft, 'create')).toEqual({
         name: 'Backend Resume',
         jobId: 'job-1',
-        selectedBullets: ['b-1', 'b-2'],
+        selectedBullets: ['b-1', 'b-2', 'wh-1'],
         sections: [
           { title: 'Work History', bulletIds: ['wh-1'], visible: true, type: 'work-history' },
           { title: 'Experience', bulletIds: ['b-1', 'b-2'], visible: true, type: 'experience' },
@@ -85,7 +90,12 @@ describe('sectionMapping', () => {
       const draft: ResumeBuilderDraft = {
         currentStep: 'select-content',
         metadata: { name: 'Ordered Resume', jobId: 'job-2' },
-        selections: { bulletIds: ['b-3', 'b-3', 'b-1'], workHistoryBulletIds: ['wh-1'] },
+        selections: {
+          bulletIds: ['b-3', 'b-3', 'b-1'],
+          workHistoryBulletIds: ['wh-1'],
+          skillIds: [],
+          projectIds: [],
+        },
         sections: [
           { title: 'Skills', bulletIds: ['b-3', 'b-3'], visible: true, order: 2, type: 'skills' },
           { title: 'Work History', bulletIds: ['wh-1', 'wh-1'], visible: false, order: 0, type: 'work-history' },
@@ -96,7 +106,7 @@ describe('sectionMapping', () => {
       expect(mapDraftToResumePayload(draft, 'create')).toEqual({
         name: 'Ordered Resume',
         jobId: 'job-2',
-        selectedBullets: ['b-3', 'b-1'],
+        selectedBullets: ['b-3', 'b-1', 'wh-1'],
         sections: [
           { title: 'Work History', bulletIds: ['wh-1'], visible: false, type: 'work-history' },
           { title: 'Experience', bulletIds: ['b-1'], visible: true, type: 'experience' },

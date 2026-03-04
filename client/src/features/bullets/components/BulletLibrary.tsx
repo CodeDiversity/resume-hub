@@ -84,15 +84,15 @@ export default function BulletLibrary() {
 
   // Fetch bullets by work history when filter changes
   useEffect(() => {
-    if (selectedWorkHistoryId) {
-      getBulletsByWorkHistory(selectedWorkHistoryId)
-        .then(setFilteredBullets)
-        .catch(() => {
-          setFilteredBullets([]);
-        });
-    } else {
-      setFilteredBullets(null);
+    if (!selectedWorkHistoryId) {
+      return;
     }
+
+    getBulletsByWorkHistory(selectedWorkHistoryId)
+      .then(setFilteredBullets)
+      .catch(() => {
+        setFilteredBullets([]);
+      });
   }, [selectedWorkHistoryId]);
   const [createBullet] = useCreateBulletMutation();
   const [updateBullet] = useUpdateBulletMutation();
@@ -228,7 +228,13 @@ export default function BulletLibrary() {
               labelId="work-history-filter-label"
               value={selectedWorkHistoryId}
               label="Select Job"
-              onChange={(e) => setSelectedWorkHistoryId(e.target.value)}
+              onChange={(e) => {
+                const nextValue = e.target.value;
+                setSelectedWorkHistoryId(nextValue);
+                if (!nextValue) {
+                  setFilteredBullets(null);
+                }
+              }}
             >
               <MenuItem value="">
                 <em>All Bullets</em>
@@ -243,7 +249,10 @@ export default function BulletLibrary() {
           {selectedWorkHistoryId && (
             <Button
               size="small"
-              onClick={() => setSelectedWorkHistoryId("")}
+              onClick={() => {
+                setSelectedWorkHistoryId("");
+                setFilteredBullets(null);
+              }}
               sx={{ mt: 1 }}
             >
               Clear filter

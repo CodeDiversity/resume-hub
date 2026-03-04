@@ -100,13 +100,13 @@ describe('JobAnalysisView', () => {
     vi.mocked(useGetResumesQuery).mockReturnValue({
       data: [],
       isLoading: false,
-    } as any);
+    } as unknown as ReturnType<typeof useGetResumesQuery>);
   });
 
   it('should render loading state', () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: true,
-    } as any);
+    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
@@ -116,7 +116,7 @@ describe('JobAnalysisView', () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: false,
       error: { status: 500 },
-    } as any);
+    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
     expect(screen.getByText(/Failed to load match analysis/i)).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe('JobAnalysisView', () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: false,
       data: mockAnalysis,
-    } as any);
+    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
 
@@ -154,7 +154,7 @@ describe('JobAnalysisView', () => {
   it('should display keywords from the job object even if analysis is loading', () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: true,
-    } as any);
+    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
     

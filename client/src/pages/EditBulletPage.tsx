@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import { useGetBulletQuery, useUpdateBulletMutation } from '@/features/bullets/bulletsApi';
 import { BreadcrumbsNav, type BreadcrumbItem } from '@/components/common/BreadcrumbsNav';
+import type { Bullet } from '@/services/bullets';
 
 const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
 
@@ -23,48 +24,6 @@ export function EditBulletPage() {
   const navigate = useNavigate();
   const { data: bullet, isLoading: loading, error } = useGetBulletQuery(id || '', { skip: !id });
   const [updateBulletApi, { isLoading: updating }] = useUpdateBulletMutation();
-
-  const [text, setText] = useState('');
-  const [strength, setStrength] = useState(3);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [newTag, setNewTag] = useState('');
-  const [success, setSuccess] = useState(false);
-
-  useEffect(() => {
-    if (bullet) {
-      setText(bullet.text);
-      setStrength(bullet.strength || 3);
-      setSelectedTags(bullet.tags?.map((t) => t.name) || []);
-    }
-  }, [bullet]);
-
-  const handleSave = async () => {
-    if (!text.trim() || !bullet) return;
-
-    try {
-      await updateBulletApi({
-        id: bullet.id,
-        data: { text, strength, tags: selectedTags },
-      }).unwrap();
-      setSuccess(true);
-      setTimeout(() => navigate('/bullets'), 1500);
-    } catch {
-      // Error handling
-    }
-  };
-
-  const toggleTag = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
-  };
-
-  const addCustomTag = () => {
-    if (newTag.trim() && !selectedTags.includes(newTag.trim())) {
-      setSelectedTags((prev) => [...prev, newTag.trim()]);
-      setNewTag('');
-    }
-  };
 
   if (loading) {
     return (
@@ -86,6 +45,61 @@ export function EditBulletPage() {
     );
   }
 
+  return (
+    <EditBulletForm
+      key={bullet.id}
+      bullet={bullet}
+      updating={updating}
+      onSave={updateBulletApi}
+      onNavigate={navigate}
+    />
+  );
+}
+
+interface EditBulletFormProps {
+  bullet: Bullet;
+  updating: boolean;
+  onSave: ReturnType<typeof useUpdateBulletMutation>[0];
+  onNavigate: ReturnType<typeof useNavigate>;
+}
+
+function EditBulletForm({ bullet, updating, onSave, onNavigate }: EditBulletFormProps) {
+  const [text, setText] = useState(() => bullet.text);
+  const [strength, setStrength] = useState(() => bullet.strength || 3);
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    () => bullet.tags?.map((tag) => tag.name) || []
+  );
+  const [newTag, setNewTag] = useState('');
+  const [success, setSuccess] = useState(false);
+
+  const handleSave = async () => {
+    if (!text.trim()) return;
+
+    try {
+      await onSave({
+        id: bullet.id,
+        data: { text, strength, tags: selectedTags },
+      }).unwrap();
+      setSuccess(true);
+      setTimeout(() => onNavigate('/bullets'), 1500);
+    } catch {
+      // Error handling
+    }
+  };
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
+    );
+  };
+
+  const addCustomTag = () => {
+    if (newTag.trim() && !selectedTags.includes(newTag.trim())) {
+      setSelectedTags((prev) => [...prev, newTag.trim()]);
+      setNewTag('');
+    }
+  };
+
   const breadcrumbs: BreadcrumbItem[] = [
     { label: 'Dashboard', to: '/dashboard' },
     { label: 'Bullets', to: '/bullets' },
@@ -94,12 +108,11 @@ export function EditBulletPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      {/* Breadcrumbs */}
       <BreadcrumbsNav items={breadcrumbs} />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4">Edit Bullet</Typography>
-        <Button variant="outlined" onClick={() => navigate('/bullets')}>
+        <Button variant="outlined" onClick={() => onNavigate('/bullets')}>
           Back to Library
         </Button>
       </Box>
@@ -118,7 +131,7 @@ export function EditBulletPage() {
             multiline
             rows={4}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(event) => setText(event.target.value)}
             placeholder="e.g., Led a team of 5 engineers to deliver..."
             sx={{ mb: 3 }}
           />
@@ -159,8 +172,13 @@ export function EditBulletPage() {
               size="small"
               label="Custom tag"
               value={newTag}
-              onChange={(e) => setNewTag(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomTag())}
+              onChange={(event) => setNewTag(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  addCustomTag();
+                }
+              }}
             />
             <Button variant="outlined" onClick={addCustomTag} disabled={!newTag.trim()}>
               Add
@@ -193,7 +211,7 @@ export function EditBulletPage() {
       </Box>
 
       <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-        <Button variant="outlined" onClick={() => navigate('/bullets')}>
+        <Button variant="outlined" onClick={() => onNavigate('/bullets')}>
           Cancel
         </Button>
         <Button

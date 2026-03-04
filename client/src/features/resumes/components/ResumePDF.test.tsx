@@ -1,28 +1,34 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
+import type { CSSProperties, ReactNode } from 'react';
 import ResumePDF from '@/features/resumes/components/ResumePDF';
 import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 
+interface MockPdfElementProps {
+  children?: ReactNode;
+  style?: CSSProperties;
+}
+
 // Mock react-pdf to avoid rendering issues in JSDOM
 vi.mock('@react-pdf/renderer', () => ({
-  Document: ({ children }: any) => <div data-testid="pdf-document">{children}</div>,
-  Page: ({ children, style }: any) => (
+  Document: ({ children }: MockPdfElementProps) => <div data-testid="pdf-document">{children}</div>,
+  Page: ({ children, style }: MockPdfElementProps) => (
     <div data-testid="pdf-page" style={style}>
       {children}
     </div>
   ),
-  View: ({ children, style }: any) => (
+  View: ({ children, style }: MockPdfElementProps) => (
     <div data-testid="pdf-view" style={style}>
       {children}
     </div>
   ),
-  Text: ({ children, style }: any) => (
+  Text: ({ children, style }: MockPdfElementProps) => (
     <div data-testid="pdf-text" style={style}>
       {children}
     </div>
   ),
   StyleSheet: {
-    create: (styles: any) => styles,
+    create: <T extends object>(styles: T) => styles,
   },
   Font: {
     register: vi.fn(),

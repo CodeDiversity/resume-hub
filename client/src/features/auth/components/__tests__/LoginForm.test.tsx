@@ -11,10 +11,22 @@ vi.mock('../../authApi', () => ({
     { isLoading: false, error: null },
   ]),
 }));
+vi.mock('@/features/auth/authApi', () => ({
+  useLoginMutation: vi.fn(() => [
+    vi.fn(() => ({ unwrap: vi.fn().mockResolvedValue(undefined) })),
+    { isLoading: false, error: null },
+  ]),
+}));
 
 // Mock useOnboarding hook
 vi.mock('../../../hooks/useOnboarding', () => ({
   getOnboardingCompleted: vi.fn(() => true),
+}));
+vi.mock('@/hooks/useOnboarding', () => ({
+  getOnboardingCompleted: vi.fn(() => true),
+}));
+vi.mock('@/app/hooks', () => ({
+  useAppDispatch: vi.fn(() => vi.fn()),
 }));
 
 const renderWithRouter = (component: React.ReactElement) => {

@@ -22,7 +22,7 @@ describe('ReviewExportStep', () => {
     onExport: vi.fn(),
   };
 
-  let store: any;
+  let store: ReturnType<typeof createMockStore>;
 
   beforeEach(() => {
     vi.clearAllMocks();

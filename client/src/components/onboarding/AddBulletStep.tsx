@@ -12,7 +12,8 @@ interface AddBulletStepProps {
 export default function AddBulletStep({ onNext, onSkip }: AddBulletStepProps) {
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (data: CreateBulletDto | UpdateBulletDto, _workHistoryIds: string[]) => {
+  const handleSubmit = async (data: CreateBulletDto | UpdateBulletDto, workHistoryIds: string[]) => {
+    void workHistoryIds;
     try {
       setError(null);
       await createBullet(data as CreateBulletDto);

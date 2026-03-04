@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Tooltip, useTheme, alpha } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
 import type { KeywordMatch } from '@/services/jobs';
 
 interface HighlightedTextProps {
@@ -7,7 +8,7 @@ interface HighlightedTextProps {
   highlights?: KeywordMatch[];
 }
 
-const getCategoryColor = (category: string, theme: any) => {
+const getCategoryColor = (category: string, theme: Theme) => {
   switch (category.toUpperCase()) {
     case 'TECHNICAL':
       return alpha(theme.palette.primary.main, 0.2);

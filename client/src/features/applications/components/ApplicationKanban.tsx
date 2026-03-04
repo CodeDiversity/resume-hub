@@ -6,6 +6,7 @@ import {
   Typography,
   IconButton,
   Chip,
+  type ChipProps,
 } from '@mui/material';
 import {
   DndContext,
@@ -59,7 +60,7 @@ function ApplicationCard({ application, onDelete, onEdit }: ApplicationCardProps
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const getStageColor = (stage: string) => {
+  const getStageColor = (stage: string): ChipProps['color'] => {
     switch (stage) {
       case 'APPLIED':
         return 'info';
@@ -125,7 +126,7 @@ function ApplicationCard({ application, onDelete, onEdit }: ApplicationCardProps
         </Box>
         <Chip
           label={application.stage}
-          color={getStageColor(application.stage) as any}
+          color={getStageColor(application.stage)}
           size="small"
           sx={{ mt: 1 }}
         />
