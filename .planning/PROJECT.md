@@ -90,7 +90,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 | Regex-based work history import | Lightweight parsing without AI | ✓ Confidence scoring implemented |
 | Decimal phase numbering for gaps | Clear insertion semantics | ✓ Used for gap closure phases |
 | Gap-closure phases | Close audit findings before milestone ship | ✓ Phases 26-29 added for fixes |
-| No AI writing for Keywords | Matching against existing bullet/skill library only | — Pending |
+| No AI writing for Keywords | Matching against existing bullet/skill library only | ✓ Good |
 
 ---
 
