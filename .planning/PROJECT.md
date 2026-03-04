@@ -17,9 +17,16 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **End-to-End Tailoring Workflow**: Seamlessly move from job analysis to resume building with a single click.
 - **In-Flow Content Creation**: Create new bullets and skills directly within the resume building workflow.
 
-## Next Milestone Goals
+## Next Milestone Goals: v2.4 User Profile & Settings
 
-- To be determined. Run `/gsd:new-milestone` to start planning the next milestone.
+**Goal:** Give users full control over their account and personal data, including profile information, credentials, and data portability.
+
+**Target features:**
+- User profile page with editable fields for name and contact information.
+- Profile picture uploading and management.
+- Secure forms for changing email and password.
+- A feature to download all user data as JSON.
+- A feature to permanently delete an account.
 
 <details>
 <summary>Previous Milestones & Project Details</summary>
@@ -79,7 +86,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **Lines of Code:** ~38,000+ TypeScript (added ~2,000 in v2.1)
 - **Tests:** 266+ tests passing
 - **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01), v2.1 (2026-03-03), v2.2 (2026-03-03)
-- **Status:** v2.3 planning in progress
+- **Status:** v2.4 planning in progress
 
 ## Constraints
 
