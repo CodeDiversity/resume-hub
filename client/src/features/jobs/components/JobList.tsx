@@ -1,7 +1,7 @@
 import { Box, Grid, Typography, Alert, Fab, Tooltip, Paper, Skeleton } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import JobCard from './JobCard';
-import type { Job } from '../../../services/jobs';
+import JobCard from '@/features/jobs/components/JobCard';
+import type { Job } from '@/services/jobs';
 
 interface JobListProps {
   jobs: Job[];

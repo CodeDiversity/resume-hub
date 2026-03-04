@@ -7,8 +7,8 @@ import reducer, {
   loginSuccess,
   loginFailure,
   logout,
-} from './authSlice';
-import type { AuthUser } from '../../services/auth';
+} from '@/features/auth/authSlice';
+import type { AuthUser } from '@/services/auth';
 
 // Mock localStorage
 const localStorageMock = (() => {

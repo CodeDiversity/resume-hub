@@ -20,45 +20,45 @@ import {
   useCreateBulletMutation,
   useGetBulletsQuery,
   useLinkBulletToWorkHistoryMutation,
-} from "../../../bullets/bulletsApi";
-import { useGetJobsQuery } from "../../../jobs/jobsApi";
+} from "@/features/bullets/bulletsApi";
+import { useGetJobsQuery } from "@/features/jobs/jobsApi";
 import {
   useCreateResumeMutation,
   useUpdateResumeMutation,
-} from "../../../resumes/resumesApi";
-import { useCreateSkillMutation } from "../../../skills/skillsApi";
-import type { Resume, CreateResumeDto } from "../../../../services/resumes";
+} from "@/features/resumes/resumesApi";
+import { useCreateSkillMutation } from "@/features/skills/skillsApi";
+import type { Resume, CreateResumeDto } from "@/services/resumes";
 import {
   getWorkHistoryList,
   type WorkHistoryWithBullets,
-} from "../../../../services/workHistory";
-import { getProjects, type Project } from "../../../../services/projects";
-import { getSkills, type Skill } from "../../../../services/skills";
-import { getEducation, type Education } from "../../../../services/education";
-import { getTraining, type Training } from "../../../../services/training";
-import { useResumeBuilderDraft } from "../../hooks/useResumeBuilderDraft";
+} from "@/services/workHistory";
+import { getProjects, type Project } from "@/services/projects";
+import { getSkills, type Skill } from "@/services/skills";
+import { getEducation, type Education } from "@/services/education";
+import { getTraining, type Training } from "@/services/training";
+import { useResumeBuilderDraft } from "@/features/resumes/hooks/useResumeBuilderDraft";
 import {
   mapDraftSectionsToResumeSections,
   mapDraftToResumePayload,
-} from "../../utils/sectionMapping";
+} from "@/features/resumes/utils/sectionMapping";
 import type {
   ResumeBuilderDraft,
   ResumeBuilderStageId,
   ResumeSectionNode,
-} from "./types";
-import WorkflowProgressRail from "./WorkflowProgressRail";
-import StepFooterActions from "./StepFooterActions";
-import SelectContentStep from "./steps/SelectContentStep";
-import OrganizeSectionsStep from "./steps/OrganizeSectionsStep";
-import ReviewExportStep from "./steps/ReviewExportStep";
-import ResumePreview from "../ResumePreview";
-import ResumePDF from "../ResumePDF";
-import BulletForm from "../../../bullets/components/BulletForm";
-import SkillEditModal from "../../../skills/SkillEditModal";
-import { TailoringPanel } from "./TailoringPanel";
-import type { CreateBulletDto, UpdateBulletDto } from "../../../../services/bullets";
-import { useAppDispatch } from "../../../../app/hooks";
-import { showSnackbar } from "../../../ui/uiSlice";
+} from "@/features/resumes/components/build-resume/types";
+import WorkflowProgressRail from "@/features/resumes/components/build-resume/WorkflowProgressRail";
+import StepFooterActions from "@/features/resumes/components/build-resume/StepFooterActions";
+import SelectContentStep from "@/features/resumes/components/build-resume/steps/SelectContentStep";
+import OrganizeSectionsStep from "@/features/resumes/components/build-resume/steps/OrganizeSectionsStep";
+import ReviewExportStep from "@/features/resumes/components/build-resume/steps/ReviewExportStep";
+import ResumePreview from "@/features/resumes/components/ResumePreview";
+import ResumePDF from "@/features/resumes/components/ResumePDF";
+import BulletForm from "@/features/bullets/components/BulletForm";
+import SkillEditModal from "@/features/skills/SkillEditModal";
+import { TailoringPanel } from "@/features/resumes/components/build-resume/TailoringPanel";
+import type { CreateBulletDto, UpdateBulletDto } from "@/services/bullets";
+import { useAppDispatch } from "@/app/hooks";
+import { showSnackbar } from "@/features/ui/uiSlice";
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "select-content", label: "Select Content" },

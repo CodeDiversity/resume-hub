@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import ReviewExportStep from '../steps/ReviewExportStep';
+import ReviewExportStep from '@/features/resumes/components/build-resume/steps/ReviewExportStep';
 
 const dispatchMock = vi.fn();
 

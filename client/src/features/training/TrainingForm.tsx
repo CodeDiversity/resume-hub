@@ -11,7 +11,7 @@ import {
   Checkbox,
   FormHelperText,
 } from '@mui/material';
-import type { Training, CreateTrainingDto } from '../../services/training';
+import type { Training, CreateTrainingDto } from '@/services/training';
 
 interface TrainingFormProps {
   open: boolean;

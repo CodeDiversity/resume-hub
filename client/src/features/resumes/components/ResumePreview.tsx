@@ -11,16 +11,16 @@ import {
   ListItemText,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import type { Job } from '../../../services/jobs';
-import type { Bullet } from '../../../services/bullets';
-import type { Project } from '../../../services/projects';
-import type { Skill } from '../../../services/skills';
-import type { Education } from '../../../services/education';
-import type { Training } from '../../../services/training';
-import type { WorkHistoryWithBullets } from '../../../services/workHistory';
-import { formatDate } from '../../../utils/dateFormatter';
-import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../utils/resumeRenderModel';
-import { RESUME_STYLES } from '../utils/resumeStyles';
+import type { Job } from '@/services/jobs';
+import type { Bullet } from '@/services/bullets';
+import type { Project } from '@/services/projects';
+import type { Skill } from '@/services/skills';
+import type { Education } from '@/services/education';
+import type { Training } from '@/services/training';
+import type { WorkHistoryWithBullets } from '@/services/workHistory';
+import { formatDate } from '@/utils/dateFormatter';
+import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
+import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 
 interface ResumePreviewProps {
   open: boolean;

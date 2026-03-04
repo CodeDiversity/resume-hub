@@ -7,7 +7,7 @@ import reducer, {
   setGlobalLoading,
   showSnackbar,
   hideSnackbar,
-} from './uiSlice';
+} from '@/features/ui/uiSlice';
 
 describe('uiSlice', () => {
   describe('reducers', () => {

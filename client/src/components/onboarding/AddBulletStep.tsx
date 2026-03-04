@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Box, Typography, Alert } from '@mui/material';
-import BulletForm from '../../features/bullets/components/BulletForm';
-import { createBullet } from '../../services/bullets';
-import type { CreateBulletDto, UpdateBulletDto } from '../../services/bullets';
+import BulletForm from '@/features/bullets/components/BulletForm';
+import { createBullet } from '@/services/bullets';
+import type { CreateBulletDto, UpdateBulletDto } from '@/services/bullets';
 
 interface AddBulletStepProps {
   onNext: () => void;

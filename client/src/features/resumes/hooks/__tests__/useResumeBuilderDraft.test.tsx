@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 
-import { useResumeBuilderDraft } from '../useResumeBuilderDraft';
-import type { ResumeBuilderDraft } from '../../components/build-resume/types';
+import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
+import type { ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 
 describe('useResumeBuilderDraft', () => {
   it('keeps work history selections independent from global bullets', () => {

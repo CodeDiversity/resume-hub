@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { AuthUser, LoginData, RegisterData, AuthResponse } from '../../services/auth';
-import { loginSuccess, logout } from './authSlice';
+import type { AuthUser, LoginData, RegisterData, AuthResponse } from '@/services/auth';
+import { loginSuccess, logout } from '@/features/auth/authSlice';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 

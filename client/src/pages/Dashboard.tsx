@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import { useAppSelector } from '../app/hooks';
+import { useAppSelector } from '@/app/hooks';
 
 export default function Dashboard() {
   const { user } = useAppSelector((state) => state.auth);

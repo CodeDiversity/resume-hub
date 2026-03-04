@@ -13,10 +13,10 @@ import {
   createProject,
   updateProject,
   deleteProject,
-} from '../../services/projects';
-import type { Project, CreateProjectDto } from '../../services/projects';
-import ProjectList from './ProjectList';
-import ProjectForm from './ProjectForm';
+} from '@/services/projects';
+import type { Project, CreateProjectDto } from '@/services/projects';
+import ProjectList from '@/features/projects/ProjectList';
+import ProjectForm from '@/features/projects/ProjectForm';
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);

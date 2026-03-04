@@ -12,7 +12,7 @@ import {
   FormHelperText,
   Autocomplete,
 } from '@mui/material';
-import type { Education, CreateEducationDto } from '../../services/education';
+import type { Education, CreateEducationDto } from '@/services/education';
 
 interface EducationFormProps {
   open: boolean;

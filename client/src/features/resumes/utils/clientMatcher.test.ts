@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeJobMatch } from './clientMatcher';
-import { Proficiency } from '../../../services/skills';
+import { analyzeJobMatch } from '@/features/resumes/utils/clientMatcher';
+import { Proficiency } from '@/services/skills';
 
 describe('clientMatcher', () => {
   const mockJob = {

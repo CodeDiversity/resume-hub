@@ -7,7 +7,7 @@ import {
   type ResumeBuilderMetadata,
   type ResumeBuilderStageId,
   type ResumeSectionNode,
-} from '../components/build-resume/types';
+} from '@/features/resumes/components/build-resume/types';
 
 const defaultDraft: ResumeBuilderDraft = {
   currentStep: 'select-content',

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import BulletCard from '../BulletCard';
-import type { Bullet } from '../../../../services/bullets';
+import BulletCard from '@/features/bullets/components/BulletCard';
+import type { Bullet } from '@/services/bullets';
 
 describe('BulletCard', () => {
   const mockBullet: Bullet = {

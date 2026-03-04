@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-import BuildResumeWorkflow from '../BuildResumeWorkflow';
+import BuildResumeWorkflow from '@/features/resumes/components/build-resume/BuildResumeWorkflow';
 
-vi.mock('../../../../../app/hooks', () => ({
+vi.mock('@/app/hooks', () => ({
   useAppDispatch: vi.fn(() => vi.fn()),
 }));
 
-vi.mock('../../../../../services/workHistory', () => ({
+vi.mock('@/services/workHistory', () => ({
   getWorkHistoryList: vi.fn().mockResolvedValue([
     {
       id: 'job-1',
@@ -29,11 +29,11 @@ vi.mock('../../../../../services/workHistory', () => ({
   ]),
 }));
 
-vi.mock('../../../../jobs/jobsApi', () => ({
+vi.mock('@/features/jobs/jobsApi', () => ({
   useGetJobsQuery: vi.fn(() => ({ data: [], isLoading: false })),
 }));
 
-vi.mock('../../../../bullets/bulletsApi', () => ({
+vi.mock('@/features/bullets/bulletsApi', () => ({
   useGetBulletsQuery: vi.fn(() => ({ data: [], isLoading: false })),
   useCreateBulletMutation: vi.fn(() => [vi.fn()]),
   useLinkBulletToWorkHistoryMutation: vi.fn(() => [vi.fn()]),

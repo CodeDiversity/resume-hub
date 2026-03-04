@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import ErrorFallback from './ErrorFallback';
+import ErrorFallback from '@/components/common/ErrorFallback';
 
 interface ErrorBoundaryProps {
   children: ReactNode;

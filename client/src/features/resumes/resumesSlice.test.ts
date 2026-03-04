@@ -7,8 +7,8 @@ import reducer, {
   setSelectedResume,
   setLoading,
   setError,
-} from './resumesSlice';
-import type { Resume } from '../../services/resumes';
+} from '@/features/resumes/resumesSlice';
+import type { Resume } from '@/services/resumes';
 
 const mockResume: Resume = {
   id: 'resume-1',

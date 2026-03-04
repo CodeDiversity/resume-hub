@@ -19,12 +19,12 @@ import {
   useUpdateApplicationMutation,
   useDeleteApplicationMutation,
   useUpdateStageMutation,
-} from '../features/applications/applicationsApi';
-import { ApplicationKanban } from '../features/applications/components/ApplicationKanban';
-import { ApplicationList } from '../features/applications/components/ApplicationList';
-import { ApplicationForm } from '../features/applications/components/ApplicationForm';
-import { showSnackbar } from '../features/ui/uiSlice';
-import type { Application, CreateApplicationDto, UpdateApplicationDto } from '../services/applications';
+} from '@/features/applications/applicationsApi';
+import { ApplicationKanban } from '@/features/applications/components/ApplicationKanban';
+import { ApplicationList } from '@/features/applications/components/ApplicationList';
+import { ApplicationForm } from '@/features/applications/components/ApplicationForm';
+import { showSnackbar } from '@/features/ui/uiSlice';
+import type { Application, CreateApplicationDto, UpdateApplicationDto } from '@/services/applications';
 
 export function ApplicationsPage() {
   const dispatch = useDispatch();

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
-import LoginForm from '../LoginForm';
+import LoginForm from '@/features/auth/components/LoginForm';
 
 // Mock useLoginMutation hook
 vi.mock('../../authApi', () => ({

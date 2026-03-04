@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Alert, Box, MenuItem, TextField, Typography, Tabs, Tab, Stack } from '@mui/material';
 import Button from '@mui/material/Button';
-import WorkHistorySelector from '../../WorkHistorySelector';
-import { SelectSkillsStep } from './SelectSkillsStep';
-import { SelectProjectsStep } from './SelectProjectsStep';
-import type { Job } from '../../../../../services/jobs';
-import type { Skill } from '../../../../../services/skills';
-import type { Project } from '../../../../../services/projects';
+import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
+import { SelectSkillsStep } from '@/features/resumes/components/build-resume/steps/SelectSkillsStep';
+import { SelectProjectsStep } from '@/features/resumes/components/build-resume/steps/SelectProjectsStep';
+import type { Job } from '@/services/jobs';
+import type { Skill } from '@/services/skills';
+import type { Project } from '@/services/projects';
 
 interface SelectContentStepProps {
   selectedWorkHistoryBulletIds: string[];

@@ -16,10 +16,10 @@ import {
   useTheme,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
-import { useAppSelector, useAppDispatch } from '../../app/hooks';
-import { logout } from '../../features/auth/authSlice';
-import { mobileUtilityEntries, navigationGroups, type NavigationDestination } from './navigationModel';
-import { resolveActiveNavigation } from './routeMatching';
+import { useAppSelector, useAppDispatch } from '@/app/hooks';
+import { logout } from '@/features/auth/authSlice';
+import { mobileUtilityEntries, navigationGroups, type NavigationDestination } from '@/components/navigation/navigationModel';
+import { resolveActiveNavigation } from '@/components/navigation/routeMatching';
 
 const sortedByOrder = <T extends { order: number }>(items: T[]): T[] => [...items].sort((a, b) => a.order - b.order);
 

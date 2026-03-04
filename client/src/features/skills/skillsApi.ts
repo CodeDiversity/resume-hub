@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { Skill, CreateSkillDto, UpdateSkillDto } from '../../services/skills';
+import type { Skill, CreateSkillDto, UpdateSkillDto } from '@/services/skills';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 

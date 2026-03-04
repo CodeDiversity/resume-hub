@@ -8,7 +8,7 @@ import {
   Chip,
   Divider,
 } from '@mui/material';
-import { type Skill } from '../../../../../services/skills';
+import type { Skill } from '@/services/skills';
 
 interface SelectSkillsStepProps {
   skills: Skill[];

@@ -7,7 +7,7 @@ import {
   deleteBullet,
   getTemplates,
   createFromTemplate,
-} from '../bullets';
+} from '@/services/bullets';
 
 // Mock fetch
 globalThis.fetch = vi.fn();

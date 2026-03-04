@@ -4,9 +4,9 @@ import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider, CssBaseline } from '@mui/material'
 import { Provider } from 'react-redux'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { store } from './app/store'
-import App from './App.tsx'
-import { semanticTheme } from './theme'
+import { store } from '@/app/store'
+import App from '@/App.tsx'
+import { semanticTheme } from '@/theme'
 
 const queryClient = new QueryClient()
 

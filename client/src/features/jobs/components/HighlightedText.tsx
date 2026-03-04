@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Tooltip, useTheme, alpha } from '@mui/material';
-import type { KeywordMatch } from '../../../services/jobs';
+import type { KeywordMatch } from '@/services/jobs';
 
 interface HighlightedTextProps {
   text: string;

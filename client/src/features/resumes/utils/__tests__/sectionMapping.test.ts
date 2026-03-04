@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ResumeBuilderDraft, ResumeSectionNode } from '../../components/build-resume/types';
-import { mapDraftSectionsToResumeSections, mapDraftToResumePayload } from '../sectionMapping';
+import type { ResumeBuilderDraft, ResumeSectionNode } from '@/features/resumes/components/build-resume/types';
+import { mapDraftSectionsToResumeSections, mapDraftToResumePayload } from '@/features/resumes/utils/sectionMapping';
 
 describe('sectionMapping', () => {
   describe('mapDraftSectionsToResumeSections', () => {

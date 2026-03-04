@@ -3,8 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-import BuildResumeWorkflow from '../BuildResumeWorkflow';
-import { showSnackbar } from '../../../../ui/uiSlice';
+import BuildResumeWorkflow from '@/features/resumes/components/build-resume/BuildResumeWorkflow';
+import { showSnackbar } from '@/features/ui/uiSlice';
 
 const { useGetJobsQueryMock } = vi.hoisted(() => ({
   useGetJobsQueryMock: vi.fn(),

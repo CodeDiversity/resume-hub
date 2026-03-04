@@ -13,13 +13,13 @@ import {
   Box,
   Typography,
 } from "@mui/material";
-import { useGetJobsQuery } from "../../../features/jobs/jobsApi";
-import { useGetResumesQuery } from "../../../features/resumes/resumesApi";
+import { useGetJobsQuery } from "@/features/jobs/jobsApi";
+import { useGetResumesQuery } from "@/features/resumes/resumesApi";
 import type {
   CreateApplicationDto,
   UpdateApplicationDto,
   Application,
-} from "../../../services/applications";
+} from "@/services/applications";
 
 interface ApplicationFormProps {
   open: boolean;

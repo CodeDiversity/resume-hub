@@ -13,8 +13,8 @@ import {
   Stack,
   Paper,
 } from '@mui/material';
-import { useGetBulletQuery, useUpdateBulletMutation } from '../features/bullets/bulletsApi';
-import { BreadcrumbsNav, type BreadcrumbItem } from '../components/common/BreadcrumbsNav';
+import { useGetBulletQuery, useUpdateBulletMutation } from '@/features/bullets/bulletsApi';
+import { BreadcrumbsNav, type BreadcrumbItem } from '@/components/common/BreadcrumbsNav';
 
 const TAG_OPTIONS = ['tech', 'domain', 'impact', 'seniority', 'leadership', 'communication'];
 

@@ -26,22 +26,22 @@ import {
   useCreateBulletMutation,
   useUpdateBulletMutation,
   useDeleteBulletMutation,
-} from "../bulletsApi";
-import BulletCard from "./BulletCard";
-import BulletForm from "./BulletForm";
+} from "@/features/bullets/bulletsApi";
+import BulletCard from "@/features/bullets/components/BulletCard";
+import BulletForm from "@/features/bullets/components/BulletForm";
 import type {
   Bullet,
   CreateBulletDto,
   UpdateBulletDto,
-} from "../../../services/bullets";
+} from "@/services/bullets";
 import {
   getWorkHistoryList,
   getBulletsByWorkHistory,
   linkBullet,
   unlinkBullet,
-} from "../../../services/workHistory";
-import { useAppDispatch } from "../../../app/hooks";
-import { showSnackbar } from "../../ui/uiSlice";
+} from "@/services/workHistory";
+import { useAppDispatch } from "@/app/hooks";
+import { showSnackbar } from "@/features/ui/uiSlice";
 
 const ALL_TAGS = [
   "tech",

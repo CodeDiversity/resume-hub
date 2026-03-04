@@ -7,8 +7,8 @@ import {
   FormControlLabel,
   Paper,
 } from '@mui/material';
-import { type Project } from '../../../../../services/projects';
-import { formatDate } from '../../../../../utils/dateFormatter';
+import type { Project } from '@/services/projects';
+import { formatDate } from '@/utils/dateFormatter';
 
 interface SelectProjectsStepProps {
   projects: Project[];

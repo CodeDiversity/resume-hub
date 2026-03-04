@@ -3,10 +3,10 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import JobAnalysisView from './JobAnalysisView';
-import { useGetJobAnalysisQuery } from '../jobsApi';
-import { useGetResumesQuery } from '../../resumes/resumesApi';
-import type { Job } from '../../../services/jobs';
+import JobAnalysisView from '@/features/jobs/components/JobAnalysisView';
+import { useGetJobAnalysisQuery } from '@/features/jobs/jobsApi';
+import { useGetResumesQuery } from '@/features/resumes/resumesApi';
+import type { Job } from '@/services/jobs';
 import { ThemeProvider, createTheme } from '@mui/material';
 
 // Mock the hooks

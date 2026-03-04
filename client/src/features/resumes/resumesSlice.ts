@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { Resume } from '../../services/resumes';
+import type { Resume } from '@/services/resumes';
 
 interface ResumesState {
   items: Resume[];

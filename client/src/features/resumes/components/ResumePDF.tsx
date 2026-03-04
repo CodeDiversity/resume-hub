@@ -1,14 +1,14 @@
 import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer';
-import type { Bullet } from '../../../services/bullets';
-import type { Job } from '../../../services/jobs';
-import type { Project } from '../../../services/projects';
-import type { Skill } from '../../../services/skills';
-import type { Education } from '../../../services/education';
-import type { Training } from '../../../services/training';
-import type { WorkHistory } from '../../../services/workHistory';
-import { formatDate } from '../../../utils/dateFormatter';
-import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../utils/resumeRenderModel';
-import { RESUME_STYLES } from '../utils/resumeStyles';
+import type { Bullet } from '@/services/bullets';
+import type { Job } from '@/services/jobs';
+import type { Project } from '@/services/projects';
+import type { Skill } from '@/services/skills';
+import type { Education } from '@/services/education';
+import type { Training } from '@/services/training';
+import type { WorkHistory } from '@/services/workHistory';
+import { formatDate } from '@/utils/dateFormatter';
+import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
+import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 
 // Register fonts
 Font.register({

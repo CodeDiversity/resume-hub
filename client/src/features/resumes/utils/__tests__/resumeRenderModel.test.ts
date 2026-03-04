@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '../resumeRenderModel';
+import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
 
 const bullets = [
   { id: 'b-1', text: 'Built feature A', strength: 5, userId: 'u1', tags: [], createdAt: '', updatedAt: '' },

@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
-import EducationCard from './EducationCard';
-import type { Education } from '../../services/education';
+import EducationCard from '@/features/education/EducationCard';
+import type { Education } from '@/services/education';
 
 interface EducationListProps {
   education: Education[];

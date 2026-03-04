@@ -7,13 +7,13 @@ import {
   EditNote as CreateIcon, 
   CheckCircleOutline as DoneIcon 
 } from '@mui/icons-material';
-import HighlightedText from './HighlightedText';
-import { MatchGauge } from './MatchGauge';
-import { MatchComparison } from './MatchComparison';
-import { useGetJobAnalysisQuery, ActionType, SuggestionCategory } from '../jobsApi';
-import { useGetResumesQuery } from '../../resumes/resumesApi';
-import type { Job } from '../../../services/jobs';
-import type { Suggestion } from '../jobsApi';
+import HighlightedText from '@/features/jobs/components/HighlightedText';
+import { MatchGauge } from '@/features/jobs/components/MatchGauge';
+import { MatchComparison } from '@/features/jobs/components/MatchComparison';
+import { useGetJobAnalysisQuery, ActionType, SuggestionCategory } from '@/features/jobs/jobsApi';
+import { useGetResumesQuery } from '@/features/resumes/resumesApi';
+import type { Job } from '@/services/jobs';
+import type { Suggestion } from '@/features/jobs/jobsApi';
 
 interface JobAnalysisViewProps {
   job: Job;

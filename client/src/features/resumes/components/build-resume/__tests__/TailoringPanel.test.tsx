@@ -1,9 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { TailoringPanel } from '../TailoringPanel';
-import { type Job } from '../../../../../services/jobs';
-import { type ResumeBuilderDraft } from '../types';
-import { Proficiency } from '../../../../../services/skills';
+import { TailoringPanel } from '@/features/resumes/components/build-resume/TailoringPanel';
+import { type Job } from '@/services/jobs';
+import { type ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
+import { Proficiency } from '@/services/skills';
 
 vi.mock('../../../../jobs/components/MatchGauge', () => ({
   MatchGauge: () => <div data-testid="match-gauge">Match Gauge</div>,

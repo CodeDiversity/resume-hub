@@ -1,7 +1,7 @@
 import { Box, Typography, Paper, Chip, Button, Divider, Alert, CircularProgress } from '@mui/material';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
-import type { KeywordAnalysis } from '../../services/parser';
-import KeywordAnalysisDisplay from './KeywordAnalysis';
+import type { KeywordAnalysis } from '@/services/parser';
+import KeywordAnalysisDisplay from '@/components/parser/KeywordAnalysis';
 
 interface JDParserProps {
   analysis: KeywordAnalysis | null;

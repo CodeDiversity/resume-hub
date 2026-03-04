@@ -1,16 +1,16 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { authApi } from '../features/auth/authApi';
-import { jobsApi } from '../features/jobs/jobsApi';
-import { bulletsApi } from '../features/bullets/bulletsApi';
-import { resumesApi } from '../features/resumes/resumesApi';
-import { applicationsApi } from '../features/applications/applicationsApi';
-import { skillsApi } from '../features/skills/skillsApi';
-import authReducer from '../features/auth/authSlice';
-import jobsReducer from '../features/jobs/jobsSlice';
-import bulletsReducer from '../features/bullets/bulletsSlice';
-import resumesReducer from '../features/resumes/resumesSlice';
-import applicationsReducer from '../features/applications/applicationsSlice';
-import uiReducer from '../features/ui/uiSlice';
+import { authApi } from '@/features/auth/authApi';
+import { jobsApi } from '@/features/jobs/jobsApi';
+import { bulletsApi } from '@/features/bullets/bulletsApi';
+import { resumesApi } from '@/features/resumes/resumesApi';
+import { applicationsApi } from '@/features/applications/applicationsApi';
+import { skillsApi } from '@/features/skills/skillsApi';
+import authReducer from '@/features/auth/authSlice';
+import jobsReducer from '@/features/jobs/jobsSlice';
+import bulletsReducer from '@/features/bullets/bulletsSlice';
+import resumesReducer from '@/features/resumes/resumesSlice';
+import applicationsReducer from '@/features/applications/applicationsSlice';
+import uiReducer from '@/features/ui/uiSlice';
 
 export const store = configureStore({
   reducer: {

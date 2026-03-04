@@ -28,16 +28,16 @@ import {
   HistoryEdu as BulletIcon,
   StarOutline as SkillIcon,
 } from '@mui/icons-material';
-import { MatchGauge } from '../../../jobs/components/MatchGauge';
+import { MatchGauge } from '@/features/jobs/components/MatchGauge';
 import { 
   analyzeResumeDraft, 
   analyzeJobMatch,
   type UserProfileData,
   type MatchedKeyword,
-} from '../../utils/clientMatcher';
-import { type Job } from '../../../../services/jobs';
-import { type ResumeBuilderDraft } from './types';
-import { useResumeBuilderDraft } from '../../hooks/useResumeBuilderDraft';
+} from '@/features/resumes/utils/clientMatcher';
+import { type Job } from '@/services/jobs';
+import { type ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
+import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
 
 interface TailoringPanelProps {
   open: boolean;

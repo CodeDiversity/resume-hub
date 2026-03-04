@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { navigationGroups } from '../navigationModel';
-import { resolveActiveNavigation } from '../routeMatching';
+import { navigationGroups } from '@/components/navigation/navigationModel';
+import { resolveActiveNavigation } from '@/components/navigation/routeMatching';
 
 describe('resolveActiveNavigation', () => {
   it('matches exact destination paths', () => {

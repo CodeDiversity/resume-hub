@@ -1,5 +1,5 @@
-import type { CreateResumeDto, UpdateResumeDto } from '../../../services/resumes';
-import type { ResumeBuilderDraft, ResumeSectionNode } from '../components/build-resume/types';
+import type { CreateResumeDto, UpdateResumeDto } from '@/services/resumes';
+import type { ResumeBuilderDraft, ResumeSectionNode } from '@/features/resumes/components/build-resume/types';
 
 const dedupeIds = (ids: string[]) => Array.from(new Set(ids));
 

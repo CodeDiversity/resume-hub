@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import LoginForm from '../features/auth/components/LoginForm';
+import LoginForm from '@/features/auth/components/LoginForm';
 
 export default function Login() {
   return (

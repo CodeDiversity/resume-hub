@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { semanticTheme, statePrecedenceOrder, focusVisibleOutlineWidth } from '../semanticTheme'
+import { semanticTheme, statePrecedenceOrder, focusVisibleOutlineWidth } from '@/theme/semanticTheme'
 
 describe('semantic theme contract regression', () => {
   it('exposes semantic token families', () => {

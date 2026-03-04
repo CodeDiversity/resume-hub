@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import * as jobsModule from '../jobs';
+import * as jobsModule from '@/services/jobs';
 
 const mockJob = {
   id: 'job-123',

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import * as applicationsModule from '../applications';
+import * as applicationsModule from '@/services/applications';
 
 const mockApplication = {
   id: 'app-123',

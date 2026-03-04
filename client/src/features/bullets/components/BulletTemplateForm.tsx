@@ -9,7 +9,7 @@ import {
   Paper,
   Chip,
 } from '@mui/material';
-import type { BulletTemplate } from '../../../services/bullets';
+import type { BulletTemplate } from '@/services/bullets';
 
 interface BulletTemplateFormProps {
   templates: BulletTemplate[];

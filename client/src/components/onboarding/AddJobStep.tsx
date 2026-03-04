@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Box, Typography, Alert } from "@mui/material";
-import JobForm from "../../features/jobs/components/JobForm";
-import { createJob } from "../../services/jobs";
-import type { CreateJobDto, UpdateJobDto } from "../../services/jobs";
+import JobForm from "@/features/jobs/components/JobForm";
+import { createJob } from "@/services/jobs";
+import type { CreateJobDto, UpdateJobDto } from "@/services/jobs";
 
 interface AddJobStepProps {
   onComplete: () => void;

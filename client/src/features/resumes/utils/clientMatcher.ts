@@ -1,9 +1,9 @@
-import taxonomyData from './taxonomy.json';
-import { type Job, type KeywordMatch } from '../../../services/jobs';
-import { type Skill, Proficiency } from '../../../services/skills';
-import { type Project } from '../../../services/projects';
-import { type Bullet } from '../../../services/bullets';
-import { type WorkHistory } from '../../../services/workHistory';
+import taxonomyData from '@/features/resumes/utils/taxonomy.json';
+import { type Job, type KeywordMatch } from '@/services/jobs';
+import { type Skill, Proficiency } from '@/services/skills';
+import { type Project } from '@/services/projects';
+import { type Bullet } from '@/services/bullets';
+import { type WorkHistory } from '@/services/workHistory';
 
 export interface Provenance {
   source: 'WorkHistory' | 'Project' | 'Skill' | 'Education' | 'Training' | 'Bullet';
@@ -267,7 +267,7 @@ class ClientMatcher {
   }
 }
 
-import { type ResumeBuilderDraft } from '../components/build-resume/types';
+import { type ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 
 export interface UserProfileData {
   bullets: Bullet[];

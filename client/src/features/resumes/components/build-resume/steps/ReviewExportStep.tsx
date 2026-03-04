@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Alert, AlertTitle, Box, Button, Stack, Typography, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
-import { useAppDispatch } from '../../../../../app/hooks';
-import { showSnackbar } from '../../../../ui/uiSlice';
+import { useAppDispatch } from '@/app/hooks';
+import { showSnackbar } from '@/features/ui/uiSlice';
 
 interface ReviewExportStepProps {
   selectedBulletCount: number;

@@ -12,7 +12,7 @@ import {
   MenuItem,
   Box,
 } from '@mui/material';
-import type { Job, CreateJobDto, UpdateJobDto, RemoteStatus } from '../../../services/jobs';
+import type { Job, CreateJobDto, UpdateJobDto, RemoteStatus } from '@/services/jobs';
 
 interface JobFormProps {
   open: boolean;

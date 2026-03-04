@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import WorkHistorySelector from '../WorkHistorySelector';
+import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
 
 vi.mock('../../../../services/workHistory', () => ({
   getWorkHistoryList: vi.fn().mockResolvedValue([

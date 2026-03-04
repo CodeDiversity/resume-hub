@@ -7,8 +7,8 @@ import {
   FormControl,
   InputLabel,
 } from "@mui/material";
-import type { CreateSkillDto } from "../../services/skills";
-import { SkillCategory, Proficiency } from "../../services/skills";
+import type { CreateSkillDto } from "@/services/skills";
+import { SkillCategory, Proficiency } from "@/services/skills";
 
 interface SkillQuickAddProps {
   category: SkillCategory;

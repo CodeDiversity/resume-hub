@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
-import ResumePDF from './ResumePDF';
-import { RESUME_STYLES } from '../utils/resumeStyles';
+import ResumePDF from '@/features/resumes/components/ResumePDF';
+import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 
 // Mock react-pdf to avoid rendering issues in JSDOM
 vi.mock('@react-pdf/renderer', () => ({

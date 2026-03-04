@@ -1,7 +1,7 @@
-import type { Bullet } from '../../../services/bullets';
-import type { WorkHistory } from '../../../services/workHistory';
-import type { Skill } from '../../../services/skills';
-import type { Project } from '../../../services/projects';
+import type { Bullet } from '@/services/bullets';
+import type { WorkHistory } from '@/services/workHistory';
+import type { Skill } from '@/services/skills';
+import type { Project } from '@/services/projects';
 
 export const WORK_HISTORY_TITLE = 'Work History';
 

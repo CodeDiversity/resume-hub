@@ -17,11 +17,11 @@ import type {
   Bullet,
   CreateBulletDto,
   UpdateBulletDto,
-} from "../../../services/bullets";
+} from "@/services/bullets";
 import {
   getWorkHistoryList,
   type WorkHistory,
-} from "../../../services/workHistory";
+} from "@/services/workHistory";
 
 interface BulletFormProps {
   open: boolean;

@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { Bullet, BulletTemplate, CreateBulletDto, UpdateBulletDto, CreateFromTemplateDto } from '../../services/bullets';
+import type { Bullet, BulletTemplate, CreateBulletDto, UpdateBulletDto, CreateFromTemplateDto } from '@/services/bullets';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 

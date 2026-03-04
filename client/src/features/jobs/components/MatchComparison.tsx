@@ -10,7 +10,7 @@ import {
   Badge,
 } from '@mui/material';
 import { CheckCircle as CheckIcon, Warning as WarningIcon, Help as HelpIcon, LightbulbOutlined as LightbulbIcon } from '@mui/icons-material';
-import type { MatchedKeyword, MissingKeyword, Provenance, Suggestion } from '../jobsApi';
+import type { MatchedKeyword, MissingKeyword, Provenance, Suggestion } from '@/features/jobs/jobsApi';
 
 interface MatchComparisonProps {
   matched: MatchedKeyword[];

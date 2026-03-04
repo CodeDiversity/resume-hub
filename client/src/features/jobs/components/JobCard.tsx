@@ -4,7 +4,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import WorkIcon from '@mui/icons-material/Work';
-import type { Job } from '../../../services/jobs';
+import type { Job } from '@/services/jobs';
 
 interface JobCardProps {
   job: Job;

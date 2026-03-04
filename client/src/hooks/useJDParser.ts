@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { analyzeJobDescription, type KeywordAnalysis } from '../services/parser';
+import { analyzeJobDescription, type KeywordAnalysis } from '@/services/parser';
 
 export function useJDParser() {
   const [analysis, setAnalysis] = useState<KeywordAnalysis | null>(null);
