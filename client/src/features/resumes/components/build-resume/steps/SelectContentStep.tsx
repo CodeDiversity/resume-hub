@@ -24,7 +24,6 @@ interface SelectContentStepProps {
   onJobChange: (jobId: string | null) => void;
   onOpenCreateBullet: () => void;
   selectedBulletCount: number;
-  selectedJobCount: number;
 }
 
 interface TabPanelProps {
@@ -69,7 +68,6 @@ export default function SelectContentStep({
   onJobChange,
   onOpenCreateBullet,
   selectedBulletCount,
-  selectedJobCount,
 }: SelectContentStepProps) {
   const [tabValue, setTabValue] = useState(0);
 

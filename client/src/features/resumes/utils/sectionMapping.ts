@@ -31,6 +31,8 @@ export const mapDraftToResumePayload = (
   const selectedBullets = dedupeIds([
     ...draft.selections.bulletIds,
     ...draft.selections.workHistoryBulletIds,
+    ...draft.selections.skillIds,
+    ...draft.selections.projectIds,
   ]);
 
   if (mode === 'create') {

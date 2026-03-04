@@ -5,9 +5,7 @@ import {
   Grid,
   Checkbox,
   FormControlLabel,
-  FormGroup,
   Chip,
-  Stack,
   Divider,
 } from '@mui/material';
 import { type Skill } from '../../../../../services/skills';

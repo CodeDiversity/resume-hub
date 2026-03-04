@@ -34,7 +34,8 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion; jobId: string; resumeId
   const getButtonText = () => {
     switch (suggestion.action) {
       case ActionType.ADD_TO_RESUME: return 'Add to Resume';
-      case ActionType.CREATE_CONTENT: return 'Create Bullet';
+      case ActionType.CREATE_CONTENT: 
+        return suggestion.metadata.category === 'SOFT' ? 'Add Skill' : 'Add Bullet';
       case ActionType.UPDATE_SKILLS: return 'Update Skills';
       default: return 'Take Action';
     }
@@ -55,8 +56,12 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion; jobId: string; resumeId
         params.append('type', 'skill');
       }
     } else if (suggestion.action === ActionType.CREATE_CONTENT) {
-      // For now, redirect and we might handle opening the form later
-      // Or we can just redirect to the build page and let the user use TailoringPanel
+      const keyword = suggestion.metadata.keyword;
+      const category = suggestion.metadata.category;
+      if (keyword) {
+        params.append('autoCreate', category === 'SOFT' ? 'skill' : 'bullet');
+        params.append('keyword', keyword);
+      }
     }
 
     navigate(`${baseUrl}?${params.toString()}`);

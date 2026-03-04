@@ -17,7 +17,7 @@ import type { Skill, CreateSkillDto, UpdateSkillDto } from '../../services/skill
 import { SkillCategory, Proficiency } from '../../services/skills';
 
 interface SkillEditModalProps {
-  skill?: Skill;
+  skill?: Partial<Skill>;
   isOpen: boolean;
   onClose: () => void;
   onSave: (data: CreateSkillDto | UpdateSkillDto) => void;
@@ -45,9 +45,9 @@ export default function SkillEditModal({ skill, isOpen, onClose, onSave }: Skill
 
   useEffect(() => {
     if (skill) {
-      setName(skill.name);
-      setCategory(skill.category);
-      setProficiency(skill.proficiency);
+      setName(skill.name || '');
+      setCategory(skill.category || 'TECHNICAL');
+      setProficiency(skill.proficiency || 'INTERMEDIATE');
     } else {
       setName('');
       setCategory('TECHNICAL');
@@ -72,7 +72,7 @@ export default function SkillEditModal({ skill, isOpen, onClose, onSave }: Skill
 
   return (
     <Dialog open={isOpen} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{skill ? 'Edit Skill' : 'Add Skill'}</DialogTitle>
+      <DialogTitle>{skill?.id ? 'Edit Skill' : 'Add Skill'}</DialogTitle>
       <DialogContent>
         <Box sx={{ pt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <TextField
@@ -121,7 +121,7 @@ export default function SkillEditModal({ skill, isOpen, onClose, onSave }: Skill
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
         <Button onClick={handleSave} variant="contained">
-          {skill ? 'Save Changes' : 'Add Skill'}
+          {skill?.id ? 'Save Changes' : 'Add Skill'}
         </Button>
       </DialogActions>
     </Dialog>

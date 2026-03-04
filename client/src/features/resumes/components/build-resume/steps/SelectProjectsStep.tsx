@@ -5,7 +5,6 @@ import {
   Grid,
   Checkbox,
   FormControlLabel,
-  Divider,
   Paper,
 } from '@mui/material';
 import { type Project } from '../../../../../services/projects';

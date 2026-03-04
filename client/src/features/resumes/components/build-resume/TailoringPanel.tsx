@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Box,
   Typography,
@@ -11,10 +11,11 @@ import {
   ListItem,
   ListItemIcon,
   Chip,
-  Paper,
   Tooltip,
   ListItemSecondaryAction,
   ListItemText,
+  Menu,
+  MenuItem,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -24,6 +25,8 @@ import {
   CheckCircle as CheckIcon,
   Warning as WarningIcon,
   Bolt as BoltIcon,
+  HistoryEdu as BulletIcon,
+  StarOutline as SkillIcon,
 } from '@mui/icons-material';
 import { MatchGauge } from '../../../jobs/components/MatchGauge';
 import { 
@@ -35,8 +38,6 @@ import {
 import { type Job } from '../../../../services/jobs';
 import { type ResumeBuilderDraft } from './types';
 import { useResumeBuilderDraft } from '../../hooks/useResumeBuilderDraft';
-import { type Bullet } from '../../../../services/bullets';
-import { type Skill } from '../../../../services/skills';
 
 interface TailoringPanelProps {
   open: boolean;
@@ -46,6 +47,7 @@ interface TailoringPanelProps {
   actions: ReturnType<typeof useResumeBuilderDraft>['actions'];
   profile: UserProfileData;
   onOpenCreateBullet: (initialTags?: string[]) => void;
+  onOpenCreateSkill: (initialName?: string) => void;
 }
 
 export const TailoringPanel: React.FC<TailoringPanelProps> = ({
@@ -56,7 +58,11 @@ export const TailoringPanel: React.FC<TailoringPanelProps> = ({
   actions,
   profile,
   onOpenCreateBullet,
+  onOpenCreateSkill,
 }) => {
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedGap, setSelectedGap] = useState<string | null>(null);
+
   const draftAnalysis = useMemo(
     () => analyzeResumeDraft(job, draft, profile),
     [job, draft, profile]
@@ -147,6 +153,30 @@ export const TailoringPanel: React.FC<TailoringPanelProps> = ({
         actions.setSelectedSkillIds(draft.selections.skillIds.filter(id => id !== skillId));
       }
     }
+  };
+
+  const handleGapClick = (event: React.MouseEvent<HTMLDivElement>, keyword: string) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedGap(keyword);
+  };
+
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
+    setSelectedGap(null);
+  };
+
+  const handleCreateBullet = () => {
+    if (selectedGap) {
+      onOpenCreateBullet([selectedGap]);
+    }
+    handleCloseMenu();
+  };
+
+  const handleCreateSkill = () => {
+    if (selectedGap) {
+      onOpenCreateSkill(selectedGap);
+    }
+    handleCloseMenu();
   };
 
   return (
@@ -281,7 +311,7 @@ export const TailoringPanel: React.FC<TailoringPanelProps> = ({
                 size="small"
                 variant="outlined"
                 color={kw.isPriority ? "warning" : "default"}
-                onClick={() => onOpenCreateBullet([kw.canonicalId])}
+                onClick={(e) => handleGapClick(e, kw.canonicalId)}
                 icon={<AddIcon sx={{ fontSize: '1rem !important' }} />}
                 sx={{ cursor: 'pointer' }}
               />
@@ -300,6 +330,25 @@ export const TailoringPanel: React.FC<TailoringPanelProps> = ({
           </Button>
         </Box>
       </Box>
+
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleCloseMenu}
+      >
+        <MenuItem onClick={handleCreateSkill}>
+          <ListItemIcon>
+            <SkillIcon fontSize="small" />
+          </ListItemIcon>
+          Add as Skill
+        </MenuItem>
+        <MenuItem onClick={handleCreateBullet}>
+          <ListItemIcon>
+            <BulletIcon fontSize="small" />
+          </ListItemIcon>
+          Add as Bullet
+        </MenuItem>
+      </Menu>
     </Drawer>
   );
 };
