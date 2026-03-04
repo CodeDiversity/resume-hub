@@ -24,9 +24,7 @@
 
 Deferred to future release. Tracked but not in current roadmap.
 
-### Job Source Expansion
-- **SOURCE-01**: Automatically scrape JD from URL instead of pasting.
-- **SOURCE-02**: Integrate with LinkedIn via browser extension.
+(None currently)
 
 ## Out of Scope
 
@@ -34,26 +32,28 @@ Deferred to future release. Tracked but not in current roadmap.
 |---------|--------|
 | LLM-based Keyword Extraction | Too costly and black-box; requirement is deterministic matching. |
 | AI Bullet Generation | Project constraint: "No AI writing." Credibility relies on user-authored content. |
+| Auto-scrape JD from URL | Explicitly excluded; not doing. |
+| LinkedIn Integration via browser extension | Explicitly excluded; not doing. |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ANALYSIS-01 | | Pending |
-| ANALYSIS-02 | | Pending |
-| ANALYSIS-03 | | Pending |
-| ANALYSIS-04 | | Pending |
-| SUGGEST-01 | | Pending |
-| SUGGEST-02 | | Pending |
-| SUGGEST-03 | | Pending |
-| SUGGEST-04 | | Pending |
-| SUGGEST-05 | | Pending |
+| ANALYSIS-01 | Phase 34 | Pending |
+| ANALYSIS-02 | Phase 35 | Pending |
+| ANALYSIS-03 | Phase 35 | Pending |
+| ANALYSIS-04 | Phase 34 | Pending |
+| SUGGEST-01 | Phase 36 | Pending |
+| SUGGEST-02 | Phase 36 | Pending |
+| SUGGEST-03 | Phase 35 | Pending |
+| SUGGEST-04 | Phase 36 | Pending |
+| SUGGEST-05 | Phase 37 | Pending |
 
 **Coverage:**
 - v1 requirements: 9 total
-- Mapped to phases: 0
-- Unmapped: 9 ⚠️
+- Mapped to phases: 9
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-03*
-*Last updated: 2026-03-03 after milestone v2.3 initialization*
+*Last updated: 2026-03-03 after roadmap creation*
