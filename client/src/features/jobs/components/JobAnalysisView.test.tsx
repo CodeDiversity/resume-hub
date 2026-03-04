@@ -1,16 +1,32 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import JobAnalysisView from './JobAnalysisView';
 import { useGetJobAnalysisQuery } from '../jobsApi';
+import { useGetResumesQuery } from '../../resumes/resumesApi';
 import type { Job } from '../../../services/jobs';
 import { ThemeProvider, createTheme } from '@mui/material';
 
-// Mock the hook
+// Mock the hooks
 vi.mock('../jobsApi', async () => {
   const actual = await vi.importActual('../jobsApi');
   return {
     ...actual,
     useGetJobAnalysisQuery: vi.fn(),
+  };
+});
+
+vi.mock('../../resumes/resumesApi', () => ({
+  useGetResumesQuery: vi.fn(),
+}));
+
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: vi.fn(),
   };
 });
 
@@ -21,6 +37,15 @@ vi.mock('@mui/x-charts/Gauge', () => ({
 }));
 
 const theme = createTheme();
+
+// Create a minimal mock store
+const store = configureStore({
+  reducer: {
+    // Add minimal reducers if needed, but since we mock hooks it might not be necessary
+    // except to satisfy the Provider.
+    dummy: (state = {}) => state,
+  },
+});
 
 const mockJob: Job = {
   id: 'job-123',
@@ -55,23 +80,35 @@ const mockAnalysis = {
       category: 'SOFT',
     },
   ],
+  suggestions: [],
 };
 
 describe('JobAnalysisView', () => {
-  const renderWithTheme = (ui: React.ReactElement) => {
+  const renderWithAll = (ui: React.ReactElement) => {
     return render(
-      <ThemeProvider theme={theme}>
-        {ui}
-      </ThemeProvider>
+      <Provider store={store}>
+        <MemoryRouter>
+          <ThemeProvider theme={theme}>
+            {ui}
+          </ThemeProvider>
+        </MemoryRouter>
+      </Provider>
     );
   };
+
+  beforeEach(() => {
+    vi.mocked(useGetResumesQuery).mockReturnValue({
+      data: [],
+      isLoading: false,
+    } as any);
+  });
 
   it('should render loading state', () => {
     vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
       isLoading: true,
     } as any);
 
-    renderWithTheme(<JobAnalysisView job={mockJob} />);
+    renderWithAll(<JobAnalysisView job={mockJob} />);
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
@@ -81,7 +118,7 @@ describe('JobAnalysisView', () => {
       error: { status: 500 },
     } as any);
 
-    renderWithTheme(<JobAnalysisView job={mockJob} />);
+    renderWithAll(<JobAnalysisView job={mockJob} />);
     expect(screen.getByText(/Failed to load match analysis/i)).toBeInTheDocument();
   });
 
@@ -91,7 +128,7 @@ describe('JobAnalysisView', () => {
       data: mockAnalysis,
     } as any);
 
-    renderWithTheme(<JobAnalysisView job={mockJob} />);
+    renderWithAll(<JobAnalysisView job={mockJob} />);
 
     // Check Gauge
     expect(screen.getByTestId('mock-gauge')).toHaveTextContent('85%');
@@ -110,7 +147,7 @@ describe('JobAnalysisView', () => {
 
   it('should show alert if no job description', () => {
     const jobNoDesc = { ...mockJob, jobDescription: '' };
-    renderWithTheme(<JobAnalysisView job={jobNoDesc} />);
+    renderWithAll(<JobAnalysisView job={jobNoDesc} />);
     expect(screen.getByText(/Add a job description to see the keyword analysis/i)).toBeInTheDocument();
   });
 
@@ -119,7 +156,7 @@ describe('JobAnalysisView', () => {
       isLoading: true,
     } as any);
 
-    renderWithTheme(<JobAnalysisView job={mockJob} />);
+    renderWithAll(<JobAnalysisView job={mockJob} />);
     
     // Keywords section should still show counts
     expect(screen.getByText(/TECHNICAL: 2/)).toBeInTheDocument();
