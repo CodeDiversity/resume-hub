@@ -80,6 +80,7 @@ model Job {
   jobDescription String?     @db.Text
   jobUrl         String?
   dateFound      DateTime    @default(now())
+  keywords       Json?
   userId         String
   user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt      DateTime    @default(now())
