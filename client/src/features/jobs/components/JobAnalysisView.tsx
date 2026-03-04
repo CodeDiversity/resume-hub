@@ -1,7 +1,7 @@
 import React from 'react';
-import { Box, Typography, Paper, Divider, Chip, Stack, Alert } from '@mui/material';
+import { Box, Typography, Paper, Chip, Stack, Alert } from '@mui/material';
 import HighlightedText from './HighlightedText';
-import { Job } from '../../../services/jobs';
+import type { Job } from '../../../services/jobs';
 
 interface JobAnalysisViewProps {
   job: Job;
