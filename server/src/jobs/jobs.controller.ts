@@ -37,6 +37,11 @@ export class JobsController {
     return this.jobsService.findOne(id, req.user.id);
   }
 
+  @Get(':id/analysis')
+  async analyze(@Request() req: any, @Param('id') id: string) {
+    return this.jobsService.analyzeJob(id, req.user.id);
+  }
+
   @Patch(':id')
   async update(
     @Request() req: any,

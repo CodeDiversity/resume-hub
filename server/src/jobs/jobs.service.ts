@@ -97,4 +97,33 @@ export class JobsService {
 
     return job;
   }
+
+  async analyzeJob(id: string, userId: string) {
+    const job = await this.prisma.job.findFirst({
+      where: { id, userId },
+    });
+
+    if (!job || !job.jobDescription) {
+      return null;
+    }
+
+    // Fetch full user profile
+    const [workHistories, projects, skills, education, training] = await Promise.all([
+      this.prisma.workHistory.findMany({ where: { userId } }),
+      this.prisma.project.findMany({ where: { userId } }),
+      this.prisma.skill.findMany({ where: { userId } }),
+      this.prisma.education.findMany({ where: { userId } }),
+      this.prisma.training.findMany({ where: { userId } }),
+    ]);
+
+    const userProfile = {
+      workHistories,
+      projects,
+      skills,
+      education,
+      training,
+    };
+
+    return this.parserService.analyzeJobDescription(job.jobDescription, userProfile as any);
+  }
 }
