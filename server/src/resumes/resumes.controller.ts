@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Put,
   Delete,
   Body,
@@ -10,7 +11,7 @@ import {
   Request,
 } from '@nestjs/common';
 import { ResumesService } from './resumes.service';
-import { CreateResumeDto, UpdateResumeDto } from './resumes.dto';
+import { CreateResumeDto, TogglePublicVisibilityDto, UpdateResumeDto } from './resumes.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 
@@ -45,6 +46,11 @@ export class ResumesController {
     @Request() req: RequestWithUser,
   ) {
     return this.resumesService.update(id, req.user.id, data);
+  }
+
+  @Patch(':id/public')
+  togglePublicVisibility(@Param('id') id: string, @Body() data: TogglePublicVisibilityDto) {
+    return this.resumesService.togglePublicVisibility(id, data.isPublic);
   }
 
   @Delete(':id')

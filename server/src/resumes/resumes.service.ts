@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { nanoid } from 'nanoid';
 import { PrismaService } from '../prisma/prisma.service';
 import type {
   CreateResumeDto as CreateResumeInput,
@@ -8,6 +9,9 @@ import type {
 
 @Injectable()
 export class ResumesService {
+  private static readonly PUBLIC_SLUG_LENGTH = 10;
+  private static readonly PUBLIC_SLUG_MAX_ATTEMPTS = 3;
+
   constructor(private prisma: PrismaService) { }
 
   async findAll(userId: string) {
@@ -55,5 +59,39 @@ export class ResumesService {
     return this.prisma.resume.delete({
       where: { id, userId },
     });
+  }
+
+  async togglePublicVisibility(id: string, isPublic: boolean) {
+    if (!isPublic) {
+      return this.prisma.resume.update({
+        where: { id },
+        data: { isPublic: false },
+        include: { job: true },
+      });
+    }
+
+    for (let attempt = 0; attempt < ResumesService.PUBLIC_SLUG_MAX_ATTEMPTS; attempt++) {
+      try {
+        return await this.prisma.resume.update({
+          where: { id },
+          data: {
+            isPublic: true,
+            publicSlug: nanoid(ResumesService.PUBLIC_SLUG_LENGTH),
+          },
+          include: { job: true },
+        });
+      } catch (error) {
+        if (!this.isUniqueConstraintError(error) || attempt === ResumesService.PUBLIC_SLUG_MAX_ATTEMPTS - 1) {
+          throw error;
+        }
+      }
+    }
+
+    throw new Error('Unable to generate unique public slug');
+  }
+
+  private isUniqueConstraintError(error: unknown) {
+    const code = (error as Prisma.PrismaClientKnownRequestError & { code?: string })?.code;
+    return code === 'P2002';
   }
 }
