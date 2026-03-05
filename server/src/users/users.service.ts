@@ -17,6 +17,8 @@ export class UsersService {
     phone: true,
     linkedInUrl: true,
     portfolioUrl: true,
+    city: true,
+    state: true,
     createdAt: true,
     updatedAt: true,
   };
@@ -97,6 +99,8 @@ export class UsersService {
           phone: dto.phone,
           linkedInUrl: dto.linkedInUrl,
           portfolioUrl: dto.portfolioUrl,
+          city: dto.city,
+          state: dto.state,
         },
         select: this.profileSelect,
       });
