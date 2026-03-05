@@ -14,11 +14,12 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
-import { setUser } from '@/features/auth/authSlice';
+import { setUser, logout } from '@/features/auth/authSlice';
 import { type AuthUser } from '@/services/auth';
-import { updateEmail, type User } from '@/services/settings';
+import { updateEmail, updatePassword, type User } from '@/services/settings';
 
 interface EmailFormState {
   newEmail: string;
@@ -29,24 +30,53 @@ type EmailFormField = keyof EmailFormState;
 type FormErrors = Partial<Record<EmailFormField, string>>;
 type TouchedFields = Partial<Record<EmailFormField, boolean>>;
 
+interface PasswordFormState {
+  currentPassword: string;
+  newPassword: string;
+  newPasswordConfirmation: string;
+}
+
+type PasswordFormField = keyof PasswordFormState;
+type PasswordFormErrors = Partial<Record<PasswordFormField, string>>;
+type PasswordTouchedFields = Partial<Record<PasswordFormField, boolean>>;
+
 const emptyFormState: EmailFormState = {
   newEmail: '',
   currentPassword: '',
 };
 
+const emptyPasswordFormState: PasswordFormState = {
+  currentPassword: '',
+  newPassword: '',
+  newPasswordConfirmation: '',
+};
+
 export default function SettingsPage() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const authUser = useAppSelector((state) => state.auth.user);
   const [saving, setSaving] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
   const [formState, setFormState] = useState<EmailFormState>(emptyFormState);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<TouchedFields>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [passwordSuccessMessage, setPasswordSuccessMessage] = useState<string | null>(null);
+
+  // Password form state
+  const [passwordFormState, setPasswordFormState] = useState<PasswordFormState>(emptyPasswordFormState);
+  const [passwordFormErrors, setPasswordFormErrors] = useState<PasswordFormErrors>({});
+  const [passwordTouched, setPasswordTouched] = useState<PasswordTouchedFields>({});
+
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
+  const [discardType, setDiscardType] = useState<'email' | 'password'>('email');
   const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
   const bypassNextBlockedNavigation = useRef(false);
 
-  const isDirty = formState.newEmail.trim() !== '' || formState.currentPassword.trim() !== '';
+  const isDirty = formState.newEmail.trim() !== '' || formState.currentPassword.trim() !== '' ||
+    passwordFormState.currentPassword.trim() !== '' ||
+    passwordFormState.newPassword.trim() !== '' ||
+    passwordFormState.newPasswordConfirmation.trim() !== '';
 
   const initialEmail = authUser?.email ?? '';
 
@@ -126,12 +156,18 @@ export default function SettingsPage() {
         bypassNextBlockedNavigation.current = true;
         anchor.click();
       });
+      // Determine which form is dirty
+      const emailDirty = formState.newEmail.trim() !== '' || formState.currentPassword.trim() !== '';
+      const passwordDirty = passwordFormState.currentPassword.trim() !== '' ||
+        passwordFormState.newPassword.trim() !== '' ||
+        passwordFormState.newPasswordConfirmation.trim() !== '';
+      setDiscardType(emailDirty ? 'email' : 'password');
       setDiscardDialogOpen(true);
     };
 
     document.addEventListener('click', handleDocumentClick, true);
     return () => document.removeEventListener('click', handleDocumentClick, true);
-  }, [isDirty]);
+  }, [isDirty, formState, passwordFormState]);
 
   const validateField = (field: EmailFormField, value: string): string | null => {
     if (field === 'newEmail') {
@@ -165,6 +201,123 @@ export default function SettingsPage() {
     setTouched((prev) => ({ ...prev, [field]: true }));
     const error = validateField(field, formState[field]);
     setFormErrors((prev) => ({ ...prev, [field]: error ?? undefined }));
+  };
+
+  // Password validation
+  const validatePasswordField = (field: PasswordFormField, value: string): string | null => {
+    if (field === 'currentPassword') {
+      const trimmed = value.trim();
+      if (!trimmed) {
+        return 'Current password is required';
+      }
+      if (trimmed.length < 8) {
+        return 'Password must be at least 8 characters';
+      }
+    }
+    if (field === 'newPassword') {
+      const trimmed = value.trim();
+      if (!trimmed) {
+        return 'New password is required';
+      }
+      if (trimmed.length < 8) {
+        return 'Password must be at least 8 characters';
+      }
+      // Check for at least one uppercase, lowercase, number, and special character
+      const hasUpperCase = /[A-Z]/.test(trimmed);
+      const hasLowerCase = /[a-z]/.test(trimmed);
+      const hasNumber = /\d/.test(trimmed);
+      const hasSpecialChar = /[@$!%*?&]/.test(trimmed);
+      if (!hasUpperCase || !hasLowerCase || !hasNumber || !hasSpecialChar) {
+        return 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&)';
+      }
+    }
+    if (field === 'newPasswordConfirmation') {
+      const trimmed = value.trim();
+      if (!trimmed) {
+        return 'Please confirm your new password';
+      }
+      if (trimmed !== passwordFormState.newPassword) {
+        return 'Passwords do not match';
+      }
+    }
+    return null;
+  };
+
+  const handlePasswordFieldChange = (field: PasswordFormField, value: string) => {
+    setPasswordSuccessMessage(null);
+    setPasswordFormState((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handlePasswordFieldBlur = (field: PasswordFormField) => {
+    setPasswordTouched((prev) => ({ ...prev, [field]: true }));
+    const error = validatePasswordField(field, passwordFormState[field]);
+    setPasswordFormErrors((prev) => ({ ...prev, [field]: error ?? undefined }));
+  };
+
+  const handlePasswordSave = async () => {
+    const allTouched: PasswordTouchedFields = {
+      currentPassword: true,
+      newPassword: true,
+      newPasswordConfirmation: true,
+    };
+    setPasswordTouched(allTouched);
+
+    // Validate all fields
+    const errors: PasswordFormErrors = {
+      currentPassword: validatePasswordField('currentPassword', passwordFormState.currentPassword) ?? undefined,
+      newPassword: validatePasswordField('newPassword', passwordFormState.newPassword) ?? undefined,
+      newPasswordConfirmation: validatePasswordField('newPasswordConfirmation', passwordFormState.newPasswordConfirmation) ?? undefined,
+    };
+    setPasswordFormErrors(errors);
+
+    if (errors.currentPassword || errors.newPassword || errors.newPasswordConfirmation) {
+      return;
+    }
+
+    try {
+      setSavingPassword(true);
+      await updatePassword({
+        currentPassword: passwordFormState.currentPassword,
+        newPassword: passwordFormState.newPassword,
+        newPasswordConfirmation: passwordFormState.newPasswordConfirmation,
+      });
+
+      // Clear form and show success
+      setPasswordFormState(emptyPasswordFormState);
+      setPasswordTouched({});
+      setPasswordFormErrors({});
+      setPasswordSuccessMessage('Password updated successfully');
+      dispatch(
+        showSnackbar({
+          message: 'Password updated successfully. Please log in with your new password.',
+          severity: 'success',
+        }),
+      );
+
+      // Dispatch logout and navigate to login
+      dispatch(logout());
+      navigate('/login');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to update password';
+      // Map field-level errors from backend
+      if (message.toLowerCase().includes('current password')) {
+        setPasswordFormErrors((prev) => ({ ...prev, currentPassword: message }));
+      } else if (message.toLowerCase().includes('confirmation') || message.toLowerCase().includes('match')) {
+        setPasswordFormErrors((prev) => ({ ...prev, newPasswordConfirmation: message }));
+      } else if (message.toLowerCase().includes('uppercase') || message.toLowerCase().includes('lowercase') ||
+                 message.toLowerCase().includes('number') || message.toLowerCase().includes('special')) {
+        setPasswordFormErrors((prev) => ({ ...prev, newPassword: message }));
+      } else {
+        dispatch(
+          showSnackbar({
+            message,
+            severity: 'error',
+          }),
+        );
+      }
+    } finally {
+      setSavingPassword(false);
+    }
   };
 
   const handleSave = async () => {
@@ -230,9 +383,15 @@ export default function SettingsPage() {
   };
 
   const handleDiscardChanges = () => {
-    setFormState(emptyFormState);
-    setFormErrors({});
-    setTouched({});
+    if (discardType === 'email') {
+      setFormState(emptyFormState);
+      setFormErrors({});
+      setTouched({});
+    } else {
+      setPasswordFormState(emptyPasswordFormState);
+      setPasswordFormErrors({});
+      setPasswordTouched({});
+    }
     setDiscardDialogOpen(false);
 
     pendingNavigation?.();
@@ -293,14 +452,65 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        {/* Password Change Card - Placeholder */}
+        {/* Password Change Card */}
         <Card>
           <CardContent>
             <Stack spacing={2}>
               <Typography variant="h6">Change Password</Typography>
               <Typography variant="body2" color="text.secondary">
-                Password change functionality coming soon.
+                Enter your current password and choose a new password.
               </Typography>
+              <Typography variant="body2" color="text.secondary">
+                New password must contain at least 8 characters, an uppercase letter, lowercase letter, number, and special character (@$!%*?&).
+              </Typography>
+
+              {passwordSuccessMessage ? <Alert severity="success">{passwordSuccessMessage}</Alert> : null}
+
+              <TextField
+                label="Current Password"
+                type="password"
+                value={passwordFormState.currentPassword}
+                onChange={(event) => handlePasswordFieldChange('currentPassword', event.target.value)}
+                onBlur={() => handlePasswordFieldBlur('currentPassword')}
+                error={Boolean(passwordTouched.currentPassword && passwordFormErrors.currentPassword)}
+                helperText={passwordTouched.currentPassword ? passwordFormErrors.currentPassword : ''}
+                fullWidth
+                autoComplete="current-password"
+              />
+
+              <TextField
+                label="New Password"
+                type="password"
+                value={passwordFormState.newPassword}
+                onChange={(event) => handlePasswordFieldChange('newPassword', event.target.value)}
+                onBlur={() => handlePasswordFieldBlur('newPassword')}
+                error={Boolean(passwordTouched.newPassword && passwordFormErrors.newPassword)}
+                helperText={passwordTouched.newPassword ? passwordFormErrors.newPassword : ''}
+                fullWidth
+                autoComplete="new-password"
+              />
+
+              <TextField
+                label="Confirm New Password"
+                type="password"
+                value={passwordFormState.newPasswordConfirmation}
+                onChange={(event) => handlePasswordFieldChange('newPasswordConfirmation', event.target.value)}
+                onBlur={() => handlePasswordFieldBlur('newPasswordConfirmation')}
+                error={Boolean(passwordTouched.newPasswordConfirmation && passwordFormErrors.newPasswordConfirmation)}
+                helperText={passwordTouched.newPasswordConfirmation ? passwordFormErrors.newPasswordConfirmation : ''}
+                fullWidth
+                autoComplete="new-password"
+              />
+
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, pt: 1 }}>
+                <Button
+                  variant="contained"
+                  onClick={handlePasswordSave}
+                  disabled={savingPassword}
+                >
+                  {savingPassword ? 'Saving...' : 'Update Password'}
+                </Button>
+              </Box>
             </Stack>
           </CardContent>
         </Card>
@@ -314,7 +524,9 @@ export default function SettingsPage() {
         <DialogTitle id="discard-settings-dialog-title">Discard unsaved changes?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            You have unsaved email changes. Discard them?
+            {discardType === 'email'
+              ? 'You have unsaved email changes. Discard them?'
+              : 'You have unsaved password changes. Discard them?'}
           </DialogContentText>
         </DialogContent>
         <DialogActions>

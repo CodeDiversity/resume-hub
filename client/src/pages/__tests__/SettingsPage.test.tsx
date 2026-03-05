@@ -7,7 +7,9 @@ import SettingsPage from '@/pages/SettingsPage';
 
 const dispatchMock = vi.fn();
 const updateEmailMock = vi.fn();
+const updatePasswordMock = vi.fn();
 const setUserMock = vi.fn();
+const logoutMock = vi.fn();
 
 vi.mock('@/app/hooks', () => ({
   useAppDispatch: vi.fn(() => dispatchMock),
@@ -18,10 +20,12 @@ vi.mock('@/app/hooks', () => ({
 
 vi.mock('@/services/settings', () => ({
   updateEmail: (...args: unknown[]) => updateEmailMock(...args),
+  updatePassword: (...args: unknown[]) => updatePasswordMock(...args),
 }));
 
 vi.mock('@/features/auth/authSlice', () => ({
   setUser: (...args: unknown[]) => setUserMock(...args),
+  logout: (...args: unknown[]) => logoutMock(...args),
 }));
 
 function renderSettingsPage() {
@@ -58,7 +62,9 @@ describe('SettingsPage', () => {
     vi.clearAllMocks();
     localStorage.clear();
     updateEmailMock.mockReset();
+    updatePasswordMock.mockReset();
     setUserMock.mockReset();
+    logoutMock.mockReset();
   });
 
   it('renders email form with current email displayed', async () => {
@@ -68,7 +74,7 @@ describe('SettingsPage', () => {
     expect(screen.getByText('Change Email')).toBeInTheDocument();
     expect(screen.getByText('Current email: person@example.com')).toBeInTheDocument();
     expect(screen.getByLabelText('New Email')).toBeInTheDocument();
-    expect(screen.getByLabelText('Current Password')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Current Password')[0]).toBeInTheDocument();
   });
 
   it('shows field errors for empty required fields', async () => {
@@ -98,7 +104,7 @@ describe('SettingsPage', () => {
     renderSettingsPage();
 
     await user.type(screen.getByLabelText('New Email'), 'new@example.com');
-    await user.type(screen.getByLabelText('Current Password'), 'short');
+    await user.type(screen.getAllByLabelText('Current Password')[0], 'short');
     await user.click(screen.getByRole('button', { name: 'Update Email' }));
 
     expect(await screen.findByText('Password must be at least 8 characters')).toBeInTheDocument();
@@ -116,7 +122,7 @@ describe('SettingsPage', () => {
     renderSettingsPage();
 
     await user.type(screen.getByLabelText('New Email'), 'newemail@example.com');
-    await user.type(screen.getByLabelText('Current Password'), 'Password1');
+    await user.type(screen.getAllByLabelText('Current Password')[0], 'Password1');
     await user.click(screen.getByRole('button', { name: 'Update Email' }));
 
     await waitFor(() => {
@@ -141,7 +147,7 @@ describe('SettingsPage', () => {
 
     // Form should be cleared after success
     expect(screen.getByLabelText('New Email')).toHaveValue('');
-    expect(screen.getByLabelText('Current Password')).toHaveValue('');
+    expect(screen.getAllByLabelText('Current Password')[0]).toHaveValue('');
   });
 
   it('preserves form values on API error for retry', async () => {
@@ -152,7 +158,7 @@ describe('SettingsPage', () => {
     renderSettingsPage();
 
     await user.type(screen.getByLabelText('New Email'), 'newemail@example.com');
-    await user.type(screen.getByLabelText('Current Password'), 'WrongPassword1');
+    await user.type(screen.getAllByLabelText('Current Password')[0], 'WrongPassword1');
     await user.click(screen.getByRole('button', { name: 'Update Email' }));
 
     await waitFor(() => {
@@ -161,7 +167,7 @@ describe('SettingsPage', () => {
 
     // Form values should be preserved for retry
     expect(screen.getByLabelText('New Email')).toHaveValue('newemail@example.com');
-    expect(screen.getByLabelText('Current Password')).toHaveValue('WrongPassword1');
+    expect(screen.getAllByLabelText('Current Password')[0]).toHaveValue('WrongPassword1');
   });
 
   it('shows field-level error for incorrect password', async () => {
@@ -172,7 +178,7 @@ describe('SettingsPage', () => {
     renderSettingsPage();
 
     await user.type(screen.getByLabelText('New Email'), 'newemail@example.com');
-    await user.type(screen.getByLabelText('Current Password'), 'WrongPassword1');
+    await user.type(screen.getAllByLabelText('Current Password')[0], 'WrongPassword1');
     await user.click(screen.getByRole('button', { name: 'Update Email' }));
 
     await waitFor(() => {
@@ -191,7 +197,7 @@ describe('SettingsPage', () => {
     renderSettingsPage();
 
     await user.type(screen.getByLabelText('New Email'), 'newemail@example.com');
-    await user.type(screen.getByLabelText('Current Password'), 'Password1');
+    await user.type(screen.getAllByLabelText('Current Password')[0], 'Password1');
     await user.click(screen.getByRole('button', { name: 'Update Email' }));
 
     await waitFor(() => {
@@ -259,5 +265,243 @@ describe('SettingsPage', () => {
     // Form values should be preserved
     expect(screen.getByLabelText('New Email')).toHaveValue('newemail@example.com');
     expect(screen.queryByText('Dashboard Page')).not.toBeInTheDocument();
+  });
+
+  describe('Password Card', () => {
+    it('renders password change card with all required fields', async () => {
+      renderSettingsPage();
+
+      expect(await screen.findByText('Change Password')).toBeInTheDocument();
+      // Use nth to handle duplicate labels
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      expect(currentPasswordInputs[1]).toBeInTheDocument(); // Second one is in password card
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      expect(newPasswordInputs[0]).toBeInTheDocument();
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      expect(confirmPasswordInputs[0]).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /update password/i })).toBeInTheDocument();
+    });
+
+    it('shows validation error for empty current password on submit', async () => {
+      const user = userEvent.setup();
+      renderSettingsPage();
+
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/current password is required/i)).toBeInTheDocument();
+      });
+      expect(updatePasswordMock).not.toHaveBeenCalled();
+    });
+
+    it('shows validation error for password mismatch', async () => {
+      const user = userEvent.setup();
+      renderSettingsPage();
+
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      const currentPasswordInput = currentPasswordInputs[1];
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(currentPasswordInput, 'OldPass123!');
+      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(confirmPasswordInput, 'DifferentPass456!');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
+      });
+    });
+
+    it('shows validation error for weak password (too short)', async () => {
+      const user = userEvent.setup();
+      renderSettingsPage();
+
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      const currentPasswordInput = currentPasswordInputs[1];
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(currentPasswordInput, 'OldPass123!');
+      await user.type(newPasswordInput, 'weak');
+      await user.type(confirmPasswordInput, 'weak');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      await waitFor(() => {
+        // Use getAllByText since there are multiple matching elements (help text + error)
+        expect(screen.getAllByText(/at least 8 characters/i).length).toBeGreaterThan(0);
+      });
+    });
+
+    it('calls updatePassword on valid submit', async () => {
+      const user = userEvent.setup();
+      updatePasswordMock.mockResolvedValueOnce({
+        success: true,
+        message: 'Password updated successfully',
+      });
+
+      renderSettingsPage();
+
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      const currentPasswordInput = currentPasswordInputs[1];
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(currentPasswordInput, 'OldPass123!');
+      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      await waitFor(() => {
+        expect(updatePasswordMock).toHaveBeenCalledWith({
+          currentPassword: 'OldPass123!',
+          newPassword: 'NewPass123!',
+          newPasswordConfirmation: 'NewPass123!',
+        });
+      });
+    });
+
+    it('shows loading state during submission', async () => {
+      const user = userEvent.setup();
+      updatePasswordMock.mockImplementation(
+        () => new Promise((resolve) => setTimeout(() => resolve({ success: true, message: 'ok' }), 100))
+      );
+
+      renderSettingsPage();
+
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      const currentPasswordInput = currentPasswordInputs[1];
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(currentPasswordInput, 'OldPass123!');
+      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      expect(screen.getByRole('button', { name: /saving/i })).toBeInTheDocument();
+    });
+
+    it('displays field error from backend on incorrect current password', async () => {
+      const user = userEvent.setup();
+      updatePasswordMock.mockRejectedValueOnce(new Error('Current password is incorrect'));
+
+      renderSettingsPage();
+
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      const currentPasswordInput = currentPasswordInputs[1];
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(currentPasswordInput, 'WrongPass123!');
+      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/current password is incorrect/i)).toBeInTheDocument();
+      });
+    });
+
+    it('preserves form values on API error for retry', async () => {
+      const user = userEvent.setup();
+      updatePasswordMock.mockRejectedValueOnce(new Error('Current password is incorrect'));
+
+      renderSettingsPage();
+
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      const currentPasswordInput = currentPasswordInputs[1];
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(currentPasswordInput, 'WrongPass123!');
+      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      await waitFor(() => {
+        expect(updatePasswordMock).toHaveBeenCalled();
+      });
+
+      // Form values should be preserved for retry
+      expect(currentPasswordInput).toHaveValue('WrongPass123!');
+      expect(newPasswordInput).toHaveValue('NewPass123!');
+    });
+
+    it('dispatches logout on successful password change', async () => {
+      const user = userEvent.setup();
+      updatePasswordMock.mockResolvedValueOnce({
+        success: true,
+        message: 'Password updated successfully',
+      });
+
+      renderSettingsPage();
+
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      const currentPasswordInput = currentPasswordInputs[1];
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(currentPasswordInput, 'OldPass123!');
+      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      await waitFor(() => {
+        expect(logoutMock).toHaveBeenCalled();
+      });
+    });
+
+    it('shows success message and clears form on password change success', async () => {
+      const user = userEvent.setup();
+      updatePasswordMock.mockResolvedValueOnce({
+        success: true,
+        message: 'Password updated successfully',
+      });
+
+      renderSettingsPage();
+
+      const currentPasswordInputs = screen.getAllByLabelText(/current password/i);
+      const currentPasswordInput = currentPasswordInputs[1];
+      const newPasswordInputs = screen.getAllByLabelText(/new password/i);
+      const newPasswordInput = newPasswordInputs[0];
+      const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
+      const confirmPasswordInput = confirmPasswordInputs[0];
+
+      await user.type(currentPasswordInput, 'OldPass123!');
+      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.click(screen.getByRole('button', { name: /update password/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/password updated successfully/i)).toBeInTheDocument();
+      });
+
+      // Form should be cleared after success
+      expect(currentPasswordInput).toHaveValue('');
+      expect(newPasswordInput).toHaveValue('');
+      expect(confirmPasswordInput).toHaveValue('');
+    });
   });
 });
