@@ -58,3 +58,39 @@ export async function updatePassword(data: UpdatePasswordDto): Promise<PasswordU
 
   return response.json();
 }
+
+export async function downloadData(): Promise<void> {
+  const response = await fetch(`${API_BASE}/users/me/export`, {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to download data' }));
+    throw new Error(error.message || 'Failed to download data');
+  }
+
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  a.href = url;
+  a.download = `resume-hub-data-${timestamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+}
+
+export async function deleteAccount(password: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/users/me`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ password }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to delete account' }));
+    throw new Error(error.message || 'Failed to delete account');
+  }
+}
