@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateEmailDto } from './dto/update-email.dto';
 import { UpdatePasswordDto } from './dto/update-password.dto';
+import { DeleteUserDto } from './dto/delete-user.dto';
 import * as bcrypt from 'bcryptjs';
 
 @Injectable()
@@ -169,5 +170,26 @@ export class UsersService {
     });
 
     return { success: true, message: 'Password updated successfully' };
+  }
+
+  async deleteAccount(id: string, dto: DeleteUserDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.password, user.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Incorrect password');
+    }
+
+    await this.prisma.user.delete({
+      where: { id },
+    });
+
+    return { success: true };
   }
 }
