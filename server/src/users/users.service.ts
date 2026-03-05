@@ -1,6 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateEmailDto } from './dto/update-email.dto';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UsersService {
@@ -102,5 +104,39 @@ export class UsersService {
       }
       throw error;
     }
+  }
+
+  async updateEmail(id: string, dto: UpdateEmailDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Verify current password
+    const isPasswordValid = await bcrypt.compare(dto.currentPassword, user.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Current password is incorrect');
+    }
+
+    // Check for duplicate email (excluding current user)
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: dto.newEmail },
+    });
+
+    if (existingUser && existingUser.id !== id) {
+      throw new ConflictException('Email is already in use');
+    }
+
+    // Update email
+    const updatedUser = await this.prisma.user.update({
+      where: { id },
+      data: { email: dto.newEmail },
+      select: this.profileSelect,
+    });
+
+    return updatedUser;
   }
 }

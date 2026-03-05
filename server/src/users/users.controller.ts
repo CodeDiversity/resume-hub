@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Patch, UseGuards, Request, ForbiddenExcep
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateEmailDto } from './dto/update-email.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -16,6 +17,11 @@ export class UsersController {
   @Patch('me')
   async updateMe(@Request() req: any, @Body() dto: UpdateProfileDto) {
     return this.usersService.updateMyProfile(req.user.id, dto);
+  }
+
+  @Patch('me/email')
+  async updateEmail(@Request() req: any, @Body() dto: UpdateEmailDto) {
+    return this.usersService.updateEmail(req.user.id, dto);
   }
 
   @Get(':id')
