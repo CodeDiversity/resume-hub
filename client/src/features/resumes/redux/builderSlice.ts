@@ -9,7 +9,7 @@ import {
 import type { Resume } from '@/services/resumes';
 
 const initialState: ResumeBuilderDraft = {
-  currentStep: 'select-content',
+  currentStep: 'personal-info',
   metadata: {
     name: '',
     jobId: undefined,

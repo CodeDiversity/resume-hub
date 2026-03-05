@@ -18,7 +18,7 @@ import { type ResumeBuilderDraft } from '../components/build-resume/types';
 
 describe('builderSlice', () => {
   const initialState: ResumeBuilderDraft = {
-    currentStep: 'select-content',
+    currentStep: 'personal-info',
     metadata: {
       name: '',
       jobId: undefined,
@@ -38,16 +38,16 @@ describe('builderSlice', () => {
 
   it('should handle nextStep', () => {
     const actual = reducer(initialState, nextStep());
-    expect(actual.currentStep).toBe('organize-sections');
+    expect(actual.currentStep).toBe('experience');
   });
 
   it('should handle previousStep', () => {
     const stateWithStep: ResumeBuilderDraft = {
       ...initialState,
-      currentStep: 'organize-sections',
+      currentStep: 'experience',
     };
     const actual = reducer(stateWithStep, previousStep());
-    expect(actual.currentStep).toBe('select-content');
+    expect(actual.currentStep).toBe('personal-info');
   });
 
   it('should handle setStep', () => {
