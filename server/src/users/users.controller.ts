@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Param, Patch, UseGuards, Request, ForbiddenException } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Delete, UseGuards, Request, ForbiddenException, HttpCode, HttpStatus } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateEmailDto } from './dto/update-email.dto';
 import { UpdatePasswordDto } from './dto/update-password.dto';
+import { DeleteUserDto } from './dto/delete-user.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -28,6 +29,12 @@ export class UsersController {
   @Patch('me/password')
   async updatePassword(@Request() req: any, @Body() dto: UpdatePasswordDto) {
     return this.usersService.updatePassword(req.user.id, dto);
+  }
+
+  @Delete('me')
+  @HttpCode(HttpStatus.OK)
+  async deleteAccount(@Request() req: any, @Body() dto: DeleteUserDto) {
+    return this.usersService.deleteAccount(req.user.id, dto);
   }
 
   @Get(':id')
