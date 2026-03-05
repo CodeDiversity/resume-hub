@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { showSnackbar } from '@/features/ui/uiSlice';
@@ -160,5 +160,29 @@ describe('ProfilePage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Discard' }));
     expect(await screen.findByText('Dashboard Page')).toBeInTheDocument();
+  });
+
+  it('keeps user on profile with unsaved values when in-app discard is canceled', async () => {
+    const user = userEvent.setup();
+    renderProfilePageWithNavigation();
+
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.clear(screen.getByLabelText('Full Name'));
+    await user.type(screen.getByLabelText('Full Name'), 'Changed Name');
+
+    await user.click(screen.getByRole('link', { name: 'Go to dashboard' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Discard unsaved profile changes?' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+    await waitForElementToBeRemoved(() =>
+      screen.queryByRole('dialog', { name: 'Discard unsaved profile changes?' }),
+    );
+
+    expect(screen.getByLabelText('Full Name')).toHaveValue('Changed Name');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    expect(screen.queryByText('Dashboard Page')).not.toBeInTheDocument();
   });
 });
