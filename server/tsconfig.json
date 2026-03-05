@@ -12,7 +12,7 @@
     "baseUrl": "./",
     "paths": {
       "@shared/*": ["../shared/src/*"],
-      "zod": ["node_modules/zod"]
+      "zod": ["./node_modules/zod"]
     },
     "incremental": true,
     "skipLibCheck": true,
@@ -23,5 +23,6 @@
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false
-  }
+  },
+  "exclude": ["node_modules", "dist"]
 }

@@ -4,9 +4,9 @@
   "main": "index.js",
   "scripts": {
     "build": "nest build",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:prod": "node dist/main",
+    "start": "nest start --entryFile server/src/main",
+    "start:dev": "nest start --watch --entryFile server/src/main",
+    "start:prod": "node dist/server/src/main",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",

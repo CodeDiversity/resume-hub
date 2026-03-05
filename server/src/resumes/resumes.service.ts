@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateResumeDto, UpdateResumeDto } from './resumes.dto';
+import type {
+  CreateResumeDto as CreateResumeInput,
+  UpdateResumeDto as UpdateResumeInput,
+} from '@shared/resumes.schema';
 
 @Injectable()
 export class ResumesService {
@@ -22,7 +25,7 @@ export class ResumesService {
     });
   }
 
-  async create(userId: string, data: CreateResumeDto) {
+  async create(userId: string, data: CreateResumeInput) {
     return this.prisma.resume.create({
       data: {
         name: data.name,
@@ -35,7 +38,7 @@ export class ResumesService {
     });
   }
 
-  async update(id: string, userId: string, data: UpdateResumeDto) {
+  async update(id: string, userId: string, data: UpdateResumeInput) {
     return this.prisma.resume.update({
       where: { id, userId },
       data: {
