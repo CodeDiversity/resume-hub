@@ -33,3 +33,9 @@ Plans:
 **Goal**: User can download their data and delete their account.
 **Depends on**: Phase 42
 **Requirements**: SETTINGS-03, SETTINGS-04
+**Plans:** 3 plans
+
+Plans:
+- [ ] 44-01-PLAN.md — Implement backend "Clean Portable" JSON data export.
+- [ ] 44-02-PLAN.md — Implement backend account deletion with secure password verification.
+- [ ] 44-03-PLAN.md — Implement frontend Data Management and Danger Zone UI.
