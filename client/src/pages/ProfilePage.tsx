@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -126,6 +126,8 @@ export default function ProfilePage() {
   const [touched, setTouched] = useState<TouchedFields>({});
   const [saveSuccessMessage, setSaveSuccessMessage] = useState<string | null>(null);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
+  const bypassNextBlockedNavigation = useRef(false);
 
   const initialFormState = useMemo(() => (profile ? toFormState(profile) : emptyFormState), [profile]);
   const isDirty = editMode && JSON.stringify(formState) !== JSON.stringify(initialFormState);
@@ -162,6 +164,76 @@ export default function ProfilePage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
 
+  useEffect(() => {
+    if (!isDirty) {
+      return;
+    }
+
+    const handleDocumentClick = (event: MouseEvent) => {
+      if (bypassNextBlockedNavigation.current) {
+        bypassNextBlockedNavigation.current = false;
+        return;
+      }
+
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+
+      const anchor = target.closest('a[href]');
+      if (!anchor) {
+        return;
+      }
+
+      const href = anchor.getAttribute('href');
+      if (!href || href.startsWith('mailto:') || href.startsWith('tel:')) {
+        return;
+      }
+
+      if (anchor.target && anchor.target !== '_self') {
+        return;
+      }
+
+      let nextUrl: URL;
+      try {
+        nextUrl = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
+      }
+
+      if (nextUrl.origin !== window.location.origin) {
+        return;
+      }
+
+      const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      const nextPath = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
+      if (currentPath === nextPath) {
+        return;
+      }
+
+      event.preventDefault();
+      setPendingNavigation(() => () => {
+        bypassNextBlockedNavigation.current = true;
+        anchor.click();
+      });
+      setDiscardDialogOpen(true);
+    };
+
+    document.addEventListener('click', handleDocumentClick, true);
+    return () => document.removeEventListener('click', handleDocumentClick, true);
+  }, [isDirty]);
+
   const handleFieldChange = (field: ProfileFormField, value: string) => {
     setSaveSuccessMessage(null);
     setFormState((prev) => ({ ...prev, [field]: value }));
@@ -194,6 +266,7 @@ export default function ProfilePage() {
 
   const handleCancel = () => {
     if (isDirty) {
+      setPendingNavigation(null);
       setDiscardDialogOpen(true);
       return;
     }
@@ -213,6 +286,9 @@ export default function ProfilePage() {
     setTouched({});
     setDiscardDialogOpen(false);
     setEditMode(false);
+
+    pendingNavigation?.();
+    setPendingNavigation(null);
   };
 
   const handleSave = async () => {
@@ -374,7 +450,14 @@ export default function ProfilePage() {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDiscardDialogOpen(false)}>Keep editing</Button>
+          <Button
+            onClick={() => {
+              setPendingNavigation(null);
+              setDiscardDialogOpen(false);
+            }}
+          >
+            Keep editing
+          </Button>
           <Button color="error" onClick={handleDiscardChanges}>
             Discard
           </Button>
