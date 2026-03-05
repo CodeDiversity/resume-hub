@@ -18,6 +18,7 @@ key_files:
 decisions:
   - Replaced `createZodDto` resumes DTOs with explicit class-validator DTOs to align with global ValidationPipe `whitelist + forbidNonWhitelisted`
   - Preserved nullable update semantics (`jobId`, `publicSlug`) via `ValidateIf`
+  - Aligned `UpdateResumeDto.isPublic` to required boolean typing (default `false`) to match shared DTO type expected by service signatures
   - Added a regression test that validates `name` is accepted while unknown properties are still rejected
   - Removed the unused global `ZodValidationPipe` so request validation is handled by a single deterministic pipe
 metrics:
