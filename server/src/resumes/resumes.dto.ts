@@ -83,7 +83,7 @@ export class UpdateResumeDto {
 
   @IsOptional()
   @IsBoolean()
-  isPublic?: boolean;
+  isPublic: boolean = false;
 
   @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsString()
