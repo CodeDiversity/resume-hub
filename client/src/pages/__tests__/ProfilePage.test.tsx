@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import ProfilePage from '@/pages/ProfilePage';
 
@@ -28,6 +29,35 @@ const baseProfile = {
   updatedAt: '2026-01-02T00:00:00.000Z',
 };
 
+function renderProfilePage() {
+  render(
+    <MemoryRouter initialEntries={['/profile']}>
+      <Routes>
+        <Route path="/profile" element={<ProfilePage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function renderProfilePageWithNavigation() {
+  render(
+    <MemoryRouter initialEntries={['/profile']}>
+      <Routes>
+        <Route
+          path="/profile"
+          element={
+            <>
+              <Link to="/dashboard">Go to dashboard</Link>
+              <ProfilePage />
+            </>
+          }
+        />
+        <Route path="/dashboard" element={<div>Dashboard Page</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
 describe('ProfilePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -36,7 +66,7 @@ describe('ProfilePage', () => {
   });
 
   it('renders profile values in read-only mode by default', async () => {
-    render(<ProfilePage />);
+    renderProfilePage();
 
     expect(await screen.findByText('Taylor Person')).toBeInTheDocument();
     expect(screen.getByText('person@example.com')).toBeInTheDocument();
@@ -46,7 +76,7 @@ describe('ProfilePage', () => {
 
   it('blocks save and shows field error for invalid LinkedIn URL', async () => {
     const user = userEvent.setup();
-    render(<ProfilePage />);
+    renderProfilePage();
 
     await screen.findByText('Taylor Person');
     await user.click(screen.getByRole('button', { name: 'Edit' }));
@@ -70,7 +100,7 @@ describe('ProfilePage', () => {
       portfolioUrl: 'https://example.dev',
     });
 
-    render(<ProfilePage />);
+    renderProfilePage();
     await screen.findByText('Taylor Person');
     await user.click(screen.getByRole('button', { name: 'Edit' }));
 
@@ -100,7 +130,7 @@ describe('ProfilePage', () => {
 
   it('asks for discard confirmation when canceling dirty edits', async () => {
     const user = userEvent.setup();
-    render(<ProfilePage />);
+    renderProfilePage();
 
     await screen.findByText('Taylor Person');
     await user.click(screen.getByRole('button', { name: 'Edit' }));
@@ -111,5 +141,24 @@ describe('ProfilePage', () => {
     expect(
       await screen.findByRole('dialog', { name: 'Discard unsaved profile changes?' }),
     ).toBeInTheDocument();
+  });
+
+  it('shows discard confirmation before in-app navigation and proceeds on discard', async () => {
+    const user = userEvent.setup();
+    renderProfilePageWithNavigation();
+
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.clear(screen.getByLabelText('Full Name'));
+    await user.type(screen.getByLabelText('Full Name'), 'Changed Name');
+
+    await user.click(screen.getByRole('link', { name: 'Go to dashboard' }));
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Discard unsaved profile changes?' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(await screen.findByText('Dashboard Page')).toBeInTheDocument();
   });
 });
