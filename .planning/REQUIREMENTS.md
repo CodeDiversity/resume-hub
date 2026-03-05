@@ -10,6 +10,8 @@
 - [x] **PROFILE-01**: User can view their profile information on a dedicated page.
 - [x] **PROFILE-02**: User can edit their name and contact information (phone, LinkedIn, portfolio).
 - [ ] **PROFILE-03**: User can upload and change their profile picture.
+- [x] **PROFILE-04**: User can edit their city and state information. (completed 2026-03-05)
+- [x] **PROFILE-05**: User sees a helpful empty/error state if profile fails to load. (completed 2026-03-05)
 
 ### Settings
 
