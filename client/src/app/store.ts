@@ -10,6 +10,7 @@ import jobsReducer from '@/features/jobs/jobsSlice';
 import bulletsReducer from '@/features/bullets/bulletsSlice';
 import resumesReducer from '@/features/resumes/resumesSlice';
 import applicationsReducer from '@/features/applications/applicationsSlice';
+import builderReducer from '@/features/resumes/redux/builderSlice';
 import uiReducer from '@/features/ui/uiSlice';
 
 export const store = configureStore({
@@ -19,6 +20,7 @@ export const store = configureStore({
     bullets: bulletsReducer,
     resumes: resumesReducer,
     applications: applicationsReducer,
+    builder: builderReducer,
     ui: uiReducer,
     [authApi.reducerPath]: authApi.reducer,
     [jobsApi.reducerPath]: jobsApi.reducer,

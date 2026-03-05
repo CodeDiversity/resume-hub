@@ -1,7 +1,6 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQuery } from '@/services/rtk';
 import type { Job, CreateJobDto, UpdateJobDto } from '@/services/jobs';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 export interface Provenance {
   source: string;
@@ -64,16 +63,7 @@ export interface JobAnalysis {
 
 export const jobsApi = createApi({
   reducerPath: 'jobsApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_BASE,
-    prepareHeaders: (headers) => {
-      const token = localStorage.getItem('auth_token');
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery,
   tagTypes: ['Job'],
   endpoints: (builder) => ({
     getJobs: builder.query<Job[], void>({

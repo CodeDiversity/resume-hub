@@ -1,21 +1,11 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
 import type { AuthUser, LoginData, RegisterData, AuthResponse } from '@/services/auth';
 import { loginSuccess, logout } from '@/features/auth/authSlice';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+import { baseQuery } from '@/services/rtk';
 
 export const authApi = createApi({
   reducerPath: 'authApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_BASE,
-    prepareHeaders: (headers) => {
-      const token = localStorage.getItem('auth_token');
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery,
   endpoints: (builder) => ({
     login: builder.mutation<AuthResponse, LoginData>({
       query: (credentials) => ({

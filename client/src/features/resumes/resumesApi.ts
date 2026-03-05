@@ -1,20 +1,10 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
 import type { Resume, CreateResumeDto, UpdateResumeDto } from '@/services/resumes';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+import { baseQuery } from '@/services/rtk';
 
 export const resumesApi = createApi({
   reducerPath: 'resumesApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_BASE,
-    prepareHeaders: (headers) => {
-      const token = localStorage.getItem('auth_token');
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery,
   tagTypes: ['Resume'],
   endpoints: (builder) => ({
     getResumes: builder.query<Resume[], void>({
