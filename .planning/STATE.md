@@ -6,8 +6,8 @@
 
 ## Current Position
 **Phase**: Phase 47: Public Sharing Foundation
-**Plan**: 47-03: Public Resume Endpoint + PII Strip
-**Status**: In progress (47-02 complete)
+**Plan**: 47-04: Public Resume View API
+**Status**: In progress (47-03 complete)
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#007bff', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#f4f4f4'}}}%%
@@ -18,10 +18,10 @@ graph LR
     style P47 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
 ```
 
-**Progress (Milestone v3.0)**: [████████░░░░░░░░░░░░] 40%
+**Progress (Milestone v3.0)**: [████████████░░░░░░░░] 60%
 
 ## Performance Metrics
-- **Velocity**: 2 completed plans in current phase execution
+- **Velocity**: 3 completed plans in current phase execution
 - **Quality**: `npm run lint:ci` and `npm run test:ci` passing (515 tests)
 - **Health**: Stable; phase 47 sharing foundation active
 
@@ -36,9 +36,11 @@ graph LR
 - **Slug Compatibility**: Added `nanoid@3.3.8` to keep backend slug generation compatible with CommonJS runtime expectations.
 - **Collision Handling**: Added bounded retry behavior (3 attempts) for Prisma `P2002` collisions during public slug assignment.
 - **Toggle Contract**: Introduced dedicated strict DTO for `PATCH /resumes/:id/public` with only `isPublic` input.
+- **404 Privacy Masking**: Public resume lookup returns `NotFoundException` for both missing and private slugs to avoid existence leakage.
+- **Public Payload Whitelisting**: Public endpoint uses explicit Prisma field selection (`user.fullName` only) to guarantee PII stripping.
 
 ### Todos
-- [ ] Execute `47-03-PLAN.md`
+- [ ] Execute `47-04-PLAN.md`
 - [ ] Research specific NLP libraries for N-gram extraction (from research summary)
 - [ ] Review PDF export logic for modularization potential
 
@@ -46,5 +48,5 @@ graph LR
 - None.
 
 ## Session Continuity
-**Last Session**: Completed `47-02-PLAN.md` with atomic commits and summary.
-**Next Steps**: Execute `47-03-PLAN.md`.
+**Last Session**: Completed `47-03-PLAN.md` with TDD commits, summary, and verification (`npm run lint:ci`, `npm run test:ci`).
+**Next Steps**: Execute `47-04-PLAN.md`.

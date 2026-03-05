@@ -47,5 +47,5 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 46: Technical Excellence & Refactoring | 0/0 | Not started | - |
-| 47: Public Sharing Foundation | 2/5 | In Progress | - |
+| 47: Public Sharing Foundation | 3/5 | In Progress | - |
 | 48: Match Intelligence v2.0 | 0/0 | Not started | - |
