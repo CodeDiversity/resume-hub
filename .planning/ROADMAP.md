@@ -21,6 +21,13 @@
 **Goal**: User can manage their account credentials.
 **Depends on**: Phase 42
 **Requirements**: SETTINGS-01, SETTINGS-02
+**Plans:** 4 plans
+
+Plans:
+- [ ] 43-01-PLAN.md — Implement secure email-change backend contract (DTO, endpoint, service, backend tests).
+- [ ] 43-02-PLAN.md — Implement `/settings` email frontend UX (route/navigation, email card, auth sync, frontend tests).
+- [ ] 43-03-PLAN.md — Implement secure password-change backend contract and credential-redaction hardening.
+- [ ] 43-04-PLAN.md — Implement `/settings` password frontend UX with forced logout/redirect and regressions.
 
 ### Phase 44: Data Management
 **Goal**: User can download their data and delete their account.
