@@ -7,7 +7,7 @@
 ## Phases
 
 - [x] **Phase 42: Profile Foundation** - Create the basic profile page with view and edit capabilities for user information. (completed 2026-03-05)
-- [ ] **Phase 43: Account Settings** - Implement email and password change functionality.
+- [x] **Phase 43: Account Settings** - Implement email and password change functionality. (completed 2026-03-05)
 - [ ] **Phase 44: Data Management** - Implement data portability (download) and account deletion.
 
 ## Phase Details
@@ -21,7 +21,7 @@
 **Goal**: User can manage their account credentials.
 **Depends on**: Phase 42
 **Requirements**: SETTINGS-01, SETTINGS-02
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 - [ ] 43-01-PLAN.md — Implement secure email-change backend contract (DTO, endpoint, service, backend tests).
