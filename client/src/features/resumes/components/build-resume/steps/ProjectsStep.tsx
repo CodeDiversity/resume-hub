@@ -1,4 +1,4 @@
-import { Box, Typography, Alert } from "@mui/material";
+import { Box, Typography, Alert, Button, Stack } from "@mui/material";
 import { SelectProjectsStep } from "@/features/resumes/components/build-resume/steps/SelectProjectsStep";
 import type { Project } from "@/services/projects";
 
@@ -21,6 +21,18 @@ export default function ProjectsStep({
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         Select key projects to showcase your practical experience.
       </Typography>
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+        <Button
+          component="a"
+          href="/projects"
+          target="_blank"
+          rel="noreferrer"
+          size="small"
+          variant="outlined"
+        >
+          Manage Projects
+        </Button>
+      </Stack>
 
       <Alert severity={selectedProjectIds.length > 0 ? "info" : "warning"} sx={{ mb: 3 }}>
         {selectedProjectIds.length > 0

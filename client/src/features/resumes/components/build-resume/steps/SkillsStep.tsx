@@ -1,4 +1,4 @@
-import { Box, Typography, Alert } from "@mui/material";
+import { Box, Typography, Alert, Button, Stack } from "@mui/material";
 import { SelectSkillsStep } from "@/features/resumes/components/build-resume/steps/SelectSkillsStep";
 import type { Skill } from "@/services/skills";
 
@@ -21,6 +21,18 @@ export default function SkillsStep({
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         Highlight your core competencies and technical expertise.
       </Typography>
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+        <Button
+          component="a"
+          href="/skills"
+          target="_blank"
+          rel="noreferrer"
+          size="small"
+          variant="outlined"
+        >
+          Manage Skills
+        </Button>
+      </Stack>
 
       <Alert severity={selectedSkillIds.length > 0 ? "info" : "warning"} sx={{ mb: 3 }}>
         {selectedSkillIds.length > 0

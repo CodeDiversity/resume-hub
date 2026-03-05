@@ -240,10 +240,16 @@ describe("BuildResumeWorkflow", () => {
     expect(
       screen.getByRole("heading", { name: "Projects" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Manage Projects" }),
+    ).toHaveAttribute("href", "/projects");
 
     // Move to Skills
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByRole("heading", { name: "Skills" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Manage Skills" }),
+    ).toHaveAttribute("href", "/skills");
 
     // Move back to Projects
     await user.click(screen.getByRole("button", { name: "Back" }));
