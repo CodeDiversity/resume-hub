@@ -21,6 +21,7 @@ decisions:
   - Expanded public resume API payload to include non-PII content datasets needed for rendering selected sections
   - Switched public PDF generation to use `ResumePDF` with the same content model as builder export
   - Switched public page rendering to `buildResumeRenderModel` so selected bullets/work history/projects/skills match export behavior
+  - Aligned public page typography, spacing, and section structure with shared `RESUME_STYLES` to reduce visual drift from preview/export
   - Preserved privacy defaults (public endpoint still omits user email/phone/city/state)
 metrics:
   completed_date: "2026-03-05"
