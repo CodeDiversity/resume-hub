@@ -42,6 +42,15 @@ const TAG_OPTIONS = [
 ];
 const MAX_BULLET_LENGTH = 500;
 const EMPTY_TAGS: string[] = [];
+const normalizeTags = (tags: unknown): string[] => {
+  if (Array.isArray(tags)) {
+    return tags.filter((tag): tag is string => typeof tag === "string");
+  }
+  if (typeof tags === "string" && tags.trim()) {
+    return [tags];
+  }
+  return [];
+};
 
 export default function BulletForm({
   open,
@@ -87,7 +96,7 @@ export default function BulletForm({
     [bullet?.tags],
   );
   const selectedTagIds = useMemo(
-    () => [...selectedTags].sort().join(","),
+    () => normalizeTags(selectedTags).sort().join(","),
     [selectedTags],
   );
 
@@ -120,7 +129,9 @@ export default function BulletForm({
     if (open) {
       setText(bullet?.text || "");
       setStrength(bullet?.strength || 3);
-      setSelectedTags(bullet?.tags?.map((t) => t.name) || initialTags);
+      setSelectedTags(
+        normalizeTags(bullet?.tags?.map((t) => t.name) ?? initialTags),
+      );
       setNewTag("");
     }
   }, [
@@ -202,14 +213,19 @@ export default function BulletForm({
   };
 
   const toggleTag = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
-    );
+    setSelectedTags((prev) => {
+      const safePrev = normalizeTags(prev);
+      return safePrev.includes(tag)
+        ? safePrev.filter((t) => t !== tag)
+        : [...safePrev, tag];
+    });
   };
 
   const addCustomTag = () => {
-    if (newTag.trim() && !selectedTags.includes(newTag.trim())) {
-      setSelectedTags((prev) => [...prev, newTag.trim()]);
+    const trimmedTag = newTag.trim();
+    const safeSelectedTags = normalizeTags(selectedTags);
+    if (trimmedTag && !safeSelectedTags.includes(trimmedTag)) {
+      setSelectedTags((prev) => [...normalizeTags(prev), trimmedTag]);
       setNewTag("");
     }
   };
