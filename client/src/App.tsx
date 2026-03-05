@@ -22,6 +22,7 @@ import SkillsPage from '@/features/skills/SkillsPage';
 import EducationPage from '@/features/education/EducationPage';
 import TrainingPage from '@/features/training/TrainingPage';
 import ProfilePage from '@/pages/ProfilePage';
+import SettingsPage from '@/pages/SettingsPage';
 import { SnackbarProvider } from '@/features/ui/components/SnackbarProvider';
 import NavigationBar from '@/components/navigation/NavigationBar';
 
@@ -153,6 +154,16 @@ function App() {
             <ProtectedRoute>
               <AuthenticatedLayout>
                 <ProfilePage />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <AuthenticatedLayout>
+                <SettingsPage />
               </AuthenticatedLayout>
             </ProtectedRoute>
           }

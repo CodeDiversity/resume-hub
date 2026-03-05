@@ -119,6 +119,12 @@ export const navigationGroups: NavigationGroup[] = [
           },
         ],
       },
+      {
+        id: 'settings',
+        label: 'Account Settings',
+        path: '/settings',
+        order: 2,
+      },
     ],
   },
 ];
