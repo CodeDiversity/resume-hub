@@ -21,6 +21,7 @@ import ProjectsPage from '@/features/projects/ProjectsPage';
 import SkillsPage from '@/features/skills/SkillsPage';
 import EducationPage from '@/features/education/EducationPage';
 import TrainingPage from '@/features/training/TrainingPage';
+import ProfilePage from '@/pages/ProfilePage';
 import { SnackbarProvider } from '@/features/ui/components/SnackbarProvider';
 import NavigationBar from '@/components/navigation/NavigationBar';
 
@@ -142,6 +143,16 @@ function App() {
             <ProtectedRoute>
               <AuthenticatedLayout>
                 <OnboardingPage />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <AuthenticatedLayout>
+                <ProfilePage />
               </AuthenticatedLayout>
             </ProtectedRoute>
           }

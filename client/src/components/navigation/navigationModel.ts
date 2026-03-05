@@ -84,7 +84,7 @@ export const navigationGroups: NavigationGroup[] = [
       {
         id: 'profile',
         label: 'Profile',
-        path: '/work-history',
+        path: '/profile',
         order: 1,
         children: [
           {
@@ -135,4 +135,3 @@ export const mobileUtilityEntries: MobileUtilityEntry[] = [
     label: 'Logout',
   },
 ];
-
