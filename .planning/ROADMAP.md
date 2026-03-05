@@ -1,43 +1,14 @@
-# Roadmap: Resume Hub v2.4 User Profile & Settings
+# Roadmap: Resume Hub
 
-## Milestone
+## Active Milestone
+- **v3.0 Resume Performance & Sharing** — (Planned) Provide insights into resume performance and enable seamless sharing with recruiters.
 
-- **v2.4 User Profile & Settings** — Phases 42-45
-
-## Phases
-
-- [x] **Phase 42: Profile Foundation** - Create the basic profile page with view and edit capabilities for user information. (completed 2026-03-05)
-- [x] **Phase 43: Account Settings** - Implement email and password change functionality. (completed 2026-03-05)
-- [x] **Phase 44: Data Management** - Implement data portability (download) and account deletion. (completed 2026-03-05)
-- [x] **Phase 45: Profile Gaps & UX Improvements** - Add city/state to profile and refine loading UI. (completed 2026-03-05)
-
-## Phase Details
-
-### Phase 42: Profile Foundation
-**Goal**: User can view and edit their basic profile information.
-**Depends on**: Nothing
-**Requirements**: PROFILE-01, PROFILE-02
-**Plans:** 4/4 plans complete
-
-### Phase 43: Account Settings
-**Goal**: User can manage their account credentials.
-**Depends on**: Phase 42
-**Requirements**: SETTINGS-01, SETTINGS-02
-**Plans:** 4/4 plans complete
-
-### Phase 44: Data Management
-**Goal**: User can download their data and delete their account.
-**Depends on**: Phase 42
-**Requirements**: SETTINGS-03, SETTINGS-04
-**Plans:** 3/3 plans complete
-
-### Phase 45: Profile Gaps & UX Improvements
-**Goal**: Address missing city/state fields and improve profile loading UX.
-**Depends on**: Phase 42, Phase 44
-**Requirements**: PROFILE-04, PROFILE-05
-**Plans:** 3/3 plans complete
-
-Plans:
-- [x] 45-01-PLAN.md — Profile Backend Extensions (City/State).
-- [x] 45-02-PLAN.md — Profile Frontend Wiring (City/State).
-- [x] 45-03-PLAN.md — Profile UI UX Refinement (Skeleton & Error States).
+## Milestone History
+- **v2.4 User Profile & Settings** — ([Archive](.planning/milestones/v2.4-ROADMAP.md)) Full control over personal data, credentials, and data portability. (2026-03-05)
+- **v2.3 Job Analysis & Keyword Matching** — ([Archive](.planning/milestones/v2.3-ROADMAP.md)) JD analysis, weighted match analysis, and content gap suggestions. (2026-03-04)
+- **v2.2 UX Foundation** — ([Archive](.planning/milestones/v2.2-ROADMAP.md)) Unified theme contract and navigation IA rework. (2026-03-03)
+- **v2.1 Work History Integration** — ([Archive](.planning/milestones/v2.1-ROADMAP.md)) Work history selection in Resume Builder and PDF output. (2026-03-03)
+- **v2.0 Resume Builder Enhancement** — ([Archive](.planning/milestones/v2.0-ROADMAP.md)) Work history CRUD, multi-section resumes, and PDF export. (2026-03-01)
+- **v1.2 Persistent Navigation** — ([Archive](.planning/milestones/v1.2-ROADMAP.md)) Nav bar and mobile responsiveness. (2026-02-27)
+- **v1.1 UX Polish** — ([Archive](.planning/milestones/v1.1-ROADMAP.md)) Loading states, error handling, and form validation. (2026-02-26)
+- **v1.0 MVP Core** — ([Archive](.planning/milestones/v1.0-ROADMAP.md)) Bullet library, JD parser, and basic resume builder. (2026-02-25)
