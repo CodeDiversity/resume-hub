@@ -5,9 +5,20 @@ export interface UpdateEmailDto {
   currentPassword: string;
 }
 
+export interface UpdatePasswordDto {
+  currentPassword: string;
+  newPassword: string;
+  newPasswordConfirmation: string;
+}
+
 export interface User {
   id: string;
   email: string;
+}
+
+export interface PasswordUpdateResponse {
+  success: boolean;
+  message: string;
 }
 
 function getAuthHeaders(): HeadersInit {
@@ -28,6 +39,21 @@ export async function updateEmail(data: UpdateEmailDto): Promise<User> {
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: 'Failed to update email' }));
     throw new Error(error.message || 'Failed to update email');
+  }
+
+  return response.json();
+}
+
+export async function updatePassword(data: UpdatePasswordDto): Promise<PasswordUpdateResponse> {
+  const response = await fetch(`${API_BASE}/users/me/password`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Failed to update password' }));
+    throw new Error(error.message || 'Failed to update password');
   }
 
   return response.json();
