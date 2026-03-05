@@ -85,15 +85,22 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    return this.prisma.user.update({
-      where: { id },
-      data: {
-        fullName: dto.fullName,
-        phone: dto.phone,
-        linkedInUrl: dto.linkedInUrl,
-        portfolioUrl: dto.portfolioUrl,
-      },
-      select: this.profileSelect,
-    });
+    try {
+      return await this.prisma.user.update({
+        where: { id },
+        data: {
+          fullName: dto.fullName,
+          phone: dto.phone,
+          linkedInUrl: dto.linkedInUrl,
+          portfolioUrl: dto.portfolioUrl,
+        },
+        select: this.profileSelect,
+      });
+    } catch (error: any) {
+      if (error?.code === 'P2025') {
+        throw new NotFoundException('User not found');
+      }
+      throw error;
+    }
   }
 }
