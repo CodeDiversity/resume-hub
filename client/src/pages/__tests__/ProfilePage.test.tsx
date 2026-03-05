@@ -85,6 +85,52 @@ describe('ProfilePage', () => {
     updateProfileMock.mockResolvedValue(baseProfile);
   });
 
+  it('shows skeleton loading state', async () => {
+    let resolveProfile: (value: any) => void;
+    const profilePromise = new Promise((resolve) => {
+      resolveProfile = resolve;
+    });
+    getProfileMock.mockReturnValue(profilePromise);
+
+    renderProfilePage();
+
+    const skeletons = document.querySelectorAll('.MuiSkeleton-root');
+    expect(skeletons.length).toBeGreaterThan(0);
+
+    resolveProfile!(baseProfile);
+    await screen.findByText('Taylor Person');
+  });
+
+  it('shows error state with retry button', async () => {
+    getProfileMock.mockRejectedValueOnce(new Error('Network Error'));
+    renderProfilePage();
+
+    expect(await screen.findByText('Network Error')).toBeInTheDocument();
+    const retryButton = screen.getByRole('button', { name: 'Retry' });
+    expect(retryButton).toBeInTheDocument();
+
+    getProfileMock.mockResolvedValueOnce(baseProfile);
+    const user = userEvent.setup();
+    await user.click(retryButton);
+
+    expect(await screen.findByText('Taylor Person')).toBeInTheDocument();
+  });
+
+  it('shows profile not found state with retry button', async () => {
+    getProfileMock.mockResolvedValueOnce(null);
+    renderProfilePage();
+
+    expect(await screen.findByText('Profile not found')).toBeInTheDocument();
+    const retryButton = screen.getByRole('button', { name: 'Retry' });
+    expect(retryButton).toBeInTheDocument();
+
+    getProfileMock.mockResolvedValueOnce(baseProfile);
+    const user = userEvent.setup();
+    await user.click(retryButton);
+
+    expect(await screen.findByText('Taylor Person')).toBeInTheDocument();
+  });
+
   it('renders profile values in read-only mode by default', async () => {
     renderProfilePage();
 
