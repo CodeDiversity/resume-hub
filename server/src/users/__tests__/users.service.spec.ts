@@ -70,6 +70,7 @@ describe('UsersService profile methods', () => {
   });
 
   it('updates only editable profile fields', async () => {
+    mockPrismaUser.findUnique.mockResolvedValue({ id: 'user-123' });
     mockPrismaUser.update.mockResolvedValue(profileUser);
 
     const updateDto = {

@@ -1,11 +1,22 @@
-import { Controller, Get, Param, UseGuards, Request, ForbiddenException } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, UseGuards, Request, ForbiddenException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
 export class UsersController {
   constructor(private usersService: UsersService) { }
+
+  @Get('me')
+  async me(@Request() req: any) {
+    return this.usersService.findMyProfile(req.user.id);
+  }
+
+  @Patch('me')
+  async updateMe(@Request() req: any, @Body() dto: UpdateProfileDto) {
+    return this.usersService.updateMyProfile(req.user.id, dto);
+  }
 
   @Get(':id')
   async findOne(@Param('id') id: string, @Request() req: any) {
