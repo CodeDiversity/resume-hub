@@ -1,0 +1,104 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import PublicResumeView from '@/features/resumes/components/PublicResumeView';
+
+vi.mock('@react-pdf/renderer', () => ({
+  PDFDownloadLink: ({ children }: { children: React.ReactNode }) => (
+    <button type="button">{typeof children === 'function' ? children({ loading: false }) : children}</button>
+  ),
+}));
+
+function renderPublicResumeRoute(slug = 'demo-slug') {
+  render(
+    <MemoryRouter initialEntries={[`/public/resumes/${slug}`]}>
+      <Routes>
+        <Route path="/public/resumes/:slug" element={<PublicResumeView />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('PublicResumeView', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows a friendly 404 message when the resume does not exist', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: vi.fn(),
+    } as unknown as Response);
+
+    renderPublicResumeRoute('missing-slug');
+
+    expect(await screen.findByText('Resume Not Found or Private')).toBeInTheDocument();
+  });
+
+  it('injects noindex robots tag for public resume pages', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue({
+        id: 'resume-1',
+        name: 'Public Resume',
+        sections: [],
+        selectedBullets: [],
+        user: {
+          fullName: 'Casey User',
+        },
+      }),
+    } as unknown as Response);
+
+    renderPublicResumeRoute();
+
+    await waitFor(() => {
+      expect(document.querySelector('meta[name="robots"]')).toBeInTheDocument();
+    });
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex, nofollow',
+    );
+  });
+
+  it('renders successfully when all PII fields are missing and hides contact section', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue({
+        id: 'resume-1',
+        name: 'Public Resume',
+        sections: [],
+        selectedBullets: [],
+        user: {
+          fullName: 'Casey User',
+          email: undefined,
+          phone: undefined,
+          address: undefined,
+        },
+      }),
+    } as unknown as Response);
+
+    renderPublicResumeRoute();
+
+    expect(await screen.findByText('Public Resume')).toBeInTheDocument();
+    expect(screen.queryByTestId('public-contact-section')).not.toBeInTheDocument();
+  });
+
+  it('shows a download action for the public PDF', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue({
+        id: 'resume-1',
+        name: 'Public Resume',
+        sections: [],
+        selectedBullets: [],
+        user: {
+          fullName: 'Casey User',
+        },
+      }),
+    } as unknown as Response);
+
+    renderPublicResumeRoute();
+
+    expect(await screen.findByRole('button', { name: 'Download Public Resume PDF' })).toBeInTheDocument();
+  });
+});
