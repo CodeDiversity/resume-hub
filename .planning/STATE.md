@@ -40,6 +40,7 @@ Milestone v2.4 (User Profile & Settings) has been successfully completed, audite
 | 6-fix-bulletform-infinite-loop | Fix the "Maximum update depth exceeded" error in BulletForm.tsx. | Completed |
 | 8-fix-settings-page-tests | Fix failing SettingsPage tests due to duplicate labels and broken text nodes. | Completed |
 | 9-fix-server-integration-tests | Fix failing server integration tests by mocking PrismaService to avoid DATABASE_URL requirement in CI. | Completed |
+| 10-add-ai-agent-rules | Added AI agent guidelines to GEMINI.md requiring tests and linting to pass before completion. | Completed |
 
 
 - [AUDIT] Confirmed all v2.4 requirements (PROFILE-01/02, SETTINGS-01/02/03/04) are fully wired and functional.
