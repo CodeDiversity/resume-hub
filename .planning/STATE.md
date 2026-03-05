@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: milestone
 current_phase: 43
-current_phase_name: profile picture
+current_phase_name: account settings
 current_plan: Not started
 status: planning
 stopped_at: Completed 42-profile-foundation-04-PLAN.md
-last_updated: "2026-03-05T03:13:46.402Z"
+last_updated: "2026-03-05T03:35:46.436Z"
 last_activity: 2026-03-05
 progress:
-  total_phases: 4
+  total_phases: 3
   completed_phases: 1
   total_plans: 4
   completed_plans: 4
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 ## Current Status
 
 **Current Phase:** 43
-**Current Phase Name:** profile picture
+**Current Phase Name:** account settings
 **Current Plan:** Not started
 **Total Plans in Phase:** 2
 **Status:** Ready to plan
@@ -56,4 +56,3 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 | Phase 42-profile-foundation P02 | 3m | 3 tasks | 7 files |
 | Phase 42-profile-foundation P03 | 5m | 2 tasks | 2 files |
 | Phase 42-profile-foundation P04 | 2 min | 2 tasks | 2 files |
-
