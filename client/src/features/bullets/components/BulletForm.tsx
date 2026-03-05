@@ -118,25 +118,15 @@ export default function BulletForm({
   const bulletId = bullet?.id;
   useEffect(() => {
     if (open) {
-      const targetText = bullet?.text || "";
-      const targetStrength = bullet?.strength || 3;
-      const targetTags = bullet?.tags?.map((t) => t.name) || initialTags;
-
-      if (text !== targetText) setText(targetText);
-      if (strength !== targetStrength) setStrength(targetStrength);
-      if (selectedTags.join(",") !== targetTags.join(",")) {
-        setSelectedTags(targetTags);
-      }
-      if (newTag !== "") setNewTag("");
+      setText(bullet?.text || "");
+      setStrength(bullet?.strength || 3);
+      setSelectedTags(bullet?.tags?.map((t) => t.name) || initialTags);
+      setNewTag("");
     }
   }, [
     bulletId,
     initialTags,
     open,
-    selectedTags,
-    text,
-    strength,
-    newTag,
     bullet?.text,
     bullet?.strength,
     bullet?.tags,

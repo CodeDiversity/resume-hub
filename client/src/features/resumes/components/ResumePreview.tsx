@@ -82,7 +82,7 @@ export default function ResumePreview({
       }}
     >
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="h6">Resume Preview</Typography>
+        Resume Preview
         <IconButton onClick={onClose}>
           <CloseIcon />
         </IconButton>
@@ -463,4 +463,3 @@ export default function ResumePreview({
     </Dialog>
   );
 }
-
