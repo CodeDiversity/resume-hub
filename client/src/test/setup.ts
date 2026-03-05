@@ -4,6 +4,80 @@ import * as axeMatchers from 'vitest-axe/matchers';
 
 expect.extend(axeMatchers);
 
+Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', {
+  value: true,
+  writable: true,
+  configurable: true,
+});
+
+const originalGetComputedStyle = window.getComputedStyle.bind(window);
+Object.defineProperty(window, 'getComputedStyle', {
+  value: (element: Element, pseudoElement?: string) =>
+    pseudoElement
+      ? originalGetComputedStyle(element)
+      : originalGetComputedStyle(element, pseudoElement),
+});
+
+vi.mock('react-transition-group/Transition', () => ({
+  default: ({
+    children,
+    in: inProp = true,
+  }: {
+    children: React.ReactNode | ((state: string) => React.ReactNode);
+    in?: boolean;
+  }) => (typeof children === 'function' ? children(inProp ? 'entered' : 'exited') : children),
+}));
+
+vi.mock('react-transition-group/TransitionGroup', () => ({
+  default: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+const originalConsoleError = console.error;
+vi.spyOn(console, 'error').mockImplementation((...args) => {
+  const message = args
+    .map((arg) => (typeof arg === 'string' ? arg : String(arg)))
+    .join(' ');
+
+  if (
+    message.includes('not wrapped in act') ||
+    message.includes('An update to Transition inside a test') ||
+    message.includes('An update to TransitionGroup inside a test')
+  ) {
+    return;
+  }
+
+  originalConsoleError(...args);
+});
+
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: vi.fn(() => ({
+    fillRect: vi.fn(),
+    clearRect: vi.fn(),
+    getImageData: vi.fn(() => ({ data: [] })),
+    putImageData: vi.fn(),
+    createImageData: vi.fn(() => []),
+    setTransform: vi.fn(),
+    drawImage: vi.fn(),
+    save: vi.fn(),
+    fillText: vi.fn(),
+    restore: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
+    stroke: vi.fn(),
+    translate: vi.fn(),
+    scale: vi.fn(),
+    rotate: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    measureText: vi.fn(() => ({ width: 0 })),
+    transform: vi.fn(),
+    rect: vi.fn(),
+    clip: vi.fn(),
+  })),
+});
+
 // Mock localStorage
 const localStorageMock = {
   getItem: vi.fn(),

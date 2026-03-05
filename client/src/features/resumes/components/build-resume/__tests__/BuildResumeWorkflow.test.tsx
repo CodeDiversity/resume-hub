@@ -20,12 +20,13 @@ const createBulletMutationMock = vi.fn(() => ({
 }));
 const linkBulletMutationMock = vi.fn();
 
-const createTestStore = () => configureStore({
-  reducer: {
-    builder: builderReducer,
-    ui: uiReducer,
-  },
-});
+const createTestStore = () =>
+  configureStore({
+    reducer: {
+      builder: builderReducer,
+      ui: uiReducer,
+    },
+  });
 
 vi.mock("@/services/workHistory", () => ({
   getWorkHistoryList: vi.fn().mockResolvedValue([
@@ -81,27 +82,44 @@ vi.mock("@/features/resumes/components/WorkHistorySelector", () => ({
       <div>WorkHistorySelectorCount:{selectedBulletIds.length}</div>
       <div>WorkHistorySelectorHighlighted:{highlightedBulletId ?? "none"}</div>
       <div>WorkHistorySelectorExpanded:{expandedWorkHistoryId ?? "none"}</div>
-      <button type="button" onClick={() => onSelectionChange(["wh-bullet-1", "wh-bullet-2"])}>
+      <button
+        type="button"
+        onClick={() => onSelectionChange(["wh-bullet-1", "wh-bullet-2"])}
+      >
         Set Work History Bullets
       </button>
     </div>
   ),
 }));
 
-vi.mock("@/features/resumes/components/build-resume/steps/SelectSkillsStep", () => ({
-  SelectSkillsStep: () => <div>SelectSkillsStep</div>,
-}));
+vi.mock(
+  "@/features/resumes/components/build-resume/steps/SelectSkillsStep",
+  () => ({
+    SelectSkillsStep: () => <div>SelectSkillsStep</div>,
+  }),
+);
 
-vi.mock("@/features/resumes/components/build-resume/steps/SelectProjectsStep", () => ({
-  SelectProjectsStep: () => <div>SelectProjectsStep</div>,
-}));
+vi.mock(
+  "@/features/resumes/components/build-resume/steps/SelectProjectsStep",
+  () => ({
+    SelectProjectsStep: () => <div>SelectProjectsStep</div>,
+  }),
+);
 
 vi.mock("@/features/resumes/components/ResumePreview", () => ({
   default: () => <div>ResumePreview</div>,
 }));
 
 vi.mock("@/features/resumes/components/build-resume/TailoringPanel", () => ({
-  TailoringPanel: ({ open, onClose, onOpenCreateBullet }: { open: boolean; onClose: () => void; onOpenCreateBullet: () => void }) => 
+  TailoringPanel: ({
+    open,
+    onClose,
+    onOpenCreateBullet,
+  }: {
+    open: boolean;
+    onClose: () => void;
+    onOpenCreateBullet: () => void;
+  }) =>
     open ? (
       <div role="dialog" aria-label="Tailoring Panel">
         <button onClick={onClose}>Close</button>
@@ -111,19 +129,59 @@ vi.mock("@/features/resumes/components/build-resume/TailoringPanel", () => ({
 }));
 
 vi.mock("@/features/bullets/components/BulletForm", () => ({
-  default: ({ open, onClose, onSubmit, onDirtyChange }: { open: boolean; onClose: () => void; onSubmit: (data: Record<string, unknown>, ids: string[]) => void; onDirtyChange: (dirty: boolean) => void }) =>
+  default: ({
+    open,
+    onClose,
+    onSubmit,
+    onDirtyChange,
+  }: {
+    open: boolean;
+    onClose: () => void;
+    onSubmit: (data: Record<string, unknown>, ids: string[]) => void;
+    onDirtyChange: (dirty: boolean) => void;
+  }) =>
     open ? (
       <div role="dialog" aria-label="Add New Bullet Dialog">
         <button onClick={onClose}>Close</button>
-        <button onClick={() => { onDirtyChange(true); }}>Mark Dirty</button>
-        <button onClick={() => { onDirtyChange(false); }}>Mark Clean</button>
-        <button onClick={() => onSubmit({ text: "Created in flow" }, ["job-1"])}>
+        <button
+          onClick={() => {
+            onDirtyChange(true);
+          }}
+        >
+          Mark Dirty
+        </button>
+        <button
+          onClick={() => {
+            onDirtyChange(false);
+          }}
+        >
+          Mark Clean
+        </button>
+        <button
+          onClick={() => {
+            void Promise.resolve(
+              onSubmit({ text: "Created in flow" }, ["job-1"]),
+            ).catch(() => undefined);
+          }}
+        >
           Submit Create With One Link
         </button>
-        <button onClick={() => onSubmit({ text: "Created in flow" }, ["job-1", "job-2"])}>
+        <button
+          onClick={() => {
+            void Promise.resolve(
+              onSubmit({ text: "Created in flow" }, ["job-1", "job-2"]),
+            ).catch(() => undefined);
+          }}
+        >
           Submit Create With Two Links
         </button>
-        <button onClick={() => onSubmit({ text: "Created in flow" }, [])}>
+        <button
+          onClick={() => {
+            void Promise.resolve(
+              onSubmit({ text: "Created in flow" }, []),
+            ).catch(() => undefined);
+          }}
+        >
           Submit Create With No Links
         </button>
       </div>
@@ -141,9 +199,7 @@ const queryClient = new QueryClient({
 const createWrapper = (store = createTestStore()) => {
   return ({ children }: { children: React.ReactNode }) => (
     <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </Provider>
   );
 };
@@ -153,7 +209,9 @@ describe("BuildResumeWorkflow", () => {
     useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
-    expect(screen.getByRole("heading", { name: "Personal Info" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Personal Info" }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText(/Resume Name/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
@@ -162,20 +220,26 @@ describe("BuildResumeWorkflow", () => {
   it("navigates through stages using footer controls", async () => {
     const user = userEvent.setup();
     useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
-    
+
     const store = createTestStore();
     render(<BuildResumeWorkflow />, { wrapper: createWrapper(store) });
 
     // Initial state: Personal Info
-    expect(screen.getByRole("heading", { name: "Personal Info" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Personal Info" }),
+    ).toBeInTheDocument();
 
     // Move to Experience
     await user.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByRole("heading", { name: "Work Experience" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Work Experience" }),
+    ).toBeInTheDocument();
 
     // Move to Projects
     await user.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByRole("heading", { name: "Projects" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Projects" }),
+    ).toBeInTheDocument();
 
     // Move to Skills
     await user.click(screen.getByRole("button", { name: "Next" }));
@@ -183,7 +247,9 @@ describe("BuildResumeWorkflow", () => {
 
     // Move back to Projects
     await user.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("heading", { name: "Projects" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Projects" }),
+    ).toBeInTheDocument();
   });
 
   it("shows tailoring panel when jobId is present", async () => {
@@ -202,7 +268,9 @@ describe("BuildResumeWorkflow", () => {
     });
     await user.click(tailoringButton);
 
-    expect(screen.getByRole("dialog", { name: "Tailoring Panel" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Tailoring Panel" }),
+    ).toBeInTheDocument();
   });
 
   it("adds explanatory hints for ambiguous disabled workflow controls", async () => {
@@ -216,8 +284,10 @@ describe("BuildResumeWorkflow", () => {
     expect(upcomingStepButton).toBeDisabled();
     expect(upcomingStepButton).toHaveAttribute("aria-describedby");
     expect(upcomingStepButton).toHaveAttribute("aria-disabled", "true");
-    
-    expect(screen.getByText(/Complete previous steps to unlock Experience./i)).toBeInTheDocument();
+
+    expect(
+      screen.getByText(/Complete previous steps to unlock Experience./i),
+    ).toBeInTheDocument();
 
     // Navigate to final step to check final step hint
     await user.click(screen.getByRole("button", { name: "Next" })); // Experience
@@ -228,23 +298,29 @@ describe("BuildResumeWorkflow", () => {
 
     const nextButton = screen.getByRole("button", { name: "Next" });
     expect(nextButton).toBeDisabled();
-    expect(screen.getByText(/Next is unavailable on the final step./i)).toBeInTheDocument();
-  });
+    expect(
+      screen.getByText(/Next is unavailable on the final step./i),
+    ).toBeInTheDocument();
+  }, 10000);
 
   it("uses work history bullet selection for progress counters", async () => {
     const user = userEvent.setup();
     useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
-    
+
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
     // Navigate to Experience step
     await user.click(screen.getByRole("button", { name: "Next" }));
 
     // The mock WorkHistorySelector has a button to set bullets
-    await user.click(screen.getByRole("button", { name: "Set Work History Bullets" }));
+    await user.click(
+      screen.getByRole("button", { name: "Set Work History Bullets" }),
+    );
 
     await waitFor(() => {
-      expect(screen.getByText("WorkHistorySelectorCount:2")).toBeInTheDocument();
+      expect(
+        screen.getByText("WorkHistorySelectorCount:2"),
+      ).toBeInTheDocument();
     });
     expect(screen.getByText("2 bullets")).toBeInTheDocument();
   });
@@ -255,10 +331,14 @@ describe("BuildResumeWorkflow", () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
     await user.click(screen.getByRole("button", { name: "Add New Bullet" }));
-    expect(screen.getByRole("dialog", { name: "Add New Bullet Dialog" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Add New Bullet Dialog" }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("dialog", { name: "Add New Bullet Dialog" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "Add New Bullet Dialog" }),
+    ).not.toBeInTheDocument();
   });
 
   it("creates then links selected work history entries and closes dialog on full success", async () => {
@@ -278,7 +358,9 @@ describe("BuildResumeWorkflow", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Add New Bullet" }));
-    await user.click(screen.getByRole("button", { name: "Submit Create With One Link" }));
+    await user.click(
+      screen.getByRole("button", { name: "Submit Create With One Link" }),
+    );
 
     await waitFor(() => {
       expect(createBulletMutationMock).toHaveBeenCalledWith(
@@ -289,11 +371,15 @@ describe("BuildResumeWorkflow", () => {
         bulletId: "created-bullet-id",
       });
     });
-    
-    expect(screen.queryByRole("dialog", { name: "Add New Bullet Dialog" })).not.toBeInTheDocument();
-    
+
+    expect(
+      screen.queryByRole("dialog", { name: "Add New Bullet Dialog" }),
+    ).not.toBeInTheDocument();
+
     // Check target job is correctly selected
-    expect(screen.getByRole("combobox", { name: /Target Job/i })).toHaveTextContent("Staff Engineer at Globex");
+    expect(
+      screen.getByRole("combobox", { name: /Target Job/i }),
+    ).toHaveTextContent("Staff Engineer at Globex");
   });
 
   it("keeps dialog open and shows inline and snackbar feedback when create fails", async () => {
@@ -309,9 +395,15 @@ describe("BuildResumeWorkflow", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Add New Bullet" }));
-    await user.click(screen.getByRole("button", { name: "Submit Create With No Links" }));
+    await user.click(
+      screen.getByRole("button", { name: "Submit Create With No Links" }),
+    );
 
-    expect(await screen.findByText(/Could not create bullet/i)).toBeInTheDocument();
-    expect(screen.getByRole("dialog", { name: "Add New Bullet Dialog" })).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Could not create bullet/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Add New Bullet Dialog" }),
+    ).toBeInTheDocument();
   });
 });

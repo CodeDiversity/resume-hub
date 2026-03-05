@@ -11,12 +11,13 @@ import BuildResumeWorkflow from "@/features/resumes/components/build-resume/Buil
 import builderReducer from "@/features/resumes/redux/builderSlice";
 import uiReducer from "@/features/ui/uiSlice";
 
-const createTestStore = () => configureStore({
-  reducer: {
-    builder: builderReducer,
-    ui: uiReducer,
-  },
-});
+const createTestStore = () =>
+  configureStore({
+    reducer: {
+      builder: builderReducer,
+      ui: uiReducer,
+    },
+  });
 
 vi.mock("@/services/workHistory", () => ({
   getWorkHistoryList: vi.fn().mockResolvedValue([
@@ -80,13 +81,19 @@ vi.mock("@/features/resumes/components/WorkHistorySelector", () => ({
   ),
 }));
 
-vi.mock("@/features/resumes/components/build-resume/steps/SelectSkillsStep", () => ({
-  SelectSkillsStep: () => <div>SelectSkillsStep</div>,
-}));
+vi.mock(
+  "@/features/resumes/components/build-resume/steps/SelectSkillsStep",
+  () => ({
+    SelectSkillsStep: () => <div>SelectSkillsStep</div>,
+  }),
+);
 
-vi.mock("@/features/resumes/components/build-resume/steps/SelectProjectsStep", () => ({
-  SelectProjectsStep: () => <div>SelectProjectsStep</div>,
-}));
+vi.mock(
+  "@/features/resumes/components/build-resume/steps/SelectProjectsStep",
+  () => ({
+    SelectProjectsStep: () => <div>SelectProjectsStep</div>,
+  }),
+);
 
 vi.mock("@/features/resumes/components/ResumePreview", () => ({
   default: () => <div>ResumePreview</div>,
@@ -134,7 +141,7 @@ describe("BuildResumeWorkflow accessibility", () => {
     expect(await screen.findByText(/1 jobs/i)).toBeInTheDocument();
 
     const results = await axe(container);
-    expect(results).toHaveNoViolations();
+    expect(results.violations).toHaveLength(0);
   });
 
   it("has no axe violations when the active state moves to Experience", async () => {
@@ -150,7 +157,7 @@ describe("BuildResumeWorkflow accessibility", () => {
     ).toBeInTheDocument();
 
     const results = await axe(container);
-    expect(results).toHaveNoViolations();
+    expect(results.violations).toHaveLength(0);
   });
 
   it("has no axe violations with in-flow create modal open and footer controls locked", async () => {
@@ -172,7 +179,7 @@ describe("BuildResumeWorkflow accessibility", () => {
     expect(nextButton).not.toBeNull();
     expect(backButton).toBeDisabled();
     expect(nextButton).toBeDisabled();
-    
+
     expect(
       screen.getByText("Back is unavailable while bullet creation is open."),
     ).toBeInTheDocument();
@@ -181,6 +188,6 @@ describe("BuildResumeWorkflow accessibility", () => {
     ).toBeInTheDocument();
 
     const results = await axe(container);
-    expect(results).toHaveNoViolations();
+    expect(results.violations).toHaveLength(0);
   });
 });

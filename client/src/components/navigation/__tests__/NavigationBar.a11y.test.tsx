@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import * as matchers from "vitest-axe/matchers";
 
 expect.extend(matchers);
@@ -89,7 +89,7 @@ describe("NavigationBar accessibility", () => {
       screen.getByRole("button", { name: "Open navigation menu" }),
     );
     expect(
-      screen.getByRole("heading", { name: "Overview" }),
+      await screen.findByRole("heading", { name: "Overview" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Prepare" }),
@@ -149,6 +149,8 @@ describe("NavigationBar accessibility", () => {
 
     await user.click(buildResumeButton);
 
-    expect(screen.queryByRole("button", { name: "Build Resume" })).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Build Resume" })).toBeNull();
+    });
   });
 });
