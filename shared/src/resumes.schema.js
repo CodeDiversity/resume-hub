@@ -16,6 +16,8 @@ exports.CreateResumeSchema = zod_1.z.object({
 }).strict();
 exports.UpdateResumeSchema = exports.CreateResumeSchema.partial().extend({
     jobId: zod_1.z.string().max(255).nullable().optional(),
+    isPublic: zod_1.z.boolean().default(false),
+    publicSlug: zod_1.z.string().optional().nullable(),
 }).strict();
 exports.ResumeSchema = exports.CreateResumeSchema.extend({
     id: zod_1.z.string(),
@@ -26,6 +28,8 @@ exports.ResumeSchema = exports.CreateResumeSchema.extend({
         company: zod_1.z.string(),
         title: zod_1.z.string(),
     }).optional(),
+    isPublic: zod_1.z.boolean().default(false),
+    publicSlug: zod_1.z.string().optional().nullable(),
     createdAt: zod_1.z.date().or(zod_1.z.string()),
     updatedAt: zod_1.z.date().or(zod_1.z.string()),
 }).strict();

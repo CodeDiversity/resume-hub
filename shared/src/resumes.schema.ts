@@ -16,6 +16,8 @@ export const CreateResumeSchema = z.object({
 
 export const UpdateResumeSchema = CreateResumeSchema.partial().extend({
   jobId: z.string().max(255).nullable().optional(),
+  isPublic: z.boolean().default(false),
+  publicSlug: z.string().optional().nullable(),
 }).strict();
 
 export const ResumeSchema = CreateResumeSchema.extend({
@@ -27,6 +29,8 @@ export const ResumeSchema = CreateResumeSchema.extend({
     company: z.string(),
     title: z.string(),
   }).optional(),
+  isPublic: z.boolean().default(false),
+  publicSlug: z.string().optional().nullable(),
   createdAt: z.date().or(z.string()),
   updatedAt: z.date().or(z.string()),
 }).strict();

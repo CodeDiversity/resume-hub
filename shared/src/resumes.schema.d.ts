@@ -26,6 +26,8 @@ export declare const UpdateResumeSchema: z.ZodObject<{
         type: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>>;
     jobId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    isPublic: z.ZodDefault<z.ZodBoolean>;
+    publicSlug: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, z.core.$strict>;
 export declare const ResumeSchema: z.ZodObject<{
     name: z.ZodString;
@@ -43,6 +45,8 @@ export declare const ResumeSchema: z.ZodObject<{
         company: z.ZodString;
         title: z.ZodString;
     }, z.core.$strip>>;
+    isPublic: z.ZodDefault<z.ZodBoolean>;
+    publicSlug: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     createdAt: z.ZodUnion<[z.ZodDate, z.ZodString]>;
     updatedAt: z.ZodUnion<[z.ZodDate, z.ZodString]>;
 }, z.core.$strict>;
