@@ -124,9 +124,12 @@ model Resume {
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   selectedBullets Json     @default("[]")
   sections        Json     @default("[]")
+  isPublic        Boolean  @default(false)
+  publicSlug      String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  @@unique([publicSlug])
   @@index([userId])
   @@index([jobId])
 }
