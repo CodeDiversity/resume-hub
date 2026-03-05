@@ -5,6 +5,8 @@ export interface Profile {
   email: string;
   fullName: string | null;
   phone: string | null;
+  city: string | null;
+  state: string | null;
   linkedInUrl: string | null;
   portfolioUrl: string | null;
   createdAt: string;
@@ -14,6 +16,8 @@ export interface Profile {
 export interface UpdateProfileDto {
   fullName?: string | null;
   phone?: string | null;
+  city?: string | null;
+  state?: string | null;
   linkedInUrl?: string | null;
   portfolioUrl?: string | null;
 }
