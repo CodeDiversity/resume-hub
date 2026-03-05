@@ -45,6 +45,8 @@ describe('Data Export (Integration)', () => {
         email: `export-test-${Date.now()}@example.com`,
         fullName: 'Export Tester',
         password: 'password123',
+        city: 'New York',
+        state: 'NY',
         bullets: {
           create: [
             { text: 'Bullet 1' },
@@ -89,6 +91,8 @@ describe('Data Export (Integration)', () => {
     expect(exportedData).toHaveProperty('jobs');
     
     expect(exportedData.profile.fullName).toBe('Export Tester');
+    expect(exportedData.profile.city).toBe('New York');
+    expect(exportedData.profile.state).toBe('NY');
     expect(exportedData.bullets).toHaveLength(2);
     expect(exportedData.jobs).toHaveLength(1);
 

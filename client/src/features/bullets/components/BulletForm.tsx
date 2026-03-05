@@ -41,6 +41,7 @@ const TAG_OPTIONS = [
   "communication",
 ];
 const MAX_BULLET_LENGTH = 500;
+const EMPTY_TAGS: string[] = [];
 
 export default function BulletForm({
   open,
@@ -48,7 +49,7 @@ export default function BulletForm({
   onDirtyChange,
   onSubmit,
   bullet,
-  initialTags = [],
+  initialTags = EMPTY_TAGS,
 }: BulletFormProps) {
   const [text, setText] = useState("");
   const [strength, setStrength] = useState(3);
@@ -113,27 +114,42 @@ export default function BulletForm({
     }
   }, [open]);
 
+  // Reset form when bullet or open changes
   useEffect(() => {
-    if (bullet) {
-      setText(bullet.text);
-      setStrength(bullet.strength || 3);
-      setSelectedTags(bullet.tags?.map((t) => t.name) || []);
-      // Pre-populate selected work histories
-      if (bullet.workHistories && workHistories.length > 0) {
+    if (open) {
+      if (bullet) {
+        setText(bullet.text);
+        setStrength(bullet.strength || 3);
+        setSelectedTags(bullet.tags?.map((t) => t.name) || EMPTY_TAGS);
+      } else {
+        setText("");
+        setStrength(3);
+        setSelectedTags(initialTags);
+      }
+      setNewTag("");
+    }
+  }, [bullet, initialTags, open]);
+
+  // Sync selected work histories
+  useEffect(() => {
+    if (open) {
+      if (bullet?.workHistories && workHistories.length > 0) {
         const selected = workHistories.filter((wh) =>
           bullet.workHistories?.some((whb) => whb.id === wh.id),
         );
-        setSelectedWorkHistories(selected);
+        // Only update if there is an actual change to avoid loops
+        const currentIds = selectedWorkHistories.map((wh) => wh.id).join(",");
+        const newIds = selected.map((wh) => wh.id).join(",");
+        if (currentIds !== newIds) {
+          setSelectedWorkHistories(selected);
+        }
+      } else {
+        if (selectedWorkHistories.length > 0) {
+          setSelectedWorkHistories([]);
+        }
       }
-    } else {
-      setText("");
-      setStrength(3);
-      setSelectedTags(initialTags);
-      setSelectedWorkHistories([]);
     }
-    setNewTag("");
-    onDirtyChange?.(false);
-  }, [bullet, initialTags, onDirtyChange, open, workHistories]);
+  }, [bullet, open, workHistories, selectedWorkHistories]);
 
   useEffect(() => {
     if (!open) {
@@ -158,8 +174,8 @@ export default function BulletForm({
     open,
     selectedTagIds,
     selectedWorkHistoryIds,
-    strength,
     text,
+    strength,
   ]);
 
   const handleSubmit = async () => {

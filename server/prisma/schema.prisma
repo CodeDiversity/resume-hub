@@ -26,6 +26,8 @@ model User {
   phone     String?
   linkedInUrl String?
   portfolioUrl String?
+  city      String?
+  state     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

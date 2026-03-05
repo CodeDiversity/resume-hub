@@ -10,23 +10,23 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Current State
 
-**Shipped Version:** v2.3 (2026-03-04)
+**Shipped Version:** v2.4 (2026-03-05)
 
 **Features:**
+- **User Profile & Settings**: Full control over personal data, credentials, and data portability.
 - **Job Analysis & Keyword Matching**: Users can analyze job descriptions, see keyword matches and gaps, and get actionable suggestions to tailor their resumes.
 - **End-to-End Tailoring Workflow**: Seamlessly move from job analysis to resume building with a single click.
 - **In-Flow Content Creation**: Create new bullets and skills directly within the resume building workflow.
 
-## Next Milestone Goals: v2.4 User Profile & Settings
+## Next Milestone Goals: v3.0 Resume Performance & Sharing (Planned)
 
-**Goal:** Give users full control over their account and personal data, including profile information, credentials, and data portability.
+**Goal:** Provide insights into resume performance and enable seamless sharing with recruiters.
 
 **Target features:**
-- User profile page with editable fields for name and contact information.
-- Profile picture uploading and management.
-- Secure forms for changing email and password.
-- A feature to download all user data as JSON.
-- A feature to permanently delete an account.
+- Resume view tracking and analytics.
+- Public/Sharable resume links with custom slugs.
+- Quick-apply integrations for popular job boards.
+- Feedback solicitation from trusted peers/mentors.
 
 <details>
 <summary>Previous Milestones & Project Details</summary>
@@ -69,7 +69,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ Work History section management (reorder, visibility) — v2.1
 - ✓ Work History in PDF output — v2.1
 - ✓ Work History in Resume Preview — v2.1
-- ✓ Job Analysis & Keyword Matching (v2.3)
+- ✓ Job Analysis & Keyword Matching — v2.3
+- ✓ User Profile & Settings — v2.4
 
 ### Out of Scope
 
@@ -85,8 +86,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **Tech Stack:** Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL
 - **Lines of Code:** ~38,000+ TypeScript (added ~2,000 in v2.1)
 - **Tests:** 266+ tests passing
-- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01), v2.1 (2026-03-03), v2.2 (2026-03-03)
-- **Status:** v2.4 planning in progress
+- **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01), v2.1 (2026-03-03), v2.2 (2026-03-03), v2.3 (2026-03-04), v2.4 (2026-03-05)
+- **Status:** v3.0 planning in progress
 
 ## Constraints
 
@@ -111,6 +112,19 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 | Decimal phase numbering for gaps | Clear insertion semantics | ✓ Used for gap closure phases |
 | Gap-closure phases | Close audit findings before milestone ship | ✓ Phases 26-29 added for fixes |
 | No AI writing for Keywords | Matching against existing bullet/skill library only | ✓ Good |
+
+---
+
+## Previous Milestone: v2.4 User Profile & Settings
+
+**Status:** ✅ SHIPPED 2026-03-05
+
+**Delivered:**
+- User Profile Foundation (fullName, email, phone, city, state, links)
+- Account Settings (Email/Password change with bcrypt)
+- Data Management (Clean Portable JSON Export)
+- Secure Account Deletion (Prisma Cascade)
+- UX Polish (Skeleton loaders, robust error states)
 
 ---
 

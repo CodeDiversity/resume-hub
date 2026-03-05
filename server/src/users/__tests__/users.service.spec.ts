@@ -23,6 +23,8 @@ describe('UsersService profile methods', () => {
     phone: '+1 555-555-1234',
     linkedInUrl: 'https://linkedin.com/in/profile-user',
     portfolioUrl: 'https://profile-user.dev',
+    city: 'San Francisco',
+    state: 'CA',
     createdAt: new Date('2024-01-01T00:00:00.000Z'),
     updatedAt: new Date('2024-01-02T00:00:00.000Z'),
   };
@@ -63,6 +65,8 @@ describe('UsersService profile methods', () => {
         phone: true,
         linkedInUrl: true,
         portfolioUrl: true,
+        city: true,
+        state: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -84,6 +88,8 @@ describe('UsersService profile methods', () => {
       phone: '+1 555-000-9999',
       linkedInUrl: 'https://linkedin.com/in/updated-name',
       portfolioUrl: 'https://updated.dev',
+      city: 'Seattle',
+      state: 'WA',
     };
 
     const result = await service.updateMyProfile('user-123', updateDto);
@@ -99,6 +105,8 @@ describe('UsersService profile methods', () => {
         phone: true,
         linkedInUrl: true,
         portfolioUrl: true,
+        city: true,
+        state: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -178,6 +186,8 @@ describe('UsersService email update methods', () => {
         phone: true,
         linkedInUrl: true,
         portfolioUrl: true,
+        city: true,
+        state: true,
         createdAt: true,
         updatedAt: true,
       },
