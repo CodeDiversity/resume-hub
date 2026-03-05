@@ -93,7 +93,7 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({ matched, missi
 
   return (
     <Grid container spacing={2}>
-      <Grid item xs={12} md={6}>
+      <Grid size={{ xs: 12, md: 6 }}>
         <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
             <CheckIcon color="success" sx={{ mr: 1 }} />
@@ -115,7 +115,7 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({ matched, missi
         </Paper>
       </Grid>
 
-      <Grid item xs={12} md={6}>
+      <Grid size={{ xs: 12, md: 6 }}>
         <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
             <WarningIcon color="warning" sx={{ mr: 1 }} />

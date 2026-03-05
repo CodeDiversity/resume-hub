@@ -358,7 +358,7 @@ export default function ImportDialog({
                           size="small"
                           variant="contained"
                           startIcon={<CheckIcon />}
-                          onClick={() => handleSaveEdit(index)}
+                          onClick={handleSaveEdit}
                         >
                           Save
                         </Button>

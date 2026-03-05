@@ -39,7 +39,7 @@ export const SelectProjectsStep: React.FC<SelectProjectsStepProps> = ({
 
       <Grid container spacing={2}>
         {projects.map((project) => (
-          <Grid item xs={12} key={project.id}>
+          <Grid size={{ xs: 12 }} key={project.id}>
             <Paper 
               variant="outlined" 
               sx={{ 

@@ -22,22 +22,26 @@ export interface MissingKeyword {
   category: string;
 }
 
-export enum ActionType {
-  ADD_TO_RESUME = 'ADD_TO_RESUME',
-  CREATE_CONTENT = 'CREATE_CONTENT',
-  UPDATE_SKILLS = 'UPDATE_SKILLS',
-}
+export const ActionType = {
+  ADD_TO_RESUME: 'ADD_TO_RESUME',
+  CREATE_CONTENT: 'CREATE_CONTENT',
+  UPDATE_SKILLS: 'UPDATE_SKILLS',
+} as const;
+export type ActionType = (typeof ActionType)[keyof typeof ActionType];
 
-export enum SuggestionCategory {
-  EXISTING_BULLET = 'EXISTING_BULLET',
-  EXISTING_SKILL = 'EXISTING_SKILL',
-  CONTENT_GAP = 'CONTENT_GAP',
-}
+export const SuggestionCategory = {
+  EXISTING_BULLET: 'EXISTING_BULLET',
+  EXISTING_SKILL: 'EXISTING_SKILL',
+  CONTENT_GAP: 'CONTENT_GAP',
+} as const;
+export type SuggestionCategory = (typeof SuggestionCategory)[keyof typeof SuggestionCategory];
 
 export interface SuggestionMetadata {
   bulletId?: string;
   skillId?: string;
   contentHint?: string;
+  keyword?: string;
+  category?: string;
 }
 
 export interface Suggestion {

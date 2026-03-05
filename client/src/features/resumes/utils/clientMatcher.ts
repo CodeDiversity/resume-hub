@@ -59,7 +59,7 @@ interface Taxonomy {
 
 class ClientMatcher {
   private taxonomyMap: Map<string, { canonical: string; category: string }> = new Map();
-  private keywordRegex: RegExp;
+  private keywordRegex: RegExp = /$^/;
 
   constructor() {
     this.initializeTaxonomy();

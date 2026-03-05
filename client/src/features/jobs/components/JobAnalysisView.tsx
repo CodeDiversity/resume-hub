@@ -137,10 +137,10 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
       ) : analysis ? (
         <Box sx={{ mb: 4 }}>
           <Grid container spacing={3} alignItems="center" sx={{ mb: 3 }}>
-            <Grid item xs={12} md={3}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <MatchGauge score={analysis.score} />
             </Grid>
-            <Grid item xs={12} md={9}>
+            <Grid size={{ xs: 12, md: 9 }}>
               <Paper variant="outlined" sx={{ p: 2, bgcolor: 'primary.50', borderLeft: '4px solid', borderColor: 'primary.main' }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>
                   Match Summary

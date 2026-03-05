@@ -53,7 +53,7 @@ export const SelectSkillsStep: React.FC<SelectSkillsStepProps> = ({
           <Divider sx={{ mb: 2 }} />
           <Grid container spacing={1}>
             {categorySkills.map((skill) => (
-              <Grid item xs={12} sm={6} md={4} key={skill.id}>
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={skill.id}>
                 <FormControlLabel
                   control={
                     <Checkbox
