@@ -54,6 +54,7 @@ describe('ResumesService', () => {
   const updateResumeDto = {
     name: 'Updated Resume',
     selectedBullets: ['bullet-1', 'bullet-2', 'bullet-3'],
+    isPublic: false,
   };
 
   beforeEach(async () => {
@@ -202,7 +203,11 @@ describe('ResumesService', () => {
       mockPrismaResume.findFirst.mockResolvedValue(mockResume);
       mockPrismaResume.update.mockResolvedValue(updatedResume);
 
-      await service.update('resume-123', 'user-123', { name: 'New Name', selectedBullets: ['bullet-1'] });
+      await service.update('resume-123', 'user-123', {
+        name: 'New Name',
+        selectedBullets: ['bullet-1'],
+        isPublic: false,
+      });
 
       const call = mockPrismaResume.update.mock.calls[0][0];
       expect(call.where).toEqual({ id: 'resume-123', userId: 'user-123' });
