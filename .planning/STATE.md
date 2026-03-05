@@ -63,8 +63,9 @@ graph LR
 | 12 | installHook.js:1 key prop spread warning when linking work history while creating new bullet | 2026-03-05 | 22858cd3 | [12-installhook-js-1-key-prop-spread-warning](./quick/12-installhook-js-1-key-prop-spread-warning/) |
 | 13 | POST /resumes 400 property name should not exist when exporting resume | 2026-03-05 | e1b9b51a | [13-post-resumes-400-property-name-should-no](./quick/13-post-resumes-400-property-name-should-no/) |
 | 14 | Resume builder should provide a way to add projects and skills from within the flow | 2026-03-05 | 280e8aa3 | [14-resume-builder-should-provide-a-way-to-a](./quick/14-resume-builder-should-provide-a-way-to-a/) |
+| 15 | Public resume view and download do not match builder export and show missing information | 2026-03-05 | 6a8b131b | [15-public-resume-view-and-download-do-not-m](./quick/15-public-resume-view-and-download-do-not-m/) |
 
 ## Session Continuity
-**Last activity**: 2026-03-05 - Completed quick task 14: Resume builder should provide a way to add projects and skills from within the flow.
+**Last activity**: 2026-03-05 - Completed quick task 15: Public resume view and download do not match builder export and show missing information.
 **Last Session**: Completed quick task 11 for BulletForm iterable crash and validated with `npm run lint:ci` + `npm run test:ci`.
 **Next Steps**: Begin planning/execution for phase 48 (Match Intelligence v2.0).
