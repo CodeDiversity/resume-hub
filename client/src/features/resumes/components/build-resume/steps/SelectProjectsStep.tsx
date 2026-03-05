@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   Box,
   Typography,
@@ -6,9 +6,9 @@ import {
   Checkbox,
   FormControlLabel,
   Paper,
-} from '@mui/material';
-import type { Project } from '@/services/projects';
-import { formatDate } from '@/utils/dateFormatter';
+} from "@mui/material";
+import type { Project } from "@/services/projects";
+import { formatDate } from "@/utils/dateFormatter";
 
 interface SelectProjectsStepProps {
   projects: Project[];
@@ -39,17 +39,21 @@ export const SelectProjectsStep: React.FC<SelectProjectsStepProps> = ({
 
       <Grid container spacing={2}>
         {projects.map((project) => (
-          <Grid item xs={12} key={project.id}>
-            <Paper 
-              variant="outlined" 
-              sx={{ 
-                p: 2, 
-                bgcolor: selectedProjectIds.includes(project.id) ? 'action.selected' : 'background.paper',
-                borderColor: selectedProjectIds.includes(project.id) ? 'primary.main' : 'divider',
+          <Grid size={{ xs: 12 }} key={project.id}>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: 2,
+                bgcolor: selectedProjectIds.includes(project.id)
+                  ? "action.selected"
+                  : "background.paper",
+                borderColor: selectedProjectIds.includes(project.id)
+                  ? "primary.main"
+                  : "divider",
               }}
             >
               <FormControlLabel
-                sx={{ width: '100%', m: 0 }}
+                sx={{ width: "100%", m: 0 }}
                 control={
                   <Checkbox
                     checked={selectedProjectIds.includes(project.id)}
@@ -62,7 +66,10 @@ export const SelectProjectsStep: React.FC<SelectProjectsStepProps> = ({
                       {project.name}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {formatDate(project.startDate)} - {project.endDate ? formatDate(project.endDate) : 'Present'}
+                      {formatDate(project.startDate)} -{" "}
+                      {project.endDate
+                        ? formatDate(project.endDate)
+                        : "Present"}
                     </Typography>
                     {project.description && (
                       <Typography variant="body2" sx={{ mt: 0.5 }}>
@@ -78,7 +85,11 @@ export const SelectProjectsStep: React.FC<SelectProjectsStepProps> = ({
       </Grid>
 
       {projects.length === 0 && (
-        <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ fontStyle: "italic" }}
+        >
           No projects found in your profile. Add some in the Projects section.
         </Typography>
       )}

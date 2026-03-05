@@ -7,7 +7,9 @@
     "server": "cd server && npm run start:dev",
     "dev": "concurrently \"npm run client\" \"npm run server\"",
     "build": "cd client && npm run build && cd server && npm run build",
-    "lint": "eslint"
+    "lint": "eslint",
+    "lint:ci": "cd client && npm run lint",
+    "test:ci": "cd client && npm run test:run && cd ../server && npm test -- --ci --runInBand"
   },
   "dependencies": {
     "concurrently": "^9.1.2"

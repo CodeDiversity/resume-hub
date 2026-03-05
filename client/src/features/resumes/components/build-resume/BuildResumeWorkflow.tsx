@@ -32,7 +32,12 @@ import {
   type WorkHistoryWithBullets,
 } from "@/services/workHistory";
 import { getProjects, type Project } from "@/services/projects";
-import { getSkills, type Skill } from "@/services/skills";
+import {
+  getSkills,
+  type CreateSkillDto,
+  type Skill,
+  type UpdateSkillDto,
+} from "@/services/skills";
 import { getEducation, type Education } from "@/services/education";
 import { getTraining, type Training } from "@/services/training";
 import { useResumeBuilderDraft } from "@/features/resumes/hooks/useResumeBuilderDraft";

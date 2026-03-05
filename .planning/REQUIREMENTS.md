@@ -7,8 +7,8 @@
 
 ### User Profile
 
-- [ ] **PROFILE-01**: User can view their profile information on a dedicated page.
-- [ ] **PROFILE-02**: User can edit their name and contact information (phone, LinkedIn, portfolio).
+- [x] **PROFILE-01**: User can view their profile information on a dedicated page.
+- [x] **PROFILE-02**: User can edit their name and contact information (phone, LinkedIn, portfolio).
 - [ ] **PROFILE-03**: User can upload and change their profile picture.
 
 ### Settings

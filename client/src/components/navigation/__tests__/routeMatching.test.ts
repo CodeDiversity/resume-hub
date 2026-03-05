@@ -33,6 +33,18 @@ describe('resolveActiveNavigation', () => {
     });
   });
 
+  it('maps /profile to profile parent item without selecting a child', () => {
+    const result = resolveActiveNavigation('/profile', navigationGroups);
+
+    expect(result).toMatchObject({
+      activeGroupId: 'profile',
+      activeItemId: 'profile',
+      activeParentId: 'profile',
+      activeChildId: null,
+      activePath: '/profile',
+    });
+  });
+
   it('does not create false positives from raw prefix matching', () => {
     expect(resolveActiveNavigation('/jobs-archive', navigationGroups)).toBeNull();
     expect(resolveActiveNavigation('/bulletsx/123', navigationGroups)).toBeNull();
@@ -42,4 +54,3 @@ describe('resolveActiveNavigation', () => {
     expect(resolveActiveNavigation('/onboarding', navigationGroups)).toBeNull();
   });
 });
-
