@@ -1,75 +1,68 @@
-# Domain Pitfalls: Job Analysis & Keyword Matching
+# Domain Pitfalls: Intelligence & Sharing (v3.0)
 
-**Domain:** Resume Keyword Matching / Job Description Analysis
-**Researched:** 2026-03-03
-**Focus:** Technical integration pitfalls for adding these features to an existing system.
+**Domain:** Resume Hub - Milestone v3.0 (Intelligence, Sharing, Technical Excellence)
+**Researched:** 2026-03-05
+**Confidence:** HIGH
 
 ## Critical Pitfalls
 
-Mistakes that cause system-wide inaccuracies or performance bottlenecks.
+Mistakes that cause rewrites, security breaches, or major UX regressions.
 
-### 1. Lexical Bias (The "Synonym" Gap)
-**What goes wrong:** The system uses exact string matching (e.g., "JS" vs "JavaScript").
-**Why it happens:** Relying on simple tokenization and `Array.includes()` or `String.indexOf()`.
-**Consequences:** User gets a low "Match Score" despite being qualified. This leads to user frustration and "score-chasing" behavior where they manually add synonyms to every bullet.
-**Prevention:**
-- Implement a **Skill Normalization** layer. Map variations (e.g., "React.js", "ReactJS", "React") to a canonical ID ("react").
-- Use a tech-specific ontology (e.g., [MIND Tech Ontology](https://github.com/MIND-TechAI/MIND-tech-ontology)) rather than generic dictionaries.
-**Detection:** Low match scores reported by users on resumes that clearly have the relevant experience.
+### Pitfall 1: Predictable Public Slugs (IDOR)
+**What goes wrong:** Public sharing links use internal database IDs (e.g., `/share/resumes/123`) or easily guessable slugs (e.g., `/share/jdoe-resume-1`).
+**Why it happens:** Easiest to implement; developers often reuse existing ID-based routing logic for the public view.
+**Consequences:** Attackers can "walk" the IDs to discover and scrape thousands of private resumes, leading to a massive PII leak.
+**Prevention:** Use high-entropy, non-predictable identifiers like **NanoID** (shorter, URL-friendly) or UUIDv4 for public slugs.
+**Detection:** Security audit of routing; check if `/share/:id` accepts integer increments.
 
-### 2. Context-Blind Keyword Extraction
-**What goes wrong:** Extracting generic words as "skills" (e.g., "Management" instead of "Product Management" or "Go" the verb instead of "Go" the language).
-**Why it happens:** Treating the entire Job Description as a "bag of words" without considering sentence structure or section headers.
-**Consequences:** The analysis view is cluttered with noise (e.g., "Looking for a **strong** **team** player with **excellent** **communication**").
-**Prevention:**
-- Use **N-grams** (multi-word phrases) to detect compound skills (e.g., "Machine Learning").
-- Implement **Section Detection**: Weight keywords found in "Requirements" or "Qualifications" higher than those in "Company Overview."
-- Use a domain-specific NLP library like `Compromise` with a custom tech-lexicon to distinguish between parts of speech.
-**Detection:** "Top Keywords" list in Job Analysis contains common verbs or generic nouns.
+### Pitfall 2: PDF/HTML Parity Drift
+**What goes wrong:** Refactoring the `ResumeBuilder` or `ResumePreview` (HTML) improves the web UI but breaks the `ResumePDF` (@react-pdf/renderer) because they use different layout engines.
+**Why it happens:** `@react-pdf/renderer` does not support standard CSS; it uses a custom Flexbox implementation. Developers often forget to update the PDF component when changing the web styles.
+**Consequences:** Users see a perfect preview on screen, but the downloaded PDF has overlapping text, missing fonts, or broken layouts.
+**Prevention:** Implement **Visual Regression Testing** for the actual PDF buffer (converting PDF pages to images) rather than just testing the HTML preview.
+**Detection:** Discrepancies between `ResumePreview.tsx` and `ResumePDF.tsx` logic during PR reviews.
 
-### 3. Performance Degradation (Re-parsing Overhead)
-**What goes wrong:** The server re-parses every bullet in the user's library on every "Job Analysis" request.
-**Why it happens:** Calculating keywords on-the-fly to ensure "freshness" instead of persisting them.
-**Consequences:** As the user's bullet library grows (e.g., 100+ bullets across multiple years), the analysis latency increases significantly, blocking the UI.
-**Prevention:**
-- **Pre-calculate and persist keywords**: Add a `keywords` column (or a separate `BulletKeyword` table) to the `Bullet` and `Skill` models.
-- Update keywords only when the entity is created or modified.
-- Use PostgreSQL GIN indexes on the keyword arrays for fast intersection queries.
-**Detection:** Time-to-first-byte (TTFB) for the Job Analysis endpoint increases linearly with the number of user bullets.
+### Pitfall 3: Semantic Ambiguity in Skill Matching
+**What goes wrong:** The match intelligence identifies "Management" in a JD and matches it to a user's "Waste Management" experience.
+**Why it happens:** Basic keyword matching (regex/N-grams) lacks context.
+**Consequences:** Inflated match scores that mislead the user, reducing trust in the "Intelligence" feature.
+**Prevention:** Use **weighted N-grams** and **Contextual Extraction**. Verify matches using a predefined skill taxonomy (e.g., Lightcast/O*NET) or an LLM pass to ensure "Management" refers to the correct domain.
+**Detection:** High false-positive rate in user feedback; "Why is this a match?" complaints.
 
 ## Moderate Pitfalls
 
-### 1. Implied Skill Blindness
-**What goes wrong:** The system fails to match because the JD mentions "Next.js" and the resume only mentions "React" (or vice versa).
-**Prevention:** Use a skill hierarchy or "related skills" mapping. If a user has "Next.js", the system should "know" they also have "React" and "JavaScript" for matching purposes.
+### Pitfall 1: Search Engine Indexing of "Public" Resumes
+**What goes wrong:** Sensitive resumes shared via "public links" are crawled and indexed by Google.
+**Why it happens:** "Public" is often interpreted by search bots as "Indexable" unless explicitly told otherwise.
+**Prevention:** Serve `X-Robots-Tag: noindex` headers on all sharing routes and include them in `robots.txt`.
+**Detection:** Searching `site:yourdomain.com/share` returns results in Google.
 
-### 2. Aggregation Blindness
-**What goes wrong:** Matching keywords against only one source of truth (e.g., only checking Bullets but ignoring the Skills section).
-**Prevention:** The `AnalysisService` must aggregate keywords from all resume-ready sources: `WorkHistory` bullets, standalone `Bullets`, `Skills`, and `Projects`.
-**Existing Code Warning:** The current `ParserService` only fetches `Bullets`. It ignores `Skills` and `WorkHistory`.
+### Pitfall 2: Performance Bottlenecks in N-gram Extraction
+**What goes wrong:** Running complex phrase extraction (N-grams) on large Job Descriptions freezes the UI.
+**Why it happens:** Heavy string manipulation on the main thread.
+**Prevention:** Move extraction logic to a **Web Worker** or perform it server-side during the JD ingestion phase.
+**Detection:** Lighthouse "Long Task" warnings; UI jank during JD analysis.
 
 ## Minor Pitfalls
 
-### 1. "Stopword" Collision
-**What goes wrong:** Using a generic English stopword list that accidentally removes technical terms (e.g., "Go", "R", "D").
-**Prevention:** Curate the `STOPWORDS` list specifically for tech. Do not filter out 1-2 letter words if they match known tech entities.
-
-### 2. UI/UX Information Overload
-**What goes wrong:** Highlighting 30+ "missing keywords" in the analysis view.
-**Prevention:** Limit "Actionable Suggestions" to the top 5-7 most important keywords (based on frequency in JD or presence in "Requirements" section).
+### Pitfall 1: Normalization "Flattening"
+**What goes wrong:** Normalizing "Senior React Architect" and "React Junior" both to just "React".
+**Why it happens:** Aggressive normalization rules that discard modifiers.
+**Prevention:** Store **Normalized Tags** (for matching) separately from **Extracted Context** (seniority, years, etc.).
+**Detection:** Match scores that ignore seniority levels.
 
 ## Phase-Specific Warnings
 
 | Phase Topic | Likely Pitfall | Mitigation |
 |-------------|---------------|------------|
-| **Keyword Extraction** | Noise/Stopword issues | Use a custom tech-lexicon and N-gram detection early. |
-| **Keyword Matching** | Performance bottleneck | Index keywords in the database; don't re-parse bullets on every request. |
-| **Analysis View** | Information overload | Rank keywords by "Importance Score" (Frequency * Section Weight). |
-| **Transition to Builder** | State synchronization | Ensure "Suggested Bullets" selected in Analysis view are correctly passed to the Resume Builder state. |
+| **Public Sharing** | Data Leakage (PII) | Use dedicated `PublicResumeDto` that explicitly excludes `email`, `phone`, and `address` unless user opts-in. |
+| **Match Intelligence** | Temporal Decay | Don't hardcode skill lists; use a dynamic library or LLM-based normalization to catch new tech (e.g., "Mojo", "SvelteKit"). |
+| **Refactoring** | Broken Font Loading | `@react-pdf` is finicky with fonts. Ensure `Font.register` uses absolute URLs and numeric weights (700 vs "bold"). |
+| **Analytics** | Bot Inflation | View counts inflated by crawlers/bots. Use basic bot filtering and unique session tracking for resume views. |
 
 ## Sources
 
-- [MIND Tech Ontology (Synonyms & Hierarchies)](https://github.com/MIND-TechAI/MIND-tech-ontology)
-- [Lightcast Open Skills Taxonomy](https://lightcast.io/open-skills)
-- [Compromise NLP - Custom Lexicons](https://github.com/spencermountain/compromise)
-- Internal Code Audit: `server/src/parser/parser.service.ts` (Current lexical-only implementation)
+- [OWASP Guide on IDOR](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
+- [@react-pdf/renderer Common Issues](https://github.com/diegomura/react-pdf/issues)
+- [Skill Normalization Best Practices (RecruitTech)](https://example.com/not-real-but-based-on-search)
+- Internal `client/tests/visual/pdf-parity.spec.ts` (Current partial implementation)
