@@ -63,6 +63,8 @@ export class DataExportService {
         phone: user.phone,
         linkedInUrl: user.linkedInUrl,
         portfolioUrl: user.portfolioUrl,
+        city: user.city,
+        state: user.state,
       },
       bullets: user.bullets,
       jobs: user.jobs,
