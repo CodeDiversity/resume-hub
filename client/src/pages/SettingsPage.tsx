@@ -93,16 +93,11 @@ export default function SettingsPage() {
   };
 
   const handleDeleteAccount = async (password: string) => {
-    try {
-      await deleteAccount(password);
-      bypassNextBlockedNavigation.current = true;
-      dispatch(logout());
-      navigate('/');
-      dispatch(showSnackbar({ message: 'Account deleted successfully', severity: 'success' }));
-    } catch (err) {
-      // Re-throw to be handled by the dialog component's internal state
-      throw err;
-    }
+    await deleteAccount(password);
+    bypassNextBlockedNavigation.current = true;
+    dispatch(logout());
+    navigate('/');
+    dispatch(showSnackbar({ message: 'Account deleted successfully', severity: 'success' }));
   };
 
   const isDirty = formState.newEmail.trim() !== '' || formState.currentPassword.trim() !== '' ||

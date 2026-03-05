@@ -129,7 +129,18 @@ export default function BulletForm({
       }
       if (newTag !== "") setNewTag("");
     }
-  }, [bulletId, initialTags, open, selectedTags, text, strength, newTag]);
+  }, [
+    bulletId,
+    initialTags,
+    open,
+    selectedTags,
+    text,
+    strength,
+    newTag,
+    bullet?.text,
+    bullet?.strength,
+    bullet?.tags,
+  ]);
 
   // Sync selected work histories
   useEffect(() => {
@@ -150,7 +161,7 @@ export default function BulletForm({
         }
       }
     }
-  }, [bulletId, open, workHistories, selectedWorkHistories]);
+  }, [bulletId, open, workHistories, selectedWorkHistories, bullet?.workHistories]);
 
   useEffect(() => {
     if (!open) {

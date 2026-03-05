@@ -86,7 +86,7 @@ describe('ProfilePage', () => {
   });
 
   it('shows skeleton loading state', async () => {
-    let resolveProfile: (value: any) => void;
+    let resolveProfile: (value: unknown) => void;
     const profilePromise = new Promise((resolve) => {
       resolveProfile = resolve;
     });
