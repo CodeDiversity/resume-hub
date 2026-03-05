@@ -19,7 +19,8 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import { setUser, logout } from '@/features/auth/authSlice';
 import { type AuthUser } from '@/services/auth';
-import { updateEmail, updatePassword, type User } from '@/services/settings';
+import { updateEmail, updatePassword, downloadData, deleteAccount, type User } from '@/services/settings';
+import DeleteAccountDialog from '@/components/settings/DeleteAccountDialog';
 
 interface EmailFormState {
   newEmail: string;
@@ -71,7 +72,37 @@ export default function SettingsPage() {
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const [discardType, setDiscardType] = useState<'email' | 'password'>('email');
   const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const bypassNextBlockedNavigation = useRef(false);
+
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownloadData = async () => {
+    try {
+      setDownloading(true);
+      await downloadData();
+      dispatch(showSnackbar({ message: 'Data export started', severity: 'success' }));
+    } catch (err) {
+      dispatch(showSnackbar({
+        message: err instanceof Error ? err.message : 'Failed to download data',
+        severity: 'error'
+      }));
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const handleDeleteAccount = async (password: string) => {
+    try {
+      await deleteAccount(password);
+      dispatch(logout());
+      navigate('/');
+      dispatch(showSnackbar({ message: 'Account deleted successfully', severity: 'success' }));
+    } catch (err) {
+      // Re-throw to be handled by the dialog component's internal state
+      throw err;
+    }
+  };
 
   const isDirty = formState.newEmail.trim() !== '' || formState.currentPassword.trim() !== '' ||
     passwordFormState.currentPassword.trim() !== '' ||
@@ -511,7 +542,55 @@ export default function SettingsPage() {
             </Stack>
           </CardContent>
         </Card>
+
+        {/* Data Management Card */}
+        <Card>
+          <CardContent>
+            <Stack spacing={2}>
+              <Typography variant="h6">Data Management</Typography>
+              <Typography variant="body2" color="text.secondary">
+                Download a copy of your personal data in JSON format.
+              </Typography>
+              <Box>
+                <Button 
+                  variant="outlined" 
+                  onClick={handleDownloadData}
+                  disabled={downloading}
+                >
+                  {downloading ? 'Downloading...' : 'Download My Data (JSON)'}
+                </Button>
+              </Box>
+            </Stack>
+          </CardContent>
+        </Card>
+
+        {/* Danger Zone Card */}
+        <Card sx={{ borderColor: 'error.main', border: 1 }}>
+          <CardContent>
+            <Stack spacing={2}>
+              <Typography variant="h6" color="error.main">Danger Zone</Typography>
+              <Typography variant="body2" color="text.secondary">
+                Permanently delete your account and all associated data. This action cannot be undone.
+              </Typography>
+              <Box>
+                <Button 
+                  variant="contained" 
+                  color="error"
+                  onClick={() => setDeleteDialogOpen(true)}
+                >
+                  Delete Account
+                </Button>
+              </Box>
+            </Stack>
+          </CardContent>
+        </Card>
       </Stack>
+
+      <DeleteAccountDialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        onConfirm={handleDeleteAccount}
+      />
 
       <Dialog
         open={discardDialogOpen}
