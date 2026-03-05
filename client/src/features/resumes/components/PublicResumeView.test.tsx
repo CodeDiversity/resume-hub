@@ -1,9 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import PublicResumeView from '@/features/resumes/components/PublicResumeView';
 
 vi.mock('@react-pdf/renderer', () => ({
+  Document: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Page: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Text: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  View: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  StyleSheet: {
+    create: <T extends object>(styles: T) => styles,
+  },
+  Font: {
+    register: vi.fn(),
+  },
   PDFDownloadLink: ({ children }: { children: React.ReactNode }) => (
     <button type="button">{typeof children === 'function' ? children({ loading: false }) : children}</button>
   ),
@@ -11,11 +22,13 @@ vi.mock('@react-pdf/renderer', () => ({
 
 function renderPublicResumeRoute(slug = 'demo-slug') {
   render(
-    <MemoryRouter initialEntries={[`/public/resumes/${slug}`]}>
-      <Routes>
-        <Route path="/public/resumes/:slug" element={<PublicResumeView />} />
-      </Routes>
-    </MemoryRouter>,
+    <HelmetProvider>
+      <MemoryRouter initialEntries={[`/public/resumes/${slug}`]}>
+        <Routes>
+          <Route path="/public/resumes/:slug" element={<PublicResumeView />} />
+        </Routes>
+      </MemoryRouter>
+    </HelmetProvider>,
   );
 }
 

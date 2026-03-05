@@ -21,6 +21,7 @@ import ProfilePage from '@/pages/ProfilePage';
 import SettingsPage from '@/pages/SettingsPage';
 import MainLayout from '@/layouts/MainLayout';
 import PublicLayout from '@/layouts/PublicLayout';
+import PublicResumeView from '@/features/resumes/components/PublicResumeView';
 
 export const routes = [
   {
@@ -30,6 +31,7 @@ export const routes = [
       { path: '/landing', element: <LandingPage /> },
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
+      { path: '/public/resumes/:slug', element: <PublicResumeView /> },
     ],
   },
   {

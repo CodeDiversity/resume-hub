@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useRoutes } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { SnackbarProvider } from '@/features/ui/components/SnackbarProvider';
 import NavigationBar from '@/components/navigation/NavigationBar';
@@ -15,11 +16,13 @@ function App() {
   };
 
   return (
-    <ErrorBoundary key={retryKey} onRetry={handleRetry}>
-      <NavigationBar />
-      {element}
-      <SnackbarProvider />
-    </ErrorBoundary>
+    <HelmetProvider>
+      <ErrorBoundary key={retryKey} onRetry={handleRetry}>
+        <NavigationBar />
+        {element}
+        <SnackbarProvider />
+      </ErrorBoundary>
+    </HelmetProvider>
   );
 }
 
