@@ -92,7 +92,7 @@ describe('PublicResumeView', () => {
 
     renderPublicResumeRoute();
 
-    expect(await screen.findByText('Public Resume')).toBeInTheDocument();
+    expect(await screen.findByText('Casey User')).toBeInTheDocument();
     expect(screen.queryByTestId('public-contact-section')).not.toBeInTheDocument();
   });
 
@@ -112,7 +112,7 @@ describe('PublicResumeView', () => {
 
     renderPublicResumeRoute();
 
-    expect(await screen.findByRole('button', { name: 'Download Public Resume PDF' })).toBeInTheDocument();
+    expect((await screen.findAllByText('Download PDF')).length).toBeGreaterThan(0);
   });
 
   it('renders section content for selected bullets in public view', async () => {
@@ -139,5 +139,31 @@ describe('PublicResumeView', () => {
 
     expect(await screen.findByText('Experience')).toBeInTheDocument();
     expect(screen.getByText('• Shipped feature parity')).toBeInTheDocument();
+  });
+
+  it('does not show resume name label or target job in public header', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue({
+        id: 'resume-1',
+        name: 'My Private Label',
+        sections: [],
+        selectedBullets: [],
+        user: {
+          fullName: 'Casey User',
+        },
+        job: {
+          id: 'job-1',
+          company: 'Acme',
+          title: 'Staff Engineer',
+        },
+      }),
+    } as unknown as Response);
+
+    renderPublicResumeRoute();
+
+    expect(await screen.findByText('Casey User')).toBeInTheDocument();
+    expect(screen.queryByText('My Private Label')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Target:/i)).not.toBeInTheDocument();
   });
 });

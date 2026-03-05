@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Box,
+  Button,
   CircularProgress,
   List,
   ListItem,
@@ -9,6 +10,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+import DownloadIcon from '@mui/icons-material/Download';
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -158,7 +160,6 @@ export default function PublicResumeView() {
     () => (
       <ResumePDF
         name={fullName}
-        job={resume?.job}
         bullets={resume?.bullets ?? []}
         sections={resume?.sections ?? []}
         workHistory={resume?.workHistory ?? []}
@@ -170,7 +171,6 @@ export default function PublicResumeView() {
     ),
     [
       fullName,
-      resume?.job,
       resume?.bullets,
       resume?.sections,
       resume?.workHistory,
@@ -225,29 +225,8 @@ export default function PublicResumeView() {
                   color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
                 }}
               >
-                {resume.name}
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontSize: `${RESUME_STYLES.FONT_SIZES.SMALL}px`,
-                  color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
-                }}
-              >
                 {fullName}
               </Typography>
-              {resume.job && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    mt: 0.5,
-                    fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
-                    color: RESUME_STYLES.COLORS.TEXT_MUTED,
-                  }}
-                >
-                  Target: {resume.job.title} at {resume.job.company}
-                </Typography>
-              )}
             </Box>
 
             {hasContactDetails && (
@@ -262,18 +241,30 @@ export default function PublicResumeView() {
               </Stack>
             )}
 
-            <Box>
+            <Stack direction="row" justifyContent="flex-end" sx={{ mb: 1 }}>
               <PDFDownloadLink
                 document={publicPdfDocument}
                 fileName={`${resume.name.replace(/\s+/g, '-').toLowerCase()}-public-resume.pdf`}
+                style={{ textDecoration: 'none' }}
               >
-                {({ loading }) =>
-                  loading
-                    ? 'Preparing Public Resume PDF...'
-                    : 'Download Public Resume PDF'
-                }
+                {({ loading }) => (
+                  <Button
+                    component="span"
+                    variant="contained"
+                    size="small"
+                    startIcon={<DownloadIcon />}
+                    disabled={loading}
+                    sx={{
+                      textTransform: 'none',
+                      borderRadius: 2,
+                      px: 1.75,
+                    }}
+                  >
+                    {loading ? 'Preparing PDF...' : 'Download PDF'}
+                  </Button>
+                )}
               </PDFDownloadLink>
-            </Box>
+            </Stack>
 
             {renderModel.visibleSections.map((section) => {
               if (section.title === WORK_HISTORY_TITLE) {
