@@ -3,6 +3,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { UsersController } from '../users.controller';
 import { UsersService } from '../users.service';
+import { DataExportService } from '../data-export.service';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { UpdateEmailDto } from '../dto/update-email.dto';
 import { UpdatePasswordDto } from '../dto/update-password.dto';
@@ -16,6 +17,9 @@ describe('UsersController profile routes', () => {
     updateEmail: jest.Mock;
     updatePassword: jest.Mock;
   };
+  let dataExportService: {
+    exportUserData: jest.Mock;
+  };
 
   beforeEach(async () => {
     usersService = {
@@ -25,6 +29,9 @@ describe('UsersController profile routes', () => {
       updateEmail: jest.fn(),
       updatePassword: jest.fn(),
     };
+    dataExportService = {
+      exportUserData: jest.fn(),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
@@ -32,6 +39,10 @@ describe('UsersController profile routes', () => {
         {
           provide: UsersService,
           useValue: usersService,
+        },
+        {
+          provide: DataExportService,
+          useValue: dataExportService,
         },
       ],
     }).compile();
@@ -81,10 +92,16 @@ describe('UsersController email update route', () => {
   let usersService: {
     updateEmail: jest.Mock;
   };
+  let dataExportService: {
+    exportUserData: jest.Mock;
+  };
 
   beforeEach(async () => {
     usersService = {
       updateEmail: jest.fn(),
+    };
+    dataExportService = {
+      exportUserData: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -93,6 +110,10 @@ describe('UsersController email update route', () => {
         {
           provide: UsersService,
           useValue: usersService,
+        },
+        {
+          provide: DataExportService,
+          useValue: dataExportService,
         },
       ],
     }).compile();
@@ -131,10 +152,16 @@ describe('UsersController password update route', () => {
   let usersService: {
     updatePassword: jest.Mock;
   };
+  let dataExportService: {
+    exportUserData: jest.Mock;
+  };
 
   beforeEach(async () => {
     usersService = {
       updatePassword: jest.fn(),
+    };
+    dataExportService = {
+      exportUserData: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -143,6 +170,10 @@ describe('UsersController password update route', () => {
         {
           provide: UsersService,
           useValue: usersService,
+        },
+        {
+          provide: DataExportService,
+          useValue: dataExportService,
         },
       ],
     }).compile();
