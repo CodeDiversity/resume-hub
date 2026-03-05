@@ -21,7 +21,7 @@
 **Goal**: User can manage their account credentials.
 **Depends on**: Phase 42
 **Requirements**: SETTINGS-01, SETTINGS-02
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 - [ ] 43-01-PLAN.md — Implement secure email-change backend contract (DTO, endpoint, service, backend tests).
