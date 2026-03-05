@@ -5,8 +5,8 @@ import {
   type ResumeBuilderMetadata,
   type ResumeBuilderStageId,
   type ResumeSectionNode,
-} from '../components/build-resume/types';
-import type { Resume } from '@/services/resumes';
+} from '@/features/resumes/components/build-resume/types';
+import type { Resume, ResumeSection } from '@/services/resumes';
 
 const initialState: ResumeBuilderDraft = {
   currentStep: 'personal-info',
@@ -83,7 +83,7 @@ const builderSlice = createSlice({
         jobId: resume.jobId,
       };
       
-      state.sections = (resume.sections || []).map((section, index) => ({
+      state.sections = (resume.sections || []).map((section: ResumeSection, index: number) => ({
         title: section.title,
         bulletIds: [...(section.bulletIds || [])],
         visible: section.visible !== false,
@@ -101,7 +101,7 @@ const builderSlice = createSlice({
       const projectsSection = state.sections.find(s => s.type === 'projects');
       state.selections.projectIds = projectsSection ? [...projectsSection.bulletIds] : [];
     },
-    setDraft: (state, action: PayloadAction<ResumeBuilderDraft>) => {
+    setDraft: (_state, action: PayloadAction<ResumeBuilderDraft>) => {
       return { ...action.payload };
     },
     resetBuilder: () => initialState,

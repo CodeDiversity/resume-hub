@@ -1,19 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import React from 'react';
 
 import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
+import builderReducer from '@/features/resumes/redux/builderSlice';
 import type { ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
+
+const createStore = () => configureStore({
+  reducer: {
+    builder: builderReducer,
+  },
+});
+
+const wrapper = ({ children }: { children: React.ReactNode }) => {
+  const store = createStore();
+  return <Provider store={store}>{children}</Provider>;
+};
 
 describe('useResumeBuilderDraft', () => {
   it('keeps work history selections independent from global bullets', () => {
     const initialDraft: ResumeBuilderDraft = {
-      currentStep: 'select-content',
+      currentStep: 'personal-info',
       metadata: { name: 'Draft', jobId: 'job-1' },
-      selections: { bulletIds: ['b-1', 'b-2'], workHistoryBulletIds: ['wh-1'] },
+      selections: { bulletIds: ['b-1', 'b-2'], workHistoryBulletIds: ['wh-1'], skillIds: [], projectIds: [] },
       sections: [],
     };
 
-    const { result } = renderHook(() => useResumeBuilderDraft(initialDraft));
+    const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
 
     act(() => {
       result.current.actions.setWorkHistoryBulletIds(['wh-2']);
@@ -25,13 +40,13 @@ describe('useResumeBuilderDraft', () => {
 
   it('keeps global bullet selections independent from work history bullets', () => {
     const initialDraft: ResumeBuilderDraft = {
-      currentStep: 'select-content',
+      currentStep: 'personal-info',
       metadata: { name: 'Draft', jobId: 'job-1' },
-      selections: { bulletIds: ['b-1'], workHistoryBulletIds: ['wh-1', 'wh-2'] },
+      selections: { bulletIds: ['b-1'], workHistoryBulletIds: ['wh-1', 'wh-2'], skillIds: [], projectIds: [] },
       sections: [],
     };
 
-    const { result } = renderHook(() => useResumeBuilderDraft(initialDraft));
+    const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
 
     act(() => {
       result.current.actions.setSelectedBulletIds(['b-2', 'b-3']);
@@ -49,19 +64,20 @@ describe('useResumeBuilderDraft', () => {
     ];
 
     const initialDraft: ResumeBuilderDraft = {
-      currentStep: 'organize-sections',
+      currentStep: 'education',
       metadata: { name: 'Draft', jobId: 'job-2' },
-      selections: { bulletIds: [], workHistoryBulletIds: [] },
+      selections: { bulletIds: [], workHistoryBulletIds: [], skillIds: [], projectIds: [] },
       sections: initialSections,
     };
 
-    const { result } = renderHook(() => useResumeBuilderDraft(initialDraft));
+    const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
 
     act(() => {
       result.current.actions.setSectionVisibility(1, false);
       result.current.actions.reorderSections(2, 0);
     });
 
+    // Check input was not mutated
     expect(initialSections).toEqual([
       { title: 'Work History', bulletIds: ['wh-1'], visible: true, order: 0, type: 'work-history' },
       { title: 'Experience', bulletIds: ['b-1'], visible: true, order: 1, type: 'experience' },
@@ -77,7 +93,7 @@ describe('useResumeBuilderDraft', () => {
   });
 
   it('updates skill and project selections independently', () => {
-    const { result } = renderHook(() => useResumeBuilderDraft());
+    const { result } = renderHook(() => useResumeBuilderDraft(), { wrapper });
 
     act(() => {
       result.current.actions.setSelectedSkillIds(['s-1', 's-2']);

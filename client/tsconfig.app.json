@@ -10,7 +10,8 @@
     "baseUrl": "./src",
     "paths": {
       "@/*": ["./*"],
-      "@shared/*": ["../../shared/src/*"]
+      "@shared/*": ["../../shared/src/*"],
+      "zod": ["../node_modules/zod"]
     },
 
     /* Bundler mode */

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import type { ResumeBuilderDraft } from '../components/build-resume/types';
+import type { ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 
 interface UseBuilderUrlSyncProps {
   draft: ResumeBuilderDraft;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getErrorMessage } from './error-handler';
+import { getErrorMessage } from '@/utils/error-handler';
 
 describe('getErrorMessage', () => {
   it('returns default message when error is null', () => {

@@ -13,8 +13,8 @@ import reducer, {
   reorderSections,
   setSectionVisibility,
   setResume,
-} from './builderSlice';
-import { type ResumeBuilderDraft } from '../components/build-resume/types';
+} from '@/features/resumes/redux/builderSlice';
+import { type ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 
 describe('builderSlice', () => {
   const initialState: ResumeBuilderDraft = {
@@ -127,7 +127,7 @@ describe('builderSlice', () => {
         { title: 'Projects', bulletIds: ['p1'], type: 'projects', visible: true },
       ],
     };
-    const actual = reducer(initialState, setResume(resume as any));
+    const actual = reducer(initialState, setResume(resume as unknown as Resume));
     expect(actual.metadata.name).toBe('Resume 1');
     expect(actual.metadata.jobId).toBe('job-1');
     expect(actual.sections).toHaveLength(3);

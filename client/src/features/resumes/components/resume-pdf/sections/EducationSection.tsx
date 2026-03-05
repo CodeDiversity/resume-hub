@@ -1,5 +1,5 @@
 import { View, Text } from '@react-pdf/renderer';
-import { pdfStyles } from '../PDFTheme';
+import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
 import { formatDate } from '@/utils/dateFormatter';
 import type { Education } from '@/services/education';
 

@@ -9,7 +9,7 @@ import { getEducation, type Education } from '@/services/education';
 import { getTraining, type Training } from '@/services/training';
 import { mapDraftToResumePayload } from '@/features/resumes/utils/sectionMapping';
 import type { Resume, CreateResumeDto } from '@/services/resumes';
-import type { ResumeBuilderDraft, ResumeBuilderStageId } from '../components/build-resume/types';
+import type { ResumeBuilderDraft, ResumeBuilderStageId } from '@/features/resumes/components/build-resume/types';
 
 interface UseResumeBuilderProps {
   resume?: Resume;

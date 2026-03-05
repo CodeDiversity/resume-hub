@@ -20,7 +20,7 @@ import {
   useLinkBulletToWorkHistoryMutation,
 } from "@/features/bullets/bulletsApi";
 import { useCreateSkillMutation } from "@/features/skills/skillsApi";
-import type { Resume } from "@/services/resumes";
+import type { Resume, ResumeSection } from "@/services/resumes";
 import {
   useResumeBuilderDraft,
 } from "@/features/resumes/hooks/useResumeBuilderDraft";
@@ -28,6 +28,7 @@ import {
   mapDraftSectionsToResumeSections,
 } from "@/features/resumes/utils/sectionMapping";
 import type {
+  ResumeBuilderDraft,
   ResumeBuilderStageId,
   ResumeSectionNode,
 } from "@/features/resumes/components/build-resume/types";
@@ -103,7 +104,7 @@ const toInitialSections = (resume?: Resume): ResumeSectionNode[] => {
   if (!resume?.sections?.length) {
     return DEFAULT_SECTIONS;
   }
-  return resume.sections.map((section, index) => ({
+  return (resume.sections as ResumeSection[]).map((section: ResumeSection, index: number) => ({
     title: section.title,
     bulletIds: [...section.bulletIds],
     visible: section.visible !== false,
@@ -119,8 +120,8 @@ const toInitialWorkHistoryBulletIds = (resume?: Resume): string[] => {
   if (!resume?.sections?.length) {
     return [];
   }
-  const workHistorySection = resume.sections.find(
-    (section) =>
+  const workHistorySection = (resume.sections as ResumeSection[]).find(
+    (section: ResumeSection) =>
       section.type === "work-history" || section.title === "Work History",
   );
   return workHistorySection ? [...workHistorySection.bulletIds] : [];
@@ -130,8 +131,8 @@ const toInitialSkillIds = (resume?: Resume): string[] => {
   if (!resume?.sections?.length) {
     return [];
   }
-  const skillsSection = resume.sections.find(
-    (section) => section.type === "skills" || section.title === "Skills",
+  const skillsSection = (resume.sections as ResumeSection[]).find(
+    (section: ResumeSection) => section.type === "skills" || section.title === "Skills",
   );
   return skillsSection ? [...skillsSection.bulletIds] : [];
 };
@@ -140,8 +141,8 @@ const toInitialProjectIds = (resume?: Resume): string[] => {
   if (!resume?.sections?.length) {
     return [];
   }
-  const projectsSection = resume.sections.find(
-    (section) => section.type === "projects" || section.title === "Projects",
+  const projectsSection = (resume.sections as ResumeSection[]).find(
+    (section: ResumeSection) => section.type === "projects" || section.title === "Projects",
   );
   return projectsSection ? [...projectsSection.bulletIds] : [];
 };
@@ -246,7 +247,6 @@ export default function BuildResumeWorkflow({
     workHistory,
     setWorkHistory,
     projects,
-    setProjects,
     skills,
     setSkills,
     education,
@@ -728,7 +728,7 @@ export default function BuildResumeWorkflow({
                     .length
                 }
                 onPreview={() => setPreviewOpen(true)}
-                onSave={saveDraft}
+                onSave={async () => { await saveDraft(); }}
                 onExport={exportResume}
               />
             )}

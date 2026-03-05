@@ -1,5 +1,5 @@
 import { Document, Page, Text, View } from '@react-pdf/renderer';
-import { pdfStyles } from './PDFTheme';
+import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
 import type { Job } from '@/services/jobs';
 
 interface PDFLayoutProps {

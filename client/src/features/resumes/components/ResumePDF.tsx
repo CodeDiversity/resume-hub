@@ -6,13 +6,13 @@ import type { Education } from '@/services/education';
 import type { Training } from '@/services/training';
 import type { WorkHistory } from '@/services/workHistory';
 import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
-import PDFLayout from './resume-pdf/PDFLayout';
-import ExperienceSection from './resume-pdf/sections/ExperienceSection';
-import ProjectsSection from './resume-pdf/sections/ProjectsSection';
-import SkillsSection from './resume-pdf/sections/SkillsSection';
-import EducationSection from './resume-pdf/sections/EducationSection';
-import TrainingSection from './resume-pdf/sections/TrainingSection';
-import BulletSection from './resume-pdf/sections/BulletSection';
+import PDFLayout from '@/features/resumes/components/resume-pdf/PDFLayout';
+import ExperienceSection from '@/features/resumes/components/resume-pdf/sections/ExperienceSection';
+import ProjectsSection from '@/features/resumes/components/resume-pdf/sections/ProjectsSection';
+import SkillsSection from '@/features/resumes/components/resume-pdf/sections/SkillsSection';
+import EducationSection from '@/features/resumes/components/resume-pdf/sections/EducationSection';
+import TrainingSection from '@/features/resumes/components/resume-pdf/sections/TrainingSection';
+import BulletSection from '@/features/resumes/components/resume-pdf/sections/BulletSection';
 
 interface ResumePDFProps {
   name: string;

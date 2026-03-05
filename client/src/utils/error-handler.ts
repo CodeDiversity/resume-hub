@@ -22,11 +22,12 @@ const HTTP_STATUS_MAP: Record<number, string> = {
   500: 'A server error occurred. Please try again later.',
 };
 
-export function getErrorMessage(error: any): string {
+export function getErrorMessage(error: unknown): string {
   if (!error) return ERROR_MESSAGE_MAP.DEFAULT;
 
-  const status = error.status;
-  const data = error.data;
+  const apiError = error as Partial<ApiError>;
+  const status = apiError.status;
+  const data = apiError.data;
 
   // 1. Check for specific custom error codes
   if (data?.code && ERROR_MESSAGE_MAP[data.code]) {

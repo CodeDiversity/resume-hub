@@ -11,5 +11,6 @@ export default {
   moduleNameMapper: {
     '^src/(.*)$': '<rootDir>/$1',
     '^@shared/(.*)$': '<rootDir>/../../shared/src/$1',
+    '^zod$': '<rootDir>/../node_modules/zod',
   },
 };

@@ -1,5 +1,5 @@
 import { View, Text } from '@react-pdf/renderer';
-import { pdfStyles } from '../PDFTheme';
+import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
 import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 import type { Bullet } from '@/services/bullets';
 

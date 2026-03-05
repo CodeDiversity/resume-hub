@@ -1,5 +1,5 @@
 import { View, Text } from '@react-pdf/renderer';
-import { pdfStyles } from '../PDFTheme';
+import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
 import { formatDate } from '@/utils/dateFormatter';
 import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 import { WORK_HISTORY_TITLE, type WorkHistoryRenderItem } from '@/features/resumes/utils/resumeRenderModel';
