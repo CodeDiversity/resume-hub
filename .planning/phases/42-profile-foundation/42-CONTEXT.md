@@ -14,14 +14,14 @@ Provide a dedicated profile page where the user can view and edit basic profile 
 ## Implementation Decisions
 
 ### Profile fields and data shape
-- Capture name as a single editable  field.
-- Contact fields in this phase are , , and .
+- Capture name as a single editable `fullName` field.
+- Contact fields in this phase are `phone`, `linkedInUrl`, and `portfolioUrl`.
 - Show account email on the page as visible read-only information.
 - Phone, LinkedIn, and portfolio are optional.
 
 ### Profile page layout and editing model
 - Use a single consolidated profile card (not tabs).
-- Default to view mode with an explicit  action.
+- Default to view mode with an explicit `Edit` action.
 - Entering edit mode reveals editable inputs and bottom-row actions.
 - Save/Cancel actions live in a bottom action row.
 - Mobile layout is a single-column stacked form.
@@ -37,7 +37,7 @@ Provide a dedicated profile page where the user can view and edit basic profile 
 - Exact visual styling/microcopy of profile card, edit controls, and success/error copy.
 - Precise normalization rules for URL edge cases (while preserving the block-on-invalid requirement).
 - Exact ordering/spacing/iconography of read-only vs editable rows within the card.
-- Whether profile page route is  or another dedicated path, as long as it integrates cleanly with existing Profile navigation group and does not add new capabilities.
+- Whether profile page route is `/profile` or another dedicated path, as long as it integrates cleanly with existing Profile navigation group and does not add new capabilities.
 
 </decisions>
 
@@ -45,20 +45,20 @@ Provide a dedicated profile page where the user can view and edit basic profile 
 ## Existing Code Insights
 
 ### Reusable Assets
-- : Existing  navigation group can host a dedicated profile destination.
-- : Existing desktop/mobile nav rendering and active-state semantics for new profile route wiring.
-- : Central protected-route table where dedicated profile page route should be registered.
--  and : Existing global success/error snackbar pattern.
--  and : Existing authenticated user read endpoint pattern to extend for profile read/update.
+- `client/src/components/navigation/navigationModel.ts`: Existing `Profile` navigation group can host a dedicated profile destination.
+- `client/src/components/navigation/NavigationBar.tsx`: Existing desktop/mobile nav rendering and active-state semantics for new profile route wiring.
+- `client/src/App.tsx`: Central protected-route table where dedicated profile page route should be registered.
+- `client/src/features/ui/components/SnackbarProvider.tsx` and `client/src/features/ui/uiSlice.ts`: Existing global success/error snackbar pattern.
+- `server/src/users/users.controller.ts` and `server/src/users/users.service.ts`: Existing authenticated user read endpoint pattern to extend for profile read/update.
 
 ### Established Patterns
-- Authenticated pages use  and  with top nav spacing.
+- Authenticated pages use `ProtectedRoute` and `AuthenticatedLayout` with top nav spacing.
 - Forms across app follow MUI input patterns with inline validation and explicit submit feedback.
 - API calls are token-authenticated via existing auth header helpers and service-layer fetch wrappers.
 
 ### Integration Points
-- Backend will need user profile persistence fields beyond current  schema (currently email/password-only profile data).
-- Auth payload/local storage currently stores uid=501(michaelrobert) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),79(_appserverusr),80(admin),81(_appserveradm),701(com.apple.sharepoint.group.1),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae) + ; planner should define whether profile display data is fetched on page load or expanded in auth user shape after updates.
+- Backend will need user profile persistence fields beyond current `User` schema (currently email/password-only profile data).
+- Auth payload/local storage currently stores `id` + `email`; planner should define whether profile display data is fetched on page load or expanded in auth user shape after updates.
 - Navigation model, route matching, and page-level route wiring must stay in sync when adding profile page destination.
 
 </code_context>
