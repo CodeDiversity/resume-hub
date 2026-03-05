@@ -13,7 +13,7 @@
 
 ### Settings
 
-- [ ] **SETTINGS-01**: User can change their login email.
-- [ ] **SETTINGS-02**: User can change their password.
+- [x] **SETTINGS-01**: User can change their login email.
+- [x] **SETTINGS-02**: User can change their password.
 - [ ] **SETTINGS-03**: User can download all of their data in a JSON format.
 - [ ] **SETTINGS-04**: User can permanently delete their account and all associated data.
