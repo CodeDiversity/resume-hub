@@ -73,6 +73,7 @@ export default function DeleteAccountDialog({ open, onClose, onConfirm }: Delete
               To confirm, type <strong>DELETE</strong> in all caps:
             </Typography>
             <TextField
+              label="Confirm by typing DELETE"
               placeholder="DELETE"
               fullWidth
               value={confirmText}

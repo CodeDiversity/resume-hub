@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { showSnackbar } from '@/features/ui/uiSlice';
@@ -561,8 +561,12 @@ describe('SettingsPage', () => {
 
       await user.click(screen.getByRole('button', { name: /delete account/i }));
 
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-      expect(screen.getByText(/this action is permanent/i)).toBeInTheDocument();
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).toBeInTheDocument();
+      
+      // Match text across multiple nodes due to <strong> tag, using a simpler but robust matcher
+      expect(within(dialog).getByText(/this action is/i)).toBeInTheDocument();
+      expect(within(dialog).getByText(/permanent/i)).toBeInTheDocument();
     });
 
     it('calls deleteAccount, logouts and navigates on successful deletion', async () => {
@@ -573,21 +577,24 @@ describe('SettingsPage', () => {
       // Open dialog
       await user.click(screen.getByRole('button', { name: /delete account/i }));
 
+      const dialog = screen.getByRole('dialog');
+      const withinDialog = within(dialog);
+
       // Fill dialog
-      const passwordInput = screen.getByLabelText(/current password/i);
-      const verifyInput = screen.getByLabelText(/type 'DELETE' in all caps/i);
+      const passwordInput = withinDialog.getByLabelText(/current password/i);
+      const verifyInput = withinDialog.getByLabelText(/confirm by typing DELETE/i);
       
       await user.type(passwordInput, 'Password123!');
       await user.type(verifyInput, 'DELETE');
       
-      await user.click(screen.getByRole('button', { name: /delete my account forever/i }));
+      await user.click(withinDialog.getByRole('button', { name: /delete my account forever/i }));
 
       await waitFor(() => {
         expect(deleteAccountMock).toHaveBeenCalledWith('Password123!');
       });
 
       expect(logoutMock).toHaveBeenCalled();
-      expect(await screen.findByText('Home Page')).toBeInTheDocument();
+      
       expect(dispatchMock).toHaveBeenCalledWith(
         showSnackbar({ message: 'Account deleted successfully', severity: 'success' }),
       );

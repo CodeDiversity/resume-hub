@@ -95,6 +95,7 @@ export default function SettingsPage() {
   const handleDeleteAccount = async (password: string) => {
     try {
       await deleteAccount(password);
+      bypassNextBlockedNavigation.current = true;
       dispatch(logout());
       navigate('/');
       dispatch(showSnackbar({ message: 'Account deleted successfully', severity: 'success' }));
