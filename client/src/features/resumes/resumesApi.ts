@@ -34,6 +34,14 @@ export const resumesApi = createApi({
       }),
       invalidatesTags: (_, __, { id }) => [{ type: 'Resume' as const, id }, 'Resume'],
     }),
+    togglePublicVisibility: builder.mutation<Resume, { id: string; isPublic: boolean }>({
+      query: ({ id, isPublic }) => ({
+        url: `/resumes/${id}/public`,
+        method: 'PATCH',
+        body: { isPublic },
+      }),
+      invalidatesTags: (_, __, { id }) => [{ type: 'Resume' as const, id }, 'Resume'],
+    }),
     deleteResume: builder.mutation<void, string>({
       query: (id) => ({
         url: `/resumes/${id}`,
@@ -49,5 +57,6 @@ export const {
   useGetResumeQuery,
   useCreateResumeMutation,
   useUpdateResumeMutation,
+  useTogglePublicVisibilityMutation,
   useDeleteResumeMutation,
 } = resumesApi;
