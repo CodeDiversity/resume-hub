@@ -59,7 +59,8 @@ graph LR
 |---|-------------|------|--------|-----------|
 | 9 | installHook.js:1 In HTML, <h6> cannot be a child of <h2> ... cannot type bullet while adding | 2026-03-05 | cd93d023 | [9-installhook-js-1-in-html-h6-cannot-be-a-](./quick/9-installhook-js-1-in-html-h6-cannot-be-a-/) |
 | 10 | in build resume step work history I cannot select bullet points | 2026-03-05 | fc0381fc | [10-in-build-resume-step-work-history-i-cann](./quick/10-in-build-resume-step-work-history-i-cann/) |
+| 11 | installHook.js TypeError: selectedTags is not iterable when clicking add bullet from build resume step | 2026-03-05 | 5f773f77 | [11-installhook-js-typeerror-selectedtags-is](./quick/11-installhook-js-typeerror-selectedtags-is/) |
 
 ## Session Continuity
-**Last Session**: Completed quick task 10 for Work History bullet selection interaction and validated with `npm run lint:ci` + `npm run test:ci`.
+**Last Session**: Completed quick task 11 for BulletForm iterable crash and validated with `npm run lint:ci` + `npm run test:ci`.
 **Next Steps**: Begin planning/execution for phase 48 (Match Intelligence v2.0).
