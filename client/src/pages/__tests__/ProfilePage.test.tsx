@@ -58,6 +58,24 @@ function renderProfilePageWithNavigation() {
   );
 }
 
+function renderProfilePageWithHashNavigation() {
+  render(
+    <MemoryRouter initialEntries={['/profile']}>
+      <Routes>
+        <Route
+          path="/profile"
+          element={
+            <>
+              <Link to="/profile#details">Jump to details</Link>
+              <ProfilePage />
+            </>
+          }
+        />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
 describe('ProfilePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -184,5 +202,20 @@ describe('ProfilePage', () => {
     expect(screen.getByLabelText('Full Name')).toHaveValue('Changed Name');
     expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
     expect(screen.queryByText('Dashboard Page')).not.toBeInTheDocument();
+  });
+
+  it('does not intercept same-path hash navigation while editing', async () => {
+    const user = userEvent.setup();
+    renderProfilePageWithHashNavigation();
+
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.clear(screen.getByLabelText('Full Name'));
+    await user.type(screen.getByLabelText('Full Name'), 'Changed Name');
+
+    await user.click(screen.getByRole('link', { name: 'Jump to details' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Discard unsaved profile changes?' })).not.toBeInTheDocument();
+    expect(window.location.hash).toBe('#details');
   });
 });
