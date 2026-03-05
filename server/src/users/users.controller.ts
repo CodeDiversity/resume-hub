@@ -3,6 +3,7 @@ import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateEmailDto } from './dto/update-email.dto';
+import { UpdatePasswordDto } from './dto/update-password.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -22,6 +23,11 @@ export class UsersController {
   @Patch('me/email')
   async updateEmail(@Request() req: any, @Body() dto: UpdateEmailDto) {
     return this.usersService.updateEmail(req.user.id, dto);
+  }
+
+  @Patch('me/password')
+  async updatePassword(@Request() req: any, @Body() dto: UpdatePasswordDto) {
+    return this.usersService.updatePassword(req.user.id, dto);
   }
 
   @Get(':id')

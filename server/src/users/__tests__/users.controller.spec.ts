@@ -5,6 +5,7 @@ import { UsersController } from '../users.controller';
 import { UsersService } from '../users.service';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { UpdateEmailDto } from '../dto/update-email.dto';
+import { UpdatePasswordDto } from '../dto/update-password.dto';
 
 describe('UsersController profile routes', () => {
   let controller: UsersController;
@@ -13,6 +14,7 @@ describe('UsersController profile routes', () => {
     updateMyProfile: jest.Mock;
     findById: jest.Mock;
     updateEmail: jest.Mock;
+    updatePassword: jest.Mock;
   };
 
   beforeEach(async () => {
@@ -21,6 +23,7 @@ describe('UsersController profile routes', () => {
       updateMyProfile: jest.fn(),
       findById: jest.fn(),
       updateEmail: jest.fn(),
+      updatePassword: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -120,5 +123,60 @@ describe('UsersController email update route', () => {
 
     expect(failingFields).toContain('newEmail');
     expect(failingFields).toContain('currentPassword');
+  });
+});
+
+describe('UsersController password update route', () => {
+  let controller: UsersController;
+  let usersService: {
+    updatePassword: jest.Mock;
+  };
+
+  beforeEach(async () => {
+    usersService = {
+      updatePassword: jest.fn(),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [UsersController],
+      providers: [
+        {
+          provide: UsersService,
+          useValue: usersService,
+        },
+      ],
+    }).compile();
+
+    controller = module.get<UsersController>(UsersController);
+  });
+
+  it('delegates PATCH /users/me/password using authenticated user id', async () => {
+    const response = { success: true, message: 'Password updated successfully' };
+    usersService.updatePassword.mockResolvedValue(response);
+
+    const req = { user: { id: 'user-123' } };
+    const dto: UpdatePasswordDto = {
+      currentPassword: 'OldPass123',
+      newPassword: 'NewPass123!',
+      newPasswordConfirmation: 'NewPass123!',
+    };
+    const result = await controller.updatePassword(req, dto);
+
+    expect(result).toEqual(response);
+    expect(usersService.updatePassword).toHaveBeenCalledWith('user-123', dto);
+  });
+
+  it('rejects invalid password payloads via UpdatePasswordDto validation', async () => {
+    const invalidDto = plainToInstance(UpdatePasswordDto, {
+      currentPassword: 'short',
+      newPassword: 'noSpecial1',
+      newPasswordConfirmation: 'short',
+    });
+
+    const errors = await validate(invalidDto);
+    const failingFields = errors.map((error) => error.property);
+
+    expect(failingFields).toContain('currentPassword');
+    expect(failingFields).toContain('newPassword');
   });
 });
