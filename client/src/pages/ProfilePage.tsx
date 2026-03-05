@@ -191,13 +191,14 @@ export default function ProfilePage() {
         return;
       }
 
-      const anchor = target.closest('a[href]');
-      if (!anchor) {
+      const anchorCandidate = target.closest('a[href]');
+      if (!(anchorCandidate instanceof HTMLAnchorElement)) {
         return;
       }
+      const anchor = anchorCandidate;
 
       const href = anchor.getAttribute('href');
-      if (!href || href.startsWith('mailto:') || href.startsWith('tel:')) {
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) {
         return;
       }
 
@@ -216,9 +217,7 @@ export default function ProfilePage() {
         return;
       }
 
-      const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      const nextPath = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
-      if (currentPath === nextPath) {
+      if (window.location.pathname === nextUrl.pathname) {
         return;
       }
 
