@@ -4,17 +4,17 @@ milestone: v2.4
 milestone_name: milestone
 current_phase: 43
 current_phase_name: account settings
-current_plan: Not started
-status: planning
-stopped_at: Phase 43 context gathered
-last_updated: "2026-03-05T03:44:27.496Z"
+current_plan: 01 (completed)
+status: completed
+stopped_at: Completed 43-01 email change backend
+last_updated: "2026-03-05T04:06:25.268Z"
 last_activity: 2026-03-05
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
-  percent: 92
+  total_plans: 8
+  completed_plans: 5
+  percent: 83
 ---
 
 # Session State
@@ -28,16 +28,17 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 
 **Current Phase:** 43
 **Current Phase Name:** account settings
-**Current Plan:** Not started
+**Current Plan:** 01 (completed)
 **Total Plans in Phase:** 2
-**Status:** Ready to plan
-**Progress:** [█████████░] 92%
+**Status:** Plan complete
+**Progress:** [████████░░] 83%
 **Last Activity:** 2026-03-05
-**Last Session:** 2026-03-05T03:44:27.494Z
-**Stopped At:** Phase 43 context gathered
+**Last Session:** 2026-03-05T04:06:25.267Z
+**Stopped At:** Completed 43-01 email change backend
 
 ## Decisions
 
+- [43] Implemented email change with bcrypt password verification for security.
 - [42] Kept profile update scope limited to `fullName`, `phone`, `linkedInUrl`, and `portfolioUrl`.
 - [42] Mapped Prisma `P2025` update races to `NotFoundException` for stable profile API behavior.
 - [Phase 42-profile-foundation]: Kept frontend profile UX to a single-card read/edit flow with explicit Save/Cancel actions.
@@ -47,12 +48,16 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 - [Phase 42-profile-foundation]: Implemented dirty navigation protection via link-click interception because the active router navigator does not expose a block API in this app setup.
 - [Phase 42-profile-foundation]: Used explicit HTMLAnchorElement narrowing instead of router API changes to resolve TS2339 build errors without changing UX.
 - [Phase 42-profile-foundation]: Kept hash-only and same-path navigation outside discard interception to preserve expected profile-page in-place navigation.
+- [Phase 43]: Implemented email change with bcrypt password verification
 
 ## Performance Metrics
 
 | Date       | Phase | Plan | Duration | Tasks | Files |
 | ---------- | ----- | ---- | -------- | ----- | ----- |
 | 2026-03-05 | 42    | 01   | 3m       | 3     | 7     |
+| 2026-03-05 | 43    | 01   | 2m       | 2     | 5     |
 | Phase 42-profile-foundation P02 | 3m | 3 tasks | 7 files |
 | Phase 42-profile-foundation P03 | 5m | 2 tasks | 2 files |
 | Phase 42-profile-foundation P04 | 2 min | 2 tasks | 2 files |
+| Phase 43 P01 | 2 | 2 tasks | 5 files |
+
