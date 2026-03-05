@@ -19,6 +19,7 @@ decisions:
   - Replaced `createZodDto` resumes DTOs with explicit class-validator DTOs to align with global ValidationPipe `whitelist + forbidNonWhitelisted`
   - Preserved nullable update semantics (`jobId`, `publicSlug`) via `ValidateIf`
   - Added a regression test that validates `name` is accepted while unknown properties are still rejected
+  - Removed the unused global `ZodValidationPipe` so request validation is handled by a single deterministic pipe
 metrics:
   completed_date: "2026-03-05"
 ---
@@ -36,6 +37,7 @@ Fixed resume export/save failure where `POST /resumes` rejected a valid payload 
 3. Added `server/src/resumes/__tests__/resumes.validation-pipe.spec.ts` to cover:
    - valid create payload with `name` (accepted)
    - unknown fields (rejected)
+4. Removed `ZodValidationPipe` from `server/src/main.ts` to avoid mixed global validation behavior.
 
 ## Verification
 
