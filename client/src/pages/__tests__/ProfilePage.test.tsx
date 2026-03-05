@@ -66,7 +66,7 @@ function renderProfilePageWithHashNavigation() {
           path="/profile"
           element={
             <>
-              <Link to="/profile#details">Jump to details</Link>
+              <a href="#details">Jump to details</a>
               <ProfilePage />
             </>
           }
