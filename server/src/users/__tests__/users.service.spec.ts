@@ -98,4 +98,14 @@ describe('UsersService profile methods', () => {
       },
     });
   });
+
+  it('throws not found when update loses the race to a missing user', async () => {
+    mockPrismaUser.findUnique.mockResolvedValue({ id: 'user-123' });
+    const prismaNotFoundError = Object.assign(new Error('Record to update not found.'), { code: 'P2025' });
+    mockPrismaUser.update.mockRejectedValue(prismaNotFoundError);
+
+    await expect(service.updateMyProfile('user-123', { fullName: 'Updated Name' })).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
 });
