@@ -336,13 +336,17 @@ export default function BulletForm({
             loading={loadingWorkHistories}
             disabled={loadingWorkHistories}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => (
-                <Chip
-                  label={`${option.company} - ${option.title}`}
-                  size="small"
-                  {...getTagProps({ index })}
-                />
-              ))
+              value.map((option, index) => {
+                const { key, ...chipProps } = getTagProps({ index });
+                return (
+                  <Chip
+                    key={key}
+                    label={`${option.company} - ${option.title}`}
+                    size="small"
+                    {...chipProps}
+                  />
+                );
+              })
             }
             renderInput={(params) => (
               <TextField
