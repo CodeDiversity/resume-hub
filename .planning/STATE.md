@@ -6,8 +6,8 @@
 
 ## Current Position
 **Phase**: Phase 47: Public Sharing Foundation
-**Plan**: 47-04: Public Resume View API
-**Status**: In progress (47-03 complete)
+**Plan**: 47-05: Share Entry & UX Integration
+**Status**: In progress (47-04 complete)
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#007bff', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#f4f4f4'}}}%%
@@ -18,11 +18,11 @@ graph LR
     style P47 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
 ```
 
-**Progress (Milestone v3.0)**: [████████████░░░░░░░░] 60%
+**Progress (Milestone v3.0)**: [█████████████░░░░░░░] 65%
 
 ## Performance Metrics
-- **Velocity**: 3 completed plans in current phase execution
-- **Quality**: `npm run lint:ci` and `npm run test:ci` passing (515 tests)
+- **Velocity**: 4 completed plans in current phase execution
+- **Quality**: `npm run lint:ci` and `npm run test:ci` passing (519 tests)
 - **Health**: Stable; phase 47 sharing foundation active
 
 ## Accumulated Context
@@ -38,9 +38,13 @@ graph LR
 - **Toggle Contract**: Introduced dedicated strict DTO for `PATCH /resumes/:id/public` with only `isPublic` input.
 - **404 Privacy Masking**: Public resume lookup returns `NotFoundException` for both missing and private slugs to avoid existence leakage.
 - **Public Payload Whitelisting**: Public endpoint uses explicit Prisma field selection (`user.fullName` only) to guarantee PII stripping.
+- **Public Route Exposure**: Added unauthenticated client route `/public/resumes/:slug` under `PublicLayout` for slug-based sharing access.
+- **Public SEO Privacy**: Added page-level `robots=noindex,nofollow` via `HelmetProvider` + `Helmet` for public resume pages.
+- **PDF Contact Privacy**: `PDFLayout` now hides the contact wrapper when all PII fields are missing.
 
 ### Todos
-- [ ] Execute `47-04-PLAN.md`
+- [x] Execute `47-04-PLAN.md`
+- [ ] Execute `47-05-PLAN.md`
 - [ ] Research specific NLP libraries for N-gram extraction (from research summary)
 - [ ] Review PDF export logic for modularization potential
 
@@ -48,5 +52,5 @@ graph LR
 - None.
 
 ## Session Continuity
-**Last Session**: Completed `47-03-PLAN.md` with TDD commits, summary, and verification (`npm run lint:ci`, `npm run test:ci`).
-**Next Steps**: Execute `47-04-PLAN.md`.
+**Last Session**: Completed `47-04-PLAN.md` with TDD task commits, summary, and verification (`npm run lint:ci`, `npm run test:ci`).
+**Next Steps**: Execute `47-05-PLAN.md`.
