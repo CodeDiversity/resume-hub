@@ -23,6 +23,8 @@ const baseProfile = {
   email: 'person@example.com',
   fullName: 'Taylor Person',
   phone: '555-0100',
+  city: 'San Francisco',
+  state: 'CA',
   linkedInUrl: 'https://www.linkedin.com/in/taylor',
   portfolioUrl: 'https://portfolio.example.com',
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -88,6 +90,7 @@ describe('ProfilePage', () => {
 
     expect(await screen.findByText('Taylor Person')).toBeInTheDocument();
     expect(screen.getByText('person@example.com')).toBeInTheDocument();
+    expect(screen.getByText('San Francisco, CA')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
   });
@@ -144,6 +147,38 @@ describe('ProfilePage', () => {
         severity: 'success',
       }),
     );
+  });
+
+  it('updates and saves city and state', async () => {
+    const user = userEvent.setup();
+
+    updateProfileMock.mockResolvedValue({
+      ...baseProfile,
+      city: 'Los Angeles',
+      state: 'CA',
+    });
+
+    renderProfilePage();
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+
+    await user.clear(screen.getByLabelText('City'));
+    await user.type(screen.getByLabelText('City'), 'Los Angeles');
+    await user.clear(screen.getByLabelText('State'));
+    await user.type(screen.getByLabelText('State'), 'CA');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          city: 'Los Angeles',
+          state: 'CA',
+        }),
+      );
+    });
+
+    expect(await screen.findByText('Profile saved successfully')).toBeInTheDocument();
+    expect(screen.getByText('Los Angeles, CA')).toBeInTheDocument();
   });
 
   it('asks for discard confirmation when canceling dirty edits', async () => {

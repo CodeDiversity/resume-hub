@@ -23,6 +23,8 @@ interface ProfileFormState {
   fullName: string;
   email: string;
   phone: string;
+  city: string;
+  state: string;
   linkedInUrl: string;
   portfolioUrl: string;
 }
@@ -35,6 +37,8 @@ const emptyFormState: ProfileFormState = {
   fullName: '',
   email: '',
   phone: '',
+  city: '',
+  state: '',
   linkedInUrl: '',
   portfolioUrl: '',
 };
@@ -44,6 +48,8 @@ function toFormState(profile: Profile): ProfileFormState {
     fullName: profile.fullName ?? '',
     email: profile.email,
     phone: profile.phone ?? '',
+    city: profile.city ?? '',
+    state: profile.state ?? '',
     linkedInUrl: profile.linkedInUrl ?? '',
     portfolioUrl: profile.portfolioUrl ?? '',
   };
@@ -106,6 +112,8 @@ function buildUpdatePayload(form: ProfileFormState): { payload: UpdateProfileDto
     payload: {
       fullName: cleanOptionalText(form.fullName),
       phone: cleanOptionalText(form.phone),
+      city: cleanOptionalText(form.city),
+      state: cleanOptionalText(form.state),
       linkedInUrl: cleanOptionalText(linkedInResult.normalized),
       portfolioUrl: cleanOptionalText(portfolioResult.normalized),
     },
@@ -298,6 +306,8 @@ export default function ProfilePage() {
     const allTouched: TouchedFields = {
       fullName: true,
       phone: true,
+      city: true,
+      state: true,
       linkedInUrl: true,
       portfolioUrl: true,
     };
@@ -384,6 +394,9 @@ export default function ProfilePage() {
                 <Typography variant="h6">{formState.fullName || 'No name set'}</Typography>
                 <Typography color="text.secondary">{formState.email}</Typography>
                 <Typography>{formState.phone || 'No phone set'}</Typography>
+                <Typography>
+                  {[formState.city, formState.state].filter(Boolean).join(', ') || 'No location set'}
+                </Typography>
                 <Typography>{formState.linkedInUrl || 'No LinkedIn URL set'}</Typography>
                 <Typography>{formState.portfolioUrl || 'No portfolio URL set'}</Typography>
               </Stack>
@@ -404,6 +417,22 @@ export default function ProfilePage() {
                   onBlur={() => handleFieldBlur('phone')}
                   fullWidth
                 />
+                <Stack direction="row" spacing={2}>
+                  <TextField
+                    label="City"
+                    value={formState.city}
+                    onChange={(event) => handleFieldChange('city', event.target.value)}
+                    onBlur={() => handleFieldBlur('city')}
+                    fullWidth
+                  />
+                  <TextField
+                    label="State"
+                    value={formState.state}
+                    onChange={(event) => handleFieldChange('state', event.target.value)}
+                    onBlur={() => handleFieldBlur('state')}
+                    sx={{ width: 140 }}
+                  />
+                </Stack>
                 <TextField
                   label="LinkedIn URL"
                   value={formState.linkedInUrl}
