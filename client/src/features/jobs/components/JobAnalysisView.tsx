@@ -1,66 +1,96 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Box, Typography, Paper, Chip, Stack, Alert, CircularProgress, Divider, Grid, Card, CardContent, Button } from '@mui/material';
-import { 
-  LightbulbOutlined as LightbulbIcon, 
-  AddCircleOutline as AddIcon, 
-  EditNote as CreateIcon, 
-  CheckCircleOutline as DoneIcon 
-} from '@mui/icons-material';
-import HighlightedText from '@/features/jobs/components/HighlightedText';
-import { MatchGauge } from '@/features/jobs/components/MatchGauge';
-import { MatchComparison } from '@/features/jobs/components/MatchComparison';
-import { useGetJobAnalysisQuery, ActionType, SuggestionCategory } from '@/features/jobs/jobsApi';
-import { useGetResumesQuery } from '@/features/resumes/resumesApi';
-import type { Job } from '@/services/jobs';
-import type { Suggestion } from '@/features/jobs/jobsApi';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Box,
+  Typography,
+  Paper,
+  Chip,
+  Stack,
+  Alert,
+  CircularProgress,
+  Divider,
+  Grid,
+  Card,
+  CardContent,
+  Button,
+} from "@mui/material";
+import {
+  LightbulbOutlined as LightbulbIcon,
+  AddCircleOutline as AddIcon,
+  EditNote as CreateIcon,
+  CheckCircleOutline as DoneIcon,
+} from "@mui/icons-material";
+import HighlightedText from "@/features/jobs/components/HighlightedText";
+import { MatchGauge } from "@/features/jobs/components/MatchGauge";
+import { MatchComparison } from "@/features/jobs/components/MatchComparison";
+import {
+  useGetJobAnalysisQuery,
+  ActionType,
+  SuggestionCategory,
+} from "@/features/jobs/jobsApi";
+import { useGetResumesQuery } from "@/features/resumes/resumesApi";
+import type { Job } from "@/services/jobs";
+import type { Suggestion } from "@/features/jobs/jobsApi";
 
 interface JobAnalysisViewProps {
   job: Job;
 }
 
-const SuggestionItem: React.FC<{ suggestion: Suggestion; jobId: string; resumeId?: string }> = ({ suggestion, jobId, resumeId }) => {
+const SuggestionItem: React.FC<{
+  suggestion: Suggestion;
+  jobId: string;
+  resumeId?: string;
+}> = ({ suggestion, jobId, resumeId }) => {
   const navigate = useNavigate();
 
   const getIcon = () => {
     switch (suggestion.action) {
-      case ActionType.ADD_TO_RESUME: return <AddIcon color="primary" />;
-      case ActionType.CREATE_CONTENT: return <CreateIcon color="warning" />;
-      case ActionType.UPDATE_SKILLS: return <DoneIcon color="success" />;
-      default: return <LightbulbIcon />;
+      case ActionType.ADD_TO_RESUME:
+        return <AddIcon color="primary" />;
+      case ActionType.CREATE_CONTENT:
+        return <CreateIcon color="warning" />;
+      case ActionType.UPDATE_SKILLS:
+        return <DoneIcon color="success" />;
+      default:
+        return <LightbulbIcon />;
     }
   };
 
   const getButtonText = () => {
     switch (suggestion.action) {
-      case ActionType.ADD_TO_RESUME: return 'Add to Resume';
-      case ActionType.CREATE_CONTENT: 
-        return suggestion.metadata.category === 'SOFT' ? 'Add Skill' : 'Add Bullet';
-      case ActionType.UPDATE_SKILLS: return 'Update Skills';
-      default: return 'Take Action';
+      case ActionType.ADD_TO_RESUME:
+        return "Add to Resume";
+      case ActionType.CREATE_CONTENT:
+        return suggestion.metadata.category === "SOFT"
+          ? "Add Skill"
+          : "Add Bullet";
+      case ActionType.UPDATE_SKILLS:
+        return "Update Skills";
+      default:
+        return "Take Action";
     }
   };
 
   const handleAction = () => {
-    const baseUrl = '/resumes/build';
+    const baseUrl = "/resumes/build";
     const params = new URLSearchParams();
-    params.append('job', jobId);
-    if (resumeId) params.append('resume', resumeId);
+    params.append("job", jobId);
+    if (resumeId) params.append("resume", resumeId);
 
     if (suggestion.action === ActionType.ADD_TO_RESUME) {
       if (suggestion.metadata.bulletId) {
-        params.append('autoAdd', suggestion.metadata.bulletId);
-        params.append('type', 'bullet');
+        params.append("autoAdd", suggestion.metadata.bulletId);
+        params.append("type", "bullet");
       } else if (suggestion.metadata.skillId) {
-        params.append('autoAdd', suggestion.metadata.skillId);
-        params.append('type', 'skill');
+        params.append("autoAdd", suggestion.metadata.skillId);
+        params.append("type", "skill");
       }
     } else if (suggestion.action === ActionType.CREATE_CONTENT) {
       const keyword = suggestion.metadata.keyword;
       const category = suggestion.metadata.category;
       if (keyword) {
-        params.append('autoCreate', category === 'SOFT' ? 'skill' : 'bullet');
-        params.append('keyword', keyword);
+        params.append("autoCreate", category === "SOFT" ? "skill" : "bullet");
+        params.append("keyword", keyword);
       }
     }
 
@@ -68,13 +98,29 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion; jobId: string; resumeId
   };
 
   return (
-    <Card variant="outlined" sx={{ mb: 2, borderLeft: '4px solid', borderColor: suggestion.category === SuggestionCategory.CONTENT_GAP ? 'warning.main' : 'primary.main' }}>
-      <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+    <Card
+      variant="outlined"
+      sx={{
+        mb: 2,
+        borderLeft: "4px solid",
+        borderColor:
+          suggestion.category === SuggestionCategory.CONTENT_GAP
+            ? "warning.main"
+            : "primary.main",
+      }}
+    >
+      <CardContent sx={{ py: 1.5, "&:last-child": { pb: 1.5 } }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
             <Box sx={{ mt: 0.5 }}>{getIcon()}</Box>
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: "bold" }}>
                 {suggestion.title}
               </Typography>
               <Typography variant="body2" color="text.secondary">
@@ -82,10 +128,10 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion; jobId: string; resumeId
               </Typography>
             </Box>
           </Box>
-          <Button 
-            size="small" 
-            variant="text" 
-            sx={{ ml: 2, whiteSpace: 'nowrap' }}
+          <Button
+            size="small"
+            variant="text"
+            sx={{ ml: 2, whiteSpace: "nowrap" }}
             onClick={handleAction}
           >
             {getButtonText()}
@@ -97,20 +143,27 @@ const SuggestionItem: React.FC<{ suggestion: Suggestion; jobId: string; resumeId
 };
 
 const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
-  const { data: analysis, isLoading, error } = useGetJobAnalysisQuery(job.id, {
-    skip: !job.id || !job.jobDescription
+  const {
+    data: analysis,
+    isLoading,
+    error,
+  } = useGetJobAnalysisQuery(job.id, {
+    skip: !job.id || !job.jobDescription,
   });
 
   const { data: resumes = [] } = useGetResumesQuery();
-  const existingResume = resumes.find(r => r.jobId === job.id);
+  const existingResume = resumes.find((r) => r.jobId === job.id);
 
   const keywords = job.keywords || [];
 
-  const counts = keywords.reduce((acc, kw) => {
-    const category = kw.category.toUpperCase();
-    acc[category] = (acc[category] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
+  const counts = keywords.reduce(
+    (acc, kw) => {
+      const category = kw.category.toUpperCase();
+      acc[category] = (acc[category] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
 
   if (!job.jobDescription) {
     return (
@@ -127,7 +180,7 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
       </Typography>
 
       {isLoading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+        <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
           <CircularProgress />
         </Box>
       ) : error ? (
@@ -141,36 +194,55 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
               <MatchGauge score={analysis.score} />
             </Grid>
             <Grid size={{ xs: 12, md: 9 }}>
-              <Paper variant="outlined" sx={{ p: 2, bgcolor: 'primary.50', borderLeft: '4px solid', borderColor: 'primary.main' }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: 2,
+                  bgcolor: "primary.50",
+                  borderLeft: "4px solid",
+                  borderColor: "primary.main",
+                }}
+              >
+                <Typography
+                  variant="subtitle1"
+                  sx={{ fontWeight: "bold", mb: 1 }}
+                >
                   Match Summary
                 </Typography>
-                <Typography variant="body1">
-                  {analysis.summary}
-                </Typography>
+                <Typography variant="body1">{analysis.summary}</Typography>
               </Paper>
             </Grid>
           </Grid>
 
-          <MatchComparison 
-            matched={analysis.matched} 
-            missing={analysis.missing} 
+          <MatchComparison
+            matched={analysis.matched}
+            missing={analysis.missing}
             suggestions={analysis.suggestions}
           />
-          
+
           {analysis.suggestions && analysis.suggestions.length > 0 && (
             <>
-              <Typography variant="h6" sx={{ mt: 4, mb: 2, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  mt: 4,
+                  mb: 2,
+                  fontWeight: 600,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1,
+                }}
+              >
                 <LightbulbIcon color="primary" />
                 Actionable Insights
               </Typography>
               <Box sx={{ mb: 2 }}>
                 {analysis.suggestions.map((suggestion) => (
-                  <SuggestionItem 
-                    key={suggestion.id} 
-                    suggestion={suggestion} 
-                    jobId={job.id} 
-                    resumeId={existingResume?.id} 
+                  <SuggestionItem
+                    key={suggestion.id}
+                    suggestion={suggestion}
+                    jobId={job.id}
+                    resumeId={existingResume?.id}
                   />
                 ))}
               </Box>
@@ -184,23 +256,32 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
       <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
         Keyword Highlighting
       </Typography>
-      
+
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Below are the keywords identified in the job description, categorized by their type.
+        Below are the keywords identified in the job description, categorized by
+        their type.
       </Typography>
 
-      <Stack direction="row" spacing={1} sx={{ mb: 3, flexWrap: 'wrap', gap: 1 }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ mb: 3, flexWrap: "wrap", gap: 1 }}
+      >
         {Object.entries(counts).length > 0 ? (
           Object.entries(counts).map(([category, count]) => (
-            <Chip 
-              key={category} 
-              label={`${category}: ${count}`} 
-              variant="filled" 
+            <Chip
+              key={category}
+              label={`${category}: ${count}`}
+              variant="filled"
               size="small"
               color={
-                category === 'TECHNICAL' ? 'primary' : 
-                category === 'SOFT' ? 'secondary' : 
-                category === 'TOOL' ? 'warning' : 'default'
+                category === "TECHNICAL"
+                  ? "primary"
+                  : category === "SOFT"
+                    ? "secondary"
+                    : category === "TOOL"
+                      ? "warning"
+                      : "default"
               }
               sx={{ opacity: 0.8 }}
             />
@@ -216,8 +297,8 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
         variant="outlined"
         sx={{
           p: 2,
-          bgcolor: 'grey.50',
-          minHeight: '200px'
+          bgcolor: "grey.50",
+          minHeight: "200px",
         }}
       >
         <HighlightedText text={job.jobDescription} highlights={keywords} />

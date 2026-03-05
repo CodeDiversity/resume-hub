@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   Box,
   Typography,
@@ -7,8 +7,8 @@ import {
   FormControlLabel,
   Chip,
   Divider,
-} from '@mui/material';
-import type { Skill } from '@/services/skills';
+} from "@mui/material";
+import type { Skill } from "@/services/skills";
 
 interface SelectSkillsStepProps {
   skills: Skill[];
@@ -21,13 +21,16 @@ export const SelectSkillsStep: React.FC<SelectSkillsStepProps> = ({
   selectedSkillIds,
   onSelectedSkillIdsChange,
 }) => {
-  const groupedSkills = skills.reduce((acc, skill) => {
-    if (!acc[skill.category]) {
-      acc[skill.category] = [];
-    }
-    acc[skill.category].push(skill);
-    return acc;
-  }, {} as Record<string, Skill[]>);
+  const groupedSkills = skills.reduce(
+    (acc, skill) => {
+      if (!acc[skill.category]) {
+        acc[skill.category] = [];
+      }
+      acc[skill.category].push(skill);
+      return acc;
+    },
+    {} as Record<string, Skill[]>,
+  );
 
   const handleToggleSkill = (skillId: string) => {
     const nextIds = selectedSkillIds.includes(skillId)
@@ -47,7 +50,16 @@ export const SelectSkillsStep: React.FC<SelectSkillsStepProps> = ({
 
       {Object.entries(groupedSkills).map(([category, categorySkills]) => (
         <Box key={category} sx={{ mb: 4 }}>
-          <Typography variant="subtitle2" color="primary" gutterBottom sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1 }}>
+          <Typography
+            variant="subtitle2"
+            color="primary"
+            gutterBottom
+            sx={{
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: 1,
+            }}
+          >
             {category}
           </Typography>
           <Divider sx={{ mb: 2 }} />
@@ -63,13 +75,13 @@ export const SelectSkillsStep: React.FC<SelectSkillsStepProps> = ({
                     />
                   }
                   label={
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Typography variant="body2">{skill.name}</Typography>
-                      <Chip 
-                        label={skill.proficiency.toLowerCase()} 
-                        size="small" 
-                        variant="outlined" 
-                        sx={{ height: 18, fontSize: '0.65rem' }} 
+                      <Chip
+                        label={skill.proficiency.toLowerCase()}
+                        size="small"
+                        variant="outlined"
+                        sx={{ height: 18, fontSize: "0.65rem" }}
                       />
                     </Box>
                   }
@@ -81,7 +93,11 @@ export const SelectSkillsStep: React.FC<SelectSkillsStepProps> = ({
       ))}
 
       {skills.length === 0 && (
-        <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ fontStyle: "italic" }}
+        >
           No skills found in your profile. Add some in the Skills section.
         </Typography>
       )}
