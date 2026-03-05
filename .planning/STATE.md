@@ -62,8 +62,9 @@ graph LR
 | 11 | installHook.js TypeError: selectedTags is not iterable when clicking add bullet from build resume step | 2026-03-05 | 5f773f77 | [11-installhook-js-typeerror-selectedtags-is](./quick/11-installhook-js-typeerror-selectedtags-is/) |
 | 12 | installHook.js:1 key prop spread warning when linking work history while creating new bullet | 2026-03-05 | 22858cd3 | [12-installhook-js-1-key-prop-spread-warning](./quick/12-installhook-js-1-key-prop-spread-warning/) |
 | 13 | POST /resumes 400 property name should not exist when exporting resume | 2026-03-05 | e1b9b51a | [13-post-resumes-400-property-name-should-no](./quick/13-post-resumes-400-property-name-should-no/) |
+| 14 | Resume builder should provide a way to add projects and skills from within the flow | 2026-03-05 | 280e8aa3 | [14-resume-builder-should-provide-a-way-to-a](./quick/14-resume-builder-should-provide-a-way-to-a/) |
 
 ## Session Continuity
-**Last activity**: 2026-03-05 - Completed quick task 13: POST /resumes 400 property name should not exist when exporting resume.
+**Last activity**: 2026-03-05 - Completed quick task 14: Resume builder should provide a way to add projects and skills from within the flow.
 **Last Session**: Completed quick task 11 for BulletForm iterable crash and validated with `npm run lint:ci` + `npm run test:ci`.
 **Next Steps**: Begin planning/execution for phase 48 (Match Intelligence v2.0).
