@@ -6,6 +6,8 @@ const mockProfile = {
   email: 'person@example.com',
   fullName: 'Taylor Person',
   phone: '555-0100',
+  city: 'San Francisco',
+  state: 'CA',
   linkedInUrl: 'https://www.linkedin.com/in/taylor',
   portfolioUrl: 'https://portfolio.example.com',
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -54,6 +56,8 @@ describe('profile service', () => {
     it('patches profile fields and returns updated profile', async () => {
       const payload = {
         fullName: 'Updated Name',
+        city: 'New York',
+        state: 'NY',
         linkedInUrl: 'https://www.linkedin.com/in/updated',
       };
 
@@ -65,6 +69,8 @@ describe('profile service', () => {
       const result = await profileModule.updateProfile(payload);
 
       expect(result.fullName).toBe('Updated Name');
+      expect(result.city).toBe('New York');
+      expect(result.state).toBe('NY');
       expect(fetch).toHaveBeenCalledWith(
         expect.stringMatching(/\/users\/me$/),
         expect.objectContaining({

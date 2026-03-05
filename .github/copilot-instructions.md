@@ -1,5 +1,10 @@
 # Copilot Instructions
 
+## Mandates (required)
+
+- All AI agents working on this project must follow the guidelines in `AGENTS.md`.
+- Specifically, you must ensure that all relevant tests pass and there are no linting errors before completing a task.
+
 ## Import style (required)
 
 - Always use absolute imports in app code.

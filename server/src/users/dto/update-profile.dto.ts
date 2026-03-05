@@ -23,4 +23,14 @@ export class UpdateProfileDto {
   @IsUrl()
   @MaxLength(2048)
   portfolioUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  state?: string;
 }

@@ -13,6 +13,22 @@ import { throwError } from 'rxjs';
 export class LoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger('HTTP');
 
+  private readonly sensitiveFields = [
+    'password',
+    'currentPassword',
+    'newPassword',
+    'newPasswordConfirmation',
+  ];
+
+  private sanitizeBody(body: any): any {
+    if (!body) return body;
+    const sanitized = { ...body };
+    for (const field of this.sensitiveFields) {
+      if (sanitized[field]) sanitized[field] = '***';
+    }
+    return sanitized;
+  }
+
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request = context.switchToHttp().getRequest();
     const { method, url, body, ip } = request;
@@ -29,8 +45,7 @@ export class LoggingInterceptor implements NestInterceptor {
     );
 
     if (method !== 'GET' && Object.keys(body || {}).length > 0) {
-      const sanitizedBody = { ...body };
-      if (sanitizedBody.password) sanitizedBody.password = '***';
+      const sanitizedBody = this.sanitizeBody(body);
       this.logger.debug(`  Body: ${JSON.stringify(sanitizedBody)}`);
     }
 

@@ -1,5 +1,17 @@
 # Milestones
 
+## v2.4 User Profile & Settings (Shipped: 2026-03-05)
+
+**Phases completed:** 3 phases, 11 plans
+
+**Key accomplishments:**
+- **User Profile Foundation**: Implemented a dedicated profile page for managing personal and contact information.
+- **Account Security**: Developed secure email and password change workflows with bcrypt verification.
+- **Data Portability**: Implemented "Clean Portable" JSON export for user data.
+- **Right to be Forgotten**: Created a high-friction account deletion flow with cascading data purge.
+
+---
+
 ## v2.3 Job Analysis & Keyword Matching (Shipped: 2026-03-04)
 
 **Phases completed:** 6 phases, 9 plans

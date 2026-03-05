@@ -5,12 +5,12 @@ import {
   Button,
   Card,
   CardContent,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Skeleton,
   Stack,
   TextField,
   Typography,
@@ -19,10 +19,37 @@ import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import { getProfile, updateProfile, type Profile, type UpdateProfileDto } from '@/services/profile';
 
+function SkeletonProfile() {
+  return (
+    <Box sx={{ p: 3 }}>
+      <Card sx={{ maxWidth: 760, mx: 'auto' }}>
+        <CardContent>
+          <Stack spacing={2}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Skeleton variant="text" width={150} height={40} />
+              <Skeleton variant="rectangular" width={80} height={36} />
+            </Box>
+            <Stack spacing={1.25}>
+              <Skeleton variant="text" width="60%" height={32} />
+              <Skeleton variant="text" width="40%" height={24} />
+              <Skeleton variant="text" width="50%" height={24} />
+              <Skeleton variant="text" width="45%" height={24} />
+              <Skeleton variant="text" width="70%" height={24} />
+              <Skeleton variant="text" width="65%" height={24} />
+            </Stack>
+          </Stack>
+        </CardContent>
+      </Card>
+    </Box>
+  );
+}
+
 interface ProfileFormState {
   fullName: string;
   email: string;
   phone: string;
+  city: string;
+  state: string;
   linkedInUrl: string;
   portfolioUrl: string;
 }
@@ -35,6 +62,8 @@ const emptyFormState: ProfileFormState = {
   fullName: '',
   email: '',
   phone: '',
+  city: '',
+  state: '',
   linkedInUrl: '',
   portfolioUrl: '',
 };
@@ -44,6 +73,8 @@ function toFormState(profile: Profile): ProfileFormState {
     fullName: profile.fullName ?? '',
     email: profile.email,
     phone: profile.phone ?? '',
+    city: profile.city ?? '',
+    state: profile.state ?? '',
     linkedInUrl: profile.linkedInUrl ?? '',
     portfolioUrl: profile.portfolioUrl ?? '',
   };
@@ -106,6 +137,8 @@ function buildUpdatePayload(form: ProfileFormState): { payload: UpdateProfileDto
     payload: {
       fullName: cleanOptionalText(form.fullName),
       phone: cleanOptionalText(form.phone),
+      city: cleanOptionalText(form.city),
+      state: cleanOptionalText(form.state),
       linkedInUrl: cleanOptionalText(linkedInResult.normalized),
       portfolioUrl: cleanOptionalText(portfolioResult.normalized),
     },
@@ -132,21 +165,23 @@ export default function ProfilePage() {
   const initialFormState = useMemo(() => (profile ? toFormState(profile) : emptyFormState), [profile]);
   const isDirty = editMode && JSON.stringify(formState) !== JSON.stringify(initialFormState);
 
-  useEffect(() => {
-    const loadProfile = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const result = await getProfile();
-        setProfile(result);
+  const loadProfile = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const result = await getProfile();
+      setProfile(result);
+      if (result) {
         setFormState(toFormState(result));
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load profile');
-      } finally {
-        setLoading(false);
       }
-    };
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load profile');
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     void loadProfile();
   }, []);
 
@@ -298,6 +333,8 @@ export default function ProfilePage() {
     const allTouched: TouchedFields = {
       fullName: true,
       phone: true,
+      city: true,
+      state: true,
       linkedInUrl: true,
       portfolioUrl: true,
     };
@@ -342,23 +379,41 @@ export default function ProfilePage() {
   };
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <SkeletonProfile />;
   }
 
   if (error) {
     return (
-      <Box sx={{ p: 3 }}>
-        <Alert severity="error">{error}</Alert>
+      <Box sx={{ p: 3, maxWidth: 760, mx: 'auto' }}>
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" size="small" onClick={() => void loadProfile()}>
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
       </Box>
     );
   }
 
   if (!profile) {
-    return null;
+    return (
+      <Box sx={{ p: 3, maxWidth: 760, mx: 'auto' }}>
+        <Alert
+          severity="info"
+          action={
+            <Button color="inherit" size="small" onClick={() => void loadProfile()}>
+              Retry
+            </Button>
+          }
+        >
+          Profile not found
+        </Alert>
+      </Box>
+    );
   }
 
   return (
@@ -384,6 +439,9 @@ export default function ProfilePage() {
                 <Typography variant="h6">{formState.fullName || 'No name set'}</Typography>
                 <Typography color="text.secondary">{formState.email}</Typography>
                 <Typography>{formState.phone || 'No phone set'}</Typography>
+                <Typography>
+                  {[formState.city, formState.state].filter(Boolean).join(', ') || 'No location set'}
+                </Typography>
                 <Typography>{formState.linkedInUrl || 'No LinkedIn URL set'}</Typography>
                 <Typography>{formState.portfolioUrl || 'No portfolio URL set'}</Typography>
               </Stack>
@@ -404,6 +462,22 @@ export default function ProfilePage() {
                   onBlur={() => handleFieldBlur('phone')}
                   fullWidth
                 />
+                <Stack direction="row" spacing={2}>
+                  <TextField
+                    label="City"
+                    value={formState.city}
+                    onChange={(event) => handleFieldChange('city', event.target.value)}
+                    onBlur={() => handleFieldBlur('city')}
+                    fullWidth
+                  />
+                  <TextField
+                    label="State"
+                    value={formState.state}
+                    onChange={(event) => handleFieldChange('state', event.target.value)}
+                    onBlur={() => handleFieldBlur('state')}
+                    sx={{ width: 140 }}
+                  />
+                </Stack>
                 <TextField
                   label="LinkedIn URL"
                   value={formState.linkedInUrl}
