@@ -1,11 +1,8 @@
-import { IsString, Length, Matches, ValidateIf } from 'class-validator';
+import { IsString, Length, Matches } from 'class-validator';
 
 export class UpdatePasswordDto {
   @IsString()
-  @Length(8, 100, { message: 'Password must be at least 8 characters' })
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
-    message: 'Password must contain at least one uppercase letter, one lowercase letter, and one number',
-  })
+  @Length(1, 100, { message: 'Current password is required' })
   currentPassword: string;
 
   @IsString()

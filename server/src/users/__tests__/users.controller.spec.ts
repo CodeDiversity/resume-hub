@@ -168,9 +168,9 @@ describe('UsersController password update route', () => {
 
   it('rejects invalid password payloads via UpdatePasswordDto validation', async () => {
     const invalidDto = plainToInstance(UpdatePasswordDto, {
-      currentPassword: 'short',
-      newPassword: 'noSpecial1',
-      newPasswordConfirmation: 'short',
+      currentPassword: '',  // empty currentPassword fails
+      newPassword: 'noSpecial1',  // missing special char fails
+      newPasswordConfirmation: 'short',  // too short fails
     });
 
     const errors = await validate(invalidDto);
@@ -178,5 +178,6 @@ describe('UsersController password update route', () => {
 
     expect(failingFields).toContain('currentPassword');
     expect(failingFields).toContain('newPassword');
+    expect(failingFields).toContain('newPasswordConfirmation');
   });
 });

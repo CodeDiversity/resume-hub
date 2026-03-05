@@ -158,9 +158,6 @@ export default function SettingsPage() {
       });
       // Determine which form is dirty
       const emailDirty = formState.newEmail.trim() !== '' || formState.currentPassword.trim() !== '';
-      const passwordDirty = passwordFormState.currentPassword.trim() !== '' ||
-        passwordFormState.newPassword.trim() !== '' ||
-        passwordFormState.newPasswordConfirmation.trim() !== '';
       setDiscardType(emailDirty ? 'email' : 'password');
       setDiscardDialogOpen(true);
     };
