@@ -115,20 +115,21 @@ export default function BulletForm({
   }, [open]);
 
   // Reset form when bullet or open changes
+  const bulletId = bullet?.id;
   useEffect(() => {
     if (open) {
-      if (bullet) {
-        setText(bullet.text);
-        setStrength(bullet.strength || 3);
-        setSelectedTags(bullet.tags?.map((t) => t.name) || EMPTY_TAGS);
-      } else {
-        setText("");
-        setStrength(3);
-        setSelectedTags(initialTags);
+      const targetText = bullet?.text || "";
+      const targetStrength = bullet?.strength || 3;
+      const targetTags = bullet?.tags?.map((t) => t.name) || initialTags;
+
+      if (text !== targetText) setText(targetText);
+      if (strength !== targetStrength) setStrength(targetStrength);
+      if (selectedTags.join(",") !== targetTags.join(",")) {
+        setSelectedTags(targetTags);
       }
-      setNewTag("");
+      if (newTag !== "") setNewTag("");
     }
-  }, [bullet, initialTags, open]);
+  }, [bulletId, initialTags, open, selectedTags, text, strength, newTag]);
 
   // Sync selected work histories
   useEffect(() => {
@@ -149,7 +150,7 @@ export default function BulletForm({
         }
       }
     }
-  }, [bullet, open, workHistories, selectedWorkHistories]);
+  }, [bulletId, open, workHistories, selectedWorkHistories]);
 
   useEffect(() => {
     if (!open) {
