@@ -133,6 +133,9 @@ export default function BulletForm({
         normalizeTags(bullet?.tags?.map((t) => t.name) ?? initialTags),
       );
       setNewTag("");
+      if (!bullet?.workHistories) {
+        setSelectedWorkHistories([]);
+      }
     }
   }, [
     bulletId,
@@ -141,28 +144,23 @@ export default function BulletForm({
     bullet?.text,
     bullet?.strength,
     bullet?.tags,
+    bullet?.workHistories,
   ]);
 
   // Sync selected work histories
   useEffect(() => {
-    if (open) {
-      if (bullet?.workHistories && workHistories.length > 0) {
-        const selected = workHistories.filter((wh) =>
-          bullet.workHistories?.some((whb) => whb.id === wh.id),
-        );
-        // Only update if there is an actual change to avoid loops
-        const currentIds = selectedWorkHistories.map((wh) => wh.id).join(",");
-        const newIds = selected.map((wh) => wh.id).join(",");
-        if (currentIds !== newIds) {
-          setSelectedWorkHistories(selected);
-        }
-      } else {
-        if (selectedWorkHistories.length > 0) {
-          setSelectedWorkHistories([]);
-        }
-      }
+    if (!open || !bullet?.workHistories || workHistories.length === 0) {
+      return;
     }
-  }, [bulletId, open, workHistories, selectedWorkHistories, bullet?.workHistories]);
+    const selected = workHistories.filter((wh) =>
+      bullet.workHistories?.some((whb) => whb.id === wh.id),
+    );
+    setSelectedWorkHistories((current) => {
+      const currentIds = current.map((wh) => wh.id).join(",");
+      const nextIds = selected.map((wh) => wh.id).join(",");
+      return currentIds === nextIds ? current : selected;
+    });
+  }, [bulletId, open, workHistories, bullet?.workHistories]);
 
   useEffect(() => {
     if (!open) {
