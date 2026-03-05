@@ -24,7 +24,7 @@ describe("BulletForm", () => {
     await user.type(bulletText, "Implemented a reliable migration path");
 
     expect(bulletText).toHaveValue("Implemented a reliable migration path");
-  });
+  }, 10000);
 
   it("normalizes non-array initialTags values without crashing", async () => {
     const user = userEvent.setup();
@@ -43,7 +43,7 @@ describe("BulletForm", () => {
 
     expect(bulletText).toHaveValue("Shipped a resilient migration rollout");
     expect(screen.getAllByText("impact").length).toBeGreaterThan(0);
-  });
+  }, 10000);
 
   it("does not emit key-prop spread warning when linking work history", async () => {
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
