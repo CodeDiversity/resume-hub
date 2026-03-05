@@ -21,6 +21,7 @@ decisions:
   - Extracted `key` from MUI `getTagProps` and passed it directly to `Chip` to satisfy React key handling rules
   - Added regression coverage using edit-mode linked work history rendering to validate warning-free tag chip rendering
   - Fixed onboarding `AddBulletStep` to actually persist selected work-history associations by calling `linkBullet` after create
+  - Refactored BulletForm work-history sync effects so create-mode user selections are not reset by edit-mode synchronization logic
 metrics:
   completed_date: "2026-03-05"
 ---
@@ -40,6 +41,7 @@ Fixed two issues in bullet work-history linking flows:
 3. Added a regression test that renders a bullet with linked work history and verifies the key-prop spread warning is not emitted.
 4. Updated onboarding `AddBulletStep` to link created bullets to all selected work-history IDs via `linkBullet`.
 5. Added onboarding regression tests verifying association persistence and link-failure handling.
+6. Fixed a deeper `useEffect` bug in `BulletForm` where create-mode selected work-history chips could be cleared before submit.
 
 ## Verification
 

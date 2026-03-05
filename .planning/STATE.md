@@ -60,7 +60,7 @@ graph LR
 | 9 | installHook.js:1 In HTML, <h6> cannot be a child of <h2> ... cannot type bullet while adding | 2026-03-05 | cd93d023 | [9-installhook-js-1-in-html-h6-cannot-be-a-](./quick/9-installhook-js-1-in-html-h6-cannot-be-a-/) |
 | 10 | in build resume step work history I cannot select bullet points | 2026-03-05 | fc0381fc | [10-in-build-resume-step-work-history-i-cann](./quick/10-in-build-resume-step-work-history-i-cann/) |
 | 11 | installHook.js TypeError: selectedTags is not iterable when clicking add bullet from build resume step | 2026-03-05 | 5f773f77 | [11-installhook-js-typeerror-selectedtags-is](./quick/11-installhook-js-typeerror-selectedtags-is/) |
-| 12 | installHook.js:1 key prop spread warning when linking work history while creating new bullet | 2026-03-05 | 5fe74c10 | [12-installhook-js-1-key-prop-spread-warning](./quick/12-installhook-js-1-key-prop-spread-warning/) |
+| 12 | installHook.js:1 key prop spread warning when linking work history while creating new bullet | 2026-03-05 | 22858cd3 | [12-installhook-js-1-key-prop-spread-warning](./quick/12-installhook-js-1-key-prop-spread-warning/) |
 
 ## Session Continuity
 **Last activity**: 2026-03-05 - Completed quick task 12: installHook.js:1 key prop spread warning when linking work history while creating new bullet.
