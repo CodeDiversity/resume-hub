@@ -1,10 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material';
-import { PDFDownloadLink, Text, View } from '@react-pdf/renderer';
+import {
+  Box,
+  CircularProgress,
+  List,
+  ListItem,
+  ListItemText,
+  Paper,
+  Stack,
+  Typography,
+} from '@mui/material';
+import { PDFDownloadLink } from '@react-pdf/renderer';
 import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import PDFLayout from '@/features/resumes/components/resume-pdf/PDFLayout';
+import ResumePDF from '@/features/resumes/components/ResumePDF';
+import {
+  buildResumeRenderModel,
+  WORK_HISTORY_TITLE,
+} from '@/features/resumes/utils/resumeRenderModel';
+import { formatDate } from '@/utils/dateFormatter';
+import type { Bullet } from '@/services/bullets';
 import type { ResumeSection } from '@/services/resumes';
+import type { Job } from '@/services/jobs';
+import type { Project } from '@/services/projects';
+import type { Skill } from '@/services/skills';
+import type { Education } from '@/services/education';
+import type { Training } from '@/services/training';
+import type { WorkHistoryWithBullets } from '@/services/workHistory';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
@@ -18,10 +39,28 @@ interface PublicResumeUser {
 interface PublicResumeData {
   id: string;
   name: string;
-  sections?: ResumeSection[];
-  selectedBullets?: string[];
+  sections: ResumeSection[];
+  selectedBullets: string[];
   user?: PublicResumeUser;
+  job?: Job;
+  bullets?: Bullet[];
+  workHistory?: WorkHistoryWithBullets[];
+  projects?: Project[];
+  skills?: Skill[];
+  education?: Education[];
+  training?: Training[];
 }
+
+const groupSkillsByCategory = (skills: Skill[]) => {
+  const grouped: Record<string, Skill[]> = {};
+  skills.forEach((skill) => {
+    if (!grouped[skill.category]) {
+      grouped[skill.category] = [];
+    }
+    grouped[skill.category].push(skill);
+  });
+  return grouped;
+};
 
 export default function PublicResumeView() {
   const { slug } = useParams<{ slug: string }>();
@@ -46,9 +85,24 @@ export default function PublicResumeView() {
           throw new Error('request_failed');
         }
 
-        const data = (await response.json()) as PublicResumeData;
+        const data = (await response.json()) as Partial<PublicResumeData>;
         if (isMounted) {
-          setResume(data);
+          setResume({
+            id: data.id ?? '',
+            name: data.name ?? 'Public Resume',
+            sections: Array.isArray(data.sections) ? data.sections : [],
+            selectedBullets: Array.isArray(data.selectedBullets)
+              ? data.selectedBullets
+              : [],
+            user: data.user,
+            job: data.job,
+            bullets: Array.isArray(data.bullets) ? data.bullets : [],
+            workHistory: Array.isArray(data.workHistory) ? data.workHistory : [],
+            projects: Array.isArray(data.projects) ? data.projects : [],
+            skills: Array.isArray(data.skills) ? data.skills : [],
+            education: Array.isArray(data.education) ? data.education : [],
+            training: Array.isArray(data.training) ? data.training : [],
+          });
         }
       } catch (err) {
         if (!isMounted) {
@@ -81,18 +135,49 @@ export default function PublicResumeView() {
   const address = resume?.user?.address;
   const hasContactDetails = Boolean(email || phone || address);
 
+  const renderModel = useMemo(
+    () =>
+      buildResumeRenderModel({
+        sections: resume?.sections ?? [],
+        bullets: resume?.bullets ?? [],
+        workHistory: resume?.workHistory ?? [],
+        skills: resume?.skills ?? [],
+        projects: resume?.projects ?? [],
+      }),
+    [
+      resume?.sections,
+      resume?.bullets,
+      resume?.workHistory,
+      resume?.skills,
+      resume?.projects,
+    ],
+  );
+
   const publicPdfDocument = useMemo(
     () => (
-      <PDFLayout name={fullName}>
-        <View>
-          <Text>{resume?.name ?? 'Public Resume'}</Text>
-          {resume?.sections?.map((section) => (
-            <Text key={section.title}>{section.title}</Text>
-          ))}
-        </View>
-      </PDFLayout>
+      <ResumePDF
+        name={fullName}
+        job={resume?.job}
+        bullets={resume?.bullets ?? []}
+        sections={resume?.sections ?? []}
+        workHistory={resume?.workHistory ?? []}
+        projects={resume?.projects ?? []}
+        skills={resume?.skills ?? []}
+        education={resume?.education ?? []}
+        training={resume?.training ?? []}
+      />
     ),
-    [fullName, resume?.name, resume?.sections],
+    [
+      fullName,
+      resume?.job,
+      resume?.bullets,
+      resume?.sections,
+      resume?.workHistory,
+      resume?.projects,
+      resume?.skills,
+      resume?.education,
+      resume?.training,
+    ],
   );
 
   return (
@@ -137,9 +222,149 @@ export default function PublicResumeView() {
                 document={publicPdfDocument}
                 fileName={`${resume.name.replace(/\s+/g, '-').toLowerCase()}-public-resume.pdf`}
               >
-                {({ loading }) => (loading ? 'Preparing Public Resume PDF...' : 'Download Public Resume PDF')}
+                {({ loading }) =>
+                  loading
+                    ? 'Preparing Public Resume PDF...'
+                    : 'Download Public Resume PDF'
+                }
               </PDFDownloadLink>
             </Box>
+
+            {renderModel.visibleSections.map((section) => {
+              if (section.title === WORK_HISTORY_TITLE) {
+                return (
+                  <Box key={section.title}>
+                    <Typography variant="h6" sx={{ mb: 1 }}>
+                      {section.title}
+                    </Typography>
+                    {renderModel.workHistory.map((job) => (
+                      <Box key={job.id} sx={{ mb: 1.5 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                          {job.company} - {job.title}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                          {formatDate(job.startDate)} -{' '}
+                          {job.endDate ? formatDate(job.endDate) : 'Present'}
+                        </Typography>
+                        <List dense disablePadding>
+                          {job.bullets.map((bullet) => (
+                            <ListItem key={bullet.id} disablePadding sx={{ alignItems: 'flex-start' }}>
+                              <ListItemText primary={`• ${bullet.text}`} />
+                            </ListItem>
+                          ))}
+                        </List>
+                      </Box>
+                    ))}
+                  </Box>
+                );
+              }
+
+              if (section.title === 'Projects') {
+                return (
+                  <Box key={section.title}>
+                    <Typography variant="h6" sx={{ mb: 1 }}>
+                      Projects
+                    </Typography>
+                    {renderModel.projects.map((project) => (
+                      <Box key={project.id} sx={{ mb: 1.5 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                          {project.name}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                          {formatDate(project.startDate)} -{' '}
+                          {project.endDate ? formatDate(project.endDate) : 'Present'}
+                        </Typography>
+                        {project.description && (
+                          <Typography variant="body2" sx={{ mb: 0.5 }}>
+                            {project.description}
+                          </Typography>
+                        )}
+                        <List dense disablePadding>
+                          {(project.highlights ?? []).map((highlight, index) => (
+                            <ListItem key={`${project.id}-${index}`} disablePadding>
+                              <ListItemText primary={`• ${highlight}`} />
+                            </ListItem>
+                          ))}
+                        </List>
+                      </Box>
+                    ))}
+                  </Box>
+                );
+              }
+
+              if (section.title === 'Skills') {
+                const groupedSkills = groupSkillsByCategory(renderModel.skills);
+                return (
+                  <Box key={section.title}>
+                    <Typography variant="h6" sx={{ mb: 1 }}>
+                      Skills
+                    </Typography>
+                    {Object.entries(groupedSkills).map(([category, categorySkills]) => (
+                      <Typography key={category} variant="body2" sx={{ mb: 0.5 }}>
+                        <strong>{category}:</strong>{' '}
+                        {categorySkills.map((skill) => skill.name).join(', ')}
+                      </Typography>
+                    ))}
+                  </Box>
+                );
+              }
+
+              if (section.title === 'Education') {
+                return (
+                  <Box key={section.title}>
+                    <Typography variant="h6" sx={{ mb: 1 }}>
+                      Education
+                    </Typography>
+                    {(resume.education ?? []).map((entry) => (
+                      <Box key={entry.id} sx={{ mb: 1.5 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                          {entry.institution}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {entry.degree} in {entry.fieldOfStudy}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                );
+              }
+
+              if (section.title === 'Training') {
+                return (
+                  <Box key={section.title}>
+                    <Typography variant="h6" sx={{ mb: 1 }}>
+                      Training
+                    </Typography>
+                    {(resume.training ?? []).map((entry) => (
+                      <Box key={entry.id} sx={{ mb: 1.5 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                          {entry.courseName}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {entry.provider}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                );
+              }
+
+              const sectionBullets = renderModel.sectionBullets.get(section.title) ?? [];
+              return (
+                <Box key={section.title}>
+                  <Typography variant="h6" sx={{ mb: 1 }}>
+                    {section.title}
+                  </Typography>
+                  <List dense disablePadding>
+                    {sectionBullets.map((bullet) => (
+                      <ListItem key={bullet.id} disablePadding>
+                        <ListItemText primary={`• ${bullet.text}`} />
+                      </ListItem>
+                    ))}
+                  </List>
+                </Box>
+              );
+            })}
           </Stack>
         </Paper>
       )}

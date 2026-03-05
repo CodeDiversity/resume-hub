@@ -8,14 +8,29 @@ describe('PublicResumesController', () => {
   let mockPrismaResume: {
     findFirst: jest.Mock;
   };
+  let mockPrisma: {
+    resume: { findFirst: jest.Mock };
+    bullet: { findMany: jest.Mock };
+    workHistory: { findMany: jest.Mock };
+    project: { findMany: jest.Mock };
+    skill: { findMany: jest.Mock };
+    education: { findMany: jest.Mock };
+    training: { findMany: jest.Mock };
+  };
 
   const publicResume = {
     id: 'resume-123',
     name: 'Public Resume',
+    userId: 'user-123',
     selectedBullets: ['b-1'],
     sections: [{ title: 'Experience', bulletIds: ['b-1'] }],
     createdAt: new Date('2025-01-01T00:00:00.000Z'),
     updatedAt: new Date('2025-01-02T00:00:00.000Z'),
+    job: {
+      id: 'job-1',
+      company: 'Acme',
+      title: 'Engineer',
+    },
     user: {
       fullName: 'Jane Candidate',
     },
@@ -25,15 +40,22 @@ describe('PublicResumesController', () => {
     mockPrismaResume = {
       findFirst: jest.fn(),
     };
+    mockPrisma = {
+      resume: mockPrismaResume,
+      bullet: { findMany: jest.fn().mockResolvedValue([]) },
+      workHistory: { findMany: jest.fn().mockResolvedValue([]) },
+      project: { findMany: jest.fn().mockResolvedValue([]) },
+      skill: { findMany: jest.fn().mockResolvedValue([]) },
+      education: { findMany: jest.fn().mockResolvedValue([]) },
+      training: { findMany: jest.fn().mockResolvedValue([]) },
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [PublicResumesController],
       providers: [
         {
           provide: PrismaService,
-          useValue: {
-            resume: mockPrismaResume,
-          },
+          useValue: mockPrisma,
         },
       ],
     }).compile();
@@ -47,21 +69,47 @@ describe('PublicResumesController', () => {
 
     const result = await controller.findPublicBySlug('public-slug');
 
-    expect(result).toEqual(publicResume);
+    expect(result).toEqual({
+      ...publicResume,
+      bullets: [],
+      workHistory: [],
+      projects: [],
+      skills: [],
+      education: [],
+      training: [],
+    });
     expect(mockPrismaResume.findFirst).toHaveBeenCalledWith({
       where: { publicSlug: 'public-slug', isPublic: true },
       select: {
         id: true,
         name: true,
+        userId: true,
         selectedBullets: true,
         sections: true,
         createdAt: true,
         updatedAt: true,
+        job: {
+          select: {
+            id: true,
+            company: true,
+            title: true,
+          },
+        },
         user: {
           select: {
             fullName: true,
           },
         },
+      },
+    });
+    expect(mockPrisma.bullet.findMany).toHaveBeenCalledWith({
+      where: { userId: 'user-123' },
+      select: {
+        id: true,
+        text: true,
+        strength: true,
+        createdAt: true,
+        updatedAt: true,
       },
     });
     expect(result.user).toEqual({ fullName: 'Jane Candidate' });

@@ -114,4 +114,30 @@ describe('PublicResumeView', () => {
 
     expect(await screen.findByRole('button', { name: 'Download Public Resume PDF' })).toBeInTheDocument();
   });
+
+  it('renders section content for selected bullets in public view', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue({
+        id: 'resume-1',
+        name: 'Public Resume',
+        sections: [{ title: 'Experience', bulletIds: ['b-1'], visible: true }],
+        selectedBullets: ['b-1'],
+        bullets: [{ id: 'b-1', text: 'Shipped feature parity', strength: 4 }],
+        workHistory: [],
+        projects: [],
+        skills: [],
+        education: [],
+        training: [],
+        user: {
+          fullName: 'Casey User',
+        },
+      }),
+    } as unknown as Response);
+
+    renderPublicResumeRoute();
+
+    expect(await screen.findByText('Experience')).toBeInTheDocument();
+    expect(screen.getByText('• Shipped feature parity')).toBeInTheDocument();
+  });
 });
