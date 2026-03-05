@@ -18,6 +18,7 @@ import {
   WORK_HISTORY_TITLE,
 } from '@/features/resumes/utils/resumeRenderModel';
 import { formatDate } from '@/utils/dateFormatter';
+import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 import type { Bullet } from '@/services/bullets';
 import type { ResumeSection } from '@/services/resumes';
 import type { Job } from '@/services/jobs';
@@ -200,10 +201,54 @@ export default function PublicResumeView() {
       )}
 
       {!isLoading && !error && resume && (
-        <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto' }}>
+        <Paper
+          sx={{
+            p: `${RESUME_STYLES.SPACING.PAGE_PADDING}px`,
+            maxWidth: 800,
+            mx: 'auto',
+            bgcolor: 'white',
+            color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
+            fontFamily: RESUME_STYLES.FONT_FAMILY,
+            '& .MuiTypography-root': {
+              fontFamily: RESUME_STYLES.FONT_FAMILY,
+            },
+          }}
+        >
           <Stack spacing={2}>
-            <Typography variant="h4">{resume.name}</Typography>
-            <Typography variant="h6">{fullName}</Typography>
+            <Box sx={{ textAlign: 'center', mb: `${RESUME_STYLES.SPACING.HEADER_MB}px` }}>
+              <Typography
+                variant="h4"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: `${RESUME_STYLES.FONT_SIZES.NAME}px`,
+                  mb: 0.5,
+                  color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
+                }}
+              >
+                {resume.name}
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontSize: `${RESUME_STYLES.FONT_SIZES.SMALL}px`,
+                  color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
+                }}
+              >
+                {fullName}
+              </Typography>
+              {resume.job && (
+                <Typography
+                  variant="body2"
+                  sx={{
+                    mt: 0.5,
+                    fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
+                    color: RESUME_STYLES.COLORS.TEXT_MUTED,
+                  }}
+                >
+                  Target: {resume.job.title} at {resume.job.company}
+                </Typography>
+              )}
+            </Box>
 
             {hasContactDetails && (
               <Stack
@@ -233,23 +278,53 @@ export default function PublicResumeView() {
             {renderModel.visibleSections.map((section) => {
               if (section.title === WORK_HISTORY_TITLE) {
                 return (
-                  <Box key={section.title}>
-                    <Typography variant="h6" sx={{ mb: 1 }}>
+                  <Box
+                    key={section.title}
+                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
+                  >
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
+                        pb: 0.5,
+                        mb: 1,
+                      }}
+                    >
                       {section.title}
                     </Typography>
                     {renderModel.workHistory.map((job) => (
-                      <Box key={job.id} sx={{ mb: 1.5 }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                      <Box key={job.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
+                        <Typography
+                          variant="subtitle1"
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
+                          }}
+                        >
                           {job.company} - {job.title}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            mb: 0.5,
+                            fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
+                            color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
+                          }}
+                        >
                           {formatDate(job.startDate)} -{' '}
                           {job.endDate ? formatDate(job.endDate) : 'Present'}
                         </Typography>
                         <List dense disablePadding>
                           {job.bullets.map((bullet) => (
                             <ListItem key={bullet.id} disablePadding sx={{ alignItems: 'flex-start' }}>
-                              <ListItemText primary={`• ${bullet.text}`} />
+                              <ListItemText
+                                primary={`• ${bullet.text}`}
+                                primaryTypographyProps={{
+                                  sx: { fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` },
+                                }}
+                              />
                             </ListItem>
                           ))}
                         </List>
@@ -261,28 +336,61 @@ export default function PublicResumeView() {
 
               if (section.title === 'Projects') {
                 return (
-                  <Box key={section.title}>
-                    <Typography variant="h6" sx={{ mb: 1 }}>
+                  <Box
+                    key={section.title}
+                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
+                  >
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
+                        pb: 0.5,
+                        mb: 1,
+                      }}
+                    >
                       Projects
                     </Typography>
                     {renderModel.projects.map((project) => (
-                      <Box key={project.id} sx={{ mb: 1.5 }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                      <Box key={project.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
+                        <Typography
+                          variant="subtitle1"
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
+                          }}
+                        >
                           {project.name}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            mb: 0.5,
+                            fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
+                            color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
+                          }}
+                        >
                           {formatDate(project.startDate)} -{' '}
                           {project.endDate ? formatDate(project.endDate) : 'Present'}
                         </Typography>
                         {project.description && (
-                          <Typography variant="body2" sx={{ mb: 0.5 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{ mb: 0.5, fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
+                          >
                             {project.description}
                           </Typography>
                         )}
                         <List dense disablePadding>
                           {(project.highlights ?? []).map((highlight, index) => (
                             <ListItem key={`${project.id}-${index}`} disablePadding>
-                              <ListItemText primary={`• ${highlight}`} />
+                              <ListItemText
+                                primary={`• ${highlight}`}
+                                primaryTypographyProps={{
+                                  sx: { fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` },
+                                }}
+                              />
                             </ListItem>
                           ))}
                         </List>
@@ -295,12 +403,28 @@ export default function PublicResumeView() {
               if (section.title === 'Skills') {
                 const groupedSkills = groupSkillsByCategory(renderModel.skills);
                 return (
-                  <Box key={section.title}>
-                    <Typography variant="h6" sx={{ mb: 1 }}>
+                  <Box
+                    key={section.title}
+                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
+                  >
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
+                        pb: 0.5,
+                        mb: 1,
+                      }}
+                    >
                       Skills
                     </Typography>
                     {Object.entries(groupedSkills).map(([category, categorySkills]) => (
-                      <Typography key={category} variant="body2" sx={{ mb: 0.5 }}>
+                      <Typography
+                        key={category}
+                        variant="body2"
+                        sx={{ mb: 0.5, fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
+                      >
                         <strong>{category}:</strong>{' '}
                         {categorySkills.map((skill) => skill.name).join(', ')}
                       </Typography>
@@ -311,16 +435,37 @@ export default function PublicResumeView() {
 
               if (section.title === 'Education') {
                 return (
-                  <Box key={section.title}>
-                    <Typography variant="h6" sx={{ mb: 1 }}>
+                  <Box
+                    key={section.title}
+                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
+                  >
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
+                        pb: 0.5,
+                        mb: 1,
+                      }}
+                    >
                       Education
                     </Typography>
                     {(resume.education ?? []).map((entry) => (
-                      <Box key={entry.id} sx={{ mb: 1.5 }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                      <Box key={entry.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
+                        <Typography
+                          variant="subtitle1"
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
+                          }}
+                        >
                           {entry.institution}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                          variant="body2"
+                          sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
+                        >
                           {entry.degree} in {entry.fieldOfStudy}
                         </Typography>
                       </Box>
@@ -331,16 +476,37 @@ export default function PublicResumeView() {
 
               if (section.title === 'Training') {
                 return (
-                  <Box key={section.title}>
-                    <Typography variant="h6" sx={{ mb: 1 }}>
+                  <Box
+                    key={section.title}
+                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
+                  >
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
+                        pb: 0.5,
+                        mb: 1,
+                      }}
+                    >
                       Training
                     </Typography>
                     {(resume.training ?? []).map((entry) => (
-                      <Box key={entry.id} sx={{ mb: 1.5 }}>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                      <Box key={entry.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
+                        <Typography
+                          variant="subtitle1"
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
+                          }}
+                        >
                           {entry.courseName}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                          variant="body2"
+                          sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
+                        >
                           {entry.provider}
                         </Typography>
                       </Box>
@@ -351,14 +517,31 @@ export default function PublicResumeView() {
 
               const sectionBullets = renderModel.sectionBullets.get(section.title) ?? [];
               return (
-                <Box key={section.title}>
-                  <Typography variant="h6" sx={{ mb: 1 }}>
+                <Box
+                  key={section.title}
+                  sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
+                >
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 700,
+                      fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
+                      borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
+                      pb: 0.5,
+                      mb: 1,
+                    }}
+                  >
                     {section.title}
                   </Typography>
                   <List dense disablePadding>
                     {sectionBullets.map((bullet) => (
                       <ListItem key={bullet.id} disablePadding>
-                        <ListItemText primary={`• ${bullet.text}`} />
+                        <ListItemText
+                          primary={`• ${bullet.text}`}
+                          primaryTypographyProps={{
+                            sx: { fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` },
+                          }}
+                        />
                       </ListItem>
                     ))}
                   </List>
