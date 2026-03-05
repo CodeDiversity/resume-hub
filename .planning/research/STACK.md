@@ -1,79 +1,81 @@
-# Technology Stack
+# Technology Stack: Milestone v3.0 (Intelligence & Sharing)
 
 **Project:** Resume Hub
-**Researched:** 2025-03-03
-**Status:** v2.3 Job Analysis & Keyword Matching
+**Researched:** 2026-03-05
+**Milestone Focus:** Public Sharing, Advanced Matching Intelligence, and Technical Refactoring.
 
 ## Recommended Stack Additions
 
-To implement high-accuracy job analysis and semantic keyword matching, the following libraries are recommended for addition to the existing NestJS/React stack.
-
-### Core AI & Analysis
+### Advanced Intelligence & NLP
 | Technology | Version | Purpose | Why |
 |------------|---------|---------|-----|
-| `openai` | `6.25.0` | Embeddings & Extraction | Industry standard for generating vector embeddings and high-quality structured extraction from JDs. |
-| `ai` | `6.0.108` | Vercel AI SDK | Provides standardized patterns for "AI Core" (server-side) and "AI UI" (client-side), making extraction more robust and testable. |
-| `zod` | `4.3.6` | Structured Extraction | Used with the AI SDK to enforce strict schemas for extracted job requirements (skills, responsibilities, seniority). |
+| `natural` | ^8.0.1 | NLP Engine | Best-in-class Node.js library for tokenization, N-grams (1-3 tokens), stemming, and Levenshtein similarity. |
+| `Open Skills Taxonomy` | JSON | Skill Normalization | Open-source dataset (e.g., Tanova) to map aliases (e.g., "React.js", "JS") to canonical names ("React", "JavaScript"). |
 
-### Matching & Math
+### Public Sharing & Analytics
 | Technology | Version | Purpose | Why |
 |------------|---------|---------|-----|
-| `compute-cosine-similarity` | `1.1.0` | Semantic Matching | Efficiently calculates the distance between JD requirement vectors and User Bullet/Skill vectors. |
-| `natural` | `8.0.1` | Text Preprocessing | Fallback for tokenization, stemming, and lightweight non-AI filtering (already partially used but needs formalization). |
+| `nanoid` | ^5.0.0 | Unique Identifiers | Generates short (8-12 char), non-guessable, URL-friendly IDs for public sharing. |
+| `slugify` | ^1.6.0 | Readable Slugs | Converts user-provided titles into URL slugs (e.g., "Software-Engineer-Resume"). |
+| `express-useragent` | ^1.0.15 | Device Analytics | NestJS middleware to extract browser, OS, and platform info from share-link requests. |
 
-### Infrastructure (Database)
+### Technical Excellence (Refactoring)
 | Technology | Version | Purpose | Why |
 |------------|---------|---------|-----|
-| `pgvector` | (Postgres Extension) | Vector Storage | Enables efficient similarity searches directly in PostgreSQL via Prisma. Crucial for matching JD requirements against a large bullet library. |
+| `react-error-boundary` | ^5.0.0 | Error Handling | Standardizes crash reporting and "Try Again" UI across the client. |
+| `zod` | ^3.24.0 | Schema Validation | More performant and developer-friendly than `class-validator` for complex, nested resume structures. |
 
-## Integration Strategy
-
-### 1. Extraction Pipeline (Server)
-The `ParserService` will be upgraded to use the Vercel AI SDK with a structured Zod schema:
-- **Input:** Raw Job Description text.
-- **Process:** LLM extracts technical skills, soft skills, and core responsibilities into a typed JSON object.
-- **Output:** Structured `JobAnalysis` object stored in the database.
-
-### 2. Matching Engine (Server)
-A new `MatchingService` will:
-- Convert extracted JD requirements into vector embeddings using `text-embedding-3-small`.
-- Fetch user bullets and skills from the database.
-- Perform a cosine similarity search to find the top 3-5 most relevant items for each JD requirement.
-- Calculate a "Coverage Score" based on semantic overlap rather than exact word matching.
-
-### 3. UI Implementation (Client)
-- **State Management:** Use existing Redux Toolkit (RTK) to store analysis results.
-- **Components:** New `JobAnalysisView` feature directory using MUI v7 (already installed).
+## Supporting Libraries
+| Library | Version | Purpose | When to Use |
+|---------|---------|---------|-------------|
+| `date-fns` | ^4.1.0 | Analytics Date Logic | For generating "Last 7 Days" or "Monthly" view reports in the dashboard. |
+| `recharts` | ^2.15.0 | Analytics Visuals | Already in project? (Check: `@mui/x-charts` is currently used). Stick to `@mui/x-charts` for consistency. |
 
 ## Alternatives Considered
 
 | Category | Recommended | Alternative | Why Not |
 |----------|-------------|-------------|---------|
-| Extraction | LLM (OpenAI) | Regex/Rule-based | Too brittle; misses multi-word phrases and context. |
-| Matching | Vector Embeddings | TF-IDF | TF-IDF doesn't understand synonyms (e.g., "AWS" vs "Cloud"). |
-| Similarity | `pgvector` | In-memory sort | Scalability; offloading similarity math to the DB is faster for large libraries. |
+| **Slugs** | `nanoid` | `uuid v4` | UUIDs are too long (36 chars) and make sharing URLs look cluttered. |
+| **Analytics** | `Internal` | `Google Analytics` | Privacy-first; we only need simple view counts and device types, not full session tracking. |
+| **NLP** | `natural` | `compromise` | `natural` has better support for N-grams and string similarity algorithms (Jaro-Winkler). |
+| **Normalization** | `Open Taxonomy` | `Lightcast API` | API calls are slower and potentially expensive; a local JSON taxonomy is sufficient for MVP. |
 
 ## Installation
 
-### Server-side
+### Server (NestJS)
 ```bash
-# Core AI & Extraction
-npm install openai@6.25.0 ai@6.0.108 zod@4.3.6
-
-# Matching utilities
-npm install compute-cosine-similarity@1.1.0 natural@8.0.1
+# Core NLP and Analytics
+npm install natural nanoid express-useragent
+npm install -D @types/natural @types/express-useragent
 ```
 
-### Database (Prisma)
-Ensure the `pgvector` extension is enabled in your migration:
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
+### Client (React)
+```bash
+# Error handling and Slugs
+npm install react-error-boundary nanoid slugify zod
 ```
-Then update `schema.prisma` to include vector fields (requires `previewFeatures = ["postgresqlExtensions"]`).
+
+## Integration Points
+
+### 1. MatchIntelligenceService (Server)
+A new service to encapsulate skill extraction:
+- `extractSkills(text: string)`: Uses `natural` to generate unigrams/bigrams.
+- `normalize(skill: string)`: Matches against the `Open Skills Taxonomy` JSON.
+- `calculateMatch(resume: Resume, jd: string)`: Weighted scoring algorithm.
+
+### 2. AnalyticsInterceptor (Server)
+A NestJS Interceptor applied to the `@Public()` share route:
+- Captures `req.useragent` and `req.ip`.
+- Asynchronously saves a `ResumeView` record in Prisma.
+
+### 3. AppErrorBoundary (Client)
+A top-level wrapper in `main.tsx` or `App.tsx` that catches rendering errors and displays a user-friendly fallback, logging the error to the backend.
+
+### 4. Schema Consolidation
+Move from `class-validator` (Decorators) to `zod` (Schemas) for the `Resume` model to allow shared validation logic between Client (forms) and Server (Prisma/API).
 
 ## Sources
-
-- [Vercel AI SDK Documentation](https://sdk.vercel.ai/docs) (HIGH)
-- [OpenAI API Reference](https://platform.openai.com/docs/api-reference) (HIGH)
-- [Prisma pgvector Guide](https://www.prisma.io/docs/guides/other/pgvector) (HIGH)
-- [NPM Search - Latest Versions 2025](https://www.npmjs.com/) (HIGH)
+- [Natural Node NLP](https://github.com/NaturalNode/natural)
+- [Open Skills Taxonomy (Tanova)](https://tanova.ai/open-skills)
+- [NestJS Error Filters](https://docs.nestjs.com/exception-filters)
+- [React 19 Compatibility Docs](https://react.dev/blog/2024/12/05/react-19)

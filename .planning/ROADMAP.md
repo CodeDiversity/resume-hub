@@ -1,43 +1,51 @@
-# Roadmap: Resume Hub v2.4 User Profile & Settings
-
-## Milestone
-
-- **v2.4 User Profile & Settings** — Phases 42-45
+# Roadmap: Milestone v3.0 Sharing, Intelligence & Technical Excellence
 
 ## Phases
 
-- [x] **Phase 42: Profile Foundation** - Create the basic profile page with view and edit capabilities for user information. (completed 2026-03-05)
-- [x] **Phase 43: Account Settings** - Implement email and password change functionality. (completed 2026-03-05)
-- [x] **Phase 44: Data Management** - Implement data portability (download) and account deletion. (completed 2026-03-05)
-- [x] **Phase 45: Profile Gaps & UX Improvements** - Add city/state to profile and refine loading UI. (completed 2026-03-05)
+- [ ] **Phase 46: Technical Excellence & Refactoring** - Foundation for scale through modularization and standardization.
+- [ ] **Phase 47: Public Sharing Foundation** - Enable secure, private sharing of resumes via public links.
+- [ ] **Phase 48: Match Intelligence v2.0** - Enhanced NLP-driven matching scores and user transparency.
 
 ## Phase Details
 
-### Phase 42: Profile Foundation
-**Goal**: User can view and edit their basic profile information.
-**Depends on**: Nothing
-**Requirements**: PROFILE-01, PROFILE-02
-**Plans:** 4/4 plans complete
+### Phase 46: Technical Excellence & Refactoring
+**Goal**: Modularize the monolithic components and standardize error handling and validation.
+**Depends on**: Existing codebase (v2.4)
+**Requirements**: REFACT-01, REFACT-02, REFACT-03, REFACT-04, REFACT-05
+**Success Criteria**:
+  1. User experiences no regressions in `ResumeBuilder` or PDF export functionality after refactoring.
+  2. `App.tsx` is simplified with a DRY pattern for protected routes and authenticated layouts.
+  3. API error handling is unified, providing consistent and user-friendly feedback.
+  4. Developer can use shared Zod schemas to validate data on both client and server.
+**Plans**: TBD
 
-### Phase 43: Account Settings
-**Goal**: User can manage their account credentials.
-**Depends on**: Phase 42
-**Requirements**: SETTINGS-01, SETTINGS-02
-**Plans:** 4/4 plans complete
+### Phase 47: Public Sharing Foundation
+**Goal**: Allow users to securely share their resumes with public, but unindexed, unique links.
+**Depends on**: Phase 46
+**Requirements**: SHARE-01, SHARE-02, SHARE-03, SHARE-04
+**Success Criteria**:
+  1. User can toggle a resume to "Public" and generate a secure, unique URL.
+  2. A guest can view the resume at the public URL without needing an account.
+  3. Sensitive PII (email, phone, address) is automatically hidden on the public view.
+  4. Resumes marked "Private" return a 404 or "Not Found" for their public links.
+  5. Search engines are prevented from indexing public resume pages via `noindex` headers.
+**Plans**: TBD
 
-### Phase 44: Data Management
-**Goal**: User can download their data and delete their account.
-**Depends on**: Phase 42
-**Requirements**: SETTINGS-03, SETTINGS-04
-**Plans:** 3/3 plans complete
+### Phase 48: Match Intelligence v2.0
+**Goal**: Upgrade the matching engine with NLP for higher precision and transparency.
+**Depends on**: Phase 47
+**Requirements**: INTEL-01, INTEL-02, INTEL-03, INTEL-04
+**Success Criteria**:
+  1. Matching score accounts for skill synonyms (e.g., "JS" and "JavaScript" match).
+  2. Multi-word phrases (e.g., "Software Engineering") are extracted and matched accurately.
+  3. User receives relevant "implied" skill suggestions based on the job description.
+  4. User can view a detailed breakdown of why their resume matched or missed specific keywords.
+**Plans**: TBD
 
-### Phase 45: Profile Gaps & UX Improvements
-**Goal**: Address missing city/state fields and improve profile loading UX.
-**Depends on**: Phase 42, Phase 44
-**Requirements**: PROFILE-04, PROFILE-05
-**Plans:** 3/3 plans complete
+## Progress Table
 
-Plans:
-- [x] 45-01-PLAN.md — Profile Backend Extensions (City/State).
-- [x] 45-02-PLAN.md — Profile Frontend Wiring (City/State).
-- [x] 45-03-PLAN.md — Profile UI UX Refinement (Skeleton & Error States).
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 46: Technical Excellence & Refactoring | 0/0 | Not started | - |
+| 47: Public Sharing Foundation | 0/0 | Not started | - |
+| 48: Match Intelligence v2.0 | 0/0 | Not started | - |

@@ -1,66 +1,77 @@
-# Feature Landscape: Job Analysis & Keyword Matching
+# Feature Landscape: Milestone v3.0 (Sharing, Intelligence & Technical Excellence)
 
-**Domain:** Resume Optimization / Job Matching
-**Researched:** 2026-03-03
+**Domain:** Resume Hub (SaaS for Tech Job Seekers)
+**Researched:** 2026-03-05
+**Milestone Focus:** Public Sharing, Match Intelligence, Peer Feedback, Technical Refactoring.
 
 ## Table Stakes
 
-Features users expect in a modern job analysis tool. Missing these makes the feature feel incomplete.
+Features users expect in a modern resume platform. Missing these makes the product feel incomplete or "un-professional."
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| **Keyword Extraction** | Users need to know exactly which technical and soft skills the JD emphasizes. | Medium | Requires a robust taxonomy of tech terms + regex-based parsing. |
-| **Match Score** | Provides a quick "at-a-glance" metric of compatibility. | Low | Simple weighted calculation: (Matches / Total Keywords). |
-| **Matched vs. Missing List** | Clear visual feedback (e.g., Green/Red) on JD keyword coverage. | Low | Straightforward UI comparison between JD and Resume content. |
-| **JD Text Highlighting** | Highlighting keywords directly in the JD text for context. | Medium | Requires mapping extracted keywords back to their positions in the JD string. |
+| **Public Sharable Links** | Standard for modern portfolios; easier than sending PDFs via email/LinkedIn. | Medium | Requires dynamic routing and `is_public` state management. |
+| **Custom Slugs** | Professionalism; users want `resume.hub/jdoe` not `resume.hub/550e8400-e29b`. | Low | Requires unique constraint and URL-safe validation on `slug` field. |
+| **Skill Normalization** | "React.js" and "React" should be treated as the same skill in matching. | Medium | Use canonical mapping and basic lemmatization. |
+| **Basic View Analytics** | Users want to know if their link was actually opened by a recruiter. | Medium | Count unique views (IP-based de-duplication) and capture referrers. |
+| **Centralized Error Handling** | System-wide consistency for toast notifications and error pages. | Low | Critical for "Technical Excellence" goal. |
 
 ## Differentiators
 
-Features that set "Resume Hub" apart, leveraging the existing Bullet and Skill libraries.
+Features that set Resume Hub apart from basic PDF builders and generic portfolio sites.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| **Bullet Library Suggestions** | Suggests existing bullets from the user's library that match "Missing" JD keywords. | High | Requires searching the entire Bullet Library for JD keywords and ranking relevance. |
-| **Skill Library Integration** | One-click add for matching skills from the user's "Skill Library" that aren't yet on the resume. | Medium | Connects the v2.0 Skills feature directly to the Analysis view. |
-| **Weighted Scoring (Contextual)** | Keywords found in "Work Experience" bullets are weighted higher than those found only in "Skills" lists. | Low | Encourages achievement-based inclusion over keyword stuffing. |
-| **Actionable "Fix" Checklist** | A step-by-step list (e.g., "Add 'Agile' to your summary") that updates in real-time as the user builds. | Medium | Bridges the gap between Analysis and the Resume Builder. |
+| **N-gram Phrase Extraction** | Finds multi-word skills like "Natural Language Processing" that simple tokenizers miss. | Medium | Improves match accuracy significantly for niche tech roles. |
+| **Implied Skill Suggestions** | Suggests "JavaScript" if "React" is present; helps users fill "hidden" keyword gaps. | High | Requires a Skill Taxonomy or Knowledge Graph (e.g., ESCO). |
+| **Inline Peer Annotations** | Allows mentors to comment on specific bullet points (Google Docs style). | High | Requires a "Review Mode" UI and comment threading state. |
+| **Password Protected Links** | Security for users sharing resumes with sensitive project details or PII. | Medium | Simple auth wall before rendering the public view. |
+| **Match Transparency** | Explaining *why* a match score is X (e.g., "Missing trigram 'Cloud Native Architecture'"). | Medium | Moves beyond "black box" AI scores. |
 
 ## Anti-Features
 
-Features to explicitly NOT build, based on project constraints and common user frustrations.
+Features to explicitly NOT build to maintain focus and user trust.
 
 | Anti-Feature | Why Avoid | What to Do Instead |
 |--------------|-----------|-------------------|
-| **AI Bullet Generation** | Project constraint: "No AI writing." Users value their own credibility and "voice." | Use **Bullet Templates** and **Library Suggestions** from their own history. |
-| **Keyword Stuffing Prompts** | ATS systems now penalize unnatural repetition; it also looks poor to human reviewers. | Suggest **integrating** keywords into specific achievement-based bullets. |
-| **Black-box Match Scoring** | Users find arbitrary scores (e.g., "75%") frustrating if they don't know why or how to fix it. | Provide a **transparent breakdown** of exactly which keywords are contributing to the score. |
-| **Heavy NLP Dependencies** | Minimizes performance overhead and complexity. | Use **Regex + Tech Taxonomy + Fuzzy String Matching** (Levenshtein) for deterministic results. |
+| **Social Feed / Networking** | Becomes a distraction; users want a tool, not another LinkedIn. | Stick to 1-to-1 peer feedback loops. |
+| **Automatic Public Search** | Privacy risk; users may not want their resume indexed by Google by default. | Default to `noindex` tag; let users opt-in to "Search Discovery." |
+| **AI Resume Writing** | Lowers quality; users should write their own bullets to ensure truthfulness. | Provide "AI Suggestions" or "Implied Skills" but keep user in the driver's seat. |
+| **Forced PII Exposure** | Security risk. | Provide a "Mask PII" toggle for public links (hide email/phone). |
 
 ## Feature Dependencies
 
+```mermaid
+graph TD
+    A[Public Sharable Links] --> B[Custom Slugs]
+    A --> C[View Analytics]
+    A --> D[Password Protection]
+    A --> E[Peer Feedback Mode]
+    
+    F[JD Parser v2.3] --> G[Skill Normalization]
+    G --> H[N-gram Extraction]
+    H --> I[Implied Skill Suggestions]
+    I --> J[Advanced Match Score]
+    
+    K[Technical Excellence] --> L[Refactor ResumeBuilder]
+    L --> E
+    K --> M[Centralized Routing]
 ```
-JD Parser (v1.0) → Keyword Extraction (v2.3)
-Bullet Library (v1.0) → Bullet Suggestions (v2.3)
-Skill Library (v2.0) → Skill Suggestions (v2.3)
-Keyword Matching (v2.3) → Resume Builder UI Updates (v2.3)
-```
 
-## MVP Recommendation
+## MVP Recommendation (v3.0)
 
-Prioritize the connection between the **Job Analysis** and the **User's Library**:
+Prioritize these for the v3.0 release to deliver maximum value with manageable complexity.
 
-1.  **Dedicated "Analysis & Match" View**: Split-screen showing the JD and the "Keyword Coverage Report."
-2.  **"Missing but in Library" Suggestions**: This is the "killer feature"—surfacing bullets the user *already wrote* but forgot to include for this specific job.
-3.  **Deterministic Matching Engine**: Implement a robust tech taxonomy matching engine using Regex and Fuzzy matching (no AI).
-4.  **One-Click "Add to Resume"**: From the Analysis view, users should be able to click a suggested bullet or skill and have it added to the current resume draft.
+1.  **Public Sharing Foundation:** Implement `is_public` flag, custom slugs, and a basic "Public View" page with `noindex`.
+2.  **Basic Analytics:** Track views and referrers (LinkedIn, Email, etc.) to give users immediate feedback.
+3.  **Skill Normalization & N-grams:** Upgrade the parser to handle synonyms and multi-word phrases to improve the "Match Analysis" from v2.3.
+4.  **Refactor `ResumeBuilder`:** Split the monolithic component before adding "Review Mode" or "Public View" toggles to it.
 
-**Defer:**
-- Automated JD fetching from URL (Complexity: Scrapers are brittle; paste JD is sufficient for MVP).
-- Advanced "Tone/Sentiment" analysis.
+**Defer:** Implied Skill Suggestions (High complexity), Inline Annotations (Phase 2 of Feedback).
 
 ## Sources
 
-- [Teal Productivity Tools for Job Search](https://www.tealhq.com/)
-- [Jobscan - ATS Keyword Matcher](https://www.jobscan.co/)
-- [Non-AI Keyword Matching Strategies (Regex/Fuzzy)](https://medium.com/@amygb)
-- [Industry Standards for Tech Keyword Matching 2024-2025] (Web Research)
+- [Google Search: Public resume sharing best practices]
+- [NLP Patterns: N-grams and Skill Normalization in ATS]
+- [React Patterns: Refactoring large components with Hooks and Composition]
+- [Project v2.3 Context: Existing JD Parser and Match Analysis]
