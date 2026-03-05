@@ -18,15 +18,15 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **End-to-End Tailoring Workflow**: Seamlessly move from job analysis to resume building with a single click.
 - **In-Flow Content Creation**: Create new bullets and skills directly within the resume building workflow.
 
-## Next Milestone Goals: v3.0 Resume Performance & Sharing (Planned)
+## Next Milestone Goals: v3.0 Sharing, Intelligence & Technical Excellence (Planned)
 
-**Goal:** Provide insights into resume performance and enable seamless sharing with recruiters.
+**Goal:** Enable seamless resume sharing, enhance matching intelligence, and improve codebase maintainability.
 
 **Target features:**
-- Resume view tracking and analytics.
-- Public/Sharable resume links with custom slugs.
-- Quick-apply integrations for popular job boards.
-- Feedback solicitation from trusted peers/mentors.
+- **Resume Sharing & Analytics:** Public/Sharable resume links with custom slugs and view tracking.
+- **Advanced Match Intelligence:** Skill normalization (synonyms), phrase extraction (N-grams), and implied skill suggestions.
+- **Feedback & Growth:** Feedback solicitation from trusted peers/mentors.
+- **Technical Excellence:** Refactor large components (`ResumeBuilder`, `ResumePDF`), and centralize routing and error handling.
 
 <details>
 <summary>Previous Milestones & Project Details</summary>
@@ -41,6 +41,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ v2.2 UX Foundation (Theme contract, IA rework, in-flow creation)
 - ✓ v2.3 Job Analysis & Keyword Matching (Keyword extraction, match analysis, content gaps)
 - ✓ v2.4 User Profile & Settings (Profile foundation, Email/Password change, Data export, Account deletion)
+- ☐ v3.0 Sharing, Intelligence & Technical Excellence (Current Milestone)
 
 ## Context
 
