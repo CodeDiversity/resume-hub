@@ -1,19 +1,13 @@
 import 'reflect-metadata';
-import { plainToInstance } from 'class-transformer';
-import { validate } from 'class-validator';
+import { CreateResumeSchema, UpdateResumeSchema } from '@shared/resumes.schema';
 
-import { CreateResumeDto, UpdateResumeDto } from '../resumes.dto';
-
-const validatePayload = async <T extends object>(dto: new () => T, payload: object) => {
-  const instance = plainToInstance(dto, payload);
-  return validate(instance, {
-    whitelist: true,
-    forbidNonWhitelisted: true,
-  });
+const validatePayload = (schema: any, payload: any) => {
+  const result = schema.safeParse(payload);
+  return result.success ? [] : result.error.issues;
 };
 
 describe('Resume DTO validation', () => {
-  it('accepts visible boolean and optional type on create', async () => {
+  it('accepts visible boolean and optional type on create', () => {
     const payload = {
       name: 'Resume',
       jobId: 'job-1',
@@ -28,12 +22,12 @@ describe('Resume DTO validation', () => {
       ],
     };
 
-    const errors = await validatePayload(CreateResumeDto, payload);
+    const errors = validatePayload(CreateResumeSchema, payload);
 
     expect(errors).toHaveLength(0);
   });
 
-  it('accepts visible boolean and optional type on update', async () => {
+  it('accepts visible boolean and optional type on update', () => {
     const payload = {
       name: 'Resume',
       sections: [
@@ -46,12 +40,12 @@ describe('Resume DTO validation', () => {
       ],
     };
 
-    const errors = await validatePayload(UpdateResumeDto, payload);
+    const errors = validatePayload(UpdateResumeSchema, payload);
 
     expect(errors).toHaveLength(0);
   });
 
-  it('rejects malformed visible values', async () => {
+  it('rejects malformed visible values', () => {
     const payload = {
       name: 'Resume',
       sections: [
@@ -63,12 +57,12 @@ describe('Resume DTO validation', () => {
       ],
     };
 
-    const errors = await validatePayload(CreateResumeDto, payload);
+    const errors = validatePayload(CreateResumeSchema, payload);
 
     expect(errors.length).toBeGreaterThan(0);
   });
 
-  it('rejects unknown section keys', async () => {
+  it('rejects unknown section keys', () => {
     const payload = {
       name: 'Resume',
       sections: [
@@ -81,7 +75,7 @@ describe('Resume DTO validation', () => {
       ],
     };
 
-    const errors = await validatePayload(CreateResumeDto, payload);
+    const errors = validatePayload(CreateResumeSchema, payload);
 
     expect(errors.length).toBeGreaterThan(0);
   });

@@ -10,5 +10,6 @@ export default {
   testEnvironment: 'node',
   moduleNameMapper: {
     '^src/(.*)$': '<rootDir>/$1',
+    '^@shared/(.*)$': '<rootDir>/../../shared/src/$1',
   },
 };

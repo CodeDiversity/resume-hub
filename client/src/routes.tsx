@@ -1,0 +1,58 @@
+import { Navigate } from 'react-router-dom';
+import LandingPage from '@/features/ui/components/LandingPage';
+import Login from '@/pages/Login';
+import Register from '@/pages/Register';
+import Dashboard from '@/pages/Dashboard';
+import BulletLibraryPage from '@/pages/BulletLibraryPage';
+import AddBulletPage from '@/pages/AddBulletPage';
+import EditBulletPage from '@/pages/EditBulletPage';
+import JobsPage from '@/pages/JobsPage';
+import JobDetailPage from '@/pages/JobDetailPage';
+import ParseJDPage from '@/pages/ParseJDPage';
+import BuildResumePage from '@/pages/BuildResumePage';
+import { ApplicationsPage } from '@/pages/ApplicationsPage';
+import OnboardingPage from '@/pages/OnboardingPage';
+import WorkHistoryPage from '@/features/work-history/WorkHistoryPage';
+import ProjectsPage from '@/features/projects/ProjectsPage';
+import SkillsPage from '@/features/skills/SkillsPage';
+import EducationPage from '@/features/education/EducationPage';
+import TrainingPage from '@/features/training/TrainingPage';
+import ProfilePage from '@/pages/ProfilePage';
+import SettingsPage from '@/pages/SettingsPage';
+import MainLayout from '@/layouts/MainLayout';
+import PublicLayout from '@/layouts/PublicLayout';
+
+export const routes = [
+  {
+    element: <PublicLayout />,
+    children: [
+      { path: '/', element: <LandingPage /> },
+      { path: '/landing', element: <LandingPage /> },
+      { path: '/login', element: <Login /> },
+      { path: '/register', element: <Register /> },
+    ],
+  },
+  {
+    element: <MainLayout />,
+    children: [
+      { path: '/dashboard', element: <Dashboard /> },
+      { path: '/bullets', element: <BulletLibraryPage /> },
+      { path: '/bullets/add', element: <AddBulletPage /> },
+      { path: '/bullets/:id', element: <EditBulletPage /> },
+      { path: '/jobs', element: <JobsPage /> },
+      { path: '/jobs/:id', element: <JobDetailPage /> },
+      { path: '/jobs/:id/parse', element: <ParseJDPage /> },
+      { path: '/applications', element: <ApplicationsPage /> },
+      { path: '/resumes/build', element: <BuildResumePage /> },
+      { path: '/onboarding', element: <OnboardingPage /> },
+      { path: '/profile', element: <ProfilePage /> },
+      { path: '/settings', element: <SettingsPage /> },
+      { path: '/work-history', element: <WorkHistoryPage /> },
+      { path: '/projects', element: <ProjectsPage /> },
+      { path: '/skills', element: <SkillsPage /> },
+      { path: '/education', element: <EducationPage /> },
+      { path: '/training', element: <TrainingPage /> },
+    ],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
+];

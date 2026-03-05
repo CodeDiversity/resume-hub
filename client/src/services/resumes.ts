@@ -1,50 +1,9 @@
 import { getAuthHeader } from '@/services/auth';
+import type { Resume, CreateResumeDto, UpdateResumeDto } from '@shared/resumes.schema';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
-export interface Resume {
-  id: string;
-  name: string;
-  jobId?: string;
-  job?: {
-    id: string;
-    company: string;
-    title: string;
-  };
-  selectedBullets: string[];
-  sections: Array<{
-    title: string;
-    bulletIds: string[];
-    visible?: boolean;
-    type?: string;
-  }>;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreateResumeDto {
-  name: string;
-  jobId?: string;
-  selectedBullets?: string[];
-  sections?: Array<{
-    title: string;
-    bulletIds: string[];
-    visible?: boolean;
-    type?: string;
-  }>;
-}
-
-export interface UpdateResumeDto {
-  name?: string;
-  jobId?: string | null;
-  selectedBullets?: string[];
-  sections?: Array<{
-    title: string;
-    bulletIds: string[];
-    visible?: boolean;
-    type?: string;
-  }>;
-}
+export type { Resume, CreateResumeDto, UpdateResumeDto };
 
 export async function getResumes(): Promise<Resume[]> {
   const response = await fetch(`${API_URL}/resumes`, {
