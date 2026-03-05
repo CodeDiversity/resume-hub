@@ -8,6 +8,8 @@ import SettingsPage from '@/pages/SettingsPage';
 const dispatchMock = vi.fn();
 const updateEmailMock = vi.fn();
 const updatePasswordMock = vi.fn();
+const downloadDataMock = vi.fn();
+const deleteAccountMock = vi.fn();
 const setUserMock = vi.fn();
 const logoutMock = vi.fn();
 
@@ -21,6 +23,8 @@ vi.mock('@/app/hooks', () => ({
 vi.mock('@/services/settings', () => ({
   updateEmail: (...args: unknown[]) => updateEmailMock(...args),
   updatePassword: (...args: unknown[]) => updatePasswordMock(...args),
+  downloadData: (...args: unknown[]) => downloadDataMock(...args),
+  deleteAccount: (...args: unknown[]) => deleteAccountMock(...args),
 }));
 
 vi.mock('@/features/auth/authSlice', () => ({
@@ -33,6 +37,7 @@ function renderSettingsPage() {
     <MemoryRouter initialEntries={['/settings']}>
       <Routes>
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/" element={<div>Home Page</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -63,6 +68,8 @@ describe('SettingsPage', () => {
     localStorage.clear();
     updateEmailMock.mockReset();
     updatePasswordMock.mockReset();
+    downloadDataMock.mockReset();
+    deleteAccountMock.mockReset();
     setUserMock.mockReset();
     logoutMock.mockReset();
   });
@@ -502,6 +509,88 @@ describe('SettingsPage', () => {
       expect(currentPasswordInput).toHaveValue('');
       expect(newPasswordInput).toHaveValue('');
       expect(confirmPasswordInput).toHaveValue('');
+    });
+  });
+
+  describe('Data Management Section', () => {
+    it('renders data management card', () => {
+      renderSettingsPage();
+      expect(screen.getByText('Data Management')).toBeInTheDocument();
+      expect(screen.getByText(/download a copy of your personal data/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /download my data \(json\)/i })).toBeInTheDocument();
+    });
+
+    it('calls downloadData when button is clicked', async () => {
+      const user = userEvent.setup();
+      renderSettingsPage();
+
+      await user.click(screen.getByRole('button', { name: /download my data \(json\)/i }));
+
+      expect(downloadDataMock).toHaveBeenCalled();
+      expect(dispatchMock).toHaveBeenCalledWith(
+        showSnackbar({ message: 'Data export started', severity: 'success' }),
+      );
+    });
+
+    it('shows error snackbar when download fails', async () => {
+      const user = userEvent.setup();
+      downloadDataMock.mockRejectedValueOnce(new Error('Download failed'));
+      renderSettingsPage();
+
+      await user.click(screen.getByRole('button', { name: /download my data \(json\)/i }));
+
+      await waitFor(() => {
+        expect(dispatchMock).toHaveBeenCalledWith(
+          showSnackbar({ message: 'Download failed', severity: 'error' }),
+        );
+      });
+    });
+  });
+
+  describe('Danger Zone Section', () => {
+    it('renders danger zone card', () => {
+      renderSettingsPage();
+      expect(screen.getByText('Danger Zone')).toBeInTheDocument();
+      expect(screen.getByText(/permanently delete your account/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /delete account/i })).toBeInTheDocument();
+    });
+
+    it('opens DeleteAccountDialog when delete button is clicked', async () => {
+      const user = userEvent.setup();
+      renderSettingsPage();
+
+      await user.click(screen.getByRole('button', { name: /delete account/i }));
+
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText(/this action is permanent/i)).toBeInTheDocument();
+    });
+
+    it('calls deleteAccount, logouts and navigates on successful deletion', async () => {
+      const user = userEvent.setup();
+      deleteAccountMock.mockResolvedValueOnce({ success: true });
+      renderSettingsPage();
+
+      // Open dialog
+      await user.click(screen.getByRole('button', { name: /delete account/i }));
+
+      // Fill dialog
+      const passwordInput = screen.getByLabelText(/current password/i);
+      const verifyInput = screen.getByLabelText(/type 'DELETE' in all caps/i);
+      
+      await user.type(passwordInput, 'Password123!');
+      await user.type(verifyInput, 'DELETE');
+      
+      await user.click(screen.getByRole('button', { name: /delete my account forever/i }));
+
+      await waitFor(() => {
+        expect(deleteAccountMock).toHaveBeenCalledWith('Password123!');
+      });
+
+      expect(logoutMock).toHaveBeenCalled();
+      expect(await screen.findByText('Home Page')).toBeInTheDocument();
+      expect(dispatchMock).toHaveBeenCalledWith(
+        showSnackbar({ message: 'Account deleted successfully', severity: 'success' }),
+      );
     });
   });
 });
