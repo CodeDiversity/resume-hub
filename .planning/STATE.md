@@ -42,6 +42,7 @@ Milestone v2.4 (User Profile & Settings) has been successfully completed, audite
 | 9-fix-server-integration-tests | Fix failing server integration tests by mocking PrismaService to avoid DATABASE_URL requirement in CI. | Completed |
 | 10-add-ai-agent-rules | Added AI agent guidelines to GEMINI.md requiring tests and linting to pass before completion. | Completed |
 | 11-add-claude-codex-rules | Extended AI agent validation rules to Claude (CLAUDE.md) and Codex (.github/copilot-instructions.md). | Completed |
+| 12-centralize-agent-rules | Centralized AI agent guidelines in AGENTS.md and updated all platform-specific files to reference it. | Completed |
 
 
 - [AUDIT] Confirmed all v2.4 requirements (PROFILE-01/02, SETTINGS-01/02/03/04) are fully wired and functional.
