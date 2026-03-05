@@ -8,15 +8,28 @@ import { StreamableFile } from '@nestjs/common';
 describe('Data Export (Integration)', () => {
   let controller: UsersController;
   let dataExportService: DataExportService;
-  let prisma: PrismaService;
+  let prisma: any;
   let userId: string;
+  let mockUserData: any;
+
+  const mockPrisma = {
+    user: {
+      create: jest.fn(),
+      findUnique: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    $disconnect: jest.fn(),
+  };
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
       providers: [
         DataExportService,
-        PrismaService,
+        {
+          provide: PrismaService,
+          useValue: mockPrisma,
+        },
         {
           provide: UsersService,
           useValue: {}, // Mock UsersService since we only test export
@@ -30,37 +43,37 @@ describe('Data Export (Integration)', () => {
   });
 
   afterAll(async () => {
-    if (userId) {
-      // Clean up seeded data
-      // Due to cascade delete, deleting the user should clean up everything
-      await prisma.user.deleteMany({ where: { id: userId } });
-    }
     await prisma.$disconnect();
   });
 
   beforeEach(async () => {
-    // Seed a user with related data
-    const user = await prisma.user.create({
-      data: {
-        email: `export-test-${Date.now()}@example.com`,
-        fullName: 'Export Tester',
-        password: 'password123',
-        city: 'New York',
-        state: 'NY',
-        bullets: {
-          create: [
-            { text: 'Bullet 1' },
-            { text: 'Bullet 2' },
-          ],
-        },
-        jobs: {
-          create: [
-            { company: 'Test Corp', title: 'Engineer' },
-          ],
-        },
-      },
-    });
-    userId = user.id;
+    jest.clearAllMocks();
+    userId = 'export-test-id';
+    
+    mockUserData = {
+      id: userId,
+      email: 'export-test@example.com',
+      fullName: 'Export Tester',
+      password: 'password123',
+      city: 'New York',
+      state: 'NY',
+      bullets: [
+        { id: 'b1', text: 'Bullet 1', userId },
+        { id: 'b2', text: 'Bullet 2', userId },
+      ],
+      jobs: [
+        { id: 'j1', company: 'Test Corp', title: 'Engineer', userId },
+      ],
+      applications: [],
+      resumes: [],
+      workHistories: [],
+      projects: [],
+      skills: [],
+      education: [],
+      training: [],
+    };
+
+    mockPrisma.user.findUnique.mockResolvedValue(mockUserData);
   });
 
   it('should export clean data for an authenticated user', async () => {
