@@ -37,6 +37,22 @@ vi.mock("@/services/workHistory", () => ({
   ]),
 }));
 
+vi.mock("@/services/projects", () => ({
+  getProjects: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock("@/services/skills", () => ({
+  getSkills: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock("@/services/education", () => ({
+  getEducation: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock("@/services/training", () => ({
+  getTraining: vi.fn().mockResolvedValue([]),
+}));
+
 vi.mock("@/features/jobs/jobsApi", () => ({
   useGetJobsQuery: vi.fn(() => ({ data: [], isLoading: false })),
 }));
