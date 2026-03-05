@@ -24,4 +24,23 @@ describe("BulletForm", () => {
 
     expect(bulletText).toHaveValue("Implemented a reliable migration path");
   });
+
+  it("normalizes non-array initialTags values without crashing", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <BulletForm
+        open
+        onClose={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        initialTags={"impact" as unknown as string[]}
+      />,
+    );
+
+    const bulletText = await screen.findByLabelText(/bullet text/i);
+    await user.type(bulletText, "Shipped a resilient migration rollout");
+
+    expect(bulletText).toHaveValue("Shipped a resilient migration rollout");
+    expect(screen.getAllByText("impact").length).toBeGreaterThan(0);
+  });
 });
