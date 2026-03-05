@@ -1,0 +1,100 @@
+import { NotFoundException } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { PrismaService } from '../../prisma/prisma.service';
+import { UsersService } from '../users.service';
+
+describe('UsersService profile methods', () => {
+  let service: UsersService;
+  let mockPrismaUser: {
+    findUnique: jest.Mock;
+    update: jest.Mock;
+  };
+
+  const profileUser = {
+    id: 'user-123',
+    email: 'user@example.com',
+    fullName: 'Profile User',
+    phone: '+1 555-555-1234',
+    linkedInUrl: 'https://linkedin.com/in/profile-user',
+    portfolioUrl: 'https://profile-user.dev',
+    createdAt: new Date('2024-01-01T00:00:00.000Z'),
+    updatedAt: new Date('2024-01-02T00:00:00.000Z'),
+  };
+
+  beforeEach(async () => {
+    mockPrismaUser = {
+      findUnique: jest.fn(),
+      update: jest.fn(),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        UsersService,
+        {
+          provide: PrismaService,
+          useValue: {
+            user: mockPrismaUser,
+          },
+        },
+      ],
+    }).compile();
+
+    service = module.get<UsersService>(UsersService);
+  });
+
+  it('returns profile fields for the authenticated user', async () => {
+    mockPrismaUser.findUnique.mockResolvedValue(profileUser);
+
+    const result = await service.findMyProfile('user-123');
+
+    expect(result).toEqual(profileUser);
+    expect(mockPrismaUser.findUnique).toHaveBeenCalledWith({
+      where: { id: 'user-123' },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        phone: true,
+        linkedInUrl: true,
+        portfolioUrl: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  });
+
+  it('throws when profile is not found', async () => {
+    mockPrismaUser.findUnique.mockResolvedValue(null);
+
+    await expect(service.findMyProfile('missing-user')).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('updates only editable profile fields', async () => {
+    mockPrismaUser.update.mockResolvedValue(profileUser);
+
+    const updateDto = {
+      fullName: 'Updated Name',
+      phone: '+1 555-000-9999',
+      linkedInUrl: 'https://linkedin.com/in/updated-name',
+      portfolioUrl: 'https://updated.dev',
+    };
+
+    const result = await service.updateMyProfile('user-123', updateDto);
+
+    expect(result).toEqual(profileUser);
+    expect(mockPrismaUser.update).toHaveBeenCalledWith({
+      where: { id: 'user-123' },
+      data: updateDto,
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        phone: true,
+        linkedInUrl: true,
+        portfolioUrl: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  });
+});
