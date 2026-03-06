@@ -1,79 +1,44 @@
+import type {
+  BreakdownGroup,
+  GapType,
+  JobAnalysis as CanonicalJobAnalysis,
+  MatchType,
+  Provenance,
+  ScoreFactor,
+  Suggestion,
+} from '@shared/analysis.schema';
+
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-
-export interface AnalysisScoreFactor {
-  kind: string;
-  label: string;
-  weight: number;
-  rationale: string;
-}
-
-export interface AnalysisBreakdownEvidence {
-  type: string;
-  sourceTerm: string;
-  matchedTerm: string;
-  canonicalId: string;
-  rationale: string;
-  weight: number;
-}
-
-export interface AnalysisBreakdownItem {
-  canonicalId: string;
-  category: string;
-  title: string;
-  matchType?: string;
-  gapType?: string;
-  scoreContribution: number;
-  rationale: string;
-  sourceTerms: string[];
-  scoreFactors: AnalysisScoreFactor[];
-  evidence: AnalysisBreakdownEvidence[];
-}
-
-export interface AnalysisBreakdownGroup {
-  id: string;
-  title: string;
-  kind: 'matched' | 'missing' | 'advisory';
-  items: AnalysisBreakdownItem[];
-}
 
 export interface AnalysisMatchedKeyword {
   canonicalId: string;
   score: number;
   isPriority: boolean;
   category: string;
-  matchType?: string;
+  provenance?: Provenance[];
+  matchType?: MatchType;
   rationale?: string;
   sourceTerms?: string[];
-  scoreFactors?: AnalysisScoreFactor[];
+  scoreFactors?: ScoreFactor[];
 }
 
 export interface AnalysisMissingKeyword {
   canonicalId: string;
   isPriority: boolean;
   category: string;
-  gapType?: string;
+  gapType?: GapType;
   rationale?: string;
   sourceTerms?: string[];
-  scoreFactors?: AnalysisScoreFactor[];
-}
-
-export interface AnalysisSuggestion {
-  id: string;
-  keyword: string;
-  category: string;
-  action: string;
-  title: string;
-  description: string;
-  metadata: Record<string, string | undefined>;
+  scoreFactors?: ScoreFactor[];
 }
 
 export interface KeywordAnalysis {
-  score?: number;
-  summary?: string;
+  score?: CanonicalJobAnalysis['score'];
+  summary?: CanonicalJobAnalysis['summary'];
   matched?: AnalysisMatchedKeyword[];
   missing?: AnalysisMissingKeyword[];
-  suggestions?: AnalysisSuggestion[];
-  breakdown?: AnalysisBreakdownGroup[];
+  suggestions?: Suggestion[];
+  breakdown?: BreakdownGroup[];
   keywords: string[];
   responsibilities: string[];
   coverageScore: number;
@@ -82,7 +47,20 @@ export interface KeywordAnalysis {
   bulletSuggestions: string[];
 }
 
-function mapKeywordAnalysis(payload: Partial<KeywordAnalysis>): KeywordAnalysis {
+type ParserCompatibilityPayload = Partial<CanonicalJobAnalysis> & {
+  matched?: AnalysisMatchedKeyword[];
+  missing?: AnalysisMissingKeyword[];
+  suggestions?: Suggestion[];
+  breakdown?: BreakdownGroup[];
+  keywords?: string[];
+  responsibilities?: string[];
+  coverageScore?: number;
+  matchedKeywords?: string[];
+  missingKeywords?: string[];
+  bulletSuggestions?: string[];
+};
+
+function mapKeywordAnalysis(payload: ParserCompatibilityPayload): KeywordAnalysis {
   const matchedKeywords = payload.matchedKeywords ?? payload.matched?.map((item) => item.canonicalId) ?? [];
   const missingKeywords = payload.missingKeywords ?? payload.missing?.map((item) => item.canonicalId) ?? [];
   const bulletSuggestions =
@@ -126,6 +104,6 @@ export async function analyzeJobDescription(jobId: string): Promise<KeywordAnaly
     throw new Error(error.message || 'Failed to analyze job description');
   }
 
-  const payload = await response.json();
+  const payload = await response.json() as ParserCompatibilityPayload;
   return mapKeywordAnalysis(payload);
 }
