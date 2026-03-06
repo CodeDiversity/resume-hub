@@ -6,7 +6,7 @@
 - [x] **Phase 47: Public Sharing Foundation** - Enable secure, private sharing of resumes via public links. (completed 2026-03-05)
 - [x] **Phase 48: Match Intelligence v2.0** - Enhanced NLP-driven matching scores and user transparency. (completed 2026-03-06)
 - [x] **Phase 49: Milestone Metadata & Verification Recovery** - Repair planning artifacts so v3.0 status, counts, and verification evidence are trustworthy. (completed 2026-03-06)
-- [ ] **Phase 50: Secure Sharing Ownership Closure** - Restore ownership-scoped public sharing controls so visibility changes cannot cross user boundaries.
+- [x] **Phase 50: Secure Sharing Ownership Closure** - Restore ownership-scoped public sharing controls so visibility changes cannot cross user boundaries. (completed 2026-03-06)
 - [ ] **Phase 51: Audit Evidence Chain Closure** - Complete milestone-closeout evidence so every delivered phase is verifiable and audit-ready.
 - [ ] **Phase 52: Match Analysis Contract Convergence** - Reduce cross-screen drift by consolidating analysis entrypoints onto one explainable contract.
 
@@ -77,7 +77,8 @@
   1. `PATCH /resumes/:id/public` only changes resumes owned by the authenticated user.
   2. Attempts to toggle another user's resume fail safely without leaking existence details.
   3. Dashboard sharing controls still work for the owning user without regression.
-**Plans**: TBD
+**Plans**:
+  - [x] 50-01 Secure Sharing Ownership Closure (completed 2026-03-06)
 
 ### Phase 51: Audit Evidence Chain Closure
 **Goal**: Restore a complete and internally consistent audit trail for v3.0 so milestone closeout is automation-safe.
@@ -109,6 +110,6 @@
 | 47: Public Sharing Foundation | 5/5 | Complete | 2026-03-05 |
 | 48: Match Intelligence v2.0 | 4/4 | Complete | 2026-03-06 |
 | 49: Milestone Metadata & Verification Recovery | 3/3 | Complete | 2026-03-06 |
-| 50: Secure Sharing Ownership Closure | 0/0 | Not started | - |
+| 50: Secure Sharing Ownership Closure | 1/1 | Complete | 2026-03-06 |
 | 51: Audit Evidence Chain Closure | 0/0 | Not started | - |
 | 52: Match Analysis Contract Convergence | 0/0 | Not started | - |

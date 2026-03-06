@@ -58,10 +58,10 @@ Core architectural improvements to ensure the application remains stable and mai
 
 | REQ-ID | Phase | Status |
 |--------|-------|--------|
-| SHARE-01 | Phase 50 | Pending |
+| SHARE-01 | Phase 50 | Complete |
 | SHARE-02 | Phase 47 | Complete |
 | SHARE-03 | Phase 47 | Complete |
-| SHARE-04 | Phase 50 | Pending |
+| SHARE-04 | Phase 50 | Complete |
 | INTEL-01 | Phase 48 | Complete |
 | INTEL-02 | Phase 48 | Complete |
 | INTEL-03 | Phase 48 | Complete |
