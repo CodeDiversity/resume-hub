@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { NotFoundException } from '@nestjs/common';
 import { ResumesService } from '../resumes.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { nanoid } from 'nanoid';
@@ -261,11 +262,11 @@ describe('ResumesService', () => {
       const updatedResume = { ...mockResume, isPublic: true, publicSlug: 'slug-public' };
       mockPrismaResume.update.mockResolvedValue(updatedResume);
 
-      const result = await service.togglePublicVisibility('resume-123', true);
+      const result = await service.togglePublicVisibility('resume-123', 'user-123', true);
 
       expect(result).toEqual(updatedResume);
       expect(mockPrismaResume.update).toHaveBeenCalledWith({
-        where: { id: 'resume-123' },
+        where: { id: 'resume-123', userId: 'user-123' },
         data: {
           isPublic: true,
           publicSlug: 'slug-public',
@@ -278,12 +279,60 @@ describe('ResumesService', () => {
       const updatedResume = { ...mockResume, isPublic: false, publicSlug: 'existing-slug' };
       mockPrismaResume.update.mockResolvedValue(updatedResume);
 
-      const result = await service.togglePublicVisibility('resume-123', false);
+      const result = await service.togglePublicVisibility('resume-123', 'user-123', false);
 
       expect(result).toEqual(updatedResume);
       expect(mockPrismaResume.update).toHaveBeenCalledWith({
-        where: { id: 'resume-123' },
+        where: { id: 'resume-123', userId: 'user-123' },
         data: { isPublic: false },
+        include: { job: true },
+      });
+    });
+
+    it('should throw not found when non-owner enables sharing', async () => {
+      mockPrismaResume.update.mockRejectedValue({ code: 'P2025' });
+
+      await expect(
+        service.togglePublicVisibility('resume-123', 'other-user', true),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(mockPrismaResume.update).toHaveBeenCalledWith({
+        where: { id: 'resume-123', userId: 'other-user' },
+        data: {
+          isPublic: true,
+          publicSlug: expect.any(String),
+        },
+        include: { job: true },
+      });
+    });
+
+    it('should throw not found when non-owner disables sharing', async () => {
+      mockPrismaResume.update.mockRejectedValue({ code: 'P2025' });
+
+      await expect(
+        service.togglePublicVisibility('resume-123', 'other-user', false),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(mockPrismaResume.update).toHaveBeenCalledWith({
+        where: { id: 'resume-123', userId: 'other-user' },
+        data: { isPublic: false },
+        include: { job: true },
+      });
+    });
+
+    it('should throw not found when resume does not exist', async () => {
+      mockPrismaResume.update.mockRejectedValue({ code: 'P2025' });
+
+      await expect(
+        service.togglePublicVisibility('missing-resume', 'user-123', true),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(mockPrismaResume.update).toHaveBeenCalledWith({
+        where: { id: 'missing-resume', userId: 'user-123' },
+        data: {
+          isPublic: true,
+          publicSlug: expect.any(String),
+        },
         include: { job: true },
       });
     });
@@ -300,11 +349,14 @@ describe('ResumesService', () => {
         .mockRejectedValueOnce(collisionError)
         .mockResolvedValueOnce(updatedResume);
 
-      const result = await service.togglePublicVisibility('resume-123', true);
+      const result = await service.togglePublicVisibility('resume-123', 'user-123', true);
 
       expect(result).toEqual(updatedResume);
       expect(mockPrismaResume.update).toHaveBeenCalledTimes(3);
       expect(nanoid).toHaveBeenCalledTimes(3);
+      for (const call of mockPrismaResume.update.mock.calls) {
+        expect(call[0].where).toEqual({ id: 'resume-123', userId: 'user-123' });
+      }
     });
   });
 });
