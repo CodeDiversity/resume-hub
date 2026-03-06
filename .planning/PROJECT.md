@@ -11,6 +11,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 ## Current State
 
 **Shipped Version:** v2.4 (2026-03-05)
+**Delivery Status:** v3.0 implementation complete in repository; milestone audit and archival pending.
 
 **Features:**
 - **User Profile & Settings**: Full control over personal data, credentials, and data portability.
@@ -49,7 +50,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **Lines of Code:** ~40,000+ TypeScript (added ~2,000 in v2.4)
 - **Tests:** 266+ tests passing
 - **Milestones:** v1.0 (2026-02-25), v1.1 (2026-02-26), v1.2 (2026-02-27), v2.0 (2026-03-01), v2.1 (2026-03-03), v2.2 (2026-03-03), v2.3 (2026-03-04), v2.4 (2026-03-05)
-- **Status:** v3.0 planning in progress
+- **Status:** v3.0 delivery complete; audit and archival pending
 
 ## Key Decisions
 

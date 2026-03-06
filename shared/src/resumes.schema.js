@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ResumeSchema = exports.UpdateResumeSchema = exports.CreateResumeSchema = exports.ResumeSectionSchema = void 0;
+exports.ResumeSchema = exports.TogglePublicVisibilitySchema = exports.UpdateResumeSchema = exports.CreateResumeSchema = exports.ResumeSectionSchema = void 0;
 const zod_1 = require("zod");
 exports.ResumeSectionSchema = zod_1.z.object({
     title: zod_1.z.string().max(200),
@@ -18,6 +18,9 @@ exports.UpdateResumeSchema = exports.CreateResumeSchema.partial().extend({
     jobId: zod_1.z.string().max(255).nullable().optional(),
     isPublic: zod_1.z.boolean().default(false),
     publicSlug: zod_1.z.string().optional().nullable(),
+}).strict();
+exports.TogglePublicVisibilitySchema = zod_1.z.object({
+    isPublic: zod_1.z.boolean(),
 }).strict();
 exports.ResumeSchema = exports.CreateResumeSchema.extend({
     id: zod_1.z.string(),

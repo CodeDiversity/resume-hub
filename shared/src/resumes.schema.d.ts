@@ -29,6 +29,9 @@ export declare const UpdateResumeSchema: z.ZodObject<{
     isPublic: z.ZodDefault<z.ZodBoolean>;
     publicSlug: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, z.core.$strict>;
+export declare const TogglePublicVisibilitySchema: z.ZodObject<{
+    isPublic: z.ZodBoolean;
+}, z.core.$strict>;
 export declare const ResumeSchema: z.ZodObject<{
     name: z.ZodString;
     jobId: z.ZodOptional<z.ZodString>;
@@ -53,4 +56,5 @@ export declare const ResumeSchema: z.ZodObject<{
 export type ResumeSection = z.infer<typeof ResumeSectionSchema>;
 export type CreateResumeDto = z.infer<typeof CreateResumeSchema>;
 export type UpdateResumeDto = z.infer<typeof UpdateResumeSchema>;
+export type TogglePublicVisibilityDto = z.infer<typeof TogglePublicVisibilitySchema>;
 export type Resume = z.infer<typeof ResumeSchema>;

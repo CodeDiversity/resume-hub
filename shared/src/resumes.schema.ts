@@ -20,6 +20,10 @@ export const UpdateResumeSchema = CreateResumeSchema.partial().extend({
   publicSlug: z.string().optional().nullable(),
 }).strict();
 
+export const TogglePublicVisibilitySchema = z.object({
+  isPublic: z.boolean(),
+}).strict();
+
 export const ResumeSchema = CreateResumeSchema.extend({
   id: z.string(),
   selectedBullets: z.array(z.string()).max(100),
@@ -38,4 +42,5 @@ export const ResumeSchema = CreateResumeSchema.extend({
 export type ResumeSection = z.infer<typeof ResumeSectionSchema>;
 export type CreateResumeDto = z.infer<typeof CreateResumeSchema>;
 export type UpdateResumeDto = z.infer<typeof UpdateResumeSchema>;
+export type TogglePublicVisibilityDto = z.infer<typeof TogglePublicVisibilitySchema>;
 export type Resume = z.infer<typeof ResumeSchema>;

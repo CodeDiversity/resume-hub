@@ -1,5 +1,9 @@
 import 'reflect-metadata';
-import { CreateResumeSchema, UpdateResumeSchema } from '@shared/resumes.schema';
+import {
+  CreateResumeSchema,
+  TogglePublicVisibilitySchema,
+  UpdateResumeSchema,
+} from '@shared/resumes.schema';
 
 const validatePayload = (schema: any, payload: any) => {
   const result = schema.safeParse(payload);
@@ -77,6 +81,19 @@ describe('Resume DTO validation', () => {
 
     const errors = validatePayload(CreateResumeSchema, payload);
 
+    expect(errors.length).toBeGreaterThan(0);
+  });
+
+  it('accepts strict toggle visibility payloads', () => {
+    const errors = validatePayload(TogglePublicVisibilitySchema, { isPublic: true });
+    expect(errors).toHaveLength(0);
+  });
+
+  it('rejects unknown toggle visibility keys', () => {
+    const errors = validatePayload(TogglePublicVisibilitySchema, {
+      isPublic: true,
+      unexpected: 'nope',
+    });
     expect(errors.length).toBeGreaterThan(0);
   });
 });

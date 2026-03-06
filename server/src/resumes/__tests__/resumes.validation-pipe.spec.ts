@@ -1,12 +1,8 @@
-import { ValidationPipe } from '@nestjs/common';
+import { ZodValidationPipe } from 'nestjs-zod';
 import { CreateResumeDto } from '../resumes.dto';
 
 describe('Resumes ValidationPipe contract', () => {
-  const pipe = new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-  });
+  const pipe = new ZodValidationPipe();
 
   it('accepts valid create payload with name field', async () => {
     const payload = {
@@ -23,31 +19,25 @@ describe('Resumes ValidationPipe contract', () => {
       ],
     };
 
-    await expect(
+    expect(
       pipe.transform(payload, {
         type: 'body',
         metatype: CreateResumeDto,
       }),
-    ).resolves.toEqual(payload);
+    ).toEqual(payload);
   });
 
-  it('rejects unknown properties', async () => {
+  it('rejects unknown properties', () => {
     const payload = {
       name: 'test',
       unknown: 'nope',
     };
 
-    await expect(
+    expect(() =>
       pipe.transform(payload, {
         type: 'body',
         metatype: CreateResumeDto,
       }),
-    ).rejects.toMatchObject({
-      response: expect.objectContaining({
-        message: expect.arrayContaining([
-          expect.stringMatching(/property unknown should not exist/i),
-        ]),
-      }),
-    });
+    ).toThrow('Validation failed');
   });
 });
