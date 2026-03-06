@@ -8,7 +8,7 @@
 ### Analysis Convergence
 
 - [ ] **ANLY-01**: User can open the same explainable analysis experience from every supported job-analysis entry point.
-- [ ] **ANLY-02**: User receives one canonical analysis result for a saved job regardless of whether they start from job detail or the legacy parse route.
+- [x] **ANLY-02**: User receives one canonical analysis result for a saved job regardless of whether they start from job detail or the legacy parse route.
 - [ ] **ANLY-03**: User sees consistent analysis terminology, score semantics, and recommendation language across entry points.
 
 ### Explainability & Evidence
@@ -30,7 +30,7 @@
 ### Reliability
 
 - [ ] **RELY-01**: User gets reliable loading, empty, error, and retry states in the unified analysis experience.
-- [ ] **RELY-02**: User sees stable analysis results for the same saved job across navigation, refresh, and route transitions.
+- [x] **RELY-02**: User sees stable analysis results for the same saved job across navigation, refresh, and route transitions.
 
 ## v2 Requirements
 
