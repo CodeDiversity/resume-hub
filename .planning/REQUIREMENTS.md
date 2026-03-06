@@ -65,7 +65,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | ANLY-01 | Phase 54 | Planned |
-| ANLY-02 | Phase 53 | Planned |
+| ANLY-02 | Phase 53 | Completed |
 | ANLY-03 | Phase 55 | Planned |
 | EVID-01 | Phase 55 | Planned |
 | EVID-02 | Phase 55 | Planned |
@@ -75,7 +75,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | QUAL-01 | Phase 56 | Planned |
 | QUAL-02 | Phase 56 | Planned |
 | RELY-01 | Phase 54 | Planned |
-| RELY-02 | Phase 53 | Planned |
+| RELY-02 | Phase 53 | Completed |
 
 **Coverage:**
 - v1 requirements: 12 total

@@ -23,6 +23,7 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 **Goal**: Every saved job analysis is produced by one canonical server-backed contract and orchestration path.
 **Depends on**: Nothing (start of milestone)
 **Requirements**: ANLY-02, RELY-02
+**Plan Progress**: 2/3 complete (`53-01`, `53-02` complete; `53-03` pending)
 **Success Criteria** (what must be TRUE):
 1. `GET /jobs/:id/analysis` is the canonical source for saved-job analysis payloads and orchestration.
 2. The same saved job returns the same analysis structure and score semantics regardless of which supported route initiated analysis.
