@@ -7,7 +7,6 @@ import {
   Grid,
   List,
   ListItem,
-  ListItemText,
   Paper,
   Stack,
   Typography,
