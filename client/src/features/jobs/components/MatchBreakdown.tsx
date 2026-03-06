@@ -181,9 +181,18 @@ export const MatchBreakdown: React.FC<MatchBreakdownProps> = ({ breakdown }) => 
     );
   }
 
-  const matchedItems = sectionItems(groups, "matched");
+  const matchedItems = sectionItems(
+    groups,
+    "matched",
+    (item) => !item.matchType?.startsWith("phrase"),
+  );
   const phraseItems = [
-    ...matchedItems.filter((item) => item.matchType === "phrase_partial"),
+    ...sectionItems(
+      groups,
+      "matched",
+      (item) =>
+        item.matchType === "phrase_exact" || item.matchType === "phrase_partial",
+    ),
     ...sectionItems(
       groups,
       "missing",
@@ -193,7 +202,8 @@ export const MatchBreakdown: React.FC<MatchBreakdownProps> = ({ breakdown }) => 
   const directMissingItems = sectionItems(
     groups,
     "missing",
-    (item) => item.gapType !== "implied_recommendation",
+    (item) =>
+      item.gapType !== "implied_recommendation" && item.gapType !== "phrase_gap",
   );
   const impliedItems = sectionItems(
     groups,
