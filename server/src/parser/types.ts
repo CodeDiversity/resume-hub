@@ -47,12 +47,68 @@ export interface MatchedKeyword {
   isPriority: boolean;
   provenance: Provenance[];
   category: string;
+  matchType?: MatchType;
+  rationale?: string;
+  sourceTerms?: string[];
+  scoreFactors?: ScoreFactor[];
 }
 
 export interface MissingKeyword {
   canonicalId: string;
   isPriority: boolean;
   category: string;
+  gapType?: GapType;
+  rationale?: string;
+  sourceTerms?: string[];
+  scoreFactors?: ScoreFactor[];
+}
+
+export type MatchType =
+  | 'exact'
+  | 'expanded'
+  | 'phrase_exact'
+  | 'phrase_partial'
+  | 'implied';
+
+export type GapType =
+  | 'direct_missing'
+  | 'phrase_gap'
+  | 'implied_recommendation';
+
+export interface ScoreFactor {
+  kind: MatchType | GapType | 'priority' | 'provenance';
+  label: string;
+  weight: number;
+  rationale: string;
+}
+
+export interface EvidenceDetail {
+  type: MatchType;
+  sourceTerm: string;
+  matchedTerm: string;
+  canonicalId: string;
+  rationale: string;
+  weight: number;
+}
+
+export interface BreakdownItem {
+  canonicalId: string;
+  category: string;
+  title: string;
+  matchType?: MatchType;
+  gapType?: GapType;
+  scoreContribution: number;
+  rationale: string;
+  sourceTerms: string[];
+  scoreFactors: ScoreFactor[];
+  evidence: EvidenceDetail[];
+}
+
+export interface BreakdownGroup {
+  id: string;
+  title: string;
+  kind: 'matched' | 'missing' | 'advisory';
+  items: BreakdownItem[];
 }
 
 export enum ActionType {
@@ -89,4 +145,5 @@ export interface KeywordAnalysis {
   matched: MatchedKeyword[];
   missing: MissingKeyword[];
   suggestions: Suggestion[];
+  breakdown: BreakdownGroup[];
 }

@@ -1,0 +1,50 @@
+[
+  {
+    "canonical": "software engineering",
+    "category": "role_phrase",
+    "variants": ["software engineer", "software engineering", "engineering software systems"],
+    "reason": "Core role phrase that should behave as a recognized concept."
+  },
+  {
+    "canonical": "frontend development",
+    "category": "role_phrase",
+    "variants": ["front end development", "frontend development", "front-end development"],
+    "reason": "Equivalent phrase spellings appear across job postings."
+  },
+  {
+    "canonical": "backend development",
+    "category": "role_phrase",
+    "variants": ["back end development", "backend development", "back-end development"],
+    "reason": "Equivalent phrase spellings appear across job postings."
+  },
+  {
+    "canonical": "design systems",
+    "category": "technical_concept",
+    "variants": ["design system", "design systems"],
+    "reason": "Frequently requested UI concept that loses meaning if split into separate tokens."
+  },
+  {
+    "canonical": "test automation",
+    "category": "technical_concept",
+    "variants": ["test automation", "automated testing"],
+    "reason": "Common phrase-level capability in quality-focused roles."
+  },
+  {
+    "canonical": "continuous integration",
+    "category": "technical_concept",
+    "variants": ["continuous integration", "ci pipeline", "ci workflows"],
+    "reason": "Pipeline practice commonly expressed as a phrase."
+  },
+  {
+    "canonical": "continuous deployment",
+    "category": "technical_concept",
+    "variants": ["continuous deployment", "deployment pipeline", "release pipeline"],
+    "reason": "Deployment workflow often appears as a multi-word concept."
+  },
+  {
+    "canonical": "machine learning models",
+    "category": "technical_concept",
+    "variants": ["machine learning models", "ml models", "predictive models"],
+    "reason": "Model-building phrases should remain grouped for explainable partial matches."
+  }
+]

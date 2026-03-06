@@ -17,7 +17,11 @@
   2. `App.tsx` is simplified with a DRY pattern for protected routes and authenticated layouts.
   3. API error handling is unified, providing consistent and user-friendly feedback.
   4. Developer can use shared Zod schemas to validate data on both client and server.
-**Plans**: TBD
+**Plans**:
+  - [x] 48-01 Explainable NLP Foundation (completed 2026-03-05)
+  - [ ] 48-02 Scoring & Evidence Integration
+  - [ ] 48-03 Client Breakdown Experience
+  - [ ] 48-04 Validation & Tuning
 
 ### Phase 47: Public Sharing Foundation
 **Goal**: Allow users to securely share their resumes with public, but unindexed, unique links.
@@ -48,4 +52,4 @@
 |-------|----------------|--------|-----------|
 | 46: Technical Excellence & Refactoring | 0/0 | Not started | - |
 | 47: Public Sharing Foundation | 5/5 | Complete | 2026-03-05 |
-| 48: Match Intelligence v2.0 | 0/0 | Not started | - |
+| 48: Match Intelligence v2.0 | 1/4 | In progress | - |

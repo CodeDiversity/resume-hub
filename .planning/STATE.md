@@ -5,9 +5,9 @@
 **Current Focus**: Milestone v3.0: Sharing, Intelligence & Technical Excellence.
 
 ## Current Position
-**Phase**: Phase 47: Public Sharing Foundation
-**Plan**: 47-05: Share Entry & UX Integration
-**Status**: Complete (all phase 47 plans complete)
+**Phase**: Phase 48: Match Intelligence v2.0
+**Plan**: 48-01: Explainable NLP Foundation
+**Status**: Complete (plan 48-01 complete; phase 48 execution in progress)
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#007bff', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#f4f4f4'}}}%%
@@ -18,12 +18,12 @@ graph LR
     style P47 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
 ```
 
-**Progress (Milestone v3.0)**: [█████████████████░░░] 85%
+**Progress (Milestone v3.0)**: [██████████████████░░] 90%
 
 ## Performance Metrics
-- **Velocity**: 5 completed plans in phase 47 execution
-- **Quality**: `npm run lint:ci` and `npm run test:ci` passing (519 tests)
-- **Health**: Stable; phase 47 sharing foundation complete and ready for phase 48
+- **Velocity**: 1 completed plan in phase 48 execution
+- **Quality**: `npm run lint:ci` and `npm run test:ci` passing (536 tests)
+- **Health**: Stable; phase 48 parser foundation is complete and ready for scoring integration work
 
 ## Accumulated Context
 
@@ -31,6 +31,9 @@ graph LR
 - **Technical Excellence First**: Prioritized refactoring of `ResumeBuilder` and `ResumePDF` to ensure the core is stable before adding sharing/intelligence features.
 - **Privacy by Default**: Public sharing includes PII stripping and `noindex` headers to protect user privacy.
 - **Match Transparency**: Decided to provide users with a detailed breakdown of their match score to increase trust and utility.
+- **Explainable NLP Inputs**: Phase 48 foundations use curated JSON resources for synonyms, phrase lexicon entries, and implied-skill edges so expansion remains reviewable.
+- **Additive Analysis Contract**: `KeywordAnalysis` keeps its existing top-level fields while adding grouped breakdown, evidence, and score-factor metadata.
+- **Foundation Scope Guardrail**: Plan 48-01 exposes exact/direct-missing metadata now and defers actual synonym, phrase, and implied scoring behavior to later plans.
 - **Contract Strictness**: Kept `UpdateResumeSchema.isPublic` as `z.boolean().default(false)` to align with phase contract requirements.
 - **Shared Verification Path**: Used targeted TypeScript compilation for `shared` contracts because `shared/` is not currently a standalone npm package.
 - **Slug Compatibility**: Added `nanoid@3.3.8` to keep backend slug generation compatible with CommonJS runtime expectations.
@@ -47,7 +50,7 @@ graph LR
 ### Todos
 - [x] Execute `47-04-PLAN.md`
 - [x] Execute `47-05-PLAN.md`
-- [ ] Research specific NLP libraries for N-gram extraction (from research summary)
+- [x] Research specific NLP libraries for N-gram extraction (from research summary)
 - [ ] Review PDF export logic for modularization potential
 
 ### Blockers
@@ -66,6 +69,6 @@ graph LR
 | 15 | Public resume view and download do not match builder export and show missing information | 2026-03-05 | afaea79b | [15-public-resume-view-and-download-do-not-m](./quick/15-public-resume-view-and-download-do-not-m/) |
 
 ## Session Continuity
-**Last activity**: 2026-03-05 - Completed quick task 15: Public resume view and download do not match builder export and show missing information.
-**Last Session**: Completed quick task 11 for BulletForm iterable crash and validated with `npm run lint:ci` + `npm run test:ci`.
-**Next Steps**: Begin planning/execution for phase 48 (Match Intelligence v2.0).
+**Last activity**: 2026-03-05 - Completed phase 48 plan 48-01 for explainable NLP resources and additive parser analysis contracts.
+**Last Session**: Completed quick task 15 for public resume view/export parity and validated with `npm run lint:ci` + `npm run test:ci`.
+**Next Steps**: Execute `48-02-PLAN.md` to apply curated resources inside scoring and evidence generation.

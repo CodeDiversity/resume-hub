@@ -14,6 +14,8 @@ import {
   Suggestion,
   SuggestionCategory,
   ActionType,
+  BreakdownGroup,
+  BreakdownItem,
 } from './types';
 import * as taxonomyData from './data/taxonomy.json';
 
@@ -290,7 +292,8 @@ export class ParserService {
         summary: "Please provide a job description to begin the analysis.",
         matched: [],
         missing: [],
-        suggestions: []
+        suggestions: [],
+        breakdown: [],
       };
     }
 
@@ -336,6 +339,17 @@ export class ParserService {
             canonicalId,
             isPriority,
             category: jdInfo.category,
+            gapType: 'direct_missing',
+            rationale: `${canonicalId} exists in the skill profile but lacks narrative evidence in resume content.`,
+            sourceTerms: [canonicalId],
+            scoreFactors: [
+              {
+                kind: 'direct_missing',
+                label: 'Narrative gap',
+                weight: 0,
+                rationale: 'Current phase keeps direct score credit tied to resume evidence rather than skills-only entries.',
+              },
+            ],
           });
         } else {
           matched.push({
@@ -344,6 +358,17 @@ export class ParserService {
             isPriority,
             provenance: profileInfo.provenance,
             category: jdInfo.category,
+            matchType: 'exact',
+            rationale: `${canonicalId} matched directly against resume evidence already present in the profile.`,
+            sourceTerms: [canonicalId],
+            scoreFactors: [
+              {
+                kind: 'exact',
+                label: 'Direct keyword match',
+                weight: profileInfo.maxScore,
+                rationale: 'Phase 48 foundation preserves exact-match scoring while exposing richer score factor metadata.',
+              },
+            ],
           });
           totalScore += profileInfo.maxScore;
         }
@@ -352,6 +377,17 @@ export class ParserService {
           canonicalId,
           isPriority,
           category: jdInfo.category,
+          gapType: 'direct_missing',
+          rationale: `${canonicalId} appears in the job description but no direct evidence was found in the profile.`,
+          sourceTerms: [canonicalId],
+          scoreFactors: [
+            {
+              kind: 'direct_missing',
+              label: 'Direct gap',
+              weight: 0,
+              rationale: 'No exact or expanded evidence is wired in yet for this missing term.',
+            },
+          ],
         });
       }
     }
@@ -366,6 +402,7 @@ export class ParserService {
 
     // 6. Generate Suggestions
     const suggestions = this.generateSuggestions(missing, profile, library);
+    const breakdown = this.buildBreakdown(matched, missing);
 
     return {
       score: finalScore,
@@ -373,7 +410,88 @@ export class ParserService {
       matched,
       missing,
       suggestions,
+      breakdown,
     };
+  }
+
+  private buildBreakdown(matched: MatchedKeyword[], missing: MissingKeyword[]): BreakdownGroup[] {
+    const matchedItems: BreakdownItem[] = matched.map((keyword) => ({
+      canonicalId: keyword.canonicalId,
+      category: keyword.category,
+      title: keyword.canonicalId,
+      matchType: keyword.matchType ?? 'exact',
+      scoreContribution: keyword.score,
+      rationale:
+        keyword.rationale ??
+        `Direct evidence found for ${keyword.canonicalId} in the user's profile.`,
+      sourceTerms: keyword.sourceTerms ?? [keyword.canonicalId],
+      scoreFactors:
+        keyword.scoreFactors ??
+        [
+          {
+            kind: keyword.matchType ?? 'exact',
+            label: 'Direct keyword match',
+            weight: keyword.score,
+            rationale: 'Current scoring counts direct canonical matches from user content.',
+          },
+        ],
+      evidence: [
+        {
+          type: keyword.matchType ?? 'exact',
+          sourceTerm: (keyword.sourceTerms ?? [keyword.canonicalId])[0],
+          matchedTerm: keyword.canonicalId,
+          canonicalId: keyword.canonicalId,
+          rationale:
+            keyword.rationale ??
+            `Matched ${keyword.canonicalId} directly from current resume evidence.`,
+          weight: keyword.score,
+        },
+      ],
+    }));
+
+    const missingItems: BreakdownItem[] = missing.map((keyword) => ({
+      canonicalId: keyword.canonicalId,
+      category: keyword.category,
+      title: keyword.canonicalId,
+      gapType: keyword.gapType ?? 'direct_missing',
+      scoreContribution: 0,
+      rationale:
+        keyword.rationale ??
+        `No direct supporting evidence for ${keyword.canonicalId} was found in the user's profile.`,
+      sourceTerms: keyword.sourceTerms ?? [keyword.canonicalId],
+      scoreFactors:
+        keyword.scoreFactors ??
+        [
+          {
+            kind: keyword.gapType ?? 'direct_missing',
+            label: 'Direct gap',
+            weight: 0,
+            rationale: 'This keyword is currently tracked as a missing direct requirement.',
+          },
+        ],
+      evidence: [],
+    }));
+
+    return [
+      {
+        id: 'matched',
+        title: 'Matched Evidence',
+        kind: 'matched',
+        items: matchedItems,
+      },
+      {
+        id: 'missing',
+        title: 'Missing Evidence',
+        kind: 'missing',
+        items: missingItems,
+      },
+      {
+        id: 'advisory',
+        title: 'Advisory Signals',
+        kind: 'advisory',
+        items: [],
+      },
+    ];
   }
 
   private generateSuggestions(

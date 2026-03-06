@@ -1,0 +1,62 @@
+[
+  {
+    "canonical": "JavaScript",
+    "category": "technical",
+    "synonyms": ["js", "ecmascript"],
+    "reason": "Common shorthand and standards terminology for the same language."
+  },
+  {
+    "canonical": "TypeScript",
+    "category": "technical",
+    "synonyms": ["ts"],
+    "reason": "Widely used abbreviation in job descriptions and resumes."
+  },
+  {
+    "canonical": "CI/CD",
+    "category": "tool",
+    "synonyms": ["continuous integration", "continuous delivery", "continuous deployment"],
+    "reason": "Teams often describe the practice in full rather than using the acronym."
+  },
+  {
+    "canonical": "Amazon Web Services",
+    "category": "tool",
+    "synonyms": ["aws"],
+    "reason": "Acronym is far more common than the vendor name."
+  },
+  {
+    "canonical": "Google Cloud Platform",
+    "category": "tool",
+    "synonyms": ["gcp", "google cloud"],
+    "reason": "Cloud platform names appear in both acronym and expanded forms."
+  },
+  {
+    "canonical": "Node.js",
+    "category": "technical",
+    "synonyms": ["node", "nodejs"],
+    "reason": "Equivalent spellings appear across resumes and postings."
+  },
+  {
+    "canonical": "PostgreSQL",
+    "category": "tool",
+    "synonyms": ["postgres", "psql"],
+    "reason": "Common operator and developer shorthand."
+  },
+  {
+    "canonical": "Kubernetes",
+    "category": "tool",
+    "synonyms": ["k8s"],
+    "reason": "Industry-standard abbreviation."
+  },
+  {
+    "canonical": "Artificial Intelligence",
+    "category": "technical",
+    "synonyms": ["ai"],
+    "reason": "Standard acronym used across software and product roles."
+  },
+  {
+    "canonical": "Machine Learning",
+    "category": "technical",
+    "synonyms": ["ml"],
+    "reason": "Common acronym used in resumes and JD language."
+  }
+]
