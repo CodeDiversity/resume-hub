@@ -52,26 +52,16 @@ type ParserCompatibilityPayload = Partial<CanonicalJobAnalysis> & {
   missing?: AnalysisMissingKeyword[];
   suggestions?: Suggestion[];
   breakdown?: BreakdownGroup[];
-  keywords?: string[];
-  responsibilities?: string[];
-  coverageScore?: number;
-  matchedKeywords?: string[];
-  missingKeywords?: string[];
-  bulletSuggestions?: string[];
 };
 
 function mapKeywordAnalysis(payload: ParserCompatibilityPayload): KeywordAnalysis {
-  const matchedKeywords = payload.matchedKeywords ?? payload.matched?.map((item) => item.canonicalId) ?? [];
-  const missingKeywords = payload.missingKeywords ?? payload.missing?.map((item) => item.canonicalId) ?? [];
+  const matchedKeywords = payload.matched?.map((item) => item.canonicalId) ?? [];
+  const missingKeywords = payload.missing?.map((item) => item.canonicalId) ?? [];
   const bulletSuggestions =
-    payload.bulletSuggestions ??
-    payload.suggestions?.map((suggestion) => suggestion.title || suggestion.description || suggestion.keyword) ??
-    [];
-  const responsibilities = payload.responsibilities ?? [];
-  const keywords =
-    payload.keywords ??
-    Array.from(new Set([...matchedKeywords, ...missingKeywords]));
-  const coverageScore = payload.coverageScore ?? payload.score ?? 0;
+    payload.suggestions?.map((suggestion) => suggestion.title || suggestion.description || suggestion.keyword) ?? [];
+  const responsibilities: string[] = [];
+  const keywords = Array.from(new Set([...matchedKeywords, ...missingKeywords]));
+  const coverageScore = payload.score ?? 0;
 
   return {
     ...payload,

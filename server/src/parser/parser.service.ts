@@ -42,10 +42,6 @@ export class ParserService {
     return Array.from(allCanonicalIds);
   }
 
-  async analyzeSavedJobDescription(_jobId: string, _userId: string): Promise<KeywordAnalysis | null> {
-    return null;
-  }
-
   analyzeJobDescription(jobDescription: string, profile: UserProfile, library?: BulletLibrary): KeywordAnalysis {
     return this.parserEngineService.analyzeJobDescription(jobDescription, profile, library);
   }
