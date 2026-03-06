@@ -5,6 +5,7 @@
 - [ ] **Phase 46: Technical Excellence & Refactoring** - Foundation for scale through modularization and standardization.
 - [x] **Phase 47: Public Sharing Foundation** - Enable secure, private sharing of resumes via public links. (completed 2026-03-05)
 - [x] **Phase 48: Match Intelligence v2.0** - Enhanced NLP-driven matching scores and user transparency. (completed 2026-03-06)
+- [ ] **Phase 49: Milestone Metadata & Verification Recovery** - Repair planning artifacts so v3.0 status, counts, and verification evidence are trustworthy.
 
 ## Phase Details
 
@@ -46,6 +47,19 @@
   - [x] 48-03 Jobs API Contract Wiring (completed 2026-03-06)
   - [x] 48-04 Job Analysis Breakdown UI (completed 2026-03-06)
 
+### Phase 49: Milestone Metadata & Verification Recovery
+**Goal**: Restore planning-system source-of-truth consistency for milestone v3.0 before any milestone closeout work.
+**Depends on**: Phase 48
+**Requirements**: Planning artifact consistency (no milestone closure during recovery)
+**Success Criteria**:
+  1. `STATE.md` and `ROADMAP.md` agree on active milestone and completion counts.
+  2. Phase 49 records recovery intent without signaling v3.0 completion or audit finalization.
+  3. Remaining milestone work (including Phase 46 technical excellence) stays explicitly pending.
+**Plans**:
+  - [ ] 49-01 Milestone Metadata and Verification Recovery
+  - [ ] 49-02 Phase Verification Artifact Recovery
+  - [ ] 49-03 Milestone Next-Step Reconciliation
+
 ## Progress Table
 
 | Phase | Plans Complete | Status | Completed |
@@ -53,3 +67,4 @@
 | 46: Technical Excellence & Refactoring | 0/0 | Not started | - |
 | 47: Public Sharing Foundation | 5/5 | Complete | 2026-03-05 |
 | 48: Match Intelligence v2.0 | 4/4 | Complete | 2026-03-06 |
+| 49: Milestone Metadata & Verification Recovery | 0/3 | Not started | - |
