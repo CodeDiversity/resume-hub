@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: "**Goal**: Upgrade the matching engine with NLP for higher precision and transparency."
 status: unknown
-last_updated: "2026-03-06T02:58:16.078Z"
+last_updated: "2026-03-06T03:08:23.098Z"
 progress:
   total_phases: 3
   completed_phases: 1
@@ -19,8 +19,8 @@ progress:
 
 ## Current Position
 **Phase**: Phase 48: Match Intelligence v2.0
-**Plan**: 48-03: Jobs API Contract Wiring
-**Status**: Complete (plans 48-01, 48-02, and 48-03 complete; phase 48 execution in progress)
+**Plan**: 48-04: Job Analysis Breakdown UI
+**Status**: Complete (plans 48-01, 48-02, 48-03, and 48-04 complete; phase 48 complete)
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#007bff', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#f4f4f4'}}}%%
@@ -31,12 +31,12 @@ graph LR
     style P47 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
 ```
 
-**Progress (Milestone v3.0)**: [██████████████████░░] 90%
+**Progress (Milestone v3.0)**: [████████████████████] 100%
 
 ## Performance Metrics
-- **Velocity**: 1 completed plan in phase 48 execution
-- **Quality**: `npm run lint:ci` and `npm run test:ci` passing (536 tests)
-- **Health**: Stable; phase 48 parser foundation is complete and ready for scoring integration work
+- **Velocity**: 2 completed plans in phase 48 execution
+- **Quality**: `npm run lint:ci` and `npm run test:ci` passing (546 tests)
+- **Health**: Stable; phase 48 transparency UI and validation are complete
 
 ## Accumulated Context
 
@@ -64,6 +64,7 @@ graph LR
 - **Phrase Transparency**: Phrase-level requirements now distinguish full phrase evidence from weaker partial overlaps.
 - **Service Contract Stability**: `JobsService.analyzeJob` remains a pure passthrough for parser analysis payloads, protected by regression tests.
 - **Client Contract Mirror**: Jobs RTK Query analysis types now include additive breakdown/match-gap/rationale metadata aligned with parser output.
+- **UI Transparency Layer**: Added a dedicated inline breakdown section that separates phrase evidence, direct gaps, and implied advisory recommendations.
 
 ### Todos
 - [x] Execute `47-04-PLAN.md`
@@ -87,8 +88,9 @@ graph LR
 | 15 | Public resume view and download do not match builder export and show missing information | 2026-03-05 | afaea79b | [15-public-resume-view-and-download-do-not-m](./quick/15-public-resume-view-and-download-do-not-m/) |
 | Phase 48-match-intelligence-v2-0 P02 | 387s | 2 tasks | 3 files |
 | Phase 48-match-intelligence-v2-0 P03 | 3660 | 2 tasks | 2 files |
+| Phase 48-match-intelligence-v2-0 P04 | 352 | 3 tasks | 4 files |
 
 ## Session Continuity
-**Last activity**: 2026-03-06 - Completed phase 48 plan 48-03 for jobs analysis contract wiring across server and client.
-**Last Session**: Plan 48-03 completed and validated with `npm run lint:ci` + `npm run test:ci` (client `build` remains blocked by pre-existing unrelated type issues).
-**Next Steps**: Execute `48-04-PLAN.md`.
+**Last activity**: 2026-03-06 - Completed phase 48 plan 48-04 for client breakdown UI, tests, and root validation.
+**Last Session**: Plan 48-04 completed and validated with `npm run lint:ci` + `npm run test:ci`.
+**Next Steps**: Plan next milestone/phase after phase 48 completion.
