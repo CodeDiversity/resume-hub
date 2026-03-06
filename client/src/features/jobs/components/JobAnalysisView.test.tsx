@@ -85,6 +85,71 @@ const mockAnalysis = {
     },
   ],
   suggestions: [],
+  breakdown: [
+    {
+      id: "matched",
+      title: "Matched evidence",
+      kind: "matched",
+      items: [
+        {
+          canonicalId: "React",
+          category: "TECHNICAL",
+          title: "React",
+          matchType: "exact",
+          scoreContribution: 1,
+          rationale: "React appears directly in your resume evidence.",
+          sourceTerms: ["React"],
+          scoreFactors: [],
+          evidence: [
+            {
+              type: "exact",
+              sourceTerm: "React",
+              matchedTerm: "React",
+              canonicalId: "React",
+              rationale: "Direct keyword match.",
+              weight: 1,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "missing",
+      title: "Missing evidence",
+      kind: "missing",
+      items: [
+        {
+          canonicalId: "Communication",
+          category: "SOFT",
+          title: "Communication",
+          gapType: "direct_missing",
+          scoreContribution: 0,
+          rationale: "No direct evidence in profile.",
+          sourceTerms: ["Communication"],
+          scoreFactors: [],
+          evidence: [],
+        },
+      ],
+    },
+    {
+      id: "advisory",
+      title: "Implied recommendations",
+      kind: "advisory",
+      items: [
+        {
+          canonicalId: "Redux",
+          category: "TECHNICAL",
+          title: "Redux",
+          gapType: "implied_recommendation",
+          scoreContribution: 0,
+          rationale: "React often implies Redux in role expectations.",
+          sourceTerms: ["React"],
+          scoreFactors: [],
+          evidence: [],
+        },
+      ],
+    },
+  ],
 };
 
 describe("JobAnalysisView", () => {
@@ -147,6 +212,9 @@ describe("JobAnalysisView", () => {
     // Check Missing Gaps
     expect(screen.getByText("Missing Gaps")).toBeInTheDocument();
     expect(screen.getByText("Communication")).toBeInTheDocument();
+
+    // Breakdown section
+    expect(screen.getByText("Score Breakdown")).toBeInTheDocument();
   });
 
   it("should show alert if no job description", () => {
