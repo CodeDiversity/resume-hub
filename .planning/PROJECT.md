@@ -20,14 +20,14 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - **End-to-End Tailoring Workflow:** Seamless movement from job analysis to resume building with in-flow content creation.
 - **Technical Foundation Hardening:** Shared schema contracts, centralized routing/error handling, modular PDF rendering, and decomposed builder workflow.
 
-## Next Milestone Goals: v3.1 (TBD)
+## Next Milestone Goals: v3.1 Analysis Convergence & Upgrade
 
-**Goal:** Define the next milestone from a clean planning slate.
+**Goal:** Unify Resume Hub's analysis experience across every entry point while improving both the usefulness of the UI and the quality of the underlying analysis behavior.
 
-**Possible focus areas:**
-- **Sharing follow-ups:** Custom slugs, sharing analytics, or password-protected public links.
-- **Analysis convergence:** Converge or retire the legacy Parse JD flow so all analysis surfaces use one explainable contract.
-- **Quality follow-ups:** Close accepted archive debt if historical audit completeness still matters for future automation.
+**Target features:**
+- **One Analysis Experience:** Remove the split between `JobDetailPage` and `ParseJDPage` so users see one explainable analysis surface regardless of where they start.
+- **Better Analysis UX:** Improve how users inspect results, understand gaps, and act on recommendations from a single workflow.
+- **Stronger Analysis Engine:** Upgrade scoring and recommendation behavior where needed so the unified experience is meaningfully better, not just visually consistent.
 
 <details>
 <summary>Previous Milestones & Project Details</summary>
@@ -90,4 +90,4 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 </details>
 
 ---
-*Last updated: 2026-03-06 after v3.0 milestone archival*
+*Last updated: 2026-03-06 after starting v3.1 milestone definition*
