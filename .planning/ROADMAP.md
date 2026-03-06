@@ -56,7 +56,7 @@
   2. Phase 49 records recovery intent without signaling v3.0 completion or audit finalization.
   3. Remaining milestone work (including Phase 46 technical excellence) stays explicitly pending.
 **Plans**:
-  - [ ] 49-01 Milestone Metadata and Verification Recovery
+  - [x] 49-01 Milestone Metadata and Verification Recovery (completed 2026-03-06)
   - [ ] 49-02 Phase Verification Artifact Recovery
   - [ ] 49-03 Milestone Next-Step Reconciliation
 
@@ -67,4 +67,4 @@
 | 46: Technical Excellence & Refactoring | 0/0 | Not started | - |
 | 47: Public Sharing Foundation | 5/5 | Complete | 2026-03-05 |
 | 48: Match Intelligence v2.0 | 4/4 | Complete | 2026-03-06 |
-| 49: Milestone Metadata & Verification Recovery | 0/3 | Not started | - |
+| 49: Milestone Metadata & Verification Recovery | 1/3 | In Progress | - |
