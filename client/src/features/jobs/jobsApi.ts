@@ -1,10 +1,10 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '@/services/rtk';
 import type { Job, CreateJobDto, UpdateJobDto } from '@/services/jobs';
-import type { JobAnalysis } from '@shared/analysis.schema';
-export {
-  ActionType,
-  SuggestionCategory,
+import type {
+  ActionType as SharedActionType,
+  JobAnalysis,
+  SuggestionCategory as SharedSuggestionCategory,
 } from '@shared/analysis.schema';
 export type {
   BreakdownGroup,
@@ -17,6 +17,20 @@ export type {
   ScoreFactor,
   Suggestion,
 } from '@shared/analysis.schema';
+
+export const ActionType = {
+  ADD_TO_RESUME: 'ADD_TO_RESUME',
+  CREATE_CONTENT: 'CREATE_CONTENT',
+  UPDATE_SKILLS: 'UPDATE_SKILLS',
+} as const;
+export type ActionType = SharedActionType;
+
+export const SuggestionCategory = {
+  EXISTING_BULLET: 'EXISTING_BULLET',
+  EXISTING_SKILL: 'EXISTING_SKILL',
+  CONTENT_GAP: 'CONTENT_GAP',
+} as const;
+export type SuggestionCategory = SharedSuggestionCategory;
 
 export const jobsApi = createApi({
   reducerPath: 'jobsApi',
