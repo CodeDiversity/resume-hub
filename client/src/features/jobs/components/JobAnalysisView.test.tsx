@@ -235,4 +235,106 @@ describe("JobAnalysisView", () => {
     // Keywords section should still show counts
     expect(screen.getByText(/TECHNICAL: 2/)).toBeInTheDocument();
   });
+
+  it("should keep phrase evidence and direct missing terms in separate transparency sections", () => {
+    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
+      isLoading: false,
+      data: {
+        ...mockAnalysis,
+        breakdown: [
+          {
+            id: "matched",
+            title: "Matched evidence",
+            kind: "matched",
+            items: [
+              {
+                canonicalId: "frontend development",
+                category: "TECHNICAL",
+                title: "Frontend development",
+                matchType: "phrase_partial",
+                scoreContribution: 0.4,
+                rationale: "Partial phrase overlap detected.",
+                sourceTerms: ["frontend development"],
+                scoreFactors: [],
+                evidence: [],
+              },
+            ],
+          },
+          {
+            id: "missing",
+            title: "Missing evidence",
+            kind: "missing",
+            items: [
+              {
+                canonicalId: "System Design",
+                category: "TECHNICAL",
+                title: "System Design",
+                gapType: "phrase_gap",
+                scoreContribution: 0,
+                rationale: "Phrase-level gap found.",
+                sourceTerms: ["system design"],
+                scoreFactors: [],
+                evidence: [],
+              },
+              {
+                canonicalId: "Communication",
+                category: "SOFT",
+                title: "Communication",
+                gapType: "direct_missing",
+                scoreContribution: 0,
+                rationale: "No direct evidence in profile.",
+                sourceTerms: ["communication"],
+                scoreFactors: [],
+                evidence: [],
+              },
+            ],
+          },
+          {
+            id: "advisory",
+            title: "Implied recommendations",
+            kind: "advisory",
+            items: [
+              {
+                canonicalId: "Redux",
+                category: "TECHNICAL",
+                title: "Redux",
+                gapType: "implied_recommendation",
+                scoreContribution: 0,
+                rationale: "React often implies Redux in role expectations.",
+                sourceTerms: ["React"],
+                scoreFactors: [],
+                evidence: [],
+              },
+            ],
+          },
+        ],
+      },
+    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+
+    renderWithAll(<JobAnalysisView job={mockJob} />);
+
+    expect(screen.getByText("Phrase partials and gaps")).toBeInTheDocument();
+    expect(screen.getByText("Frontend development")).toBeInTheDocument();
+    expect(screen.getAllByText("System Design")).toHaveLength(1);
+    expect(screen.getByText("Direct missing terms")).toBeInTheDocument();
+    expect(screen.getByText("Implied recommendations")).toBeInTheDocument();
+    expect(screen.getByText(/advisory only/i)).toBeInTheDocument();
+  });
+
+  it("should show a graceful fallback when additive breakdown data is unavailable", () => {
+    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
+      isLoading: false,
+      data: {
+        ...mockAnalysis,
+        breakdown: [],
+      },
+    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+
+    renderWithAll(<JobAnalysisView job={mockJob} />);
+
+    expect(screen.getByText("Score Breakdown")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Detailed scoring evidence is not available/i),
+    ).toBeInTheDocument();
+  });
 });
