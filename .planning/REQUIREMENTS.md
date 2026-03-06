@@ -64,24 +64,24 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ANLY-01 | Phase TBD | Pending |
-| ANLY-02 | Phase TBD | Pending |
-| ANLY-03 | Phase TBD | Pending |
-| EVID-01 | Phase TBD | Pending |
-| EVID-02 | Phase TBD | Pending |
-| EVID-03 | Phase TBD | Pending |
-| ACTN-01 | Phase TBD | Pending |
-| ACTN-02 | Phase TBD | Pending |
-| QUAL-01 | Phase TBD | Pending |
-| QUAL-02 | Phase TBD | Pending |
-| RELY-01 | Phase TBD | Pending |
-| RELY-02 | Phase TBD | Pending |
+| ANLY-01 | Phase 54 | Planned |
+| ANLY-02 | Phase 53 | Planned |
+| ANLY-03 | Phase 55 | Planned |
+| EVID-01 | Phase 55 | Planned |
+| EVID-02 | Phase 55 | Planned |
+| EVID-03 | Phase 56 | Planned |
+| ACTN-01 | Phase 55 | Planned |
+| ACTN-02 | Phase 57 | Planned |
+| QUAL-01 | Phase 56 | Planned |
+| QUAL-02 | Phase 56 | Planned |
+| RELY-01 | Phase 54 | Planned |
+| RELY-02 | Phase 53 | Planned |
 
 **Coverage:**
 - v1 requirements: 12 total
-- Mapped to phases: 0
-- Unmapped: 12 ⚠️
+- Mapped to phases: 12
+- Unmapped: 0 ✅
 
 ---
 *Requirements defined: 2026-03-06*
-*Last updated: 2026-03-06 after v3.1 research synthesis*
+*Last updated: 2026-03-06 after v3.1 roadmap creation*
