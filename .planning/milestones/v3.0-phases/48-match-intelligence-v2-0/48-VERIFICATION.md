@@ -86,6 +86,18 @@ Confirm that Phase 48 delivers explainable and deterministic match-intelligence 
 - No contradictory evidence was found in referenced summaries against INTEL-01 through INTEL-04.
 - Out-of-scope milestone closure artifacts (for example `v3.0-MILESTONE-AUDIT.md`) remain intentionally deferred until all v3.0 delivery work is complete.
 
+## Repository Validation Evidence
+
+- `npm run lint:ci`: passed at recovery closeout.
+- `npm run test:ci`: passed at recovery closeout.
+- Verification chain presence checks passed for both completed delivery phases:
+  - `.planning/milestones/v3.0-phases/47-public-sharing-foundation/47-VERIFICATION.md`
+  - `.planning/milestones/v3.0-phases/48-match-intelligence-v2-0/48-VERIFICATION.md`
+- Placeholder sweep check passed for:
+  - `.planning/milestones/v3.0-phases/47-public-sharing-foundation/47-VERIFICATION.md`
+  - `.planning/milestones/v3.0-phases/48-match-intelligence-v2-0/48-VERIFICATION.md`
+  - `.planning/milestones/v3.0-phases/47-public-sharing-foundation/47-VALIDATION.md`
+
 ## Verifier Attribution
 
 - Verified by: Codex (GPT-5 executor)
