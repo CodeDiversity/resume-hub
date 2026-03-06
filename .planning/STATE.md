@@ -1,3 +1,16 @@
+---
+gsd_state_version: 1.0
+milestone: v2.0
+milestone_name: "**Goal**: Upgrade the matching engine with NLP for higher precision and transparency."
+status: unknown
+last_updated: "2026-03-06T02:52:50.602Z"
+progress:
+  total_phases: 3
+  completed_phases: 1
+  total_plans: 5
+  completed_plans: 5
+---
+
 # Project State: Resume Hub
 
 ## Project Reference
@@ -6,8 +19,8 @@
 
 ## Current Position
 **Phase**: Phase 48: Match Intelligence v2.0
-**Plan**: 48-01: Explainable NLP Foundation
-**Status**: Complete (plan 48-01 complete; phase 48 execution in progress)
+**Plan**: 48-02: Parser Pipeline Scoring + Transparency
+**Status**: Complete (plans 48-01 and 48-02 complete; phase 48 execution in progress)
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#007bff', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#f4f4f4'}}}%%
@@ -46,6 +59,9 @@ graph LR
 - **PDF Contact Privacy**: `PDFLayout` now hides the contact wrapper when all PII fields are missing.
 - **Checkpoint Closure Rule**: Explicit checkpoint response `approved` is treated as satisfying blocking `checkpoint:human-verify` tasks in continuation execution.
 - **Metadata Isolation**: Final plan-closeout updates are confined to planning artifacts after task commits and full CI validation.
+- **Deterministic Evidence Ranking**: Parser scoring now enforces a single winning path per concept with explicit order (`exact > expanded > phrase_exact > phrase_partial > implied`).
+- **Advisory Inference Separation**: Implied recommendations are represented in advisory breakdown items and contribute zero score.
+- **Phrase Transparency**: Phrase-level requirements now distinguish full phrase evidence from weaker partial overlaps.
 
 ### Todos
 - [x] Execute `47-04-PLAN.md`
@@ -67,8 +83,9 @@ graph LR
 | 13 | POST /resumes 400 property name should not exist when exporting resume | 2026-03-05 | e1b9b51a | [13-post-resumes-400-property-name-should-no](./quick/13-post-resumes-400-property-name-should-no/) |
 | 14 | Resume builder should provide a way to add projects and skills from within the flow | 2026-03-05 | 280e8aa3 | [14-resume-builder-should-provide-a-way-to-a](./quick/14-resume-builder-should-provide-a-way-to-a/) |
 | 15 | Public resume view and download do not match builder export and show missing information | 2026-03-05 | afaea79b | [15-public-resume-view-and-download-do-not-m](./quick/15-public-resume-view-and-download-do-not-m/) |
+| Phase 48-match-intelligence-v2-0 P02 | 387s | 2 tasks | 3 files |
 
 ## Session Continuity
-**Last activity**: 2026-03-05 - Completed phase 48 plan 48-01 for explainable NLP resources and additive parser analysis contracts.
-**Last Session**: Completed quick task 15 for public resume view/export parity and validated with `npm run lint:ci` + `npm run test:ci`.
-**Next Steps**: Execute `48-02-PLAN.md` to apply curated resources inside scoring and evidence generation.
+**Last activity**: 2026-03-06 - Completed phase 48 plan 48-02 for deterministic evidence scoring, phrase partial handling, and advisory implied recommendations.
+**Last Session**: Plan 48-02 completed and validated with `npm run lint:ci` + `npm run test:ci`.
+**Next Steps**: Execute `48-03-PLAN.md`.
