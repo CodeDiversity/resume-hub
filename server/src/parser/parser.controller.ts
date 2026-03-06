@@ -19,7 +19,7 @@ export class ParserController {
     const { jobId } = body;
     const userId = req.user.id;
 
-    const analysis = await this.parserService.analyzeJobDescription(jobId, userId);
+    const analysis = await this.parserService.analyzeSavedJobDescription(jobId, userId);
 
     return analysis;
   }

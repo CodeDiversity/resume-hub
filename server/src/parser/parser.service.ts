@@ -335,6 +335,39 @@ export class ParserService {
     return Array.from(allCanonicalIds);
   }
 
+  async analyzeSavedJobDescription(jobId: string, userId: string): Promise<KeywordAnalysis | null> {
+    const job = await this.prisma.job.findFirst({
+      where: { id: jobId, userId },
+    });
+
+    if (!job || !job.jobDescription) {
+      return null;
+    }
+
+    const [workHistories, projects, skills, education, training, bullets] = await Promise.all([
+      this.prisma.workHistory.findMany({ where: { userId } }),
+      this.prisma.project.findMany({ where: { userId } }),
+      this.prisma.skill.findMany({ where: { userId } }),
+      this.prisma.education.findMany({ where: { userId } }),
+      this.prisma.training.findMany({ where: { userId } }),
+      this.bulletsService.findAll(userId),
+    ]);
+
+    const userProfile: UserProfile = {
+      workHistories: workHistories as UserProfile['workHistories'],
+      projects: projects as UserProfile['projects'],
+      skills: skills as UserProfile['skills'],
+      education: education as UserProfile['education'],
+      training: training as UserProfile['training'],
+    };
+
+    const library: BulletLibrary = {
+      bullets: bullets.map((bullet) => ({ id: bullet.id, text: bullet.text })),
+    };
+
+    return this.analyzeJobDescription(job.jobDescription, userProfile, library);
+  }
+
   /**
    * Analyze job description and calculate weighted score against user's profile
    */
