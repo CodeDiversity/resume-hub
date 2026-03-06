@@ -23,6 +23,7 @@ import {
 import HighlightedText from "@/features/jobs/components/HighlightedText";
 import { MatchGauge } from "@/features/jobs/components/MatchGauge";
 import { MatchComparison } from "@/features/jobs/components/MatchComparison";
+import { MatchBreakdown } from "@/features/jobs/components/MatchBreakdown";
 import {
   useGetJobAnalysisQuery,
   ActionType,
@@ -153,6 +154,9 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
 
   const { data: resumes = [] } = useGetResumesQuery();
   const existingResume = resumes.find((r) => r.jobId === job.id);
+  const directMissing =
+    analysis?.missing.filter((item) => item.gapType !== "implied_recommendation") ??
+    [];
 
   const keywords = job.keywords || [];
 
@@ -216,9 +220,11 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
 
           <MatchComparison
             matched={analysis.matched}
-            missing={analysis.missing}
+            missing={directMissing}
             suggestions={analysis.suggestions}
           />
+
+          <MatchBreakdown breakdown={analysis.breakdown} />
 
           {analysis.suggestions && analysis.suggestions.length > 0 && (
             <>

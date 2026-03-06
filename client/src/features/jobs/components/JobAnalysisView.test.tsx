@@ -207,11 +207,11 @@ describe("JobAnalysisView", () => {
 
     // Check Matched Skills
     expect(screen.getByText("Matched Skills")).toBeInTheDocument();
-    expect(screen.getByText("React")).toBeInTheDocument();
+    expect(screen.getAllByText("React").length).toBeGreaterThan(0);
 
     // Check Missing Gaps
-    expect(screen.getByText("Missing Gaps")).toBeInTheDocument();
-    expect(screen.getByText("Communication")).toBeInTheDocument();
+    expect(screen.getByText("Direct Missing Gaps")).toBeInTheDocument();
+    expect(screen.getAllByText("Communication").length).toBeGreaterThan(0);
 
     // Breakdown section
     expect(screen.getByText("Score Breakdown")).toBeInTheDocument();
