@@ -339,9 +339,10 @@ describe('ParserService', () => {
       
       expect(result.score).toBe(33);
       expect(result.matched).toHaveLength(1);
-      expect(result.missing).toHaveLength(2);
-      expect(result.missing.map(m => m.canonicalId)).toContain('Python');
-      expect(result.missing.map(m => m.canonicalId)).toContain('TypeScript');
+      const directMissing = result.missing.filter((item) => item.gapType !== 'implied_recommendation');
+      expect(directMissing).toHaveLength(2);
+      expect(directMissing.map(m => m.canonicalId)).toContain('Python');
+      expect(directMissing.map(m => m.canonicalId)).toContain('TypeScript');
     });
 
     it('should detect priority keywords (frequency > 1)', () => {
@@ -457,6 +458,91 @@ describe('ParserService', () => {
           }),
         ]),
       );
+    });
+  });
+
+  describe('deterministic scoring pipeline', () => {
+    it('selects a single winning evidence path per canonical concept', () => {
+      const analysis = service.analyzeJobDescription(
+        'Need JavaScript, JS, and ECMAScript experience.',
+        {
+          workHistories: [{ title: 'Engineer', company: 'Acme', description: 'Built JavaScript services.' }],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      expect(analysis.matched.filter((item) => item.canonicalId === 'JavaScript')).toHaveLength(1);
+      expect(analysis.score).toBe(100);
+      expect(analysis.matched[0]?.matchType).toBe('exact');
+      expect(analysis.matched[0]?.scoreFactors.filter((factor) => factor.kind === 'exact')).toHaveLength(1);
+    });
+
+    it('scores phrase partial lower than phrase exact', () => {
+      const exact = service.analyzeJobDescription(
+        'Looking for frontend development experience.',
+        {
+          workHistories: [
+            {
+              title: 'Frontend Engineer',
+              company: 'Acme',
+              description: 'Led frontend development for consumer experiences.',
+            },
+          ],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      const partial = service.analyzeJobDescription(
+        'Looking for frontend development experience.',
+        {
+          workHistories: [
+            {
+              title: 'UI Engineer',
+              company: 'Acme',
+              description: 'Built frontend systems and mentored development practices.',
+            },
+          ],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      const exactMatch = exact.matched.find((item) => item.canonicalId === 'frontend development');
+      const partialMatch = partial.matched.find((item) => item.canonicalId === 'frontend development');
+
+      expect(exactMatch?.matchType).toBe('phrase_exact');
+      expect(partialMatch?.matchType).toBe('phrase_partial');
+      expect(exactMatch?.score ?? 0).toBeGreaterThan(partialMatch?.score ?? 0);
+    });
+
+    it('keeps implied recommendations advisory-only with zero score contribution', () => {
+      const analysis = service.analyzeJobDescription(
+        'Need React experience.',
+        {
+          workHistories: [],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      const implied = analysis.breakdown
+        .find((group) => group.id === 'advisory')
+        ?.items.find((item) => item.gapType === 'implied_recommendation');
+
+      expect(implied).toBeDefined();
+      expect(implied?.scoreContribution).toBe(0);
+      expect(implied?.rationale).toContain('React');
+      expect(analysis.score).toBe(0);
     });
   });
 });
