@@ -86,11 +86,13 @@ graph LR
 | 13 | POST /resumes 400 property name should not exist when exporting resume | 2026-03-05 | e1b9b51a | [13-post-resumes-400-property-name-should-no](./quick/13-post-resumes-400-property-name-should-no/) |
 | 14 | Resume builder should provide a way to add projects and skills from within the flow | 2026-03-05 | 280e8aa3 | [14-resume-builder-should-provide-a-way-to-a](./quick/14-resume-builder-should-provide-a-way-to-a/) |
 | 15 | Public resume view and download do not match builder export and show missing information | 2026-03-05 | afaea79b | [15-public-resume-view-and-download-do-not-m](./quick/15-public-resume-view-and-download-do-not-m/) |
+| 16 | Fix JD Keyword Analysis 500 on /parser/analyze | 2026-03-06 | 4e178e24 | [16-fix-jd-keyword-analysis-500-on-parser-an](./quick/16-fix-jd-keyword-analysis-500-on-parser-an/) |
+| 17 | Fix JDParser crash from undefined analysis fields | 2026-03-06 | 445697f6 | [17-fix-jdparser-crash-from-undefined-analys](./quick/17-fix-jdparser-crash-from-undefined-analys/) |
 | Phase 48-match-intelligence-v2-0 P02 | 387s | 2 tasks | 3 files |
 | Phase 48-match-intelligence-v2-0 P03 | 3660 | 2 tasks | 2 files |
 | Phase 48-match-intelligence-v2-0 P04 | 352 | 3 tasks | 4 files |
 
 ## Session Continuity
-**Last activity**: 2026-03-06 - Completed phase 48 plan 48-04 for client breakdown UI, tests, and root validation.
-**Last Session**: Plan 48-04 completed and validated with `npm run lint:ci` + `npm run test:ci`.
-**Next Steps**: Plan next milestone/phase after phase 48 completion.
+**Last activity**: 2026-03-06 - Fixed the legacy JD parser page to handle the enriched Phase 48 analysis payload without crashing.
+**Last Session**: Quick tasks 16 and 17 completed and validated with `npm run lint:ci` + `npm run test:ci`.
+**Next Steps**: Re-test JD Keyword Analysis in the UI end to end, then plan the next milestone/phase after phase 48 completion.
