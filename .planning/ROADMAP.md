@@ -84,11 +84,12 @@
 **Goal**: Restore a complete and internally consistent audit trail for v3.0 so milestone closeout is automation-safe.
 **Depends on**: Phase 50
 **Requirements**: None (audit closure)
-**Gap Closure**: Closes missing phase verification, stale recovery narrative, and incomplete Phase 46 summary metadata.
+**Gap Closure**: Closes missing phase verification artifacts, stale recovery narrative, and incomplete legacy summary metadata used by milestone audits.
 **Success Criteria**:
   1. Phase 49 has a canonical `49-VERIFICATION.md` artifact.
-  2. Phase 46 summary metadata supports milestone audit cross-reference expectations.
-  3. Phase 49 recovery artifacts no longer contradict current roadmap and state truth.
+  2. Phase 50 has a canonical verification artifact covering the ownership-hardening closure.
+  3. Phase 46 legacy summaries expose the metadata needed for milestone audit cross-reference checks.
+  4. Phase 49 recovery artifacts no longer contradict current roadmap and state truth.
 **Plans**: TBD
 
 ### Phase 52: Match Analysis Contract Convergence
