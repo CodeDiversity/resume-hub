@@ -3,12 +3,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateJobDto } from './dto/create-job.dto';
 import { UpdateJobDto } from './dto/update-job.dto';
 import { ParserService } from '../parser/parser.service';
+import { JobAnalysisOrchestratorService } from '../analysis/job-analysis-orchestrator.service';
 
 @Injectable()
 export class JobsService {
   constructor(
     private prisma: PrismaService,
     private parserService: ParserService,
+    private jobAnalysisOrchestratorService: JobAnalysisOrchestratorService,
   ) { }
 
   async create(userId: string, createJobDto: CreateJobDto) {
@@ -99,36 +101,6 @@ export class JobsService {
   }
 
   async analyzeJob(id: string, userId: string) {
-    const job = await this.prisma.job.findFirst({
-      where: { id, userId },
-    });
-
-    if (!job || !job.jobDescription) {
-      return null;
-    }
-
-    // Fetch full user profile and bullet library
-    const [workHistories, projects, skills, education, training, bullets] = await Promise.all([
-      this.prisma.workHistory.findMany({ where: { userId } }),
-      this.prisma.project.findMany({ where: { userId } }),
-      this.prisma.skill.findMany({ where: { userId } }),
-      this.prisma.education.findMany({ where: { userId } }),
-      this.prisma.training.findMany({ where: { userId } }),
-      this.prisma.bullet.findMany({ where: { userId } }),
-    ]);
-
-    const userProfile = {
-      workHistories,
-      projects,
-      skills,
-      education,
-      training,
-    };
-
-    const library = {
-      bullets: bullets.map(b => ({ id: b.id, text: b.text })),
-    };
-
-    return this.parserService.analyzeJobDescription(job.jobDescription, userProfile as any, library);
+    return this.jobAnalysisOrchestratorService.analyzeSavedJobDescription(id, userId);
   }
 }

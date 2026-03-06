@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ParserService } from '../parser.service';
 import { BulletsService } from '../../bullets/bullets.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ParserEngineService } from '../parser-engine.service';
 import { KeywordMatch, UserProfile, Proficiency } from '../types';
 import {
   findPhraseEntry,
@@ -62,6 +63,7 @@ describe('ParserService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ParserService,
+        ParserEngineService,
         {
           provide: BulletsService,
           useValue: mockBulletsService,

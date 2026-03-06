@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateJobDto } from '../dto/create-job.dto';
 import { UpdateJobDto } from '../dto/update-job.dto';
 import { ParserService } from '../../parser/parser.service';
+import { JobAnalysisOrchestratorService } from '../../analysis/job-analysis-orchestrator.service';
 
 describe('JobsService', () => {
   let service: JobsService;
@@ -14,15 +15,11 @@ describe('JobsService', () => {
     update: jest.Mock;
     delete: jest.Mock;
   };
-  let mockPrismaWorkHistory: { findMany: jest.Mock };
-  let mockPrismaProject: { findMany: jest.Mock };
-  let mockPrismaSkill: { findMany: jest.Mock };
-  let mockPrismaEducation: { findMany: jest.Mock };
-  let mockPrismaTraining: { findMany: jest.Mock };
-  let mockPrismaBullet: { findMany: jest.Mock };
   let mockParserService: {
     extractKeywords: jest.Mock;
-    analyzeJobDescription: jest.Mock;
+  };
+  let mockJobAnalysisOrchestratorService: {
+    analyzeSavedJobDescription: jest.Mock;
   };
 
   const mockJob = {
@@ -65,14 +62,10 @@ describe('JobsService', () => {
 
     mockParserService = {
       extractKeywords: jest.fn(),
-      analyzeJobDescription: jest.fn(),
     };
-    mockPrismaWorkHistory = { findMany: jest.fn() };
-    mockPrismaProject = { findMany: jest.fn() };
-    mockPrismaSkill = { findMany: jest.fn() };
-    mockPrismaEducation = { findMany: jest.fn() };
-    mockPrismaTraining = { findMany: jest.fn() };
-    mockPrismaBullet = { findMany: jest.fn() };
+    mockJobAnalysisOrchestratorService = {
+      analyzeSavedJobDescription: jest.fn(),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -81,17 +74,15 @@ describe('JobsService', () => {
           provide: PrismaService,
           useValue: {
             job: mockPrismaJob,
-            workHistory: mockPrismaWorkHistory,
-            project: mockPrismaProject,
-            skill: mockPrismaSkill,
-            education: mockPrismaEducation,
-            training: mockPrismaTraining,
-            bullet: mockPrismaBullet,
           },
         },
         {
           provide: ParserService,
           useValue: mockParserService,
+        },
+        {
+          provide: JobAnalysisOrchestratorService,
+          useValue: mockJobAnalysisOrchestratorService,
         },
       ],
     }).compile();
@@ -259,40 +250,24 @@ describe('JobsService', () => {
 
   describe('analyzeJob', () => {
     it('should return null if the job does not exist', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue(null);
+      mockJobAnalysisOrchestratorService.analyzeSavedJobDescription.mockResolvedValue(null);
 
       const result = await service.analyzeJob('missing-job', 'user-123');
 
       expect(result).toBeNull();
-      expect(mockParserService.analyzeJobDescription).not.toHaveBeenCalled();
+      expect(mockJobAnalysisOrchestratorService.analyzeSavedJobDescription).toHaveBeenCalledWith('missing-job', 'user-123');
     });
 
     it('should return null if the job description is missing', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue({ ...mockJob, jobDescription: null });
+      mockJobAnalysisOrchestratorService.analyzeSavedJobDescription.mockResolvedValue(null);
 
       const result = await service.analyzeJob('job-123', 'user-123');
 
       expect(result).toBeNull();
-      expect(mockParserService.analyzeJobDescription).not.toHaveBeenCalled();
+      expect(mockJobAnalysisOrchestratorService.analyzeSavedJobDescription).toHaveBeenCalledWith('job-123', 'user-123');
     });
 
     it('should return enriched parser analysis unchanged', async () => {
-      mockPrismaJob.findFirst.mockResolvedValue(mockJob);
-      mockPrismaWorkHistory.findMany.mockResolvedValue([
-        { title: 'Engineer', company: 'Acme', description: 'Built APIs' },
-      ]);
-      mockPrismaProject.findMany.mockResolvedValue([
-        { name: 'Resume Hub', description: 'Matching app', highlights: ['NLP scoring'] },
-      ]);
-      mockPrismaSkill.findMany.mockResolvedValue([{ name: 'TypeScript', proficiency: 'ADVANCED' }]);
-      mockPrismaEducation.findMany.mockResolvedValue([
-        { degree: 'BS', fieldOfStudy: 'CS', institution: 'Uni', description: null },
-      ]);
-      mockPrismaTraining.findMany.mockResolvedValue([
-        { courseName: 'System Design', provider: 'Acme', description: null },
-      ]);
-      mockPrismaBullet.findMany.mockResolvedValue([{ id: 'bullet-1', text: 'Scaled services by 40%' }]);
-
       const enrichedAnalysis = {
         score: 84,
         summary: 'Strong match with a few skill gaps.',
@@ -376,24 +351,12 @@ describe('JobsService', () => {
         ],
       };
 
-      mockParserService.analyzeJobDescription.mockReturnValue(enrichedAnalysis);
+      mockJobAnalysisOrchestratorService.analyzeSavedJobDescription.mockResolvedValue(enrichedAnalysis);
 
       const result = await service.analyzeJob('job-123', 'user-123');
 
       expect(result).toBe(enrichedAnalysis);
-      expect(mockParserService.analyzeJobDescription).toHaveBeenCalledWith(
-        mockJob.jobDescription,
-        {
-          workHistories: [{ title: 'Engineer', company: 'Acme', description: 'Built APIs' }],
-          projects: [{ name: 'Resume Hub', description: 'Matching app', highlights: ['NLP scoring'] }],
-          skills: [{ name: 'TypeScript', proficiency: 'ADVANCED' }],
-          education: [{ degree: 'BS', fieldOfStudy: 'CS', institution: 'Uni', description: null }],
-          training: [{ courseName: 'System Design', provider: 'Acme', description: null }],
-        },
-        {
-          bullets: [{ id: 'bullet-1', text: 'Scaled services by 40%' }],
-        },
-      );
+      expect(mockJobAnalysisOrchestratorService.analyzeSavedJobDescription).toHaveBeenCalledWith('job-123', 'user-123');
     });
   });
 });
