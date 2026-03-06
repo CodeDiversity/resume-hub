@@ -8,8 +8,10 @@ import {
   Body,
   Param,
   UseGuards,
+  UsePipes,
   Request,
 } from '@nestjs/common';
+import { ZodValidationPipe } from 'nestjs-zod';
 import { ResumesService } from './resumes.service';
 import { CreateResumeDto, TogglePublicVisibilityDto, UpdateResumeDto } from './resumes.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -35,11 +37,13 @@ export class ResumesController {
   }
 
   @Post()
+  @UsePipes(ZodValidationPipe)
   create(@Body() data: CreateResumeDto, @Request() req: RequestWithUser) {
     return this.resumesService.create(req.user.id, data);
   }
 
   @Put(':id')
+  @UsePipes(ZodValidationPipe)
   update(
     @Param('id') id: string,
     @Body() data: UpdateResumeDto,
@@ -49,8 +53,13 @@ export class ResumesController {
   }
 
   @Patch(':id/public')
-  togglePublicVisibility(@Param('id') id: string, @Body() data: TogglePublicVisibilityDto) {
-    return this.resumesService.togglePublicVisibility(id, data.isPublic);
+  @UsePipes(ZodValidationPipe)
+  togglePublicVisibility(
+    @Param('id') id: string,
+    @Body() data: TogglePublicVisibilityDto,
+    @Request() req: RequestWithUser,
+  ) {
+    return this.resumesService.togglePublicVisibility(id, req.user.id, data.isPublic);
   }
 
   @Delete(':id')

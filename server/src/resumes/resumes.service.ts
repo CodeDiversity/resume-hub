@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { nanoid } from 'nanoid';
 import { PrismaService } from '../prisma/prisma.service';
@@ -61,19 +61,27 @@ export class ResumesService {
     });
   }
 
-  async togglePublicVisibility(id: string, isPublic: boolean) {
+  async togglePublicVisibility(id: string, userId: string, isPublic: boolean) {
     if (!isPublic) {
-      return this.prisma.resume.update({
-        where: { id },
-        data: { isPublic: false },
-        include: { job: true },
-      });
+      try {
+        return await this.prisma.resume.update({
+          where: { id, userId },
+          data: { isPublic: false },
+          include: { job: true },
+        });
+      } catch (error) {
+        if (this.isNotFoundError(error)) {
+          throw new NotFoundException('Resume not found');
+        }
+
+        throw error;
+      }
     }
 
     for (let attempt = 0; attempt < ResumesService.PUBLIC_SLUG_MAX_ATTEMPTS; attempt++) {
       try {
         return await this.prisma.resume.update({
-          where: { id },
+          where: { id, userId },
           data: {
             isPublic: true,
             publicSlug: nanoid(ResumesService.PUBLIC_SLUG_LENGTH),
@@ -81,6 +89,10 @@ export class ResumesService {
           include: { job: true },
         });
       } catch (error) {
+        if (this.isNotFoundError(error)) {
+          throw new NotFoundException('Resume not found');
+        }
+
         if (!this.isUniqueConstraintError(error) || attempt === ResumesService.PUBLIC_SLUG_MAX_ATTEMPTS - 1) {
           throw error;
         }
@@ -93,5 +105,10 @@ export class ResumesService {
   private isUniqueConstraintError(error: unknown) {
     const code = (error as Prisma.PrismaClientKnownRequestError & { code?: string })?.code;
     return code === 'P2002';
+  }
+
+  private isNotFoundError(error: unknown) {
+    const code = (error as Prisma.PrismaClientKnownRequestError & { code?: string })?.code;
+    return code === 'P2025';
   }
 }
