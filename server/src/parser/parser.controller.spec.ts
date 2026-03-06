@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ParserController } from './parser.controller';
 import { JobAnalysisOrchestratorService } from '../analysis/job-analysis-orchestrator.service';
+import { JobAnalysisSchema } from '@shared/analysis.schema';
 
 describe('ParserController', () => {
   let controller: ParserController;
@@ -27,13 +28,45 @@ describe('ParserController', () => {
   });
 
   it('delegates /parser/analyze using saved job id and authenticated user id', async () => {
-    const analysis = { score: 82, summary: 'Strong match' };
+    const analysis = {
+      score: 82,
+      summary: 'Strong match',
+      matched: [
+        {
+          canonicalId: 'React',
+          score: 1,
+          isPriority: true,
+          category: 'TECHNICAL',
+          provenance: [{ source: 'Skill', detail: 'React' }],
+        },
+      ],
+      missing: [
+        {
+          canonicalId: 'GraphQL',
+          isPriority: false,
+          category: 'TECHNICAL',
+        },
+      ],
+      suggestions: [
+        {
+          id: 's-1',
+          keyword: 'GraphQL',
+          category: 'CONTENT_GAP',
+          action: 'CREATE_CONTENT',
+          title: 'Add GraphQL evidence',
+          description: 'Describe GraphQL project impact.',
+          metadata: {},
+        },
+      ],
+      breakdown: [],
+    };
     jobAnalysisOrchestratorService.analyzeSavedJobDescription.mockResolvedValue(analysis);
 
     const req = { user: { id: 'user-123' } };
     const result = await controller.analyzeJobDescription(req, { jobId: 'job-456' });
 
     expect(result).toEqual(analysis);
+    expect(JobAnalysisSchema.parse(result)).toEqual(analysis);
     expect(jobAnalysisOrchestratorService.analyzeSavedJobDescription).toHaveBeenCalledWith('job-456', 'user-123');
   });
 });
