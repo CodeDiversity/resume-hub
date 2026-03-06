@@ -2,10 +2,13 @@
 
 ## Phases
 
-- [ ] **Phase 46: Technical Excellence & Refactoring** - Foundation for scale through modularization and standardization.
+- [x] **Phase 46: Technical Excellence & Refactoring** - Foundation for scale through modularization and standardization. (completed 2026-03-05)
 - [x] **Phase 47: Public Sharing Foundation** - Enable secure, private sharing of resumes via public links. (completed 2026-03-05)
 - [x] **Phase 48: Match Intelligence v2.0** - Enhanced NLP-driven matching scores and user transparency. (completed 2026-03-06)
 - [x] **Phase 49: Milestone Metadata & Verification Recovery** - Repair planning artifacts so v3.0 status, counts, and verification evidence are trustworthy. (completed 2026-03-06)
+- [ ] **Phase 50: Secure Sharing Ownership Closure** - Restore ownership-scoped public sharing controls so visibility changes cannot cross user boundaries.
+- [ ] **Phase 51: Audit Evidence Chain Closure** - Complete milestone-closeout evidence so every delivered phase is verifiable and audit-ready.
+- [ ] **Phase 52: Match Analysis Contract Convergence** - Reduce cross-screen drift by consolidating analysis entrypoints onto one explainable contract.
 
 ## Phase Details
 
@@ -18,7 +21,12 @@
   2. `App.tsx` is simplified with a DRY pattern for protected routes and authenticated layouts.
   3. API error handling is unified, providing consistent and user-friendly feedback.
   4. Developer can use shared Zod schemas to validate data on both client and server.
-**Plans**: TBD
+**Plans**:
+  - [x] 46-01 Shared Resume Zod Contracts (completed 2026-03-05)
+  - [x] 46-02 Routing and API Error Handling Cleanup (completed 2026-03-05)
+  - [x] 46-03 Resume Builder State and Hook Refactor (completed 2026-03-05)
+  - [x] 46-04 Resume PDF Modularization (completed 2026-03-05)
+  - [x] 46-05 Build Resume Workflow Decomposition (completed 2026-03-05)
 
 ### Phase 47: Public Sharing Foundation
 **Goal**: Allow users to securely share their resumes with public, but unindexed, unique links.
@@ -60,11 +68,47 @@
   - [x] 49-02 Phase Verification Artifact Recovery (completed 2026-03-06)
   - [x] 49-03 Milestone Next-Step Reconciliation (completed 2026-03-06)
 
+### Phase 50: Secure Sharing Ownership Closure
+**Goal**: Enforce resume ownership on public visibility changes so the sharing flow is secure end to end.
+**Depends on**: Phase 49
+**Requirements**: SHARE-01, SHARE-04
+**Gap Closure**: Closes milestone audit blocker for unauthorized public/private toggles.
+**Success Criteria**:
+  1. `PATCH /resumes/:id/public` only changes resumes owned by the authenticated user.
+  2. Attempts to toggle another user's resume fail safely without leaking existence details.
+  3. Dashboard sharing controls still work for the owning user without regression.
+**Plans**: TBD
+
+### Phase 51: Audit Evidence Chain Closure
+**Goal**: Restore a complete and internally consistent audit trail for v3.0 so milestone closeout is automation-safe.
+**Depends on**: Phase 50
+**Requirements**: None (audit closure)
+**Gap Closure**: Closes missing phase verification, stale recovery narrative, and incomplete Phase 46 summary metadata.
+**Success Criteria**:
+  1. Phase 49 has a canonical `49-VERIFICATION.md` artifact.
+  2. Phase 46 summary metadata supports milestone audit cross-reference expectations.
+  3. Phase 49 recovery artifacts no longer contradict current roadmap and state truth.
+**Plans**: TBD
+
+### Phase 52: Match Analysis Contract Convergence
+**Goal**: Remove analysis-contract drift between resume/job analysis screens by converging on a single explainable analysis path.
+**Depends on**: Phase 51
+**Requirements**: None (integration hardening)
+**Gap Closure**: Closes milestone audit risk around split analysis entrypoints.
+**Success Criteria**:
+  1. Match analysis screens use one canonical backend contract or explicitly adapt through a shared client layer.
+  2. Parser-analysis UI surfaces remain aligned across `JobDetailPage` and `ParseJDPage`.
+  3. Regression coverage protects the chosen integration path from future drift.
+**Plans**: TBD
+
 ## Progress Table
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 46: Technical Excellence & Refactoring | 0/0 | Not started | - |
+| 46: Technical Excellence & Refactoring | 5/5 | Complete | 2026-03-05 |
 | 47: Public Sharing Foundation | 5/5 | Complete | 2026-03-05 |
 | 48: Match Intelligence v2.0 | 4/4 | Complete | 2026-03-06 |
 | 49: Milestone Metadata & Verification Recovery | 3/3 | Complete | 2026-03-06 |
+| 50: Secure Sharing Ownership Closure | 0/0 | Not started | - |
+| 51: Audit Evidence Chain Closure | 0/0 | Not started | - |
+| 52: Match Analysis Contract Convergence | 0/0 | Not started | - |
