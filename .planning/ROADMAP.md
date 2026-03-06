@@ -57,7 +57,7 @@
   3. Remaining milestone work (including Phase 46 technical excellence) stays explicitly pending.
 **Plans**:
   - [x] 49-01 Milestone Metadata and Verification Recovery (completed 2026-03-06)
-  - [ ] 49-02 Phase Verification Artifact Recovery
+  - [x] 49-02 Phase Verification Artifact Recovery (completed 2026-03-06)
   - [ ] 49-03 Milestone Next-Step Reconciliation
 
 ## Progress Table
@@ -67,4 +67,4 @@
 | 46: Technical Excellence & Refactoring | 0/0 | Not started | - |
 | 47: Public Sharing Foundation | 5/5 | Complete | 2026-03-05 |
 | 48: Match Intelligence v2.0 | 4/4 | Complete | 2026-03-06 |
-| 49: Milestone Metadata & Verification Recovery | 1/3 | In Progress | - |
+| 49: Milestone Metadata & Verification Recovery | 2/3 | In Progress | - |
