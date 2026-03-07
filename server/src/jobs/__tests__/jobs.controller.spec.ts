@@ -40,6 +40,7 @@ describe('JobsController', () => {
       },
     ],
     breakdown: [],
+    keywords: [],
   };
 
   beforeEach(async () => {

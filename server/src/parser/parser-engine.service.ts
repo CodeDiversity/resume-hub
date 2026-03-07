@@ -326,12 +326,14 @@ export class ParserEngineService {
         missing: [],
         suggestions: [],
         breakdown: [],
+        keywords: [],
       };
     }
 
+    const extractedKeywords = this.extractKeywords(jobDescription);
     const jobConceptCandidates = this.collectJobConceptCandidates(jobDescription);
     const directKeywordFrequency = new Map<string, number>();
-    for (const keyword of this.extractKeywords(jobDescription)) {
+    for (const keyword of extractedKeywords) {
       directKeywordFrequency.set(keyword.canonicalId, (directKeywordFrequency.get(keyword.canonicalId) ?? 0) + 1);
     }
     const keywordFrequency = new Map<string, number>();
@@ -460,6 +462,7 @@ export class ParserEngineService {
       missing,
       suggestions,
       breakdown,
+      keywords: extractedKeywords,
     };
   }
 

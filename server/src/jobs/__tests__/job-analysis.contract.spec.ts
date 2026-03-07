@@ -46,6 +46,7 @@ describe('Saved-job analysis contract parity at route boundaries', () => {
       },
     ],
     breakdown: [],
+    keywords: [],
   };
 
   beforeEach(async () => {

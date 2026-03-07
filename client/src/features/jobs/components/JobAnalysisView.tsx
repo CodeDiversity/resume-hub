@@ -158,7 +158,8 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
     analysis?.missing.filter((item) => item.gapType !== "implied_recommendation") ??
     [];
 
-  const keywords = job.keywords || [];
+  // Use fresh keywords from analysis, fallback to job.keywords if not available yet
+  const keywords = analysis?.keywords || job.keywords || [];
 
   const counts = keywords.reduce(
     (acc, kw) => {

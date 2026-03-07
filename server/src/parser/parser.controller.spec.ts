@@ -59,6 +59,7 @@ describe('ParserController', () => {
         },
       ],
       breakdown: [],
+      keywords: [],
     };
     jobAnalysisOrchestratorService.analyzeSavedJobDescription.mockResolvedValue(analysis);
 

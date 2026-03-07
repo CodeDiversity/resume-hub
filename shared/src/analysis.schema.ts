@@ -143,6 +143,13 @@ export const JobAnalysisSchema = z.object({
   missing: z.array(MissingKeywordSchema),
   suggestions: z.array(SuggestionSchema),
   breakdown: z.array(BreakdownGroupSchema),
+  keywords: z.array(z.object({
+    text: z.string(),
+    category: z.string(),
+    startIndex: z.number(),
+    length: z.number(),
+    canonicalId: z.string(),
+  })),
 }).strict();
 
 export type JobAnalysis = z.infer<typeof JobAnalysisSchema>;
