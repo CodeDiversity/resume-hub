@@ -13,7 +13,7 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 
 - [x] **Phase 53: Canonical Analysis Contract & Orchestration** - Converge server-side analysis generation onto one canonical job analysis path and one stable saved-job result. (completed 2026-03-06)
 - [x] **Phase 54: Shared Client Analysis Entry Path** - Route every supported entry point through one client analysis hook and one resilient state model. (3/3 plans complete: 54-01, 54-02, 54-03) (completed 2026-03-07)
-- [x] **Phase 55: Unified Explainability Experience** - Present one shared analysis screen with aligned terminology, evidence, and in-context actions. (2/3 plans: 55-00, 55-01, 55-02 complete) (completed 2026-03-07)
+- [x] **Phase 55: Unified Explainability Experience** - Present one shared analysis screen with aligned terminology, evidence, and in-context actions. (3/3 plans: 55-00, 55-01, 55-02 complete) (completed 2026-03-07)
 - [ ] **Phase 56: Recommendation Quality & Score Rationale** - Improve recommendation prioritization, recoverable-gap handling, and explanation of score drivers.
 - [ ] **Phase 57: Legacy Path Removal & Parity Hardening** - Remove migration seams and lock in end-to-end continuity for analysis-to-tailoring flows.
 
@@ -45,7 +45,7 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 **Goal**: Users inspect one coherent analysis surface with aligned language, layered evidence, and direct next actions.
 **Depends on**: Phase 54
 **Requirements**: ANLY-03, EVID-01, EVID-02, ACTN-01
-**Plan Progress**: 2/3 plans (`55-00`, `55-01`, `55-02` complete)
+**Plan Progress**: 3/3 complete (`55-00`, `55-01`, `55-02` complete)
 **Plans**:
 - [x] 55-00-PLAN.md — Create test scaffold files for MatchGauge and MatchComparison
 - [x] 55-01-PLAN.md — Add score labels to MatchGauge and restructure MatchComparison to stacked sections
@@ -60,6 +60,11 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 **Goal**: The unified analysis experience becomes materially more useful through better prioritization and clearer reasoning.
 **Depends on**: Phase 55
 **Requirements**: EVID-03, QUAL-01, QUAL-02
+**Plan Progress**: 0/4 plans (56-00, 56-01, 56-02 planned)
+**Plans**:
+- [ ] 56-00-PLAN.md — Create test scaffold files for priority scoring and UI components
+- [ ] 56-01-PLAN.md — Implement server-side priority scoring and rationale generation
+- [ ] 56-02-PLAN.md — Build client UI for score factors, priority badges, and gap distinction
 **Success Criteria** (what must be TRUE):
 1. Recommendations are prioritized by actionability instead of appearing as an undifferentiated missing-keyword list.
 2. Phrase partials and other recoverable gaps are surfaced distinctly from exact matches and advisory-only suggestions.
