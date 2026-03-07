@@ -20,6 +20,7 @@ import {
   EditNote as CreateIcon,
   CheckCircleOutline as DoneIcon,
   Refresh as RefreshIcon,
+  Edit as EditIcon,
 } from "@mui/icons-material";
 import HighlightedText from "@/features/jobs/components/HighlightedText";
 import { MatchGauge } from "@/features/jobs/components/MatchGauge";
@@ -222,6 +223,34 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
             )}
             {analysis && (
               <>
+                {/* Primary CTA: Tailor Resume */}
+                <Button
+                  variant="contained"
+                  size="large"
+                  fullWidth
+                  startIcon={<EditIcon />}
+                  onClick={() => {
+                    const baseUrl = "/resumes/build";
+                    const params = new URLSearchParams();
+                    params.append("job", job.id);
+                    if (existingResume?.id) {
+                      params.append("resume", existingResume.id);
+                    }
+                    navigate(`${baseUrl}?${params.toString()}`);
+                  }}
+                  sx={{
+                    mb: 3,
+                    py: 1.5,
+                    fontWeight: 600,
+                    boxShadow: 2,
+                    "&:hover": {
+                      boxShadow: 4,
+                    },
+                  }}
+                >
+                  Tailor Resume
+                </Button>
+
                 <Grid container spacing={3} alignItems="center" sx={{ mb: 3 }}>
                   <Grid size={{ xs: 12, md: 3 }}>
                     <MatchGauge score={analysis.score} />
