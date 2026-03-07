@@ -369,9 +369,20 @@ export class ParserEngineService {
       const isPriority = (keywordFrequency.get(canonicalId) ?? 0) > 1;
       const phraseEvidence = profilePhraseEvidence.get(canonicalId);
       const taxonomyEvidence = profileKeywords.get(canonicalId);
-      const profileInfo = taxonomyEvidence ?? (phraseEvidence
-        ? { maxScore: phraseEvidence.maxScore, provenance: phraseEvidence.provenance }
-        : undefined);
+
+      // Prefer narrative evidence (phraseEvidence) if it exists and has non-Skill provenance
+      // Otherwise fall back to taxonomy evidence
+      let profileInfo: { maxScore: number; provenance: Provenance[] } | undefined;
+      if (phraseEvidence) {
+        const hasNonSkillProvenance = phraseEvidence.provenance.some(p => p.source !== 'Skill');
+        if (hasNonSkillProvenance) {
+          profileInfo = { maxScore: phraseEvidence.maxScore, provenance: phraseEvidence.provenance };
+        } else if (taxonomyEvidence) {
+          profileInfo = taxonomyEvidence;
+        }
+      } else if (taxonomyEvidence) {
+        profileInfo = taxonomyEvidence;
+      }
 
       if (winner.matchType === 'implied') {
         if (scoredCanonicals.has(canonicalId)) {
