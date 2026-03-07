@@ -64,6 +64,13 @@ export const MatchedKeywordSchema = z.object({
   rationale: z.string().optional(),
   sourceTerms: z.array(z.string()).optional(),
   scoreFactors: z.array(ScoreFactorSchema).optional(),
+  priorityScore: z.number().optional(),
+  priorityFactors: z.object({
+    gapSeverity: z.number(),
+    scoreImpact: z.number(),
+    actionability: z.number(),
+    frequency: z.number(),
+  }).optional(),
 }).strict();
 export type MatchedKeyword = z.infer<typeof MatchedKeywordSchema>;
 
@@ -75,6 +82,13 @@ export const MissingKeywordSchema = z.object({
   rationale: z.string().optional(),
   sourceTerms: z.array(z.string()).optional(),
   scoreFactors: z.array(ScoreFactorSchema).optional(),
+  priorityScore: z.number().optional(),
+  priorityFactors: z.object({
+    gapSeverity: z.number(),
+    scoreImpact: z.number(),
+    actionability: z.number(),
+    frequency: z.number(),
+  }).optional(),
 }).strict();
 export type MissingKeyword = z.infer<typeof MissingKeywordSchema>;
 
