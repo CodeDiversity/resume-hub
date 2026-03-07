@@ -89,5 +89,6 @@ graph LR
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 18 | Fix export resume API error - 400 Bad Request: property name should not exist | 2026-03-07 | 2cb19f57 | [18-fix-export-resume-api-error-400-bad-requ](./quick/18-fix-export-resume-api-error-400-bad-requ/) |
+| 19 | fix job analysis not reading profile data | 2026-03-07 | 6b82cae2 | [19-fix-job-analysis-not-reading-profile-dat](./quick/19-fix-job-analysis-not-reading-profile-dat/) |
 
-Last activity: 2026-03-07 - Completed quick task 18: Fix export resume API error - 400 Bad Request: property name should not exist
+Last activity: 2026-03-07 - Completed quick task 19: fix job analysis not reading profile data
