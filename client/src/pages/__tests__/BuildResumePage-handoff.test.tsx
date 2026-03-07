@@ -2,10 +2,11 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import BuildResumePage from "@/pages/BuildResumePage";
+import type { Resume } from "@/services/resumes";
 
 // Mock the ResumeBuilder component to verify props passed
 vi.mock("@/features/resumes/components/ResumeBuilder", () => ({
-  default: ({ resume, initialJobId, onSaved }: any) => (
+  default: ({ resume, initialJobId, onSaved }: { resume?: Resume; initialJobId?: string; onSaved?: (resume: Resume) => void }) => (
     <div data-testid="resume-builder">
       <span data-testid="initial-job-id">{initialJobId || "none"}</span>
       <span data-testid="resume-provided">{resume ? "yes" : "no"}</span>
@@ -52,7 +53,7 @@ describe("BuildResumePage Handoff", () => {
       data: { id: "resume-1", name: "Test Resume", userId: "user-1", selectedBullets: [], sections: [], createdAt: "", updatedAt: "" },
       isLoading: false,
       error: null,
-    } as any);
+    } as ReturnType<typeof useGetResumeQuery>);
 
     render(
       <MemoryRouter initialEntries={["/build-resume?resume=resume-1"]}>

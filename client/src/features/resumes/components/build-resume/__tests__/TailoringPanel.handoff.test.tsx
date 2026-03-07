@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TailoringPanel } from "@/features/resumes/components/build-resume/TailoringPanel";
 import { type Job } from "@/services/jobs";
