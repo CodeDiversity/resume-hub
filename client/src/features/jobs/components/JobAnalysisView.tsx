@@ -284,7 +284,16 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
 
                 <MatchBreakdown breakdown={analysis.breakdown} />
 
-                {analysis.suggestions && analysis.suggestions.length > 0 && (
+                {/* Sort suggestions by impact/priority: CONTENT_GAP first, then by action type */}
+                {analysis.suggestions && analysis.suggestions.length > 0 && (() => {
+                  const sortedSuggestions = [...analysis.suggestions].sort((a, b) => {
+                    // CONTENT_GAP first
+                    if (a.category === SuggestionCategory.CONTENT_GAP && b.category !== SuggestionCategory.CONTENT_GAP) return -1;
+                    if (b.category === SuggestionCategory.CONTENT_GAP && a.category !== SuggestionCategory.CONTENT_GAP) return 1;
+                    // Then by action type: CREATE_CONTENT > ADD_TO_RESUME > UPDATE_SKILLS
+                    const actionOrder = { [ActionType.CREATE_CONTENT]: 0, [ActionType.ADD_TO_RESUME]: 1, [ActionType.UPDATE_SKILLS]: 2 };
+                    return (actionOrder[a.action] ?? 3) - (actionOrder[b.action] ?? 3);
+                  });
                   <>
                     <Typography
                       variant="h6"
@@ -301,7 +310,7 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
                       Actionable Insights
                     </Typography>
                     <Box sx={{ mb: 2 }}>
-                      {analysis.suggestions.map((suggestion) => (
+                      {sortedSuggestions.map((suggestion) => (
                         <SuggestionItem
                           key={suggestion.id}
                           suggestion={suggestion}
@@ -311,7 +320,7 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
                       ))}
                     </Box>
                   </>
-                )}
+                })()}
 
                 <Divider sx={{ my: 4 }} />
               </>
