@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-07T04:34:44.499Z"
-last_activity: "2026-03-07 - Completed quick task 18: Fix export resume API error - 400 Bad Request: property name should not exist"
+last_updated: "2026-03-07T04:35:00.000Z"
+last_activity: "2026-03-07 - Completed quick task 20: Fix job analysis incorrectly marking skills as lacking narrative evidence"
 progress:
   total_phases: 5
   completed_phases: 3
@@ -90,5 +90,6 @@ graph LR
 |---|-------------|------|--------|-----------|
 | 18 | Fix export resume API error - 400 Bad Request: property name should not exist | 2026-03-07 | 2cb19f57 | [18-fix-export-resume-api-error-400-bad-requ](./quick/18-fix-export-resume-api-error-400-bad-requ/) |
 | 19 | fix job analysis not reading profile data | 2026-03-07 | 6b82cae2 | [19-fix-job-analysis-not-reading-profile-dat](./quick/19-fix-job-analysis-not-reading-profile-dat/) |
+| 21 | Fix job analysis incorrectly marking skills as missing narrative evidence | 2026-03-07 | 859456a2 | [21-fix-job-analysis-incorrectly-marking-ski](./quick/21-fix-job-analysis-incorrectly-marking-ski/) |
 
-Last activity: 2026-03-07 - Completed quick task 19: fix job analysis not reading profile data
+Last activity: 2026-03-07 - Completed quick task 21: Fix job analysis incorrectly marking skills as missing narrative evidence
