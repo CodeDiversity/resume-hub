@@ -18,8 +18,9 @@ describe('resolveActiveNavigation', () => {
     expect(resolveActiveNavigation('/bullets/123', navigationGroups)?.activeItemId).toBe('bullets');
   });
 
-  it('maps jobs detail and parse routes to jobs active state', () => {
+  it('maps jobs detail, analysis, and parse routes to jobs active state', () => {
     expect(resolveActiveNavigation('/jobs/123', navigationGroups)?.activeItemId).toBe('jobs');
+    expect(resolveActiveNavigation('/jobs/123/analysis', navigationGroups)?.activeItemId).toBe('jobs');
     expect(resolveActiveNavigation('/jobs/123/parse', navigationGroups)?.activeItemId).toBe('jobs');
   });
 

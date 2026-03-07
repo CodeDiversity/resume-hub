@@ -53,7 +53,7 @@ export const navigationGroups: NavigationGroup[] = [
         label: 'Jobs',
         path: '/jobs',
         order: 2,
-        matchPaths: ['/jobs/:id', '/jobs/:id/parse'],
+        matchPaths: ['/jobs/:id', '/jobs/:id/analysis', '/jobs/:id/parse'],
       },
       {
         id: 'applications',
