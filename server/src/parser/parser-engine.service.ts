@@ -440,7 +440,7 @@ export class ParserEngineService {
           isPriority,
           category: winner.category,
           gapType,
-          rationale: this.buildMissingRationale(winner, canonicalId),
+          rationale: this.buildMissingRationale(winner, canonicalId, isPriority, gapType),
           sourceTerms: [winner.sourceTerm],
           scoreFactors: this.buildMissingScoreFactors(gapType, winner.sourceTerm, canonicalId, isPriority),
         };
@@ -879,12 +879,20 @@ export class ParserEngineService {
     return `${canonicalId} matched directly against resume evidence.`;
   }
 
-  private buildMissingRationale(winner: JobConceptCandidate, canonicalId: string): string {
+  private buildMissingRationale(winner: JobConceptCandidate, canonicalId: string, isPriority: boolean, gapType: GapType): string {
+    // Add phrase_gap specific rationale
+    if (gapType === 'phrase_gap') {
+      return `Partial match found for ${canonicalId}—you have related experience but not the exact phrase.`;
+    }
     if (winner.matchType.startsWith('phrase')) {
       return `${winner.sourceTerm} indicates a phrase-level requirement for ${canonicalId}, but matching evidence was not found.`;
     }
     if (winner.matchType === 'expanded') {
       return `${winner.sourceTerm} expands to ${canonicalId}, but no supporting evidence appears in your profile.`;
+    }
+    // Add priority mention for keywords that appear multiple times
+    if (isPriority) {
+      return `${canonicalId} appears multiple times in the job description but no supporting evidence was found in your profile.`;
     }
     return `${canonicalId} appears in the job description but no supporting evidence was found in your profile.`;
   }
@@ -1044,6 +1052,7 @@ export class ParserEngineService {
           metadata: {
             skillId: m.canonicalId,
           },
+          rationale: 'You have this skill—just add it to your resume',
         });
       } else {
         remainingMissing.push(m);
@@ -1079,6 +1088,7 @@ export class ParserEngineService {
           metadata: {
             bulletId: bulletIds[0],
           },
+          rationale: 'Add this content from your bullet library',
         });
       }
       // 2. If it's priority but not in library, suggest creating content
@@ -1093,6 +1103,7 @@ export class ParserEngineService {
           metadata: {
             contentHint: `Add a bullet point or project highlight detailing your experience with ${m.canonicalId}.`,
           },
+          rationale: 'Create new content to demonstrate this skill',
         });
       }
     }
