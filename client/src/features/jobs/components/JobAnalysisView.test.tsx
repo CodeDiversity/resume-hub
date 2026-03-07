@@ -1,22 +1,19 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import JobAnalysisView from "@/features/jobs/components/JobAnalysisView";
-import { useGetJobAnalysisQuery } from "@/features/jobs/jobsApi";
+import { useSharedJobAnalysis } from "@/features/jobs/hooks/useSharedJobAnalysis";
 import { useGetResumesQuery } from "@/features/resumes/resumesApi";
 import type { Job } from "@/services/jobs";
 import { ThemeProvider, createTheme } from "@mui/material";
+import type { JobAnalysis } from "@shared/analysis.schema";
 
 // Mock the hooks
-vi.mock("../jobsApi", async () => {
-  const actual = await vi.importActual("../jobsApi");
-  return {
-    ...actual,
-    useGetJobAnalysisQuery: vi.fn(),
-  };
-});
+vi.mock("../hooks/useSharedJobAnalysis", () => ({
+  useSharedJobAnalysis: vi.fn(),
+}));
 
 vi.mock("../../resumes/resumesApi", () => ({
   useGetResumesQuery: vi.fn(),
@@ -63,7 +60,7 @@ const mockJob: Job = {
   updatedAt: "2024-01-01T00:00:00.000Z",
 };
 
-const mockAnalysis = {
+const mockAnalysis: JobAnalysis = {
   score: 85,
   summary: "Strong technical match with some missing soft skills.",
   matched: [
@@ -72,7 +69,7 @@ const mockAnalysis = {
       score: 1.0,
       isPriority: true,
       provenance: [
-        { source: "Work History", detail: "Senior Developer at ABC" },
+        { source: "WorkHistory", detail: "Senior Developer at ABC" },
       ],
       category: "TECHNICAL",
     },
@@ -153,6 +150,8 @@ const mockAnalysis = {
 };
 
 describe("JobAnalysisView", () => {
+  const mockUseSharedJobAnalysis = vi.mocked(useSharedJobAnalysis);
+
   const renderWithAll = (ui: React.ReactElement) => {
     return render(
       <Provider store={store}>
@@ -164,6 +163,7 @@ describe("JobAnalysisView", () => {
   };
 
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.mocked(useGetResumesQuery).mockReturnValue({
       data: [],
       isLoading: false,
@@ -171,31 +171,53 @@ describe("JobAnalysisView", () => {
   });
 
   it("should render loading state", () => {
-    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: { status: "loading" },
+      data: null,
       isLoading: true,
-    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+      isRefreshing: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+      isFetching: false,
+    });
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
     expect(screen.getByRole("progressbar")).toBeInTheDocument();
   });
 
-  it("should render error state", () => {
-    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
+  it("should render error state with retry button", () => {
+    const mockError = new Error("Network error");
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: { status: "error", error: mockError },
+      data: null,
       isLoading: false,
-      error: { status: 500 },
-    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+      isRefreshing: false,
+      isError: true,
+      error: mockError,
+      refetch: vi.fn(),
+      isFetching: false,
+    });
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
     expect(
       screen.getByText(/Failed to load match analysis/i),
     ).toBeInTheDocument();
+    // Check for retry button
+    expect(screen.getByText("Retry")).toBeInTheDocument();
   });
 
   it("should render analysis data when loaded", () => {
-    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
-      isLoading: false,
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: { status: "success", data: mockAnalysis },
       data: mockAnalysis,
-    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+      isLoading: false,
+      isRefreshing: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+      isFetching: false,
+    });
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
 
@@ -226,9 +248,16 @@ describe("JobAnalysisView", () => {
   });
 
   it("should display keywords from the job object even if analysis is loading", () => {
-    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: { status: "loading" },
+      data: null,
       isLoading: true,
-    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+      isRefreshing: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+      isFetching: false,
+    });
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
 
@@ -237,8 +266,80 @@ describe("JobAnalysisView", () => {
   });
 
   it("should keep phrase evidence and direct missing terms in separate transparency sections", () => {
-    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
-      isLoading: false,
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: {
+        status: "success",
+        data: {
+          ...mockAnalysis,
+          breakdown: [
+            {
+              id: "matched",
+              title: "Matched evidence",
+              kind: "matched",
+              items: [
+                {
+                  canonicalId: "frontend development",
+                  category: "TECHNICAL",
+                  title: "Frontend development",
+                  matchType: "phrase_partial",
+                  scoreContribution: 0.4,
+                  rationale: "Partial phrase overlap detected.",
+                  sourceTerms: ["frontend development"],
+                  scoreFactors: [],
+                  evidence: [],
+                },
+              ],
+            },
+            {
+              id: "missing",
+              title: "Missing evidence",
+              kind: "missing",
+              items: [
+                {
+                  canonicalId: "System Design",
+                  category: "TECHNICAL",
+                  title: "System Design",
+                  gapType: "phrase_gap",
+                  scoreContribution: 0,
+                  rationale: "Phrase-level gap found.",
+                  sourceTerms: ["system design"],
+                  scoreFactors: [],
+                  evidence: [],
+                },
+                {
+                  canonicalId: "Communication",
+                  category: "SOFT",
+                  title: "Communication",
+                  gapType: "direct_missing",
+                  scoreContribution: 0,
+                  rationale: "No direct evidence in profile.",
+                  sourceTerms: ["communication"],
+                  scoreFactors: [],
+                  evidence: [],
+                },
+              ],
+            },
+            {
+              id: "advisory",
+              title: "Implied recommendations",
+              kind: "advisory",
+              items: [
+                {
+                  canonicalId: "Redux",
+                  category: "TECHNICAL",
+                  title: "Redux",
+                  gapType: "implied_recommendation",
+                  scoreContribution: 0,
+                  rationale: "React often implies Redux in role expectations.",
+                  sourceTerms: ["React"],
+                  scoreFactors: [],
+                  evidence: [],
+                },
+              ],
+            },
+          ],
+        },
+      },
       data: {
         ...mockAnalysis,
         breakdown: [
@@ -309,7 +410,13 @@ describe("JobAnalysisView", () => {
           },
         ],
       },
-    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+      isLoading: false,
+      isRefreshing: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+      isFetching: false,
+    });
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
 
@@ -322,13 +429,25 @@ describe("JobAnalysisView", () => {
   });
 
   it("should show a graceful fallback when additive breakdown data is unavailable", () => {
-    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
-      isLoading: false,
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: {
+        status: "success",
+        data: {
+          ...mockAnalysis,
+          breakdown: [],
+        },
+      },
       data: {
         ...mockAnalysis,
         breakdown: [],
       },
-    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+      isLoading: false,
+      isRefreshing: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+      isFetching: false,
+    });
 
     renderWithAll(<JobAnalysisView job={mockJob} />);
 
@@ -336,5 +455,65 @@ describe("JobAnalysisView", () => {
     expect(
       screen.getByText(/Detailed scoring evidence is not available/i),
     ).toBeInTheDocument();
+  });
+
+  it("should render empty state when analysis is not available", () => {
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: { status: "empty" },
+      data: null,
+      isLoading: false,
+      isRefreshing: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+      isFetching: false,
+    });
+
+    renderWithAll(<JobAnalysisView job={mockJob} />);
+
+    expect(
+      screen.getByText(/No analysis available/i),
+    ).toBeInTheDocument();
+  });
+
+  it("should show refreshing indicator when query is refreshing", () => {
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: { status: "refreshing", data: mockAnalysis },
+      data: mockAnalysis,
+      isLoading: false,
+      isRefreshing: true,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+      isFetching: true,
+    });
+
+    renderWithAll(<JobAnalysisView job={mockJob} />);
+
+    // Should show the gauge and content during refresh
+    expect(screen.getByTestId("mock-gauge")).toHaveTextContent("85%");
+  });
+
+  it("should call refetch when retry button is clicked in error state", () => {
+    const mockRefetch = vi.fn();
+    const mockError = new Error("Network error");
+    mockUseSharedJobAnalysis.mockReturnValue({
+      state: { status: "error", error: mockError },
+      data: null,
+      isLoading: false,
+      isRefreshing: false,
+      isError: true,
+      error: mockError,
+      refetch: mockRefetch,
+      isFetching: false,
+    });
+
+    renderWithAll(<JobAnalysisView job={mockJob} />);
+
+    // Click the retry button
+    const retryButton = screen.getByText("Retry");
+    retryButton.click();
+
+    expect(mockRefetch).toHaveBeenCalled();
   });
 });

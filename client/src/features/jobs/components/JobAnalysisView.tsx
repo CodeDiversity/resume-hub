@@ -19,16 +19,14 @@ import {
   AddCircleOutline as AddIcon,
   EditNote as CreateIcon,
   CheckCircleOutline as DoneIcon,
+  Refresh as RefreshIcon,
 } from "@mui/icons-material";
 import HighlightedText from "@/features/jobs/components/HighlightedText";
 import { MatchGauge } from "@/features/jobs/components/MatchGauge";
 import { MatchComparison } from "@/features/jobs/components/MatchComparison";
 import { MatchBreakdown } from "@/features/jobs/components/MatchBreakdown";
-import {
-  useGetJobAnalysisQuery,
-  ActionType,
-  SuggestionCategory,
-} from "@/features/jobs/jobsApi";
+import { useSharedJobAnalysis } from "@/features/jobs/hooks/useSharedJobAnalysis";
+import { ActionType, SuggestionCategory } from "@/features/jobs/jobsApi";
 import { useGetResumesQuery } from "@/features/resumes/resumesApi";
 import type { Job } from "@/services/jobs";
 import type { Suggestion } from "@/features/jobs/jobsApi";
@@ -144,11 +142,10 @@ const SuggestionItem: React.FC<{
 };
 
 const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
-  const {
-    data: analysis,
-    isLoading,
-    error,
-  } = useGetJobAnalysisQuery(job.id, {
+  // Use the shared hook for canonical saved-job analysis state
+  const { state, data: analysis, refetch, isRefreshing } = useSharedJobAnalysis({
+    jobId: job.id,
+    // Skip if no job description - this is a valid "empty" case
     skip: !job.id || !job.jobDescription,
   });
 
@@ -169,6 +166,7 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
     {} as Record<string, number>,
   );
 
+  // Handle missing job description case
   if (!job.jobDescription) {
     return (
       <Alert severity="info" sx={{ mt: 2 }}>
@@ -177,87 +175,130 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
     );
   }
 
+  // Render analysis content based on shared state
+  const renderAnalysisContent = () => {
+    switch (state.status) {
+      case 'loading':
+        return (
+          <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+            <CircularProgress />
+          </Box>
+        );
+      case 'error':
+        return (
+          <Alert
+            severity="error"
+            sx={{ mb: 3 }}
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                onClick={() => refetch()}
+                startIcon={<RefreshIcon />}
+              >
+                Retry
+              </Button>
+            }
+          >
+            Failed to load match analysis. Please ensure your profile is complete.
+          </Alert>
+        );
+      case 'empty':
+        // Empty state - no analysis available yet
+        return (
+          <Alert severity="info" sx={{ mb: 3 }}>
+            No analysis available. The analysis may still be processing or the job
+            description may need to be re-parsed.
+          </Alert>
+        );
+      case 'refreshing':
+      case 'success':
+        return (
+          <Box sx={{ mb: 4 }}>
+            {state.status === 'refreshing' && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+                <CircularProgress size={24} />
+              </Box>
+            )}
+            {analysis && (
+              <>
+                <Grid container spacing={3} alignItems="center" sx={{ mb: 3 }}>
+                  <Grid size={{ xs: 12, md: 3 }}>
+                    <MatchGauge score={analysis.score} />
+                  </Grid>
+                  <Grid size={{ xs: 12, md: 9 }}>
+                    <Paper
+                      variant="outlined"
+                      sx={{
+                        p: 2,
+                        bgcolor: "primary.50",
+                        borderLeft: "4px solid",
+                        borderColor: "primary.main",
+                      }}
+                    >
+                      <Typography
+                        variant="subtitle1"
+                        sx={{ fontWeight: "bold", mb: 1 }}
+                      >
+                        Match Summary
+                      </Typography>
+                      <Typography variant="body1">{analysis.summary}</Typography>
+                    </Paper>
+                  </Grid>
+                </Grid>
+
+                <MatchComparison
+                  matched={analysis.matched}
+                  missing={directMissing}
+                  suggestions={analysis.suggestions}
+                />
+
+                <MatchBreakdown breakdown={analysis.breakdown} />
+
+                {analysis.suggestions && analysis.suggestions.length > 0 && (
+                  <>
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        mt: 4,
+                        mb: 2,
+                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                      }}
+                    >
+                      <LightbulbIcon color="primary" />
+                      Actionable Insights
+                    </Typography>
+                    <Box sx={{ mb: 2 }}>
+                      {analysis.suggestions.map((suggestion) => (
+                        <SuggestionItem
+                          key={suggestion.id}
+                          suggestion={suggestion}
+                          jobId={job.id}
+                          resumeId={existingResume?.id}
+                        />
+                      ))}
+                    </Box>
+                  </>
+                )}
+
+                <Divider sx={{ my: 4 }} />
+              </>
+            )}
+          </Box>
+        );
+    }
+  };
+
   return (
     <Box sx={{ mt: 3 }}>
       <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
         Match Analysis
       </Typography>
 
-      {isLoading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-          <CircularProgress />
-        </Box>
-      ) : error ? (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          Failed to load match analysis. Please ensure your profile is complete.
-        </Alert>
-      ) : analysis ? (
-        <Box sx={{ mb: 4 }}>
-          <Grid container spacing={3} alignItems="center" sx={{ mb: 3 }}>
-            <Grid size={{ xs: 12, md: 3 }}>
-              <MatchGauge score={analysis.score} />
-            </Grid>
-            <Grid size={{ xs: 12, md: 9 }}>
-              <Paper
-                variant="outlined"
-                sx={{
-                  p: 2,
-                  bgcolor: "primary.50",
-                  borderLeft: "4px solid",
-                  borderColor: "primary.main",
-                }}
-              >
-                <Typography
-                  variant="subtitle1"
-                  sx={{ fontWeight: "bold", mb: 1 }}
-                >
-                  Match Summary
-                </Typography>
-                <Typography variant="body1">{analysis.summary}</Typography>
-              </Paper>
-            </Grid>
-          </Grid>
-
-          <MatchComparison
-            matched={analysis.matched}
-            missing={directMissing}
-            suggestions={analysis.suggestions}
-          />
-
-          <MatchBreakdown breakdown={analysis.breakdown} />
-
-          {analysis.suggestions && analysis.suggestions.length > 0 && (
-            <>
-              <Typography
-                variant="h6"
-                sx={{
-                  mt: 4,
-                  mb: 2,
-                  fontWeight: 600,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1,
-                }}
-              >
-                <LightbulbIcon color="primary" />
-                Actionable Insights
-              </Typography>
-              <Box sx={{ mb: 2 }}>
-                {analysis.suggestions.map((suggestion) => (
-                  <SuggestionItem
-                    key={suggestion.id}
-                    suggestion={suggestion}
-                    jobId={job.id}
-                    resumeId={existingResume?.id}
-                  />
-                ))}
-              </Box>
-            </>
-          )}
-
-          <Divider sx={{ my: 4 }} />
-        </Box>
-      ) : null}
+      {renderAnalysisContent()}
 
       <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
         Keyword Highlighting
