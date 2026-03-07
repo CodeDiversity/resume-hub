@@ -19,6 +19,16 @@ import {
   ScoreFactor,
   EvidenceDetail,
 } from './types';
+
+export interface PriorityScoreResult {
+  priorityScore: number;
+  priorityFactors: {
+    gapSeverity: number;
+    scoreImpact: number;
+    actionability: number;
+    frequency: number;
+  };
+}
 import * as taxonomyData from './data/taxonomy.json';
 import {
   findPhraseEntry,
@@ -1100,5 +1110,72 @@ export class ParserEngineService {
     }
 
     return "Some relevant experience found, but substantial gaps exist in key required areas.";
+  }
+
+  /**
+   * Compute priority score for a missing keyword/suggestion
+   * Scoring algorithm:
+   * - gapSeverity: direct_missing=40, phrase_gap=25, implied_recommendation=0
+   * - scoreImpact: isPriority=true ? 30 : 15
+   * - actionability: EXISTING_SKILL=20, EXISTING_BULLET=15, CONTENT_GAP=5, implied_recommendation=0
+   * - frequency: isPriority=true ? 10 : 0
+   */
+  computeRecommendationPriority(missing: MissingKeyword, suggestion?: Suggestion): PriorityScoreResult {
+    // Factor 1: gapSeverity based on gapType
+    let gapSeverity: number;
+    switch (missing.gapType) {
+      case 'direct_missing':
+        gapSeverity = 40;
+        break;
+      case 'phrase_gap':
+        gapSeverity = 25;
+        break;
+      case 'implied_recommendation':
+        gapSeverity = 0;
+        break;
+      default:
+        gapSeverity = 40;
+    }
+
+    // Factor 2: scoreImpact based on isPriority
+    const scoreImpact = missing.isPriority ? 30 : 15;
+
+    // Factor 3: actionability based on suggestion category or gapType
+    let actionability: number;
+    if (missing.gapType === 'implied_recommendation') {
+      actionability = 0;
+    } else if (suggestion) {
+      switch (suggestion.category) {
+        case SuggestionCategory.EXISTING_SKILL:
+          actionability = 20;
+          break;
+        case SuggestionCategory.EXISTING_BULLET:
+          actionability = 15;
+          break;
+        case SuggestionCategory.CONTENT_GAP:
+          actionability = 5;
+          break;
+        default:
+          actionability = 0;
+      }
+    } else {
+      actionability = 0;
+    }
+
+    // Factor 4: frequency based on isPriority
+    const frequency = missing.isPriority ? 10 : 0;
+
+    // Total priorityScore is the sum of all factors
+    const priorityScore = gapSeverity + scoreImpact + actionability + frequency;
+
+    return {
+      priorityScore,
+      priorityFactors: {
+        gapSeverity,
+        scoreImpact,
+        actionability,
+        frequency,
+      },
+    };
   }
 }
