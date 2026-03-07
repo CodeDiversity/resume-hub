@@ -70,3 +70,11 @@ graph LR
 - [Phase 54-02]: ParseJDPage reduced to redirect-only shim for backward compatibility.
 - [Phase 54-03]: Legacy parser client files removed entirely - no longer needed as second analysis owner.
 - [Phase 54-03]: Entry-point parity proven via page-level tests for JobDetailPage and ParseJDPage.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 18 | Fix export resume API error - 400 Bad Request: property name should not exist | 2026-03-07 | 2cb19f57 | [18-fix-export-resume-api-error-400-bad-requ](./quick/18-fix-export-resume-api-error-400-bad-requ/) |
+
+Last activity: 2026-03-07 - Completed quick task 18: Fix export resume API error - 400 Bad Request: property name should not exist
