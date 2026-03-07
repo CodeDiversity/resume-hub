@@ -1,43 +1,70 @@
-import { ZodValidationPipe } from 'nestjs-zod';
-import { CreateResumeDto } from '../resumes.dto';
+import 'reflect-metadata';
+import { validate } from 'class-validator';
+import { plainToInstance } from 'class-transformer';
+import { CreateResumeDto, ResumeSectionDto } from '../resumes.dto';
 
-describe('Resumes ValidationPipe contract', () => {
-  const pipe = new ZodValidationPipe();
+describe('Resumes DTO validation', () => {
+  describe('CreateResumeDto', () => {
+    it('should validate a valid create payload', async () => {
+      const dto = plainToInstance(CreateResumeDto, {
+        name: 'test',
+        jobId: 'job-1',
+        selectedBullets: ['bullet-1'],
+        sections: [
+          {
+            title: 'Work History',
+            bulletIds: ['bullet-1'],
+            visible: true,
+            type: 'work-history',
+          },
+        ],
+      });
 
-  it('accepts valid create payload with name field', async () => {
-    const payload = {
-      name: 'test',
-      jobId: 'job-1',
-      selectedBullets: ['bullet-1'],
-      sections: [
-        {
-          title: 'Work History',
-          bulletIds: ['bullet-1'],
-          visible: true,
-          type: 'work-history',
-        },
-      ],
-    };
+      const errors = await validate(dto);
+      expect(errors).toHaveLength(0);
+    });
 
-    expect(
-      pipe.transform(payload, {
-        type: 'body',
-        metatype: CreateResumeDto,
-      }),
-    ).toEqual(payload);
+    it('should require name field', async () => {
+      const dto = plainToInstance(CreateResumeDto, {
+        jobId: 'job-1',
+      });
+
+      const errors = await validate(dto);
+      expect(errors.length).toBeGreaterThan(0);
+      expect(errors[0].property).toBe('name');
+    });
   });
 
-  it('rejects unknown properties', () => {
-    const payload = {
-      name: 'test',
-      unknown: 'nope',
-    };
+  describe('ResumeSectionDto', () => {
+    it('should validate a valid section', async () => {
+      const dto = plainToInstance(ResumeSectionDto, {
+        title: 'Work History',
+        bulletIds: ['bullet-1'],
+        visible: true,
+        type: 'work-history',
+      });
 
-    expect(() =>
-      pipe.transform(payload, {
-        type: 'body',
-        metatype: CreateResumeDto,
-      }),
-    ).toThrow('Validation failed');
+      const errors = await validate(dto);
+      expect(errors).toHaveLength(0);
+    });
+
+    it('should allow optional fields', async () => {
+      const dto = plainToInstance(ResumeSectionDto, {
+        title: 'Work History',
+      });
+
+      const errors = await validate(dto);
+      expect(errors).toHaveLength(0);
+    });
+
+    it('should require title field', async () => {
+      const dto = plainToInstance(ResumeSectionDto, {
+        bulletIds: ['bullet-1'],
+      });
+
+      const errors = await validate(dto);
+      expect(errors.length).toBeGreaterThan(0);
+      expect(errors[0].property).toBe('title');
+    });
   });
 });
