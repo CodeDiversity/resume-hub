@@ -9,11 +9,11 @@
 
 - [ ] **ANLY-01**: User can open the same explainable analysis experience from every supported job-analysis entry point.
 - [x] **ANLY-02**: User receives one canonical analysis result for a saved job regardless of whether they start from job detail or the legacy parse route.
-- [ ] **ANLY-03**: User sees consistent analysis terminology, score semantics, and recommendation language across entry points.
+- [x] **ANLY-03**: User sees consistent analysis terminology, score semantics, and recommendation language across entry points.
 
 ### Explainability & Evidence
 
-- [ ] **EVID-01**: User can see their job match summarized with layered explanation that separates matched, missing, partial, and advisory findings.
+- [x] **EVID-01**: User can see their job match summarized with layered explanation that separates matched, missing, partial, and advisory findings.
 - [ ] **EVID-02**: User can inspect highlighted job-description evidence that agrees with the score and breakdown sections.
 - [ ] **EVID-03**: User can understand which factors most influenced the current score and why a recommendation appeared.
 
