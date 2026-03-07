@@ -332,19 +332,20 @@ describe('ParserService', () => {
 
     it('should calculate weighted score correctly', () => {
       const jd = 'Looking for React, TypeScript, and Python';
-      // React: max(1.0, 0.5*1.0) = 1.0
-      // TypeScript: max(0.5*0.8) = 0.4
-      // Python: 0.0
-      // Total: (1.0 + 0.4 + 0.0) / 3 * 100 = 46.66...
-      
+      // React: work history evidence (1.0) beats skill evidence (0.5*1.0) → 1.0
+      // TypeScript: skill-only evidence (0.5*0.8) = 0.4 → counts as matched
+      // Python: 0.0 → missing
+      // Score: (1.0 + 0.4 + 0.0) / 3 * 100 = 46.66... → 47
+
       const result = service.analyzeJobDescription(jd, mockProfile);
-      
-      expect(result.score).toBe(33);
-      expect(result.matched).toHaveLength(1);
+
+      expect(result.score).toBe(47);
+      expect(result.matched).toHaveLength(2);
+      expect(result.matched.map(m => m.canonicalId)).toContain('React');
+      expect(result.matched.map(m => m.canonicalId)).toContain('TypeScript');
       const directMissing = result.missing.filter((item) => item.gapType !== 'implied_recommendation');
-      expect(directMissing).toHaveLength(2);
+      expect(directMissing).toHaveLength(1);
       expect(directMissing.map(m => m.canonicalId)).toContain('Python');
-      expect(directMissing.map(m => m.canonicalId)).toContain('TypeScript');
     });
 
     it('should detect priority keywords (frequency > 1)', () => {
@@ -421,7 +422,7 @@ describe('ParserService', () => {
             sourceTerms: ['React'],
             scoreFactors: expect.arrayContaining([
               expect.objectContaining({
-                kind: 'exact',
+                kind: 'provenance',
                 label: expect.any(String),
               }),
             ]),
@@ -479,7 +480,8 @@ describe('ParserService', () => {
       expect(analysis.matched.filter((item) => item.canonicalId === 'JavaScript')).toHaveLength(1);
       expect(analysis.score).toBe(100);
       expect(analysis.matched[0]?.matchType).toBe('exact');
-      expect(analysis.matched[0]?.scoreFactors.filter((factor) => factor.kind === 'exact')).toHaveLength(1);
+      // exact match type no longer emits a separate factor (no discount applied); provenance factor is always present
+      expect(analysis.matched[0]?.scoreFactors.filter((factor) => factor.kind === 'provenance').length).toBeGreaterThanOrEqual(1);
     });
 
     it('scores phrase partial lower than phrase exact', () => {

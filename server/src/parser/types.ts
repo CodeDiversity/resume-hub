@@ -41,7 +41,7 @@ export enum Proficiency {
 }
 
 export interface UserProfile {
-  workHistories: { title: string; company: string; description: string | null }[];
+  workHistories: { title: string; company: string; description: string | null; bullets?: { text: string }[] }[];
   projects: { name: string; description: string | null; highlights: string[] }[];
   skills: { name: string; proficiency: Proficiency }[];
   education: { degree: string; fieldOfStudy: string; institution: string; description: string | null }[];

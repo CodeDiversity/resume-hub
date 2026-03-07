@@ -12,6 +12,54 @@
     "reason": "Widely used abbreviation in job descriptions and resumes."
   },
   {
+    "canonical": "Next.js",
+    "category": "technical",
+    "synonyms": ["next", "nextjs"],
+    "reason": "Common shorthand spellings used in job postings."
+  },
+  {
+    "canonical": "TanStack Query",
+    "category": "technical",
+    "synonyms": ["react query", "tanstack", "tanstack react query"],
+    "reason": "Library was previously named React Query; both names appear in job descriptions."
+  },
+  {
+    "canonical": "MUI",
+    "category": "technical",
+    "synonyms": ["material ui", "material-ui"],
+    "reason": "Library rebranded from Material-UI to MUI; both names appear in job descriptions."
+  },
+  {
+    "canonical": "Tailwind CSS",
+    "category": "technical",
+    "synonyms": ["tailwind", "tailwindcss"],
+    "reason": "Commonly referred to without the CSS suffix in job postings."
+  },
+  {
+    "canonical": "Express",
+    "category": "technical",
+    "synonyms": ["expressjs", "express.js"],
+    "reason": "Equivalent spellings appear across resumes and postings."
+  },
+  {
+    "canonical": "MongoDB",
+    "category": "technical",
+    "synonyms": ["mongo"],
+    "reason": "Common shorthand used by developers."
+  },
+  {
+    "canonical": "Firebase",
+    "category": "technical",
+    "synonyms": ["firebase auth", "firestore", "firebase firestore"],
+    "reason": "Firebase products are often referenced by sub-product name."
+  },
+  {
+    "canonical": "Redux",
+    "category": "technical",
+    "synonyms": ["redux toolkit", "rtk"],
+    "reason": "Redux Toolkit is the modern recommended approach; both names appear in job descriptions."
+  },
+  {
     "canonical": "CI/CD",
     "category": "tool",
     "synonyms": ["continuous integration", "continuous delivery", "continuous deployment"],

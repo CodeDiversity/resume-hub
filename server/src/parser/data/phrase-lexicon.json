@@ -2,49 +2,203 @@
   {
     "canonical": "software engineering",
     "category": "role_phrase",
-    "variants": ["software engineer", "software engineering", "engineering software systems"],
+    "variants": [
+      "software engineer",
+      "software engineering",
+      "engineering software systems"
+    ],
     "reason": "Core role phrase that should behave as a recognized concept."
   },
   {
     "canonical": "frontend development",
     "category": "role_phrase",
-    "variants": ["front end development", "frontend development", "front-end development"],
+    "variants": [
+      "front end development",
+      "frontend development",
+      "front-end development",
+      "fe development"
+    ],
     "reason": "Equivalent phrase spellings appear across job postings."
   },
   {
     "canonical": "backend development",
     "category": "role_phrase",
-    "variants": ["back end development", "backend development", "back-end development"],
+    "variants": [
+      "back end development",
+      "backend development",
+      "back-end development",
+      "be development"
+    ],
     "reason": "Equivalent phrase spellings appear across job postings."
+  },
+  {
+    "canonical": "full-stack development",
+    "category": "role_phrase",
+    "variants": [
+      "full stack development",
+      "full-stack development",
+      "full stack",
+      "full-stack",
+      "fullstack"
+    ],
+    "reason": "Full-stack is a common role descriptor that appears in many forms."
+  },
+  {
+    "canonical": "mobile development",
+    "category": "role_phrase",
+    "variants": [
+      "mobile development",
+      "mobile app development",
+      "mobile application development"
+    ],
+    "reason": "Mobile development is a common role phrase that should be recognised as a concept."
+  },
+  {
+    "canonical": "technical leadership",
+    "category": "role_phrase",
+    "variants": [
+      "technical leadership",
+      "technical lead",
+      "tech lead",
+      "technical leader",
+      "lead developer",
+      "lead engineer"
+    ],
+    "reason": "Technical leadership appears in many forms across job descriptions and resumes."
+  },
+  {
+    "canonical": "code review",
+    "category": "technical_concept",
+    "variants": [
+      "code review",
+      "code reviews",
+      "code reviewing",
+      "pr review",
+      "pull request review"
+    ],
+    "reason": "Code review is a common engineering practice referenced in many forms."
+  },
+  {
+    "canonical": "server-side rendering",
+    "category": "technical_concept",
+    "variants": [
+      "server-side rendering",
+      "server side rendering",
+      "ssr"
+    ],
+    "reason": "SSR is a common Next.js/web concept referenced by acronym and full phrase."
+  },
+  {
+    "canonical": "static site generation",
+    "category": "technical_concept",
+    "variants": [
+      "static site generation",
+      "static site generator",
+      "static generation",
+      "ssg"
+    ],
+    "reason": "SSG is a common Next.js/web concept referenced by acronym and full phrase."
+  },
+  {
+    "canonical": "incremental static regeneration",
+    "category": "technical_concept",
+    "variants": [
+      "incremental static regeneration",
+      "incremental static regeneration",
+      "isr"
+    ],
+    "reason": "ISR is a Next.js-specific rendering strategy referenced by acronym."
   },
   {
     "canonical": "design systems",
     "category": "technical_concept",
-    "variants": ["design system", "design systems"],
+    "variants": [
+      "design system",
+      "design systems"
+    ],
     "reason": "Frequently requested UI concept that loses meaning if split into separate tokens."
   },
   {
     "canonical": "test automation",
     "category": "technical_concept",
-    "variants": ["test automation", "automated testing"],
+    "variants": [
+      "test automation",
+      "automated testing",
+      "test automation framework"
+    ],
     "reason": "Common phrase-level capability in quality-focused roles."
   },
   {
     "canonical": "continuous integration",
     "category": "technical_concept",
-    "variants": ["continuous integration", "ci pipeline", "ci workflows"],
+    "variants": [
+      "continuous integration",
+      "ci pipeline",
+      "ci workflows"
+    ],
     "reason": "Pipeline practice commonly expressed as a phrase."
   },
   {
     "canonical": "continuous deployment",
     "category": "technical_concept",
-    "variants": ["continuous deployment", "deployment pipeline", "release pipeline"],
+    "variants": [
+      "continuous deployment",
+      "deployment pipeline",
+      "release pipeline"
+    ],
     "reason": "Deployment workflow often appears as a multi-word concept."
   },
   {
     "canonical": "machine learning models",
     "category": "technical_concept",
-    "variants": ["machine learning models", "ml models", "predictive models"],
+    "variants": [
+      "machine learning models",
+      "ml models",
+      "predictive models"
+    ],
     "reason": "Model-building phrases should remain grouped for explainable partial matches."
+  },
+  {
+    "canonical": "API integration",
+    "category": "technical_concept",
+    "variants": [
+      "api integration",
+      "api integrations",
+      "integrate with apis",
+      "third-party api",
+      "third party api"
+    ],
+    "reason": "API integration is a common phrase in full-stack job descriptions."
+  },
+  {
+    "canonical": "state management",
+    "category": "technical_concept",
+    "variants": [
+      "state management",
+      "application state",
+      "global state"
+    ],
+    "reason": "State management is a distinct frontend concept often referenced as a phrase."
+  },
+  {
+    "canonical": "app router",
+    "category": "technical_concept",
+    "variants": [
+      "app router",
+      "next.js app router",
+      "nextjs app router"
+    ],
+    "reason": "Next.js App Router is a specific architectural pattern referenced by name."
+  },
+  {
+    "canonical": "headless CMS",
+    "category": "technical_concept",
+    "variants": [
+      "headless cms",
+      "headless content management",
+      "cms platform",
+      "cms integration"
+    ],
+    "reason": "Headless CMS is a common phrase in modern web development job descriptions."
   }
 ]

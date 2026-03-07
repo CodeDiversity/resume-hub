@@ -90,6 +90,7 @@ graph LR
 |---|-------------|------|--------|-----------|
 | 18 | Fix export resume API error - 400 Bad Request: property name should not exist | 2026-03-07 | 2cb19f57 | [18-fix-export-resume-api-error-400-bad-requ](./quick/18-fix-export-resume-api-error-400-bad-requ/) |
 | 19 | fix job analysis not reading profile data | 2026-03-07 | 6b82cae2 | [19-fix-job-analysis-not-reading-profile-dat](./quick/19-fix-job-analysis-not-reading-profile-dat/) |
+| 20 | Fix job analysis incorrectly marking skills as lacking narrative evidence | 2026-03-07 | 6f7c4076 | [20-fix-job-analysis-incorrectly-marking-ski](./quick/20-fix-job-analysis-incorrectly-marking-ski/) |
 | 21 | Fix job analysis incorrectly marking skills as missing narrative evidence | 2026-03-07 | 859456a2 | [21-fix-job-analysis-incorrectly-marking-ski](./quick/21-fix-job-analysis-incorrectly-marking-ski/) |
 
 Last activity: 2026-03-07 - Completed quick task 21: Fix job analysis incorrectly marking skills as missing narrative evidence

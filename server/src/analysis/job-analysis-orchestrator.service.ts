@@ -22,7 +22,7 @@ export class JobAnalysisOrchestratorService {
     }
 
     const [workHistories, projects, skills, education, training, bullets] = await Promise.all([
-      this.prisma.workHistory.findMany({ where: { userId } }),
+      this.prisma.workHistory.findMany({ where: { userId }, include: { bullets: true } }),
       this.prisma.project.findMany({ where: { userId } }),
       this.prisma.skill.findMany({ where: { userId } }),
       this.prisma.education.findMany({ where: { userId } }),

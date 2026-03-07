@@ -16,11 +16,16 @@ import {
   Search as EvidenceIcon,
   ReportProblemOutlined as GapIcon,
   TipsAndUpdatesOutlined as AdvisoryIcon,
+  WorkOutline as WorkIcon,
+  StarBorderOutlined as PriorityIcon,
+  TuneOutlined as QualityIcon,
+  ErrorOutline as MissingIcon,
 } from "@mui/icons-material";
 import type {
   BreakdownGroup,
   BreakdownItem,
   MatchType,
+  ScoreFactor,
 } from "@/features/jobs/jobsApi";
 
 interface MatchBreakdownProps {
@@ -37,6 +42,56 @@ const MATCH_TYPE_LABELS: Record<MatchType, string> = {
 
 const contributionTone = (value: number): "success" | "default" =>
   value > 0 ? "success" : "default";
+
+const FACTOR_CONFIG: Record<
+  string,
+  { color: "success" | "primary" | "warning" | "error" | "info" | "default"; icon: React.ReactNode }
+> = {
+  provenance:        { color: "success", icon: <WorkIcon sx={{ fontSize: 13 }} /> },
+  exact:             { color: "primary", icon: <QualityIcon sx={{ fontSize: 13 }} /> },
+  expanded:          { color: "primary", icon: <QualityIcon sx={{ fontSize: 13 }} /> },
+  phrase_exact:      { color: "primary", icon: <QualityIcon sx={{ fontSize: 13 }} /> },
+  phrase_partial:    { color: "warning", icon: <QualityIcon sx={{ fontSize: 13 }} /> },
+  priority:          { color: "warning", icon: <PriorityIcon sx={{ fontSize: 13 }} /> },
+  direct_missing:    { color: "error",   icon: <MissingIcon sx={{ fontSize: 13 }} /> },
+  phrase_gap:        { color: "error",   icon: <MissingIcon sx={{ fontSize: 13 }} /> },
+  implied_recommendation: { color: "info", icon: <AdvisoryIcon sx={{ fontSize: 13 }} /> },
+};
+
+const ScoreFactorList: React.FC<{ factors: ScoreFactor[] }> = ({ factors }) => {
+  if (!factors || factors.length === 0) return null;
+  return (
+    <Stack spacing={0.75} sx={{ mt: 1 }}>
+      {factors.map((factor, i) => {
+        const cfg = FACTOR_CONFIG[factor.kind] ?? { color: "default", icon: null };
+        return (
+          <Box
+            key={i}
+            sx={{
+              display: "flex",
+              gap: 1,
+              alignItems: "flex-start",
+              p: 0.75,
+              borderRadius: 1,
+              bgcolor: "action.hover",
+            }}
+          >
+            <Chip
+              size="small"
+              color={cfg.color}
+              icon={cfg.icon as React.ReactElement}
+              label={factor.label}
+              sx={{ height: "auto", "& .MuiChip-label": { py: 0.25 }, flexShrink: 0 }}
+            />
+            <Typography variant="caption" color="text.secondary" sx={{ pt: 0.25, lineHeight: 1.4 }}>
+              {factor.rationale}
+            </Typography>
+          </Box>
+        );
+      })}
+    </Stack>
+  );
+};
 
 const sectionItems = (
   groups: BreakdownGroup[],
@@ -144,18 +199,10 @@ const BreakdownList: React.FC<{
 
             {item.scoreFactors.length > 0 ? (
               <Box sx={{ mt: 0.75 }}>
-                <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, display: "block", mb: 0.25 }}>
                   Score factors
                 </Typography>
-                {item.scoreFactors.map((factor, index) => (
-                  <Typography
-                    key={`${item.canonicalId}-factor-${index}`}
-                    variant="caption"
-                    sx={{ display: "block", color: "text.secondary" }}
-                  >
-                    {factor.label} ({factor.weight.toFixed(2)}): {factor.rationale}
-                  </Typography>
-                ))}
+                <ScoreFactorList factors={item.scoreFactors} />
               </Box>
             ) : null}
           </ListItem>

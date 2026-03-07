@@ -142,9 +142,11 @@ export class ParserEngineService {
       profileKeywords.set(canonicalId, existing);
     };
 
-    // 1. Work History (1.0)
+    // 1. Work History (1.0) — include attached bullet text alongside the description
     for (const job of profile.workHistories) {
-      const keywords = this.extractKeywords(job.description || '');
+      const bulletText = job.bullets?.map((b) => b.text).join(' ') ?? '';
+      const text = `${job.description ?? ''} ${bulletText}`.trim();
+      const keywords = this.extractKeywords(text);
       for (const kw of keywords) {
         updateMaxScore(kw.canonicalId, SOURCE_WEIGHTS.WorkHistory, {
           source: 'WorkHistory',
@@ -422,36 +424,7 @@ export class ParserEngineService {
           gapType,
           rationale: this.buildMissingRationale(winner, canonicalId),
           sourceTerms: [winner.sourceTerm],
-          scoreFactors: [
-            {
-              kind: gapType,
-              label: gapType === 'phrase_gap' ? 'Phrase evidence gap' : 'Direct evidence gap',
-              weight: 0,
-              rationale: this.buildMissingRationale(winner, canonicalId),
-            },
-          ],
-        });
-        continue;
-      }
-
-      const isOnlyFromSkillList =
-        profileInfo.provenance.length > 0 && profileInfo.provenance.every((item) => item.source === 'Skill');
-      if (isOnlyFromSkillList) {
-        missing.push({
-          canonicalId,
-          isPriority,
-          category: winner.category,
-          gapType: winner.matchType.startsWith('phrase') ? 'phrase_gap' : 'direct_missing',
-          rationale: `${canonicalId} exists in your skill profile but lacks narrative evidence in resume content.`,
-          sourceTerms: [winner.sourceTerm],
-          scoreFactors: [
-            {
-              kind: winner.matchType.startsWith('phrase') ? 'phrase_gap' : 'direct_missing',
-              label: 'Narrative gap',
-              weight: 0,
-              rationale: 'Score credit is reserved for evidence found in resume content, not skills-only entries.',
-            },
-          ],
+          scoreFactors: this.buildMissingScoreFactors(gapType, winner.sourceTerm, canonicalId, isPriority),
         });
         continue;
       }
@@ -469,7 +442,7 @@ export class ParserEngineService {
         matchType,
         rationale: this.buildMatchedRationale(matchType, canonicalId, winner.sourceTerm),
         sourceTerms: [winner.sourceTerm],
-        scoreFactors: this.buildScoreFactors(matchType, weightedScore),
+        scoreFactors: this.buildScoreFactors(matchType, profileInfo.maxScore, weightedScore, isPriority, profileInfo.provenance),
       });
     }
 
@@ -711,7 +684,9 @@ export class ParserEngineService {
     };
 
     for (const job of profile.workHistories) {
-      evaluateText(job.description, 'WorkHistory', `${job.title} at ${job.company}`, SOURCE_WEIGHTS.WorkHistory);
+      const bulletText = job.bullets?.map((b) => b.text).join(' ') ?? '';
+      const text = `${job.description ?? ''} ${bulletText}`.trim() || null;
+      evaluateText(text, 'WorkHistory', `${job.title} at ${job.company}`, SOURCE_WEIGHTS.WorkHistory);
     }
     for (const project of profile.projects) {
       evaluateText(
@@ -805,17 +780,23 @@ export class ParserEngineService {
     if (normalizedVariants.some((variant) => normalizedText.termSet.has(variant))) {
       return 'exact';
     }
-    const phraseTokens = new Set(this.normalizeInline(entry.canonical).split(' ').filter(Boolean));
-    if (phraseTokens.size === 0) {
+    // For partial matching, only count meaningful (non-stopword) tokens so that
+    // common words like "development" don't produce false positives.
+    const allPhraseTokens = this.normalizeInline(entry.canonical).split(' ').filter(Boolean);
+    const meaningfulTokens = allPhraseTokens.filter((t) => !STOPWORDS.has(t));
+    // Fall back to all tokens if every token is a stopword (unlikely but safe)
+    const tokensToCheck = meaningfulTokens.length > 0 ? meaningfulTokens : allPhraseTokens;
+    if (tokensToCheck.length === 0) {
       return null;
     }
     let overlap = 0;
-    for (const token of phraseTokens) {
+    for (const token of tokensToCheck) {
       if (normalizedText.tokenSet.has(token)) {
         overlap += 1;
       }
     }
-    return overlap > 0 ? 'partial' : null;
+    // Require at least half the meaningful tokens to match to avoid broad false positives
+    return overlap / tokensToCheck.length >= 0.5 ? 'partial' : null;
   }
 
   private pickWinningCandidate(candidates: JobConceptCandidate[]): JobConceptCandidate | undefined {
@@ -869,15 +850,112 @@ export class ParserEngineService {
     return `${canonicalId} appears in the job description but no supporting evidence was found in your profile.`;
   }
 
-  private buildScoreFactors(matchType: MatchType, score: number): ScoreFactor[] {
-    return [
-      {
+  private buildScoreFactors(
+    matchType: MatchType,
+    sourceScore: number,
+    weightedScore: number,
+    isPriority: boolean,
+    provenance: Provenance[],
+  ): ScoreFactor[] {
+    const factors: ScoreFactor[] = [];
+
+    // Factor 1 — evidence source (where the match came from and its base weight)
+    const topSource = provenance[0]?.source ?? 'Skill';
+    const sourceLabels: Record<string, string> = {
+      WorkHistory: 'Work history',
+      Project: 'Project',
+      Skill: 'Skill list',
+      Education: 'Education',
+      Training: 'Training',
+    };
+    const sourceWeightPct = Math.round(sourceScore * 100);
+    const sourceAdvice: Record<string, string> = {
+      WorkHistory: `Strongest evidence source (${sourceWeightPct}% base weight) — no action needed.`,
+      Project: `Strong evidence (${sourceWeightPct}% base weight). Adding this to a work history bullet would earn even more credit.`,
+      Skill: `Skill list evidence (${sourceWeightPct}% base weight). Add a bullet to your work history that demonstrates this to earn up to 2× more credit.`,
+      Education: `Education evidence (${sourceWeightPct}% base weight). Mentioning this in a work history bullet would earn more credit.`,
+      Training: `Training evidence (${sourceWeightPct}% base weight). Mentioning this in a work history bullet would earn more credit.`,
+    };
+    factors.push({
+      kind: 'provenance',
+      label: `Source: ${sourceLabels[topSource] ?? topSource}`,
+      weight: sourceScore,
+      rationale: sourceAdvice[topSource] ?? 'Evidence found in your profile.',
+    });
+
+    // Factor 2 — match quality (how the term was matched and the multiplier applied)
+    const matchTypeWeight = MATCH_TYPE_WEIGHTS[matchType];
+    const matchQualityAdvice: Record<MatchType, string> = {
+      exact: 'The exact keyword was found — no match quality discount applied.',
+      expanded: 'Matched via a recognised synonym — 15% discount applied. Using the exact term from the job description would remove this discount.',
+      phrase_exact: 'The full required phrase was found — 25% discount applied for phrase-level concepts.',
+      phrase_partial: 'Only part of the required phrase was matched — 50% discount applied. Include the complete phrase in a bullet to earn full credit.',
+      implied: 'Advisory only — implied skills do not contribute to the score.',
+    };
+    // Only show this factor when the match type actually discounts the score
+    if (matchType !== 'exact') {
+      factors.push({
         kind: matchType,
-        label: 'Winning evidence path',
-        weight: score,
-        rationale: `This concept used the ${matchType} evidence path and applies only one score contribution.`,
-      },
-    ];
+        label: `Match quality: ${matchType.replace('_', ' ')} (×${matchTypeWeight.toFixed(2)})`,
+        weight: matchTypeWeight,
+        rationale: matchQualityAdvice[matchType],
+      });
+    }
+
+    // Factor 3 — final score summary (always shown so the user can see the combined result)
+    factors.push({
+      kind: 'provenance',
+      label: `Score contribution: ${weightedScore.toFixed(2)} / 1.00`,
+      weight: weightedScore,
+      rationale: weightedScore >= 0.9
+        ? 'Near-maximum contribution — this is well evidenced.'
+        : weightedScore >= 0.5
+          ? 'Good contribution. Strengthening the evidence source would push this higher.'
+          : 'Low contribution. Move this to a work history bullet to significantly improve your score.',
+    });
+
+    // Factor 4 — priority signal (only when the term appears multiple times in the JD)
+    if (isPriority) {
+      factors.push({
+        kind: 'priority',
+        label: 'High-priority requirement',
+        weight: 1,
+        rationale: 'This term appears multiple times in the job description — it is a key requirement for this role.',
+      });
+    }
+
+    return factors;
+  }
+
+  private buildMissingScoreFactors(gapType: GapType, sourceTerm: string, canonicalId: string, isPriority: boolean): ScoreFactor[] {
+    const factors: ScoreFactor[] = [];
+
+    if (gapType === 'phrase_gap') {
+      factors.push({
+        kind: 'phrase_gap',
+        label: 'Phrase not found',
+        weight: 0,
+        rationale: `The job requires the phrase "${sourceTerm}" but it was not found in your resume. Add it verbatim to a work history bullet to close this gap.`,
+      });
+    } else {
+      factors.push({
+        kind: 'direct_missing',
+        label: 'Not found in profile',
+        weight: 0,
+        rationale: `"${canonicalId}" does not appear anywhere in your profile. Add a bullet point or skill that demonstrates experience with this.`,
+      });
+    }
+
+    if (isPriority) {
+      factors.push({
+        kind: 'priority',
+        label: 'High-priority requirement',
+        weight: 1,
+        rationale: 'This term appears multiple times in the job description — closing this gap would have a significant impact on your score.',
+      });
+    }
+
+    return factors;
   }
 
   private buildEvidence(keyword: MatchedKeyword): EvidenceDetail[] {

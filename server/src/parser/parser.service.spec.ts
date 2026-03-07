@@ -40,7 +40,7 @@ describe('ParserService', () => {
   describe('analyzeJobDescription for suggestions', () => {
     const library: BulletLibrary = { bullets: [] };
 
-    it('should generate an EXISTING_SKILL suggestion for a missing keyword that is in the user profile', () => {
+    it('should score a skill-list keyword as matched (not generate EXISTING_SKILL suggestion)', () => {
       // GraphQL is mentioned twice, making it a priority keyword.
       const jobDescription = 'We need a developer with experience in TypeScript and GraphQL. Strong GraphQL skills required.';
       const userProfile: UserProfile = {
@@ -53,22 +53,18 @@ describe('ParserService', () => {
 
       const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
 
-      const suggestions = analysis.suggestions;
+      // TypeScript is in the skill list → should appear in matched, not missing
+      const tsMatched = analysis.matched.find(m => m.canonicalId === 'TypeScript');
+      expect(tsMatched).toBeDefined();
 
-      // Expect a suggestion for TypeScript because it's in the profile but not in the resume text (which is empty in this test).
-      const tsSuggestion = suggestions.find(s => s.keyword === 'TypeScript');
-      expect(tsSuggestion).toBeDefined();
-      expect(tsSuggestion.category).toBe(SuggestionCategory.EXISTING_SKILL);
-      expect(tsSuggestion.title).toBe('Add your existing TypeScript skill');
+      // No EXISTING_SKILL suggestion needed — it's already matched
+      const tsSuggestion = analysis.suggestions.find(s => s.keyword === 'TypeScript' && s.category === SuggestionCategory.EXISTING_SKILL);
+      expect(tsSuggestion).toBeUndefined();
 
-      // Expect a CONTENT_GAP suggestion for GraphQL because it's a priority keyword and not in the profile.
-      const gqlSuggestion = suggestions.find(s => s.keyword === 'GraphQL');
+      // GraphQL is a priority keyword not in the profile → CONTENT_GAP suggestion
+      const gqlSuggestion = analysis.suggestions.find(s => s.keyword === 'GraphQL');
       expect(gqlSuggestion).toBeDefined();
       expect(gqlSuggestion.category).toBe(SuggestionCategory.CONTENT_GAP);
-
-      // Should not have a CONTENT_GAP suggestion for TypeScript
-      const tsContentGapSuggestion = suggestions.find(s => s.keyword === 'TypeScript' && s.category === SuggestionCategory.CONTENT_GAP);
-      expect(tsContentGapSuggestion).toBeUndefined();
     });
 
     it('should continue to generate CONTENT_GAP for priority keywords not in profile', () => {
@@ -117,7 +113,7 @@ describe('ParserService', () => {
         expect(javaSuggestion?.category).toBe(SuggestionCategory.CONTENT_GAP);
       });
 
-      it('should match profile skill to missing keyword case-insensitively', () => {
+      it('should match profile skills case-insensitively and score them as matched', () => {
         // Job description has "typescript" but profile has "TypeScript"
         const jobDescription = 'We need a developer with experience in typescript and python. Strong skills required.';
         const userProfile: UserProfile = {
@@ -133,15 +129,15 @@ describe('ParserService', () => {
 
         const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
 
-        // Both should be EXISTING_SKILL since they're in profile
-        const tsSuggestion = analysis.suggestions.find(s => s.keyword.toLowerCase() === 'typescript');
-        expect(tsSuggestion?.category).toBe(SuggestionCategory.EXISTING_SKILL);
+        // Both should appear in matched since they're in the skill profile
+        const tsMatched = analysis.matched.find(m => m.canonicalId.toLowerCase() === 'typescript');
+        expect(tsMatched).toBeDefined();
 
-        const pythonSuggestion = analysis.suggestions.find(s => s.keyword.toLowerCase() === 'python');
-        expect(pythonSuggestion?.category).toBe(SuggestionCategory.EXISTING_SKILL);
+        const pythonMatched = analysis.matched.find(m => m.canonicalId.toLowerCase() === 'python');
+        expect(pythonMatched).toBeDefined();
       });
 
-      it('should generate EXISTING_SKILL for multiple matching profile skills', () => {
+      it('should score all matching profile skills as matched', () => {
         const jobDescription = 'We need a developer with experience in TypeScript, Python, React and Node.js. Strong skills required.';
         const userProfile: UserProfile = {
           skills: [
@@ -157,13 +153,17 @@ describe('ParserService', () => {
         };
 
         const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
-        const existingSkillSuggestions = analysis.suggestions.filter(s => s.category === SuggestionCategory.EXISTING_SKILL);
 
-        // Should have EXISTING_SKILL for all 4 profile skills
-        expect(existingSkillSuggestions).toHaveLength(4);
+        // All 4 profile skills should appear in matched
+        expect(analysis.matched).toHaveLength(4);
+        // Note: "Node.js" in the JD also expands "js" → JavaScript via synonym, which is not in the profile
+        const unexpectedMissing = analysis.missing
+          .filter(m => m.gapType !== 'implied_recommendation')
+          .filter(m => !['JavaScript'].includes(m.canonicalId));
+        expect(unexpectedMissing).toHaveLength(0);
       });
 
-      it('should generate mixed EXISTING_SKILL and CONTENT_GAP suggestions', () => {
+      it('should score profile skills as matched and generate CONTENT_GAP for missing priority keywords', () => {
         // Use priority keywords (mentioned twice) to trigger CONTENT_GAP generation for non-profile skills
         const jobDescription = 'We need a developer with experience in TypeScript, Python, AWS and Docker. Strong TypeScript, Python, AWS and Docker skills required.';
         const userProfile: UserProfile = {
@@ -179,21 +179,17 @@ describe('ParserService', () => {
 
         const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
 
-        const existingSkillSuggestions = analysis.suggestions.filter(s => s.category === SuggestionCategory.EXISTING_SKILL);
+        // TypeScript and Python are in the skill profile → matched
+        expect(analysis.matched.some(m => m.canonicalId.toLowerCase() === 'typescript')).toBe(true);
+        expect(analysis.matched.some(m => m.canonicalId.toLowerCase() === 'python')).toBe(true);
+
+        // AWS and Docker are priority keywords not in profile → CONTENT_GAP suggestions
         const contentGapSuggestions = analysis.suggestions.filter(s => s.category === SuggestionCategory.CONTENT_GAP);
-
-        // TypeScript and Python should be EXISTING_SKILL
-        expect(existingSkillSuggestions).toHaveLength(2);
-        expect(existingSkillSuggestions.some(s => s.keyword.toLowerCase() === 'typescript')).toBe(true);
-        expect(existingSkillSuggestions.some(s => s.keyword.toLowerCase() === 'python')).toBe(true);
-
-        // AWS and Docker should be CONTENT_GAP (priority keywords not in profile)
-        expect(contentGapSuggestions).toHaveLength(2);
         expect(contentGapSuggestions.some(s => s.keyword.toLowerCase() === 'aws')).toBe(true);
         expect(contentGapSuggestions.some(s => s.keyword.toLowerCase() === 'docker')).toBe(true);
       });
 
-      it('should generate EXISTING_SKILL for priority keyword that exists in profile', () => {
+      it('should score a priority keyword that exists in profile as matched (not CONTENT_GAP)', () => {
         // GraphQL is mentioned twice - priority keyword
         const jobDescription = 'We need a developer with strong GraphQL skills. GraphQL experience required.';
         const userProfile: UserProfile = {
@@ -208,9 +204,10 @@ describe('ParserService', () => {
 
         const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
 
-        // Priority keyword in profile should get EXISTING_SKILL, not CONTENT_GAP
-        const graphqlSuggestion = analysis.suggestions.find(s => s.keyword.toLowerCase() === 'graphql');
-        expect(graphqlSuggestion?.category).toBe(SuggestionCategory.EXISTING_SKILL);
+        // Priority keyword in profile → matched, not missing
+        const graphqlMatched = analysis.matched.find(m => m.canonicalId.toLowerCase() === 'graphql');
+        expect(graphqlMatched).toBeDefined();
+        expect(graphqlMatched?.isPriority).toBe(true);
 
         // Should not have CONTENT_GAP for GraphQL
         const contentGapGql = analysis.suggestions.find(s => s.keyword.toLowerCase() === 'graphql' && s.category === SuggestionCategory.CONTENT_GAP);
@@ -218,9 +215,9 @@ describe('ParserService', () => {
       });
     });
 
-    // Task 3: Verify suggestion content and metadata
-    describe('EXISTING_SKILL suggestion content and metadata', () => {
-      it('should have correct title format', () => {
+    // Skills in the profile now score as matched — verify matched item properties
+    describe('skill-list matched item properties', () => {
+      it('should include skill provenance on matched item', () => {
         const jobDescription = 'We need a developer with experience in TypeScript.';
         const userProfile: UserProfile = {
           skills: [{ name: 'TypeScript', proficiency: Proficiency.ADVANCED }],
@@ -231,13 +228,13 @@ describe('ParserService', () => {
         };
 
         const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
-        const suggestion = analysis.suggestions.find(s => s.category === SuggestionCategory.EXISTING_SKILL);
+        const matched = analysis.matched.find(m => m.canonicalId === 'TypeScript');
 
-        expect(suggestion).toBeDefined();
-        expect(suggestion?.title).toBe('Add your existing TypeScript skill');
+        expect(matched).toBeDefined();
+        expect(matched?.provenance.some(p => p.source === 'Skill')).toBe(true);
       });
 
-      it('should have description mentioning keyword and profile', () => {
+      it('should produce a positive score for a skill-list match', () => {
         const jobDescription = 'We need a developer with experience in TypeScript.';
         const userProfile: UserProfile = {
           skills: [{ name: 'TypeScript', proficiency: Proficiency.ADVANCED }],
@@ -248,51 +245,14 @@ describe('ParserService', () => {
         };
 
         const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
-        const suggestion = analysis.suggestions.find(s => s.category === SuggestionCategory.EXISTING_SKILL);
+        const matched = analysis.matched.find(m => m.canonicalId === 'TypeScript');
 
-        expect(suggestion).toBeDefined();
-        expect(suggestion?.description).toContain('TypeScript');
-        expect(suggestion?.description).toContain('profile');
+        expect(matched?.score).toBeGreaterThan(0);
+        expect(analysis.score).toBeGreaterThan(0);
       });
 
-      it('should have UPDATE_SKILLS action type', () => {
-        const jobDescription = 'We need a developer with experience in TypeScript.';
-        const userProfile: UserProfile = {
-          skills: [{ name: 'TypeScript', proficiency: Proficiency.ADVANCED }],
-          workHistories: [],
-          projects: [],
-          education: [],
-          training: [],
-        };
-
-        const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
-        const suggestion = analysis.suggestions.find(s => s.category === SuggestionCategory.EXISTING_SKILL);
-
-        expect(suggestion).toBeDefined();
-        // ActionType should be UPDATE_SKILLS
-        expect(suggestion?.action).toBe('UPDATE_SKILLS');
-      });
-
-      it('should have metadata with skillId', () => {
-        const jobDescription = 'We need a developer with experience in TypeScript.';
-        const userProfile: UserProfile = {
-          skills: [{ name: 'TypeScript', proficiency: Proficiency.ADVANCED }],
-          workHistories: [],
-          projects: [],
-          education: [],
-          training: [],
-        };
-
-        const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
-        const suggestion = analysis.suggestions.find(s => s.category === SuggestionCategory.EXISTING_SKILL);
-
-        expect(suggestion).toBeDefined();
-        expect(suggestion?.metadata).toBeDefined();
-        expect(suggestion?.metadata?.skillId).toBeDefined();
-      });
-
-      it('should have unique IDs for each suggestion', () => {
-        const jobDescription = 'We need a developer with experience in TypeScript, Python, React and Java.';
+      it('should have unique IDs for all suggestions', () => {
+        const jobDescription = 'We need a developer with experience in TypeScript, Python, React and Java. Strong Java skills required.';
         const userProfile: UserProfile = {
           skills: [
             { name: 'TypeScript', proficiency: Proficiency.ADVANCED },
@@ -307,12 +267,9 @@ describe('ParserService', () => {
 
         const analysis: KeywordAnalysis = service.analyzeJobDescription(jobDescription, userProfile, library);
 
-        const existingSkillSuggestions = analysis.suggestions.filter(s => s.category === SuggestionCategory.EXISTING_SKILL);
-
-        // All IDs should be unique
-        const ids = existingSkillSuggestions.map(s => s.id);
+        const ids = analysis.suggestions.map(s => s.id);
         const uniqueIds = new Set(ids);
-        expect(uniqueIds.size).toBe(existingSkillSuggestions.length);
+        expect(uniqueIds.size).toBe(ids.length);
       });
     });
   });

@@ -1,68 +1,2168 @@
 {
   "TECHNICAL": [
-    { "canonical": "JavaScript", "aliases": ["JS", "Javascript", "ECMAScript"] },
-    { "canonical": "TypeScript", "aliases": ["TS", "Typescript"] },
-    { "canonical": "React", "aliases": ["React.js", "ReactJS"] },
-    { "canonical": "React Native", "aliases": [] },
-    { "canonical": "Node.js", "aliases": ["NodeJS", "Node"] },
-    { "canonical": "Python", "aliases": [] },
-    { "canonical": "Java", "aliases": [] },
-    { "canonical": "C++", "aliases": ["CPP"] },
-    { "canonical": ".NET", "aliases": ["DotNet"] },
-    { "canonical": "SQL", "aliases": ["PostgreSQL", "MySQL", "Oracle SQL"] },
-    { "canonical": "GraphQL", "aliases": [] },
-    { "canonical": "REST API", "aliases": ["RESTful API"] },
-    { "canonical": "HTML", "aliases": ["HTML5"] },
-    { "canonical": "CSS", "aliases": ["CSS3", "SASS", "LESS"] },
-    { "canonical": "Docker", "aliases": [] },
-    { "canonical": "Kubernetes", "aliases": ["K8s"] },
-    { "canonical": "AWS", "aliases": ["Amazon Web Services"] },
-    { "canonical": "Azure", "aliases": [] },
-    { "canonical": "GCP", "aliases": ["Google Cloud Platform"] },
-    { "canonical": "Prisma", "aliases": [] }
+    {
+      "canonical": "JavaScript",
+      "aliases": [
+        "JS",
+        "Javascript",
+        "ECMAScript"
+      ]
+    },
+    {
+      "canonical": "TypeScript",
+      "aliases": [
+        "TS",
+        "Typescript"
+      ]
+    },
+    {
+      "canonical": "React",
+      "aliases": [
+        "React.js",
+        "ReactJS"
+      ]
+    },
+    {
+      "canonical": "React Native",
+      "aliases": []
+    },
+    {
+      "canonical": "Next.js",
+      "aliases": [
+        "NextJS"
+      ]
+    },
+    {
+      "canonical": "Vue.js",
+      "aliases": [
+        "Vue",
+        "VueJS"
+      ]
+    },
+    {
+      "canonical": "Nuxt.js",
+      "aliases": [
+        "NuxtJS"
+      ]
+    },
+    {
+      "canonical": "Angular",
+      "aliases": [
+        "AngularJS"
+      ]
+    },
+    {
+      "canonical": "Svelte",
+      "aliases": []
+    },
+    {
+      "canonical": "SvelteKit",
+      "aliases": []
+    },
+    {
+      "canonical": "Redux",
+      "aliases": [
+        "Redux Toolkit",
+        "RTK"
+      ]
+    },
+    {
+      "canonical": "MobX",
+      "aliases": []
+    },
+    {
+      "canonical": "Zustand",
+      "aliases": []
+    },
+    {
+      "canonical": "Context API",
+      "aliases": [
+        "React Context"
+      ]
+    },
+    {
+      "canonical": "Node.js",
+      "aliases": [
+        "Node",
+        "NodeJS"
+      ]
+    },
+    {
+      "canonical": "Express.js",
+      "aliases": [
+        "Express"
+      ]
+    },
+    {
+      "canonical": "NestJS",
+      "aliases": [
+        "Nest.js"
+      ]
+    },
+    {
+      "canonical": "Fastify",
+      "aliases": []
+    },
+    {
+      "canonical": "Hapi.js",
+      "aliases": [
+        "Hapi"
+      ]
+    },
+    {
+      "canonical": "Koa",
+      "aliases": []
+    },
+    {
+      "canonical": "Python",
+      "aliases": []
+    },
+    {
+      "canonical": "Django",
+      "aliases": []
+    },
+    {
+      "canonical": "Flask",
+      "aliases": []
+    },
+    {
+      "canonical": "FastAPI",
+      "aliases": []
+    },
+    {
+      "canonical": "Java",
+      "aliases": []
+    },
+    {
+      "canonical": "Spring",
+      "aliases": [
+        "Spring Boot",
+        "Spring Framework"
+      ]
+    },
+    {
+      "canonical": "Hibernate",
+      "aliases": []
+    },
+    {
+      "canonical": "Kotlin",
+      "aliases": []
+    },
+    {
+      "canonical": "Groovy",
+      "aliases": []
+    },
+    {
+      "canonical": "C#",
+      "aliases": [
+        "C Sharp"
+      ]
+    },
+    {
+      "canonical": ".NET",
+      "aliases": [
+        "DotNet",
+        ".NET Core",
+        "ASP.NET",
+        "ASP.NET Core"
+      ]
+    },
+    {
+      "canonical": "Entity Framework",
+      "aliases": [
+        "EF Core",
+        "Entity Framework Core"
+      ]
+    },
+    {
+      "canonical": "C++",
+      "aliases": [
+        "CPP"
+      ]
+    },
+    {
+      "canonical": "C",
+      "aliases": []
+    },
+    {
+      "canonical": "Go",
+      "aliases": [
+        "Golang"
+      ]
+    },
+    {
+      "canonical": "Rust",
+      "aliases": []
+    },
+    {
+      "canonical": "PHP",
+      "aliases": []
+    },
+    {
+      "canonical": "Laravel",
+      "aliases": []
+    },
+    {
+      "canonical": "Symfony",
+      "aliases": []
+    },
+    {
+      "canonical": "Ruby",
+      "aliases": []
+    },
+    {
+      "canonical": "Ruby on Rails",
+      "aliases": [
+        "Rails"
+      ]
+    },
+    {
+      "canonical": "Scala",
+      "aliases": []
+    },
+    {
+      "canonical": "Elixir",
+      "aliases": []
+    },
+    {
+      "canonical": "Phoenix",
+      "aliases": []
+    },
+    {
+      "canonical": "Dart",
+      "aliases": []
+    },
+    {
+      "canonical": "Flutter",
+      "aliases": []
+    },
+    {
+      "canonical": "Swift",
+      "aliases": []
+    },
+    {
+      "canonical": "SwiftUI",
+      "aliases": []
+    },
+    {
+      "canonical": "Objective-C",
+      "aliases": [
+        "Objective C"
+      ]
+    },
+    {
+      "canonical": "Android",
+      "aliases": [
+        "Android Development"
+      ]
+    },
+    {
+      "canonical": "iOS",
+      "aliases": [
+        "iOS Development"
+      ]
+    },
+    {
+      "canonical": "Jetpack Compose",
+      "aliases": []
+    },
+    {
+      "canonical": "Xamarin",
+      "aliases": []
+    },
+    {
+      "canonical": "Ionic",
+      "aliases": []
+    },
+    {
+      "canonical": "Capacitor",
+      "aliases": []
+    },
+    {
+      "canonical": "Cordova",
+      "aliases": [
+        "Apache Cordova"
+      ]
+    },
+    {
+      "canonical": "Electron",
+      "aliases": []
+    },
+    {
+      "canonical": "Tauri",
+      "aliases": []
+    },
+    {
+      "canonical": "WebAssembly",
+      "aliases": [
+        "WASM"
+      ]
+    },
+    {
+      "canonical": "HTML",
+      "aliases": [
+        "HTML5"
+      ]
+    },
+    {
+      "canonical": "CSS",
+      "aliases": [
+        "CSS3",
+        "SASS",
+        "SCSS",
+        "LESS"
+      ]
+    },
+    {
+      "canonical": "Tailwind CSS",
+      "aliases": [
+        "Tailwind"
+      ]
+    },
+    {
+      "canonical": "Bootstrap",
+      "aliases": []
+    },
+    {
+      "canonical": "Material UI",
+      "aliases": [
+        "MUI"
+      ]
+    },
+    {
+      "canonical": "Chakra UI",
+      "aliases": []
+    },
+    {
+      "canonical": "Styled Components",
+      "aliases": [
+        "styled-components"
+      ]
+    },
+    {
+      "canonical": "Emotion",
+      "aliases": []
+    },
+    {
+      "canonical": "Framer Motion",
+      "aliases": []
+    },
+    {
+      "canonical": "Three.js",
+      "aliases": [
+        "ThreeJS"
+      ]
+    },
+    {
+      "canonical": "D3.js",
+      "aliases": [
+        "D3"
+      ]
+    },
+    {
+      "canonical": "Chart.js",
+      "aliases": [
+        "ChartJS"
+      ]
+    },
+    {
+      "canonical": "jQuery",
+      "aliases": []
+    },
+    {
+      "canonical": "AJAX",
+      "aliases": []
+    },
+    {
+      "canonical": "Responsive Web Design",
+      "aliases": [
+        "Responsive Design"
+      ]
+    },
+    {
+      "canonical": "Accessibility",
+      "aliases": [
+        "A11y",
+        "Web Accessibility"
+      ]
+    },
+    {
+      "canonical": "Progressive Web Apps",
+      "aliases": [
+        "PWA"
+      ]
+    },
+    {
+      "canonical": "Server-Side Rendering",
+      "aliases": [
+        "SSR"
+      ]
+    },
+    {
+      "canonical": "Static Site Generation",
+      "aliases": [
+        "SSG"
+      ]
+    },
+    {
+      "canonical": "REST API",
+      "aliases": [
+        "RESTful API",
+        "REST APIs"
+      ]
+    },
+    {
+      "canonical": "GraphQL",
+      "aliases": []
+    },
+    {
+      "canonical": "gRPC",
+      "aliases": []
+    },
+    {
+      "canonical": "WebSockets",
+      "aliases": []
+    },
+    {
+      "canonical": "Socket.IO",
+      "aliases": [
+        "SocketIO"
+      ]
+    },
+    {
+      "canonical": "WebRTC",
+      "aliases": []
+    },
+    {
+      "canonical": "SIP",
+      "aliases": [
+        "Session Initiation Protocol"
+      ]
+    },
+    {
+      "canonical": "VoIP",
+      "aliases": []
+    },
+    {
+      "canonical": "OAuth",
+      "aliases": [
+        "OAuth 2.0"
+      ]
+    },
+    {
+      "canonical": "OpenID Connect",
+      "aliases": [
+        "OIDC"
+      ]
+    },
+    {
+      "canonical": "JWT",
+      "aliases": [
+        "JSON Web Token"
+      ]
+    },
+    {
+      "canonical": "Authentication",
+      "aliases": [
+        "Auth"
+      ]
+    },
+    {
+      "canonical": "Authorization",
+      "aliases": []
+    },
+    {
+      "canonical": "Single Sign-On",
+      "aliases": [
+        "SSO"
+      ]
+    },
+    {
+      "canonical": "SAML",
+      "aliases": []
+    },
+    {
+      "canonical": "LDAP",
+      "aliases": []
+    },
+    {
+      "canonical": "Microservices",
+      "aliases": []
+    },
+    {
+      "canonical": "Monolith Architecture",
+      "aliases": [
+        "Monolithic Architecture"
+      ]
+    },
+    {
+      "canonical": "Event-Driven Architecture",
+      "aliases": []
+    },
+    {
+      "canonical": "Service-Oriented Architecture",
+      "aliases": [
+        "SOA"
+      ]
+    },
+    {
+      "canonical": "Domain-Driven Design",
+      "aliases": [
+        "DDD"
+      ]
+    },
+    {
+      "canonical": "Object-Oriented Programming",
+      "aliases": [
+        "OOP"
+      ]
+    },
+    {
+      "canonical": "Functional Programming",
+      "aliases": [
+        "FP"
+      ]
+    },
+    {
+      "canonical": "Design Patterns",
+      "aliases": []
+    },
+    {
+      "canonical": "Clean Architecture",
+      "aliases": []
+    },
+    {
+      "canonical": "SOLID Principles",
+      "aliases": [
+        "SOLID"
+      ]
+    },
+    {
+      "canonical": "Test-Driven Development",
+      "aliases": [
+        "TDD"
+      ]
+    },
+    {
+      "canonical": "Behavior-Driven Development",
+      "aliases": [
+        "BDD"
+      ]
+    },
+    {
+      "canonical": "Agile Development",
+      "aliases": [
+        "Agile"
+      ]
+    },
+    {
+      "canonical": "Scrum",
+      "aliases": []
+    },
+    {
+      "canonical": "Kanban",
+      "aliases": []
+    },
+    {
+      "canonical": "CI/CD",
+      "aliases": [
+        "Continuous Integration",
+        "Continuous Delivery",
+        "Continuous Deployment"
+      ]
+    },
+    {
+      "canonical": "Unit Testing",
+      "aliases": []
+    },
+    {
+      "canonical": "Integration Testing",
+      "aliases": []
+    },
+    {
+      "canonical": "End-to-End Testing",
+      "aliases": [
+        "E2E Testing"
+      ]
+    },
+    {
+      "canonical": "API Testing",
+      "aliases": []
+    },
+    {
+      "canonical": "Load Testing",
+      "aliases": [
+        "Performance Testing",
+        "Stress Testing"
+      ]
+    },
+    {
+      "canonical": "Test Automation",
+      "aliases": []
+    },
+    {
+      "canonical": "SQL",
+      "aliases": [
+        "Structured Query Language"
+      ]
+    },
+    {
+      "canonical": "PostgreSQL",
+      "aliases": [
+        "Postgres"
+      ]
+    },
+    {
+      "canonical": "MySQL",
+      "aliases": []
+    },
+    {
+      "canonical": "MariaDB",
+      "aliases": []
+    },
+    {
+      "canonical": "Microsoft SQL Server",
+      "aliases": [
+        "SQL Server",
+        "MSSQL"
+      ]
+    },
+    {
+      "canonical": "Oracle Database",
+      "aliases": [
+        "Oracle SQL",
+        "Oracle DB"
+      ]
+    },
+    {
+      "canonical": "SQLite",
+      "aliases": []
+    },
+    {
+      "canonical": "MongoDB",
+      "aliases": []
+    },
+    {
+      "canonical": "Redis",
+      "aliases": []
+    },
+    {
+      "canonical": "Elasticsearch",
+      "aliases": [
+        "ElasticSearch",
+        "OpenSearch"
+      ]
+    },
+    {
+      "canonical": "Cassandra",
+      "aliases": []
+    },
+    {
+      "canonical": "DynamoDB",
+      "aliases": [
+        "Amazon DynamoDB"
+      ]
+    },
+    {
+      "canonical": "Firebase",
+      "aliases": [
+        "Firestore",
+        "Firebase Firestore",
+        "Realtime Database"
+      ]
+    },
+    {
+      "canonical": "Supabase",
+      "aliases": []
+    },
+    {
+      "canonical": "Neo4j",
+      "aliases": []
+    },
+    {
+      "canonical": "Couchbase",
+      "aliases": []
+    },
+    {
+      "canonical": "Prisma",
+      "aliases": []
+    },
+    {
+      "canonical": "TypeORM",
+      "aliases": []
+    },
+    {
+      "canonical": "Sequelize",
+      "aliases": []
+    },
+    {
+      "canonical": "Mongoose",
+      "aliases": []
+    },
+    {
+      "canonical": "Drizzle ORM",
+      "aliases": [
+        "Drizzle"
+      ]
+    },
+    {
+      "canonical": "Knex.js",
+      "aliases": [
+        "Knex"
+      ]
+    },
+    {
+      "canonical": "Database Design",
+      "aliases": [
+        "Schema Design",
+        "Data Modeling"
+      ]
+    },
+    {
+      "canonical": "Normalization",
+      "aliases": []
+    },
+    {
+      "canonical": "Query Optimization",
+      "aliases": [
+        "SQL Optimization"
+      ]
+    },
+    {
+      "canonical": "Stored Procedures",
+      "aliases": []
+    },
+    {
+      "canonical": "Docker",
+      "aliases": []
+    },
+    {
+      "canonical": "Docker Compose",
+      "aliases": [
+        "Compose"
+      ]
+    },
+    {
+      "canonical": "Kubernetes",
+      "aliases": [
+        "K8s"
+      ]
+    },
+    {
+      "canonical": "Helm",
+      "aliases": []
+    },
+    {
+      "canonical": "Terraform",
+      "aliases": []
+    },
+    {
+      "canonical": "Pulumi",
+      "aliases": []
+    },
+    {
+      "canonical": "Ansible",
+      "aliases": []
+    },
+    {
+      "canonical": "Packer",
+      "aliases": []
+    },
+    {
+      "canonical": "Vagrant",
+      "aliases": []
+    },
+    {
+      "canonical": "Linux",
+      "aliases": []
+    },
+    {
+      "canonical": "Bash",
+      "aliases": [
+        "Shell Scripting",
+        "Shell"
+      ]
+    },
+    {
+      "canonical": "PowerShell",
+      "aliases": []
+    },
+    {
+      "canonical": "Unix",
+      "aliases": []
+    },
+    {
+      "canonical": "Nginx",
+      "aliases": []
+    },
+    {
+      "canonical": "Apache HTTP Server",
+      "aliases": [
+        "Apache"
+      ]
+    },
+    {
+      "canonical": "HAProxy",
+      "aliases": []
+    },
+    {
+      "canonical": "AWS",
+      "aliases": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "canonical": "Amazon EC2",
+      "aliases": [
+        "EC2"
+      ]
+    },
+    {
+      "canonical": "Amazon S3",
+      "aliases": [
+        "S3"
+      ]
+    },
+    {
+      "canonical": "AWS Lambda",
+      "aliases": [
+        "Lambda"
+      ]
+    },
+    {
+      "canonical": "Amazon RDS",
+      "aliases": [
+        "RDS"
+      ]
+    },
+    {
+      "canonical": "Amazon ECS",
+      "aliases": [
+        "ECS"
+      ]
+    },
+    {
+      "canonical": "Amazon EKS",
+      "aliases": [
+        "EKS"
+      ]
+    },
+    {
+      "canonical": "AWS IAM",
+      "aliases": [
+        "IAM"
+      ]
+    },
+    {
+      "canonical": "Amazon CloudFront",
+      "aliases": [
+        "CloudFront"
+      ]
+    },
+    {
+      "canonical": "Amazon API Gateway",
+      "aliases": [
+        "API Gateway"
+      ]
+    },
+    {
+      "canonical": "AWS CloudFormation",
+      "aliases": []
+    },
+    {
+      "canonical": "Amazon Route 53",
+      "aliases": [
+        "Route 53"
+      ]
+    },
+    {
+      "canonical": "Amazon CloudWatch",
+      "aliases": [
+        "CloudWatch"
+      ]
+    },
+    {
+      "canonical": "AWS Secrets Manager",
+      "aliases": []
+    },
+    {
+      "canonical": "Azure",
+      "aliases": [
+        "Microsoft Azure"
+      ]
+    },
+    {
+      "canonical": "Azure Functions",
+      "aliases": []
+    },
+    {
+      "canonical": "Azure DevOps",
+      "aliases": []
+    },
+    {
+      "canonical": "Azure App Service",
+      "aliases": []
+    },
+    {
+      "canonical": "GCP",
+      "aliases": [
+        "Google Cloud Platform"
+      ]
+    },
+    {
+      "canonical": "Google Kubernetes Engine",
+      "aliases": [
+        "GKE"
+      ]
+    },
+    {
+      "canonical": "Google Cloud Run",
+      "aliases": [
+        "Cloud Run"
+      ]
+    },
+    {
+      "canonical": "BigQuery",
+      "aliases": []
+    },
+    {
+      "canonical": "Firebase Hosting",
+      "aliases": []
+    },
+    {
+      "canonical": "Vercel",
+      "aliases": []
+    },
+    {
+      "canonical": "Netlify",
+      "aliases": []
+    },
+    {
+      "canonical": "Heroku",
+      "aliases": []
+    },
+    {
+      "canonical": "DigitalOcean",
+      "aliases": []
+    },
+    {
+      "canonical": "Cloudflare",
+      "aliases": []
+    },
+    {
+      "canonical": "Load Balancing",
+      "aliases": []
+    },
+    {
+      "canonical": "Content Delivery Networks",
+      "aliases": [
+        "CDN"
+      ]
+    },
+    {
+      "canonical": "Caching",
+      "aliases": []
+    },
+    {
+      "canonical": "Message Queues",
+      "aliases": [
+        "Queueing"
+      ]
+    },
+    {
+      "canonical": "Apache Kafka",
+      "aliases": [
+        "Kafka"
+      ]
+    },
+    {
+      "canonical": "RabbitMQ",
+      "aliases": []
+    },
+    {
+      "canonical": "Apache ActiveMQ",
+      "aliases": [
+        "ActiveMQ"
+      ]
+    },
+    {
+      "canonical": "Amazon SQS",
+      "aliases": [
+        "SQS"
+      ]
+    },
+    {
+      "canonical": "Amazon SNS",
+      "aliases": [
+        "SNS"
+      ]
+    },
+    {
+      "canonical": "EventBridge",
+      "aliases": [
+        "Amazon EventBridge"
+      ]
+    },
+    {
+      "canonical": "Serverless",
+      "aliases": [
+        "Serverless Architecture"
+      ]
+    },
+    {
+      "canonical": "Observability",
+      "aliases": []
+    },
+    {
+      "canonical": "Monitoring",
+      "aliases": []
+    },
+    {
+      "canonical": "Logging",
+      "aliases": []
+    },
+    {
+      "canonical": "Distributed Tracing",
+      "aliases": [
+        "Tracing"
+      ]
+    },
+    {
+      "canonical": "Prometheus",
+      "aliases": []
+    },
+    {
+      "canonical": "Grafana",
+      "aliases": []
+    },
+    {
+      "canonical": "Datadog",
+      "aliases": []
+    },
+    {
+      "canonical": "New Relic",
+      "aliases": []
+    },
+    {
+      "canonical": "Sentry",
+      "aliases": []
+    },
+    {
+      "canonical": "OpenTelemetry",
+      "aliases": [
+        "OTel"
+      ]
+    },
+    {
+      "canonical": "Splunk",
+      "aliases": []
+    },
+    {
+      "canonical": "Machine Learning",
+      "aliases": [
+        "ML"
+      ]
+    },
+    {
+      "canonical": "Artificial Intelligence",
+      "aliases": [
+        "AI"
+      ]
+    },
+    {
+      "canonical": "Deep Learning",
+      "aliases": []
+    },
+    {
+      "canonical": "Natural Language Processing",
+      "aliases": [
+        "NLP"
+      ]
+    },
+    {
+      "canonical": "Computer Vision",
+      "aliases": []
+    },
+    {
+      "canonical": "Data Analysis",
+      "aliases": []
+    },
+    {
+      "canonical": "Data Engineering",
+      "aliases": []
+    },
+    {
+      "canonical": "ETL",
+      "aliases": [
+        "Extract Transform Load"
+      ]
+    },
+    {
+      "canonical": "Pandas",
+      "aliases": []
+    },
+    {
+      "canonical": "NumPy",
+      "aliases": []
+    },
+    {
+      "canonical": "scikit-learn",
+      "aliases": [
+        "Sklearn"
+      ]
+    },
+    {
+      "canonical": "TensorFlow",
+      "aliases": []
+    },
+    {
+      "canonical": "PyTorch",
+      "aliases": []
+    },
+    {
+      "canonical": "LangChain",
+      "aliases": []
+    },
+    {
+      "canonical": "LlamaIndex",
+      "aliases": []
+    },
+    {
+      "canonical": "Prompt Engineering",
+      "aliases": []
+    },
+    {
+      "canonical": "Retrieval-Augmented Generation",
+      "aliases": [
+        "RAG"
+      ]
+    },
+    {
+      "canonical": "Large Language Models",
+      "aliases": [
+        "LLMs"
+      ]
+    },
+    {
+      "canonical": "Cybersecurity",
+      "aliases": [
+        "Security"
+      ]
+    },
+    {
+      "canonical": "Application Security",
+      "aliases": [
+        "AppSec"
+      ]
+    },
+    {
+      "canonical": "Network Security",
+      "aliases": []
+    },
+    {
+      "canonical": "Cloud Security",
+      "aliases": []
+    },
+    {
+      "canonical": "Encryption",
+      "aliases": [
+        "Cryptography"
+      ]
+    },
+    {
+      "canonical": "Penetration Testing",
+      "aliases": [
+        "Pen Testing"
+      ]
+    },
+    {
+      "canonical": "Vulnerability Management",
+      "aliases": []
+    },
+    {
+      "canonical": "OWASP",
+      "aliases": [
+        "OWASP Top 10"
+      ]
+    },
+    {
+      "canonical": "Secure Coding",
+      "aliases": []
+    },
+    {
+      "canonical": "Networking",
+      "aliases": []
+    },
+    {
+      "canonical": "TCP/IP",
+      "aliases": []
+    },
+    {
+      "canonical": "HTTP",
+      "aliases": [
+        "HTTPS"
+      ]
+    },
+    {
+      "canonical": "DNS",
+      "aliases": []
+    },
+    {
+      "canonical": "SSL/TLS",
+      "aliases": [
+        "TLS",
+        "SSL"
+      ]
+    },
+    {
+      "canonical": "System Design",
+      "aliases": []
+    },
+    {
+      "canonical": "Scalability",
+      "aliases": []
+    },
+    {
+      "canonical": "High Availability",
+      "aliases": [
+        "HA"
+      ]
+    },
+    {
+      "canonical": "Fault Tolerance",
+      "aliases": []
+    },
+    {
+      "canonical": "Disaster Recovery",
+      "aliases": []
+    },
+    {
+      "canonical": "Data Structures and Algorithms",
+      "aliases": [
+        "DSA",
+        "Algorithms"
+      ]
+    }
   ],
   "SOFT": [
-    { "canonical": "Communication", "aliases": ["Interpersonal skills"] },
-    { "canonical": "Leadership", "aliases": ["Management"] },
-    { "canonical": "Problem Solving", "aliases": ["Analytical thinking"] },
-    { "canonical": "Teamwork", "aliases": ["Collaboration"] },
-    { "canonical": "Adaptability", "aliases": ["Flexibility"] },
-    { "canonical": "Time Management", "aliases": ["Prioritization"] },
-    { "canonical": "Critical Thinking", "aliases": [] },
-    { "canonical": "Creativity", "aliases": ["Innovation"] },
-    { "canonical": "Emotional Intelligence", "aliases": ["EQ"] },
-    { "canonical": "Conflict Resolution", "aliases": [] },
-    { "canonical": "Public Speaking", "aliases": ["Presentation skills"] },
-    { "canonical": "Negotiation", "aliases": [] },
-    { "canonical": "Customer Focus", "aliases": ["Customer Service"] },
-    { "canonical": "Work Ethic", "aliases": [] },
-    { "canonical": "Self-Motivation", "aliases": [] },
-    { "canonical": "Interpersonal Skills", "aliases": [] },
-    { "canonical": "Organization", "aliases": [] },
-    { "canonical": "Strategic Planning", "aliases": [] },
-    { "canonical": "Decision Making", "aliases": [] },
-    { "canonical": "Empathy", "aliases": [] }
+    {
+      "canonical": "Communication",
+      "aliases": [
+        "Interpersonal skills"
+      ]
+    },
+    {
+      "canonical": "Leadership",
+      "aliases": [
+        "Management"
+      ]
+    },
+    {
+      "canonical": "Problem Solving",
+      "aliases": [
+        "Analytical Thinking"
+      ]
+    },
+    {
+      "canonical": "Teamwork",
+      "aliases": [
+        "Collaboration"
+      ]
+    },
+    {
+      "canonical": "Adaptability",
+      "aliases": [
+        "Flexibility"
+      ]
+    },
+    {
+      "canonical": "Time Management",
+      "aliases": [
+        "Prioritization"
+      ]
+    },
+    {
+      "canonical": "Critical Thinking",
+      "aliases": []
+    },
+    {
+      "canonical": "Creativity",
+      "aliases": [
+        "Innovation"
+      ]
+    },
+    {
+      "canonical": "Emotional Intelligence",
+      "aliases": [
+        "EQ"
+      ]
+    },
+    {
+      "canonical": "Conflict Resolution",
+      "aliases": []
+    },
+    {
+      "canonical": "Public Speaking",
+      "aliases": [
+        "Presentation Skills"
+      ]
+    },
+    {
+      "canonical": "Negotiation",
+      "aliases": []
+    },
+    {
+      "canonical": "Customer Focus",
+      "aliases": [
+        "Customer Service"
+      ]
+    },
+    {
+      "canonical": "Work Ethic",
+      "aliases": []
+    },
+    {
+      "canonical": "Self-Motivation",
+      "aliases": []
+    },
+    {
+      "canonical": "Interpersonal Skills",
+      "aliases": []
+    },
+    {
+      "canonical": "Organization",
+      "aliases": []
+    },
+    {
+      "canonical": "Strategic Planning",
+      "aliases": []
+    },
+    {
+      "canonical": "Decision Making",
+      "aliases": []
+    },
+    {
+      "canonical": "Empathy",
+      "aliases": []
+    },
+    {
+      "canonical": "Active Listening",
+      "aliases": []
+    },
+    {
+      "canonical": "Accountability",
+      "aliases": []
+    },
+    {
+      "canonical": "Attention to Detail",
+      "aliases": []
+    },
+    {
+      "canonical": "Coaching",
+      "aliases": [
+        "Mentoring"
+      ]
+    },
+    {
+      "canonical": "Mentorship",
+      "aliases": [
+        "Mentor"
+      ]
+    },
+    {
+      "canonical": "Facilitation",
+      "aliases": []
+    },
+    {
+      "canonical": "Relationship Building",
+      "aliases": []
+    },
+    {
+      "canonical": "Stakeholder Management",
+      "aliases": []
+    },
+    {
+      "canonical": "Cross-Functional Collaboration",
+      "aliases": []
+    },
+    {
+      "canonical": "Influencing",
+      "aliases": []
+    },
+    {
+      "canonical": "Persuasion",
+      "aliases": []
+    },
+    {
+      "canonical": "Delegation",
+      "aliases": []
+    },
+    {
+      "canonical": "Coaching and Development",
+      "aliases": []
+    },
+    {
+      "canonical": "Change Management",
+      "aliases": []
+    },
+    {
+      "canonical": "Resilience",
+      "aliases": []
+    },
+    {
+      "canonical": "Stress Management",
+      "aliases": []
+    },
+    {
+      "canonical": "Patience",
+      "aliases": []
+    },
+    {
+      "canonical": "Initiative",
+      "aliases": []
+    },
+    {
+      "canonical": "Ownership",
+      "aliases": []
+    },
+    {
+      "canonical": "Dependability",
+      "aliases": [
+        "Reliability"
+      ]
+    },
+    {
+      "canonical": "Professionalism",
+      "aliases": []
+    },
+    {
+      "canonical": "Networking",
+      "aliases": []
+    },
+    {
+      "canonical": "Collaboration",
+      "aliases": []
+    },
+    {
+      "canonical": "Curiosity",
+      "aliases": []
+    },
+    {
+      "canonical": "Learning Agility",
+      "aliases": []
+    },
+    {
+      "canonical": "Growth Mindset",
+      "aliases": []
+    },
+    {
+      "canonical": "Business Acumen",
+      "aliases": []
+    },
+    {
+      "canonical": "Commercial Awareness",
+      "aliases": []
+    },
+    {
+      "canonical": "Planning",
+      "aliases": []
+    },
+    {
+      "canonical": "Prioritization",
+      "aliases": []
+    },
+    {
+      "canonical": "Multitasking",
+      "aliases": []
+    },
+    {
+      "canonical": "Coordination",
+      "aliases": []
+    },
+    {
+      "canonical": "Resourcefulness",
+      "aliases": []
+    },
+    {
+      "canonical": "Troubleshooting",
+      "aliases": []
+    },
+    {
+      "canonical": "Research",
+      "aliases": []
+    },
+    {
+      "canonical": "Writing",
+      "aliases": [
+        "Written Communication"
+      ]
+    },
+    {
+      "canonical": "Verbal Communication",
+      "aliases": []
+    },
+    {
+      "canonical": "Presentation",
+      "aliases": []
+    },
+    {
+      "canonical": "Storytelling",
+      "aliases": []
+    },
+    {
+      "canonical": "Meeting Facilitation",
+      "aliases": []
+    },
+    {
+      "canonical": "Consensus Building",
+      "aliases": []
+    },
+    {
+      "canonical": "Conflict Management",
+      "aliases": []
+    },
+    {
+      "canonical": "Mediation",
+      "aliases": []
+    },
+    {
+      "canonical": "Decision Making Under Pressure",
+      "aliases": []
+    },
+    {
+      "canonical": "Judgment",
+      "aliases": []
+    },
+    {
+      "canonical": "Ethical Reasoning",
+      "aliases": []
+    },
+    {
+      "canonical": "Inclusivity",
+      "aliases": [
+        "Inclusive Collaboration"
+      ]
+    },
+    {
+      "canonical": "Cultural Awareness",
+      "aliases": []
+    },
+    {
+      "canonical": "Service Orientation",
+      "aliases": []
+    },
+    {
+      "canonical": "Client Relationship Management",
+      "aliases": []
+    },
+    {
+      "canonical": "People Management",
+      "aliases": []
+    },
+    {
+      "canonical": "Hiring",
+      "aliases": [
+        "Recruiting",
+        "Interviewing"
+      ]
+    },
+    {
+      "canonical": "Performance Management",
+      "aliases": []
+    },
+    {
+      "canonical": "Succession Planning",
+      "aliases": []
+    },
+    {
+      "canonical": "Team Building",
+      "aliases": []
+    },
+    {
+      "canonical": "Motivation",
+      "aliases": []
+    },
+    {
+      "canonical": "Vision Setting",
+      "aliases": []
+    },
+    {
+      "canonical": "Execution",
+      "aliases": []
+    }
   ],
   "TOOL": [
-    { "canonical": "Git", "aliases": ["GitHub", "GitLab", "Bitbucket"] },
-    { "canonical": "Jira", "aliases": ["Atlassian Jira"] },
-    { "canonical": "Confluence", "aliases": [] },
-    { "canonical": "Slack", "aliases": [] },
-    { "canonical": "VS Code", "aliases": ["Visual Studio Code"] },
-    { "canonical": "Postman", "aliases": [] },
-    { "canonical": "Figma", "aliases": [] },
-    { "canonical": "Adobe XD", "aliases": [] },
-    { "canonical": "Excel", "aliases": ["Microsoft Excel"] },
-    { "canonical": "Trello", "aliases": [] },
-    { "canonical": "Asana", "aliases": [] },
-    { "canonical": "Notion", "aliases": [] },
-    { "canonical": "Miro", "aliases": [] },
-    { "canonical": "Jenkins", "aliases": [] },
-    { "canonical": "CircleCI", "aliases": [] },
-    { "canonical": "Terraform", "aliases": [] },
-    { "canonical": "Ansible", "aliases": [] },
-    { "canonical": "Webpack", "aliases": [] },
-    { "canonical": "Vite", "aliases": [] },
-    { "canonical": "IntelliJ IDEA", "aliases": [] }
+    {
+      "canonical": "Git",
+      "aliases": [
+        "GitHub",
+        "GitLab",
+        "Bitbucket"
+      ]
+    },
+    {
+      "canonical": "GitHub Actions",
+      "aliases": []
+    },
+    {
+      "canonical": "GitKraken",
+      "aliases": []
+    },
+    {
+      "canonical": "Jira",
+      "aliases": [
+        "Atlassian Jira"
+      ]
+    },
+    {
+      "canonical": "Confluence",
+      "aliases": []
+    },
+    {
+      "canonical": "Trello",
+      "aliases": []
+    },
+    {
+      "canonical": "Asana",
+      "aliases": []
+    },
+    {
+      "canonical": "Monday.com",
+      "aliases": [
+        "monday.com"
+      ]
+    },
+    {
+      "canonical": "ClickUp",
+      "aliases": []
+    },
+    {
+      "canonical": "Notion",
+      "aliases": []
+    },
+    {
+      "canonical": "Airtable",
+      "aliases": []
+    },
+    {
+      "canonical": "Miro",
+      "aliases": []
+    },
+    {
+      "canonical": "Lucidchart",
+      "aliases": []
+    },
+    {
+      "canonical": "Draw.io",
+      "aliases": [
+        "diagrams.net"
+      ]
+    },
+    {
+      "canonical": "Slack",
+      "aliases": []
+    },
+    {
+      "canonical": "Microsoft Teams",
+      "aliases": [
+        "Teams"
+      ]
+    },
+    {
+      "canonical": "Zoom",
+      "aliases": []
+    },
+    {
+      "canonical": "Google Meet",
+      "aliases": []
+    },
+    {
+      "canonical": "VS Code",
+      "aliases": [
+        "Visual Studio Code"
+      ]
+    },
+    {
+      "canonical": "Visual Studio",
+      "aliases": []
+    },
+    {
+      "canonical": "IntelliJ IDEA",
+      "aliases": []
+    },
+    {
+      "canonical": "WebStorm",
+      "aliases": []
+    },
+    {
+      "canonical": "PyCharm",
+      "aliases": []
+    },
+    {
+      "canonical": "Android Studio",
+      "aliases": []
+    },
+    {
+      "canonical": "Xcode",
+      "aliases": []
+    },
+    {
+      "canonical": "Eclipse",
+      "aliases": []
+    },
+    {
+      "canonical": "NetBeans",
+      "aliases": []
+    },
+    {
+      "canonical": "Vim",
+      "aliases": [
+        "Neovim",
+        "nvim"
+      ]
+    },
+    {
+      "canonical": "Sublime Text",
+      "aliases": []
+    },
+    {
+      "canonical": "Postman",
+      "aliases": []
+    },
+    {
+      "canonical": "Insomnia",
+      "aliases": []
+    },
+    {
+      "canonical": "Swagger",
+      "aliases": [
+        "OpenAPI",
+        "Swagger UI"
+      ]
+    },
+    {
+      "canonical": "SoapUI",
+      "aliases": []
+    },
+    {
+      "canonical": "Figma",
+      "aliases": []
+    },
+    {
+      "canonical": "Adobe XD",
+      "aliases": []
+    },
+    {
+      "canonical": "Sketch",
+      "aliases": []
+    },
+    {
+      "canonical": "Canva",
+      "aliases": []
+    },
+    {
+      "canonical": "Photoshop",
+      "aliases": [
+        "Adobe Photoshop"
+      ]
+    },
+    {
+      "canonical": "Illustrator",
+      "aliases": [
+        "Adobe Illustrator"
+      ]
+    },
+    {
+      "canonical": "Excel",
+      "aliases": [
+        "Microsoft Excel"
+      ]
+    },
+    {
+      "canonical": "Google Sheets",
+      "aliases": []
+    },
+    {
+      "canonical": "Power BI",
+      "aliases": []
+    },
+    {
+      "canonical": "Tableau",
+      "aliases": []
+    },
+    {
+      "canonical": "Looker",
+      "aliases": []
+    },
+    {
+      "canonical": "Jenkins",
+      "aliases": []
+    },
+    {
+      "canonical": "CircleCI",
+      "aliases": []
+    },
+    {
+      "canonical": "Travis CI",
+      "aliases": []
+    },
+    {
+      "canonical": "TeamCity",
+      "aliases": []
+    },
+    {
+      "canonical": "Bamboo",
+      "aliases": []
+    },
+    {
+      "canonical": "Argo CD",
+      "aliases": [
+        "ArgoCD"
+      ]
+    },
+    {
+      "canonical": "Terraform",
+      "aliases": []
+    },
+    {
+      "canonical": "Ansible",
+      "aliases": []
+    },
+    {
+      "canonical": "Chef",
+      "aliases": []
+    },
+    {
+      "canonical": "Puppet",
+      "aliases": []
+    },
+    {
+      "canonical": "Webpack",
+      "aliases": []
+    },
+    {
+      "canonical": "Vite",
+      "aliases": []
+    },
+    {
+      "canonical": "Parcel",
+      "aliases": []
+    },
+    {
+      "canonical": "Rollup",
+      "aliases": []
+    },
+    {
+      "canonical": "Babel",
+      "aliases": []
+    },
+    {
+      "canonical": "ESLint",
+      "aliases": []
+    },
+    {
+      "canonical": "Prettier",
+      "aliases": []
+    },
+    {
+      "canonical": "npm",
+      "aliases": [
+        "NPM"
+      ]
+    },
+    {
+      "canonical": "Yarn",
+      "aliases": []
+    },
+    {
+      "canonical": "pnpm",
+      "aliases": []
+    },
+    {
+      "canonical": "TurboRepo",
+      "aliases": [
+        "Turborepo"
+      ]
+    },
+    {
+      "canonical": "Nx",
+      "aliases": []
+    },
+    {
+      "canonical": "Lerna",
+      "aliases": []
+    },
+    {
+      "canonical": "Jest",
+      "aliases": []
+    },
+    {
+      "canonical": "Vitest",
+      "aliases": []
+    },
+    {
+      "canonical": "Mocha",
+      "aliases": []
+    },
+    {
+      "canonical": "Chai",
+      "aliases": []
+    },
+    {
+      "canonical": "Jasmine",
+      "aliases": []
+    },
+    {
+      "canonical": "Cypress",
+      "aliases": []
+    },
+    {
+      "canonical": "Playwright",
+      "aliases": []
+    },
+    {
+      "canonical": "Selenium",
+      "aliases": []
+    },
+    {
+      "canonical": "Puppeteer",
+      "aliases": []
+    },
+    {
+      "canonical": "Storybook",
+      "aliases": []
+    },
+    {
+      "canonical": "Chromatic",
+      "aliases": []
+    },
+    {
+      "canonical": "Docker Desktop",
+      "aliases": []
+    },
+    {
+      "canonical": "Kubernetes Dashboard",
+      "aliases": []
+    },
+    {
+      "canonical": "kubectl",
+      "aliases": []
+    },
+    {
+      "canonical": "Helm",
+      "aliases": []
+    },
+    {
+      "canonical": "Istio",
+      "aliases": []
+    },
+    {
+      "canonical": "OpenShift",
+      "aliases": []
+    },
+    {
+      "canonical": "Datadog",
+      "aliases": []
+    },
+    {
+      "canonical": "New Relic",
+      "aliases": []
+    },
+    {
+      "canonical": "Grafana",
+      "aliases": []
+    },
+    {
+      "canonical": "Prometheus",
+      "aliases": []
+    },
+    {
+      "canonical": "Splunk",
+      "aliases": []
+    },
+    {
+      "canonical": "Sentry",
+      "aliases": []
+    },
+    {
+      "canonical": "LogRocket",
+      "aliases": []
+    },
+    {
+      "canonical": "PagerDuty",
+      "aliases": []
+    },
+    {
+      "canonical": "AWS CLI",
+      "aliases": []
+    },
+    {
+      "canonical": "Google Cloud SDK",
+      "aliases": [
+        "gcloud"
+      ]
+    },
+    {
+      "canonical": "Azure CLI",
+      "aliases": []
+    },
+    {
+      "canonical": "Firebase CLI",
+      "aliases": []
+    },
+    {
+      "canonical": "Vercel CLI",
+      "aliases": []
+    },
+    {
+      "canonical": "Netlify CLI",
+      "aliases": []
+    },
+    {
+      "canonical": "dbt",
+      "aliases": []
+    },
+    {
+      "canonical": "Apache Airflow",
+      "aliases": [
+        "Airflow"
+      ]
+    },
+    {
+      "canonical": "Snowflake",
+      "aliases": []
+    },
+    {
+      "canonical": "MongoDB Compass",
+      "aliases": []
+    },
+    {
+      "canonical": "pgAdmin",
+      "aliases": []
+    },
+    {
+      "canonical": "DBeaver",
+      "aliases": []
+    },
+    {
+      "canonical": "MySQL Workbench",
+      "aliases": []
+    },
+    {
+      "canonical": "RedisInsight",
+      "aliases": []
+    },
+    {
+      "canonical": "Prisma Studio",
+      "aliases": []
+    },
+    {
+      "canonical": "LaunchDarkly",
+      "aliases": []
+    },
+    {
+      "canonical": "Split",
+      "aliases": [
+        "Split.io"
+      ]
+    },
+    {
+      "canonical": "Unleash",
+      "aliases": []
+    },
+    {
+      "canonical": "Auth0",
+      "aliases": []
+    },
+    {
+      "canonical": "Okta",
+      "aliases": []
+    },
+    {
+      "canonical": "Keycloak",
+      "aliases": []
+    },
+    {
+      "canonical": "Stripe",
+      "aliases": []
+    },
+    {
+      "canonical": "PayPal",
+      "aliases": []
+    },
+    {
+      "canonical": "Twilio",
+      "aliases": []
+    },
+    {
+      "canonical": "SendGrid",
+      "aliases": []
+    },
+    {
+      "canonical": "Mailchimp",
+      "aliases": []
+    },
+    {
+      "canonical": "HubSpot",
+      "aliases": []
+    },
+    {
+      "canonical": "Salesforce",
+      "aliases": []
+    },
+    {
+      "canonical": "Zendesk",
+      "aliases": []
+    },
+    {
+      "canonical": "ServiceNow",
+      "aliases": []
+    },
+    {
+      "canonical": "WordPress",
+      "aliases": []
+    },
+    {
+      "canonical": "Shopify",
+      "aliases": []
+    },
+    {
+      "canonical": "Contentful",
+      "aliases": []
+    },
+    {
+      "canonical": "Sanity",
+      "aliases": []
+    },
+    {
+      "canonical": "Strapi",
+      "aliases": []
+    },
+    {
+      "canonical": "Claude Code",
+      "aliases": []
+    },
+    {
+      "canonical": "GitHub Copilot",
+      "aliases": [
+        "Copilot"
+      ]
+    },
+    {
+      "canonical": "OpenAI API",
+      "aliases": []
+    },
+    {
+      "canonical": "Anthropic API",
+      "aliases": []
+    },
+    {
+      "canonical": "Cursor",
+      "aliases": []
+    },
+    {
+      "canonical": "Linear",
+      "aliases": []
+    }
   ]
 }
