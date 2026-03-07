@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MatchGauge } from '@/features/jobs/components/MatchGauge';
 
 describe('MatchGauge', () => {
@@ -41,5 +42,43 @@ describe('MatchGauge', () => {
   it('renders with score 35 displays "35% - Needs Work"', () => {
     render(<MatchGauge score={35} />);
     expect(screen.getByText('35% - Needs Work')).toBeInTheDocument();
+  });
+
+  it('shows score factor tooltip on click when factors are provided', async () => {
+    const user = userEvent.setup();
+    render(
+      <MatchGauge
+        score={75}
+        matched={[
+          {
+            canonicalId: 'typescript',
+            score: 20,
+            isPriority: false,
+            provenance: [{ source: 'Skill', detail: 'Skills section' }],
+            category: 'TECHNICAL',
+            scoreFactors: [
+              { kind: 'exact', label: 'Exact match', weight: 20, rationale: 'Exact keyword match found' },
+            ],
+          },
+        ]}
+        missing={[
+          {
+            canonicalId: 'aws',
+            isPriority: true,
+            category: 'TECHNICAL',
+            scoreFactors: [
+              { kind: 'direct_missing', label: 'Direct missing', weight: 15, rationale: 'Critical keyword absent' },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByText('75% - Good Match'));
+
+    expect(screen.getByText('+20 from matched keywords')).toBeInTheDocument();
+    expect(screen.getByText('-15 from missing keywords')).toBeInTheDocument();
+    expect(screen.getByText(/positive factors/i)).toBeInTheDocument();
+    expect(screen.getByText(/negative factors/i)).toBeInTheDocument();
   });
 });
