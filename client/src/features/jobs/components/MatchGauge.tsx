@@ -15,6 +15,13 @@ export const MatchGauge: React.FC<MatchGaugeProps> = ({ score }) => {
     return theme.palette.error.main;
   };
 
+  const getScoreLabel = (val: number): string => {
+    if (val >= 80) return "Great Match";
+    if (val >= 60) return "Good Match";
+    if (val >= 40) return "Fair Match";
+    return "Needs Work";
+  };
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <Gauge
@@ -35,8 +42,11 @@ export const MatchGauge: React.FC<MatchGaugeProps> = ({ score }) => {
         }}
         text={({ value }) => `${value}%`}
       />
-      <Typography variant="subtitle2" color="text.secondary" sx={{ mt: -2 }}>
-        Match Score
+      <Typography
+        variant="subtitle2"
+        sx={{ mt: -2, fontWeight: 600, color: getColor(score) }}
+      >
+        {score}% - {getScoreLabel(score)}
       </Typography>
     </Box>
   );
