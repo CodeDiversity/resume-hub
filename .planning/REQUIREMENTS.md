@@ -14,12 +14,12 @@
 ### Explainability & Evidence
 
 - [x] **EVID-01**: User can see their job match summarized with layered explanation that separates matched, missing, partial, and advisory findings.
-- [ ] **EVID-02**: User can inspect highlighted job-description evidence that agrees with the score and breakdown sections.
+- [x] **EVID-02**: User can inspect highlighted job-description evidence that agrees with the score and breakdown sections.
 - [ ] **EVID-03**: User can understand which factors most influenced the current score and why a recommendation appeared.
 
 ### Actionable Tailoring
 
-- [ ] **ACTN-01**: User can act on important analysis gaps directly from the unified analysis experience using existing content suggestions or creation flows.
+- [x] **ACTN-01**: User can act on important analysis gaps directly from the unified analysis experience using existing content suggestions or creation flows.
 - [ ] **ACTN-02**: User can move from analysis into resume tailoring without losing the current job context or recommended next actions.
 
 ### Analysis Quality
@@ -68,9 +68,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ANLY-02 | Phase 53 | Completed |
 | ANLY-03 | Phase 55 | Planned |
 | EVID-01 | Phase 55 | Planned |
-| EVID-02 | Phase 55 | Planned |
+| EVID-02 | Phase 55 | Complete |
 | EVID-03 | Phase 56 | Planned |
-| ACTN-01 | Phase 55 | Planned |
+| ACTN-01 | Phase 55 | Complete |
 | ACTN-02 | Phase 57 | Planned |
 | QUAL-01 | Phase 56 | Planned |
 | QUAL-02 | Phase 56 | Planned |

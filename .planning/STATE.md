@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.0
+milestone: v3.1
 milestone_name: milestone
-status: unknown
-last_updated: "2026-03-07T04:04:09.874Z"
-last_activity: "2026-03-07 - Completed quick task 18: Fix export resume API error - 400 Bad Request: property name should not exist"
+status: in_progress
+last_updated: "2026-03-07T04:14:00.000Z"
+last_activity: "2026-03-07 - Completed Phase 55 Plan 02: Interactive tooltips, primary CTA, suggestion sorting"
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 9
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # Project State: Resume Hub
@@ -20,10 +20,10 @@ progress:
 
 ## Current Position
 **Phase**: 55 - Unified Explainability Experience
-**Plan**: 00 (completed)
+**Plan**: 02 (completed)
 **Status**: Phase in progress
-**Current Plan in Phase**: 1/3
-**Overall Plans Complete**: 7/9
+**Current Plan in Phase**: 2/3
+**Overall Plans Complete**: 9/9
 
 ```mermaid
 graph LR
@@ -33,7 +33,7 @@ graph LR
     style P54 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
 ```
 
-**Progress (Milestone v3.1)**: [████░░░░░░░] 40% (1/5 phases complete; 6 plans shipped across Phases 53-54)
+**Progress (Milestone v3.1)**: [████████░░] 60% (2/5 phases complete; 9 plans shipped across Phases 53-55)
 
 ## Performance Metrics
 - **Velocity**: Archived milestone v3.0 after shipping phases 46 through 50 across 18 completed plans
@@ -58,11 +58,14 @@ graph LR
 - [Phase 53-canonical-analysis-contract-orchestration]: Controller boundary parity now validates canonical and legacy outputs with JobAnalysisSchema.
 - [Phase 55]: MatchGauge score labels implemented with 4 thresholds
 - [Phase 55]: MatchComparison restructured to 4 stacked sections (Matched, Direct Missing, Phrase Partial, Advisory)
+- [Phase 55]: Missing keywords now have interactive tooltips showing match status, gap type, category, rationale, and suggestion availability
+- [Phase 55]: Primary "Tailor Resume" CTA added above MatchGauge with resume builder navigation
+- [Phase 55]: Suggestions sorted by impact/priority (CONTENT_GAP first, then by action type)
 
 ## Session Continuity
-**Last activity**: 2026-03-06 - Completed Phase 55 Plan 00 for unified explainability experience test scaffolds.
-**Last Session**: Created test scaffold files for MatchGauge and MatchComparison components.
-**Next Steps**: Phase 55 Plan 01 - Add score labels to MatchGauge and restructure MatchComparison to stacked sections.
+**Last activity**: 2026-03-07 - Completed Phase 55 Plan 02 for interactive tooltips, primary CTA, and suggestion sorting.
+**Last Session**: Added MissingKeywordTooltip, TailorResumeButton, and sorted suggestions.
+**Next Steps**: Phase 55 Plan 03 - Final plan in phase (TBD).
 
 ## Decisions
 - [Phase 54-01]: Created useSharedJobAnalysis as the ONLY owner of saved-job analysis query semantics.
@@ -76,6 +79,9 @@ graph LR
 
 ## Decisions
 - [Phase 55-00]: Created test scaffold files for MatchGauge and MatchComparison components to support automated verification in subsequent tasks.
+- [Phase 55-02]: Created MissingKeywordTooltip component showing canonicalId, gap type chip, category, rationale, and suggestion indicator.
+- [Phase 55-02]: Added TailorResumeButton as primary CTA above MatchGauge with context-aware navigation to resume builder.
+- [Phase 55-02]: Sorted suggestions by CONTENT_GAP category first, then by action type priority (CREATE_CONTENT > ADD_TO_RESUME > UPDATE_SKILLS).
 
 ### Quick Tasks Completed
 
