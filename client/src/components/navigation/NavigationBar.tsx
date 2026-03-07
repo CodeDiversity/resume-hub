@@ -246,7 +246,7 @@ export default function NavigationBar() {
           </Typography>
 
           {!isMobile && (
-            <Box sx={{ display: 'flex', gap: 2, flexGrow: 1, alignItems: 'center', overflowX: 'auto' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', flexGrow: 1, alignItems: 'center', overflowX: 'auto' }}>
               {sortedByOrder(navigationGroups).map((group, groupIndex) => (
                 <Box key={group.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 'fit-content' }}>
                   {groupIndex > 0 && (
