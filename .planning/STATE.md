@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-07T22:05:33.722Z"
+last_updated: "2026-03-07T23:40:55.004Z"
 last_activity: "2026-03-07 - Completed 56-00: test scaffold documentation and state sync"
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 13
-  completed_plans: 11
+  total_plans: 15
+  completed_plans: 12
 ---
 
 # Project State: Resume Hub
@@ -19,21 +19,24 @@ progress:
 **Current Focus**: Execute the v3.1 roadmap for analysis convergence and upgrade work.
 
 ## Current Position
-**Phase**: 56 - Recommendation Quality & Score Rationale
-**Plan**: 02 (pending)
+**Phase**: 57 - Legacy Path Removal & Parity Hardening
+**Plan**: 01 (completed)
 **Status**: Phase in progress
-**Current Plan in Phase**: 2/4
-**Overall Plans Complete**: 11/13
+**Current Plan in Phase**: 1/2
+**Overall Plans Complete**: 12/15
 
 ```mermaid
 graph LR
-    V30[v3.0 Archived] --> P53[Phase 53 Complete] --> P54[Phase 54 Ready]
+    V30[v3.0 Archived] --> P53[Phase 53 Complete] --> P54[Phase 54 Ready] --> P55[Phase 55 Complete] --> P56[Phase 56 In Progress] --> P57[Phase 57 In Progress]
 
     style P53 fill:#2da44e,stroke:#116329,color:#fff,stroke-width:2px
-    style P54 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
+    style P54 fill:#2da44e,stroke:#116329,color:#fff,stroke-width:2px
+    style P55 fill:#2da44e,stroke:#116329,color:#fff,stroke-width:2px
+    style P56 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
+    style P57 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
 ```
 
-**Progress (Milestone v3.1)**: [█████████░] 85% (3/5 phases complete; 11 plans shipped across Phases 53-56)
+**Progress (Milestone v3.1)**: [██████████] 80% (3/5 phases complete; 12 plans shipped across Phases 53-57)
 
 ## Performance Metrics
 - **Velocity**: Archived milestone v3.0 after shipping phases 46 through 50 across 18 completed plans
@@ -64,11 +67,13 @@ graph LR
 - [Phase quick]: [Quick Task 19]: Fixed navigate ReferenceError in JobAnalysisView and added runtime logging to trace profile data in job analysis
 - [Phase 56]: Retained atomic RED-state commit history from existing 56-00 task commits instead of duplicating commits.
 - [Phase 56]: Documented server test relocation from analysis module to parser module after 56-00 (performed in 56-01).
+- [Phase 57-01]: JobAnalysisView Tailor Resume CTA always includes job parameter in URL
+- [Phase 57-01]: Builder hydration restores job context from URL but doesn't overwrite existing draft job
 
 ## Session Continuity
-**Last activity**: 2026-03-07 - Completed Phase 55 Plan 02 for interactive tooltips, primary CTA, and suggestion sorting.
-**Last Session**: Added MissingKeywordTooltip, TailorResumeButton, and sorted suggestions.
-**Next Steps**: Phase 56 Plan 02 - score explainability UI implementation.
+**Last activity**: 2026-03-07 - Completed Phase 57 Plan 01 for analysis-to-builder handoff hardening with URL contract tests.
+**Last Session**: Created JobAnalysisView.tailoring-handoff.test.tsx and BuildResumeWorkflow.job-context.test.tsx to validate URL handoff and job context restoration.
+**Next Steps**: Phase 57 Plan 02 - remove legacy parser client files.
 
 ## Decisions
 - [Phase 54-01]: Created useSharedJobAnalysis as the ONLY owner of saved-job analysis query semantics.

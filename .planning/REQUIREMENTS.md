@@ -20,7 +20,7 @@
 ### Actionable Tailoring
 
 - [x] **ACTN-01**: User can act on important analysis gaps directly from the unified analysis experience using existing content suggestions or creation flows.
-- [ ] **ACTN-02**: User can move from analysis into resume tailoring without losing the current job context or recommended next actions.
+- [x] **ACTN-02**: User can move from analysis into resume tailoring without losing the current job context or recommended next actions.
 
 ### Analysis Quality
 

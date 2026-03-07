@@ -76,6 +76,10 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 **Goal**: Remove legacy analysis drift and preserve seamless movement from analysis into tailoring.
 **Depends on**: Phase 56
 **Requirements**: ACTN-02
+**Plan Progress**: 1/2 complete (`57-01` complete, `57-02` pending)
+**Plans**:
+- [x] 57-01-PLAN.md — Harden analysis-to-builder navigation with URL handoff contract and job context restoration
+- [ ] 57-02-PLAN.md — Remove legacy parser client files
 **Success Criteria** (what must be TRUE):
 1. Users can move from the unified analysis experience into resume tailoring without losing job context or suggested next actions.
 2. Legacy parse-route UI behavior that would create a second long-term analysis experience is removed or reduced to a non-user-facing compatibility seam.
