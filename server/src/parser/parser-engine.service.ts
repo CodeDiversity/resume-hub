@@ -371,7 +371,7 @@ export class ParserEngineService {
       const taxonomyEvidence = profileKeywords.get(canonicalId);
 
       // Prefer narrative evidence (phraseEvidence) if it exists and has non-Skill provenance
-      // Otherwise fall back to taxonomy evidence
+      // Otherwise fall back to taxonomy evidence, or use phrase evidence if taxonomy is also missing
       let profileInfo: { maxScore: number; provenance: Provenance[] } | undefined;
       if (phraseEvidence) {
         const hasNonSkillProvenance = phraseEvidence.provenance.some(p => p.source !== 'Skill');
@@ -379,6 +379,11 @@ export class ParserEngineService {
           profileInfo = { maxScore: phraseEvidence.maxScore, provenance: phraseEvidence.provenance };
         } else if (taxonomyEvidence) {
           profileInfo = taxonomyEvidence;
+        } else {
+          // Use phrase evidence as fallback when taxonomy doesn't have it
+          // This handles phrase-concept skills (e.g., "frontend development") that exist
+          // in user's skill list but aren't in taxonomy.json
+          profileInfo = { maxScore: phraseEvidence.maxScore, provenance: phraseEvidence.provenance };
         }
       } else if (taxonomyEvidence) {
         profileInfo = taxonomyEvidence;
