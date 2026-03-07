@@ -15,7 +15,7 @@
 
 - [x] **EVID-01**: User can see their job match summarized with layered explanation that separates matched, missing, partial, and advisory findings.
 - [x] **EVID-02**: User can inspect highlighted job-description evidence that agrees with the score and breakdown sections.
-- [ ] **EVID-03**: User can understand which factors most influenced the current score and why a recommendation appeared.
+- [x] **EVID-03**: User can understand which factors most influenced the current score and why a recommendation appeared.
 
 ### Actionable Tailoring
 
@@ -24,8 +24,8 @@
 
 ### Analysis Quality
 
-- [ ] **QUAL-01**: User receives recommendations prioritized by actionability rather than an undifferentiated missing-keyword list.
-- [ ] **QUAL-02**: User sees phrase partials and other recoverable gaps surfaced distinctly from exact matches and advisory-only suggestions.
+- [x] **QUAL-01**: User receives recommendations prioritized by actionability rather than an undifferentiated missing-keyword list.
+- [x] **QUAL-02**: User sees phrase partials and other recoverable gaps surfaced distinctly from exact matches and advisory-only suggestions.
 
 ### Reliability
 
