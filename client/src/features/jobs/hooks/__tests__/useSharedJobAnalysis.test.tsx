@@ -2,18 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import { useSharedJobAnalysis } from '../useSharedJobAnalysis';
-import { jobsApi, useGetJobAnalysisQuery } from '../../jobsApi';
-import type { JobAnalysis } from '@shared/analysis.schema';
+import { useSharedJobAnalysis } from '@/features/jobs/hooks/useSharedJobAnalysis';
+import { useGetJobAnalysisQuery } from '@/features/jobs/jobsApi';
 
 // Mock the jobsApi
-vi.mock('../../jobsApi', () => ({
-  jobsApi: {
-    reducerPath: 'jobsApi',
-    reducer: vi.fn(),
-    middleware: vi.fn(),
-    useGetJobAnalysisQuery: vi.fn(),
-  },
+vi.mock('@/features/jobs/jobsApi', () => ({
   useGetJobAnalysisQuery: vi.fn(),
 }));
 

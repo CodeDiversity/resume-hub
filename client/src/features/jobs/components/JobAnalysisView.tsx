@@ -143,7 +143,7 @@ const SuggestionItem: React.FC<{
 
 const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
   // Use the shared hook for canonical saved-job analysis state
-  const { state, data: analysis, refetch, isRefreshing } = useSharedJobAnalysis({
+  const { state, data: analysis, refetch } = useSharedJobAnalysis({
     jobId: job.id,
     // Skip if no job description - this is a valid "empty" case
     skip: !job.id || !job.jobDescription,

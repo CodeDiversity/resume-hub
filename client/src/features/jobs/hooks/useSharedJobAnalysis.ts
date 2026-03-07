@@ -1,5 +1,5 @@
 import { skipToken } from '@reduxjs/toolkit/query/react';
-import { useGetJobAnalysisQuery } from '../jobsApi';
+import { useGetJobAnalysisQuery } from '@/features/jobs/jobsApi';
 import type { JobAnalysis } from '@shared/analysis.schema';
 
 export type AnalysisState =
