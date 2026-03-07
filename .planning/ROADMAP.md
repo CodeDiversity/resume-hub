@@ -45,9 +45,9 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 **Goal**: Users inspect one coherent analysis surface with aligned language, layered evidence, and direct next actions.
 **Depends on**: Phase 54
 **Requirements**: ANLY-03, EVID-01, EVID-02, ACTN-01
-**Plan Progress**: 3/3 plans (`55-00`, `55-01`, `55-02`)
+**Plan Progress**: 1/3 plans (`55-00` complete, `55-01`, `55-02` pending)
 **Plans**:
-- [ ] 55-00-PLAN.md — Create test scaffold files for MatchGauge and MatchComparison
+- [x] 55-00-PLAN.md — Create test scaffold files for MatchGauge and MatchComparison
 - [ ] 55-01-PLAN.md — Add score labels to MatchGauge and restructure MatchComparison to stacked sections
 - [ ] 55-02-PLAN.md — Add tooltips to missing keywords, "Tailor Resume" CTA, and sort suggestions by impact
 **Success Criteria** (what must be TRUE):
