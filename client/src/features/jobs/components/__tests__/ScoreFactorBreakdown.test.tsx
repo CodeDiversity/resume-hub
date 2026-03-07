@@ -1,67 +1,93 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ScoreFactorBreakdown } from '@/features/jobs/components/ScoreFactorBreakdown';
+import type { MatchedKeyword, MissingKeyword } from '@/features/jobs/jobsApi';
 
 describe('ScoreFactorBreakdown', () => {
-  const mockFactors = {
-    positive: [
-      { label: 'exact', weight: 30, value: 30 },
-      { label: 'partial', weight: 20, value: 20 },
-    ],
-    negative: [
-      { label: 'missing', weight: 25, value: -25 },
-      { label: 'advisory', weight: 10, value: -10 },
-    ],
-  };
+  const matched: MatchedKeyword[] = [
+    {
+      canonicalId: 'typescript',
+      score: 32,
+      isPriority: true,
+      provenance: [{ source: 'Skill', detail: 'Skills section' }],
+      category: 'TECHNICAL',
+      scoreFactors: [
+        { kind: 'exact', label: 'Exact match', weight: 20, rationale: 'Exact keyword match found' },
+        { kind: 'expanded', label: 'Expanded match', weight: 12, rationale: 'Related term also matched' },
+      ],
+    },
+    {
+      canonicalId: 'react',
+      score: 24,
+      isPriority: false,
+      provenance: [{ source: 'Project', detail: 'Frontend project' }],
+      category: 'TECHNICAL',
+      scoreFactors: [
+        { kind: 'phrase_partial', label: 'Phrase partial', weight: 8, rationale: 'Partial phrase overlap' },
+      ],
+    },
+  ];
+
+  const missing: MissingKeyword[] = [
+    {
+      canonicalId: 'aws',
+      isPriority: true,
+      category: 'TECHNICAL',
+      scoreFactors: [
+        { kind: 'direct_missing', label: 'Direct missing', weight: 25, rationale: 'Critical keyword absent' },
+      ],
+    },
+    {
+      canonicalId: 'microservices',
+      isPriority: false,
+      category: 'TECHNICAL',
+      scoreFactors: [
+        { kind: 'phrase_gap', label: 'Phrase gap', weight: 10, rationale: 'Missing phrase-level context' },
+      ],
+    },
+  ];
 
   it('renders with matched and missing keywords', () => {
-    render(<ScoreFactorBreakdown factors={mockFactors} />);
+    render(<ScoreFactorBreakdown matched={matched} missing={missing} />);
 
     expect(screen.getByText(/positive factors/i)).toBeInTheDocument();
     expect(screen.getByText(/negative factors/i)).toBeInTheDocument();
   });
 
-  it('displays factor bars with widths proportional to weight', () => {
-    render(<ScoreFactorBreakdown factors={mockFactors} />);
+  it('aggregates factors by kind and renders bars', () => {
+    render(<ScoreFactorBreakdown matched={matched} missing={missing} />);
 
     const factorBars = screen.getAllByRole('progressbar');
-    expect(factorBars).toHaveLength(4);
-    // The exact width would be calculated based on weight比例
-    // This test verifies bars render with appropriate styling
+    expect(factorBars).toHaveLength(5);
     expect(factorBars[0]).toBeInTheDocument();
   });
 
   it('shows positive factors with success color', () => {
-    render(<ScoreFactorBreakdown factors={mockFactors} />);
+    render(<ScoreFactorBreakdown matched={matched} missing={missing} />);
 
     const positiveFactors = screen.getByText(/positive factors/i);
     expect(positiveFactors).toBeInTheDocument();
-    // Would verify success color (green) applied to positive factor bars
   });
 
   it('shows negative factors with error color', () => {
-    render(<ScoreFactorBreakdown factors={mockFactors} />);
+    render(<ScoreFactorBreakdown matched={matched} missing={missing} />);
 
     const negativeFactors = screen.getByText(/negative factors/i);
     expect(negativeFactors).toBeInTheDocument();
-    // Would verify error color (red) applied to negative factor bars
   });
 
-  it('displays human-readable factor labels', () => {
-    render(<ScoreFactorBreakdown factors={mockFactors} />);
+  it('displays human-readable factor labels and rationale examples', () => {
+    render(<ScoreFactorBreakdown matched={matched} missing={missing} />);
 
-    // Should show readable labels, not raw keys
-    expect(screen.getByText(/exact/i)).toBeInTheDocument();
-    expect(screen.getByText(/partial/i)).toBeInTheDocument();
-    expect(screen.getByText(/missing/i)).toBeInTheDocument();
-    expect(screen.getByText(/advisory/i)).toBeInTheDocument();
+    expect(screen.getByText(/exact match/i)).toBeInTheDocument();
+    expect(screen.getByText(/expanded match/i)).toBeInTheDocument();
+    expect(screen.getByText(/direct missing/i)).toBeInTheDocument();
+    expect(screen.getByText(/critical keyword absent/i)).toBeInTheDocument();
   });
 
   it('handles empty state gracefully', () => {
-    const emptyFactors = { positive: [], negative: [] };
-    render(<ScoreFactorBreakdown factors={emptyFactors} />);
+    render(<ScoreFactorBreakdown matched={[]} missing={[]} />);
 
-    // Should not crash, may show empty state message
     expect(screen.getByText(/no factors/i)).toBeInTheDocument();
   });
 });
