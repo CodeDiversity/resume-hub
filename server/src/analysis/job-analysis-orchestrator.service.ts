@@ -30,6 +30,15 @@ export class JobAnalysisOrchestratorService {
       this.bulletsService.findAll(userId),
     ]);
 
+    console.log('[JobAnalysis] Profile data fetched:', {
+      workHistories: workHistories.length,
+      projects: projects.length,
+      skills: skills.length,
+      education: education.length,
+      training: training.length,
+      bullets: bullets.length,
+    });
+
     const userProfile: UserProfile = {
       workHistories: workHistories as UserProfile['workHistories'],
       projects: projects as UserProfile['projects'],
@@ -41,6 +50,14 @@ export class JobAnalysisOrchestratorService {
     const library: BulletLibrary = {
       bullets: bullets.map((bullet) => ({ id: bullet.id, text: bullet.text })),
     };
+
+    console.log('[JobAnalysis] UserProfile created:', {
+      workHistories: userProfile.workHistories.length,
+      projects: userProfile.projects.length,
+      skills: userProfile.skills.length,
+      education: userProfile.education.length,
+      training: userProfile.training.length,
+    });
 
     return this.parserEngineService.analyzeJobDescription(job.jobDescription, userProfile, library);
   }

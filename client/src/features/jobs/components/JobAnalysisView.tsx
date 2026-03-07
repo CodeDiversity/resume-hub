@@ -143,6 +143,8 @@ const SuggestionItem: React.FC<{
 };
 
 const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
+  const navigate = useNavigate();
+
   // Use the shared hook for canonical saved-job analysis state
   const { state, data: analysis, refetch } = useSharedJobAnalysis({
     jobId: job.id,
