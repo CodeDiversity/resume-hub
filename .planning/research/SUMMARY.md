@@ -1,77 +1,92 @@
-# Research Summary: Milestone v3.0 (Intelligence & Sharing)
+# Research Summary: Milestone v3.1 Analysis Convergence & Upgrade
 
-## Executive Summary
-
-Milestone v3.0 transforms **Resume Hub** from a private resume builder into a professional sharing platform with advanced job-matching intelligence. The primary goals are to enable users to share their resumes via secure, professional public links and to provide deeper insights into how well their resumes match specific job descriptions using NLP (Natural Language Processing).
-
-The recommended approach focuses on architectural health and security. We will refactor the monolithic `ResumeBuilder` component to improve maintainability before adding new complexity. To ensure security, public sharing will use high-entropy identifiers (NanoID) and strict PII (Personally Identifiable Information) stripping. Matching intelligence will move beyond simple keywords to N-gram phrase extraction and skill normalization, providing users with "Match Transparency" to understand exactly why their scores are calculated as they are.
-
-Key risks include data leakage through public endpoints and "parity drift" between the web preview and the generated PDF. These will be mitigated through dedicated public DTOs, `noindex` headers for search engines, and the introduction of visual regression testing for PDF exports.
+**Project:** Resume Hub  
+**Summarized:** 2026-03-06  
+**Milestone Focus:** Unify analysis entry points and improve the explainable analysis experience without destabilizing the existing product.
 
 ## Key Findings
 
-### From STACK.md (Technology Decisions)
-*   **NLP & Intelligence:** Use `natural` for tokenization and N-gram extraction, combined with a local **Open Skills Taxonomy** (JSON) for canonical skill normalization.
-*   **Sharing Infrastructure:** Use `nanoid` for short, secure public URLs and `slugify` for user-customizable slugs. Use `express-useragent` for non-invasive visitor analytics.
-*   **Technical Excellence:** Adopt `zod` for shared schema validation between client/server and `react-error-boundary` for standardized crash recovery.
+### Stack Direction
 
-### From FEATURES.md (Product Scope)
-*   **Table Stakes:** Public sharable links, custom slugs, skill normalization (e.g., "React.js" = "React"), and basic view analytics (who is looking?).
-*   **Differentiators:** N-gram phrase extraction (e.g., "Cloud Native Architecture"), match transparency (explaining the score), and password-protected links.
-*   **Anti-Features:** Explicitly avoid building a social network or automatic AI resume writing; keep the user in the driver's seat and protect privacy by defaulting to `noindex`.
+- Use the existing stack rather than expanding it.
+- Keep React Router, RTK Query, MUI, NestJS, Prisma, PostgreSQL, `wink-nlp`, and `zod`.
+- Avoid adding a second client state layer, a second NLP library, external AI APIs, or queue/microservice infrastructure.
+- Treat stronger shared contracts as a usage increase of the current `zod` tooling, not a new-stack decision.
 
-### From ARCHITECTURE.md (Patterns & Boundaries)
-*   **Component Boundaries:** Introduce `PublicResumeViewer` for unauthenticated access and an `IntelligenceService` facade to encapsulate NLP logic.
-*   **State Management:** Refactor the "God Component" `BuildResumeWorkflow` into specialized hooks like `useResumeModals` and a `ResumeBuilderProvider` context.
-*   **Data Safety:** Implement strict DTO/Serializers for public routes to ensure email, phone, and private notes never leave the server for public views.
+### Product Direction
 
-### From PITFALLS.md (Risks & Mitigations)
-*   **IDOR Vulnerability:** Avoid predictable IDs in share links; use NanoID to prevent scraping of private resumes.
-*   **PDF/HTML Parity:** Changes to the web UI often break the `@react-pdf` export. Mitigate with visual regression testing for PDF buffers.
-*   **Semantic Matching Errors:** Basic keyword matching fails on context (e.g., "Waste Management"). Use weighted N-grams and taxonomy-based verification.
+The milestone should produce **one explainable analysis system**, not two partially overlapping tools.
 
-## Implications for Roadmap
+Table stakes:
+- one shared analysis experience across entry points
+- one analysis contract
+- layered explainability
+- action-oriented recommendations
+- consistent terminology
+- preserved highlighting and evidence visibility
+- strong empty/loading/error states
 
-### Suggested Phase Structure
+Differentiators:
+- one explanation model across score, breakdown, highlighting, and suggestions
+- better prioritization of gaps by actionability
+- stronger separation between direct evidence and inferred advice
+- smoother handoff from analysis into tailoring
+- richer score rationale and better partial-match handling
 
-1.  **Phase 1: Technical Excellence & Refactoring**
-    *   *Rationale:* The current `ResumeBuilder` is too complex to safely extend. Refactoring first ensures a stable foundation.
-    *   *Delivers:* `zod` schema migration, `ResumeBuilderProvider` context, and `react-error-boundary` integration.
-    *   *Pitfall to avoid:* PDF Parity Drift (ensure refactor doesn't break export logic).
+Anti-features:
+- keeping both legacy and unified analysis UIs long-term
+- opaque scoring upgrades
+- AI-written resume content as part of this milestone
+- separate client-side scoring behavior
+- cosmetic route convergence without contract convergence
 
-2.  **Phase 2: Public Sharing Foundation**
-    *   *Rationale:* Enables the core value of "Sharing" before adding advanced intelligence.
-    *   *Delivers:* `is_public` state, NanoID slugs, `PublicResumeViewer` (with PII stripping), and `noindex` headers.
-    *   *Pitfall to avoid:* Predictable slugs (IDOR).
+### Architecture Direction
 
-3.  **Phase 3: Match Intelligence v2.0**
-    *   *Rationale:* Upgrades the existing JD parser with advanced NLP features.
-    *   *Delivers:* `IntelligenceService`, N-gram extraction, skill normalization, and Match Transparency UI.
-    *   *Pitfall to avoid:* Performance bottlenecks (move NLP to server-side or web workers).
+- Make `GET /jobs/:id/analysis` the canonical analysis entry point.
+- Keep `ParserService` as the analysis engine, but move orchestration around job/profile/library loading into one canonical path.
+- Treat `POST /parser/analyze` and the current `ParseJDPage` flow as migration-only compatibility seams.
+- Build around a shared analysis screen and a single client hook backed by `jobsApi`.
+- Upgrade engine behavior only after route/contract convergence is in place.
 
-4.  **Phase 4: Analytics & Feedback**
-    *   *Rationale:* Adds the "SaaS" feel with view tracking and prepares for peer review features.
-    *   *Delivers:* `ResumeView` tracking (with bot filtering), device analytics, and password protection for links.
+### Pitfall Guardrails
 
-### Research Flags
-*   **Needs Research:** Phase 3 (NLP) will need a specific `/gsd:research-phase` for the weighted scoring algorithm if simple N-grams aren't precise enough.
-*   **Standard Patterns:** Phase 1 and 2 follow well-documented React/NestJS patterns and can proceed with standard implementation.
+The roadmap should prevent these failure modes:
+- converging UI before defining the canonical contract
+- mixing UX and engine changes without a baseline
+- preserving legacy seams under a “unified” shell
+- weakening explainability while simplifying layout
+- breaking analysis-to-tailoring handoff
+- letting score semantics drift
+- shipping without parity instrumentation or fixture comparison
+- handling state/cache differently across entry points
+- structuring phases by page instead of dependency order
+- declaring success based on visual parity instead of end-to-end parity
 
-## Confidence Assessment
+## Recommended Milestone Shape
 
-| Area | Confidence | Notes |
-|------|------------|-------|
-| Stack | HIGH | Libraries like `natural` and `nanoid` are industry standard and well-supported. |
-| Features | HIGH | Based on standard modern portfolio platform expectations. |
-| Architecture | HIGH | Clear separation of concerns and proven refactoring patterns identified. |
-| Pitfalls | HIGH | Specific security (IDOR) and technical (PDF parity) risks are well-understood. |
+The safest milestone shape is:
 
-### Gaps to Address
-*   **PDF Parity:** We need to finalize the visual regression testing tool choice (Playwright is likely, but specific PDF-to-image logic needs implementation).
-*   **Taxonomy Size:** The size of the "Open Skills Taxonomy" JSON needs to be evaluated to ensure it doesn't bloat the server memory or bundle size if shared with the client.
+1. **Contract and orchestration convergence first**
+2. **Shared client analysis path second**
+3. **Unified analysis UX third**
+4. **Engine and recommendation improvements fourth**
+5. **Legacy-path cleanup last**
 
-## Sources
-*   [Natural Node NLP Documentation](https://github.com/NaturalNode/natural)
-*   [OWASP IDOR Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
-*   [NestJS DTO & Serialization Docs](https://docs.nestjs.com/techniques/serialization)
-*   [React 19 Compatibility & Error Boundary Patterns](https://react.dev/blog/2024/12/05/react-19)
+## Requirement-Scoping Guidance
+
+Must-have scope for v3.1:
+- one analysis surface for jobs with descriptions
+- one canonical server-backed analysis contract
+- one terminology system and shared explanation model
+- preserved highlighting, score, breakdown, and recommendation behavior
+- reliable action handoff into resume tailoring
+- regression coverage for route parity, output parity, and handoff continuity
+
+High-value optional scope if capacity allows:
+- better prioritization of recommendations
+- richer score rationale
+- stronger treatment of phrase partials and recoverable gaps
+
+## Recommended Milestone Framing
+
+**Any user analyzing a job should encounter one coherent, explainable, action-oriented system, and that system should be visibly better than the v3.0 experience in both clarity and recommendation quality.**

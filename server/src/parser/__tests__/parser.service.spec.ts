@@ -2,7 +2,16 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ParserService } from '../parser.service';
 import { BulletsService } from '../../bullets/bullets.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ParserEngineService } from '../parser-engine.service';
 import { KeywordMatch, UserProfile, Proficiency } from '../types';
+import {
+  findPhraseEntry,
+  findSynonymEntry,
+  getImpliedSkillsForTerm,
+  getParserNlpResources,
+  getSynonymsForTerm,
+  parserNlp,
+} from '../nlp-resources';
 
 describe('ParserService', () => {
   let service: ParserService;
@@ -54,6 +63,7 @@ describe('ParserService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ParserService,
+        ParserEngineService,
         {
           provide: BulletsService,
           useValue: mockBulletsService,
@@ -148,6 +158,54 @@ describe('ParserService', () => {
         category: 'TECHNICAL',
         canonicalId: 'Node.js'
       }));
+    });
+  });
+
+  describe('nlp resources', () => {
+    it('should expose curated synonym, phrase, and implied-skill resources', () => {
+      const resources = getParserNlpResources();
+
+      expect(resources.synonyms.length).toBeGreaterThan(0);
+      expect(resources.phraseLexicon.length).toBeGreaterThan(0);
+      expect(resources.impliedSkills.length).toBeGreaterThan(0);
+    });
+
+    it('should resolve explainable synonym lookups', () => {
+      expect(findSynonymEntry('js')).toEqual(
+        expect.objectContaining({
+          canonical: 'JavaScript',
+          reason: expect.any(String),
+        }),
+      );
+
+      expect(getSynonymsForTerm('AWS')).toEqual(
+        expect.arrayContaining(['Amazon Web Services', 'aws']),
+      );
+    });
+
+    it('should resolve phrase lexicon and implied-skill lookups', () => {
+      expect(findPhraseEntry('front-end development')).toEqual(
+        expect.objectContaining({
+          canonical: 'frontend development',
+          reason: expect.any(String),
+        }),
+      );
+
+      expect(getImpliedSkillsForTerm('React')).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            implied: 'JavaScript',
+            reason: expect.any(String),
+          }),
+        ]),
+      );
+    });
+
+    it('should initialize the wink-nlp foundation for later parser work', () => {
+      const doc = parserNlp.readDoc('React engineers build frontend development systems.');
+      expect(doc.tokens().out()).toEqual(
+        expect.arrayContaining(['React', 'engineers', 'build', 'frontend', 'development', 'systems', '.']),
+      );
     });
   });
 
@@ -283,9 +341,10 @@ describe('ParserService', () => {
       
       expect(result.score).toBe(33);
       expect(result.matched).toHaveLength(1);
-      expect(result.missing).toHaveLength(2);
-      expect(result.missing.map(m => m.canonicalId)).toContain('Python');
-      expect(result.missing.map(m => m.canonicalId)).toContain('TypeScript');
+      const directMissing = result.missing.filter((item) => item.gapType !== 'implied_recommendation');
+      expect(directMissing).toHaveLength(2);
+      expect(directMissing.map(m => m.canonicalId)).toContain('Python');
+      expect(directMissing.map(m => m.canonicalId)).toContain('TypeScript');
     });
 
     it('should detect priority keywords (frequency > 1)', () => {
@@ -305,6 +364,187 @@ describe('ParserService', () => {
       
       expect(typeof result.summary).toBe('string');
       expect(result.summary.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('analysis contract surface', () => {
+    it('should return additive breakdown metadata alongside existing top-level fields', () => {
+      const analysis = service.analyzeJobDescription(
+        'Need React and GraphQL experience.',
+        {
+          workHistories: [{ title: 'Engineer', company: 'Acme', description: 'Built React applications.' }],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      expect(analysis).toEqual(
+        expect.objectContaining({
+          score: expect.any(Number),
+          summary: expect.any(String),
+          matched: expect.any(Array),
+          missing: expect.any(Array),
+          suggestions: expect.any(Array),
+          breakdown: expect.any(Array),
+        }),
+      );
+
+      expect(analysis.breakdown).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'matched', kind: 'matched' }),
+          expect.objectContaining({ id: 'missing', kind: 'missing' }),
+          expect.objectContaining({ id: 'advisory', kind: 'advisory' }),
+        ]),
+      );
+    });
+
+    it('should tag direct evidence with additive match and gap metadata', () => {
+      const analysis = service.analyzeJobDescription(
+        'Need React and GraphQL experience.',
+        {
+          workHistories: [{ title: 'Engineer', company: 'Acme', description: 'Built React applications.' }],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      expect(analysis.matched).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            canonicalId: 'React',
+            matchType: 'exact',
+            rationale: expect.any(String),
+            sourceTerms: ['React'],
+            scoreFactors: expect.arrayContaining([
+              expect.objectContaining({
+                kind: 'exact',
+                label: expect.any(String),
+              }),
+            ]),
+          }),
+        ]),
+      );
+
+      expect(analysis.missing).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            canonicalId: 'GraphQL',
+            gapType: 'direct_missing',
+            rationale: expect.any(String),
+            sourceTerms: ['GraphQL'],
+            scoreFactors: expect.arrayContaining([
+              expect.objectContaining({
+                kind: 'direct_missing',
+              }),
+            ]),
+          }),
+        ]),
+      );
+
+      const matchedGroup = analysis.breakdown.find((group) => group.id === 'matched');
+      expect(matchedGroup?.items).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            canonicalId: 'React',
+            matchType: 'exact',
+            evidence: expect.arrayContaining([
+              expect.objectContaining({
+                type: 'exact',
+                canonicalId: 'React',
+              }),
+            ]),
+          }),
+        ]),
+      );
+    });
+  });
+
+  describe('deterministic scoring pipeline', () => {
+    it('selects a single winning evidence path per canonical concept', () => {
+      const analysis = service.analyzeJobDescription(
+        'Need JavaScript, JS, and ECMAScript experience.',
+        {
+          workHistories: [{ title: 'Engineer', company: 'Acme', description: 'Built JavaScript services.' }],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      expect(analysis.matched.filter((item) => item.canonicalId === 'JavaScript')).toHaveLength(1);
+      expect(analysis.score).toBe(100);
+      expect(analysis.matched[0]?.matchType).toBe('exact');
+      expect(analysis.matched[0]?.scoreFactors.filter((factor) => factor.kind === 'exact')).toHaveLength(1);
+    });
+
+    it('scores phrase partial lower than phrase exact', () => {
+      const exact = service.analyzeJobDescription(
+        'Looking for frontend development experience.',
+        {
+          workHistories: [
+            {
+              title: 'Frontend Engineer',
+              company: 'Acme',
+              description: 'Led frontend development for consumer experiences.',
+            },
+          ],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      const partial = service.analyzeJobDescription(
+        'Looking for frontend development experience.',
+        {
+          workHistories: [
+            {
+              title: 'UI Engineer',
+              company: 'Acme',
+              description: 'Built frontend systems and mentored development practices.',
+            },
+          ],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      const exactMatch = exact.matched.find((item) => item.canonicalId === 'frontend development');
+      const partialMatch = partial.matched.find((item) => item.canonicalId === 'frontend development');
+
+      expect(exactMatch?.matchType).toBe('phrase_exact');
+      expect(partialMatch?.matchType).toBe('phrase_partial');
+      expect(exactMatch?.score ?? 0).toBeGreaterThan(partialMatch?.score ?? 0);
+    });
+
+    it('keeps implied recommendations advisory-only with zero score contribution', () => {
+      const analysis = service.analyzeJobDescription(
+        'Need React experience.',
+        {
+          workHistories: [],
+          projects: [],
+          skills: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      const implied = analysis.breakdown
+        .find((group) => group.id === 'advisory')
+        ?.items.find((item) => item.gapType === 'implied_recommendation');
+
+      expect(implied).toBeDefined();
+      expect(implied?.scoreContribution).toBe(0);
+      expect(implied?.rationale).toContain('React');
+      expect(analysis.score).toBe(0);
     });
   });
 });

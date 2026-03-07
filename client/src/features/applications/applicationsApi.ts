@@ -1,20 +1,10 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQuery } from '@/services/rtk';
 import type { Application, CreateApplicationDto, UpdateApplicationDto } from '@/services/applications';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 export const applicationsApi = createApi({
   reducerPath: 'applicationsApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_BASE,
-    prepareHeaders: (headers) => {
-      const token = localStorage.getItem('auth_token');
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery,
   tagTypes: ['Application'],
   endpoints: (builder) => ({
     getApplications: builder.query<Application[], string | void>({

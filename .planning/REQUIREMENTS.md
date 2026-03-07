@@ -1,73 +1,87 @@
-# Milestone v3.0 Requirements: Sharing, Intelligence & Technical Excellence
+# Requirements: Resume Hub
 
-## Overview
-This milestone focuses on transforming **Resume Hub** into a professional sharing platform with enhanced matching intelligence and a more maintainable codebase. Key highlights include secure public resume links, advanced NLP-driven job matching, and a comprehensive refactor of core components.
+**Defined:** 2026-03-06
+**Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
----
+## v1 Requirements
 
-## 1. Resume Sharing & Privacy (SHARE)
+### Analysis Convergence
 
-Users can share their resumes with recruiters and hiring managers via secure public links while maintaining control over their personal data.
+- [ ] **ANLY-01**: User can open the same explainable analysis experience from every supported job-analysis entry point.
+- [x] **ANLY-02**: User receives one canonical analysis result for a saved job regardless of whether they start from job detail or the legacy parse route.
+- [ ] **ANLY-03**: User sees consistent analysis terminology, score semantics, and recommendation language across entry points.
 
-| REQ-ID | Requirement | Description |
-|--------|-------------|-------------|
-| **SHARE-01** | Public Sharable Links | Users can toggle a resume's visibility to "Public" and generate a secure, unique URL (using NanoID) for sharing. |
-| **SHARE-02** | PII Stripping (Public View) | Publicly shared resumes must automatically hide sensitive contact info (email, phone, address) by default. |
-| **SHARE-03** | Search Engine Privacy | Public resume pages must include `noindex` headers to prevent indexing by search engines. |
-| **SHARE-04** | Private Access | If a resume is toggled to "Private," the public link must immediately return a 404 or "Not Found" message. |
+### Explainability & Evidence
 
----
+- [ ] **EVID-01**: User can see their job match summarized with layered explanation that separates matched, missing, partial, and advisory findings.
+- [ ] **EVID-02**: User can inspect highlighted job-description evidence that agrees with the score and breakdown sections.
+- [ ] **EVID-03**: User can understand which factors most influenced the current score and why a recommendation appeared.
 
-## 2. Advanced Match Intelligence (INTEL)
+### Actionable Tailoring
 
-The job matching engine is upgraded to provide more accurate scores and actionable insights using natural language processing.
+- [ ] **ACTN-01**: User can act on important analysis gaps directly from the unified analysis experience using existing content suggestions or creation flows.
+- [ ] **ACTN-02**: User can move from analysis into resume tailoring without losing the current job context or recommended next actions.
 
-| REQ-ID | Requirement | Description |
-|--------|-------------|-------------|
-| **INTEL-01** | Skill Normalization | The system recognizes synonyms and variations (e.g., "JS" = "JavaScript") when calculating match scores. |
-| **INTEL-02** | N-gram Phrase Extraction | The system extracts and matches multi-word phrases (e.g., "Machine Learning," "Software Engineer") from job descriptions. |
-| **INTEL-03** | Implied Skill Suggestions | The system suggests related skills based on the job description (e.g., suggesting "React" if "Next.js" is mentioned). |
-| **INTEL-04** | Match Transparency | Users can see a breakdown of exactly why their resume matched or missed specific keywords/phrases. |
+### Analysis Quality
 
----
+- [ ] **QUAL-01**: User receives recommendations prioritized by actionability rather than an undifferentiated missing-keyword list.
+- [ ] **QUAL-02**: User sees phrase partials and other recoverable gaps surfaced distinctly from exact matches and advisory-only suggestions.
 
-## 3. Technical Excellence (REFACT)
+### Reliability
 
-Core architectural improvements to ensure the application remains stable and maintainable as it scales.
+- [ ] **RELY-01**: User gets reliable loading, empty, error, and retry states in the unified analysis experience.
+- [x] **RELY-02**: User sees stable analysis results for the same saved job across navigation, refresh, and route transitions.
 
-| REQ-ID | Requirement | Description |
-|--------|-------------|-------------|
-| **REFACT-01** | ResumeBuilder Refactor | Deconstruct the monolithic `ResumeBuilder` component into smaller, specialized hooks and sub-components. |
-| **REFACT-02** | ResumePDF Refactor | Decouple the PDF generation logic from the main UI and organize it into modular templates. |
-| **REFACT-03** | Shared Zod Schemas | Implement `zod` schemas for data validation that are shared between the client and server. |
-| **REFACT-04** | Centralized Error Handling | Implement a unified API error handling utility to provide consistent user feedback across the app. |
-| **REFACT-05** | Routing & Layout Cleanup | Refactor `App.tsx` to use a centralized, DRY pattern for protected routes and authenticated layouts. |
+## v2 Requirements
 
----
+Deferred beyond v3.1. Tracked but not in the current roadmap.
 
-## Future Requirements (Out of Scope)
-- **SHARE-05**: Custom Slugs (e.g., `/r/jdoe-senior-eng`) - *Deferred to v3.1*
-- **SHARE-06**: View Analytics (tracking visitor stats) - *Deferred to v3.1*
-- **SHARE-07**: Password-protected links - *Deferred to v3.2*
-- **INTEL-05**: LLM-based Contextual Verification - *Out of scope due to cost/latency*
-- **REFACT-06**: Automated Visual Regression for PDF - *Deferred to v3.1*
+### Sharing Follow-ups
 
----
+- **SHARE-05**: User can define a custom public resume slug.
+- **SHARE-06**: User can view analytics for public resume visits.
+- **SHARE-07**: User can protect a public resume with a password.
+
+### Analysis Expansion
+
+- **ANLY-04**: User can compare multiple resume variants against the same job analysis.
+- **ANLY-05**: User can track analysis changes over time for a job or resume.
+
+## Out of Scope
+
+Explicitly excluded to keep v3.1 focused on convergence and a bounded upgrade.
+
+| Feature | Reason |
+|---------|--------|
+| AI-written resume bullets or summaries | Changes the trust model from explainable analysis to generated authorship. |
+| New analysis infrastructure (queues, microservices, external AI APIs) | Not justified by current milestone needs; convergence should happen on the existing stack. |
+| Parallel long-term legacy parser UI | Preserves the exact product drift this milestone is meant to remove. |
+| Broad sharing expansion | Custom slugs, analytics, and password protection are valuable but not part of the analysis milestone. |
 
 ## Traceability
 
-| REQ-ID | Phase | Status |
-|--------|-------|--------|
-| SHARE-01 | Phase 47 | Pending |
-| SHARE-02 | Phase 47 | Pending |
-| SHARE-03 | Phase 47 | Pending |
-| SHARE-04 | Phase 47 | Pending |
-| INTEL-01 | Phase 48 | Pending |
-| INTEL-02 | Phase 48 | Pending |
-| INTEL-03 | Phase 48 | Pending |
-| INTEL-04 | Phase 48 | Pending |
-| REFACT-01 | Phase 46 | Pending |
-| REFACT-02 | Phase 46 | Pending |
-| REFACT-03 | Phase 46 | Pending |
-| REFACT-04 | Phase 46 | Pending |
-| REFACT-05 | Phase 46 | Pending |
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| ANLY-01 | Phase 54 | Planned |
+| ANLY-02 | Phase 53 | Completed |
+| ANLY-03 | Phase 55 | Planned |
+| EVID-01 | Phase 55 | Planned |
+| EVID-02 | Phase 55 | Planned |
+| EVID-03 | Phase 56 | Planned |
+| ACTN-01 | Phase 55 | Planned |
+| ACTN-02 | Phase 57 | Planned |
+| QUAL-01 | Phase 56 | Planned |
+| QUAL-02 | Phase 56 | Planned |
+| RELY-01 | Phase 54 | Planned |
+| RELY-02 | Phase 53 | Completed |
+
+**Coverage:**
+- v1 requirements: 12 total
+- Mapped to phases: 12
+- Unmapped: 0 ✅
+
+---
+*Requirements defined: 2026-03-06*
+*Last updated: 2026-03-06 after v3.1 roadmap creation*

@@ -19,7 +19,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@shared/*": ["./shared/src/*"],
+      "zod": ["./client/node_modules/zod"]
     }
   },
   "include": [

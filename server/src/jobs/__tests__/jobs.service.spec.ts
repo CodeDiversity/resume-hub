@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateJobDto } from '../dto/create-job.dto';
 import { UpdateJobDto } from '../dto/update-job.dto';
 import { ParserService } from '../../parser/parser.service';
+import { JobAnalysisOrchestratorService } from '../../analysis/job-analysis-orchestrator.service';
 
 describe('JobsService', () => {
   let service: JobsService;
@@ -16,6 +17,9 @@ describe('JobsService', () => {
   };
   let mockParserService: {
     extractKeywords: jest.Mock;
+  };
+  let mockJobAnalysisOrchestratorService: {
+    analyzeSavedJobDescription: jest.Mock;
   };
 
   const mockJob = {
@@ -59,6 +63,9 @@ describe('JobsService', () => {
     mockParserService = {
       extractKeywords: jest.fn(),
     };
+    mockJobAnalysisOrchestratorService = {
+      analyzeSavedJobDescription: jest.fn(),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -72,6 +79,10 @@ describe('JobsService', () => {
         {
           provide: ParserService,
           useValue: mockParserService,
+        },
+        {
+          provide: JobAnalysisOrchestratorService,
+          useValue: mockJobAnalysisOrchestratorService,
         },
       ],
     }).compile();
@@ -234,6 +245,118 @@ describe('JobsService', () => {
       const result = await service.remove('non-existent', 'user-123');
 
       expect(result).toBeNull();
+    });
+  });
+
+  describe('analyzeJob', () => {
+    it('should return null if the job does not exist', async () => {
+      mockJobAnalysisOrchestratorService.analyzeSavedJobDescription.mockResolvedValue(null);
+
+      const result = await service.analyzeJob('missing-job', 'user-123');
+
+      expect(result).toBeNull();
+      expect(mockJobAnalysisOrchestratorService.analyzeSavedJobDescription).toHaveBeenCalledWith('missing-job', 'user-123');
+    });
+
+    it('should return null if the job description is missing', async () => {
+      mockJobAnalysisOrchestratorService.analyzeSavedJobDescription.mockResolvedValue(null);
+
+      const result = await service.analyzeJob('job-123', 'user-123');
+
+      expect(result).toBeNull();
+      expect(mockJobAnalysisOrchestratorService.analyzeSavedJobDescription).toHaveBeenCalledWith('job-123', 'user-123');
+    });
+
+    it('should return enriched parser analysis unchanged', async () => {
+      const enrichedAnalysis = {
+        score: 84,
+        summary: 'Strong match with a few skill gaps.',
+        matched: [
+          {
+            canonicalId: 'typescript',
+            score: 32,
+            isPriority: true,
+            category: 'TECHNICAL',
+            matchType: 'expanded',
+            rationale: 'TypeScript appears in multiple profile sources.',
+            sourceTerms: ['TypeScript', 'TS'],
+            scoreFactors: [
+              {
+                kind: 'priority',
+                label: 'Priority requirement',
+                weight: 1.2,
+                rationale: 'Marked as required in job posting.',
+              },
+            ],
+            provenance: [{ source: 'Skill', detail: 'TypeScript' }],
+          },
+        ],
+        missing: [
+          {
+            canonicalId: 'kafka',
+            isPriority: false,
+            category: 'TOOL',
+            gapType: 'direct_missing',
+            rationale: 'No direct evidence in profile.',
+            sourceTerms: ['Kafka'],
+            scoreFactors: [],
+          },
+        ],
+        suggestions: [
+          {
+            id: 's-1',
+            keyword: 'kafka',
+            category: 'CONTENT_GAP',
+            action: 'CREATE_CONTENT',
+            title: 'Add Kafka experience',
+            description: 'Highlight streaming project details.',
+            metadata: { contentHint: 'Describe a pub/sub workflow', keyword: 'kafka', category: 'TOOL' },
+          },
+        ],
+        breakdown: [
+          {
+            id: 'matched-core',
+            title: 'Matched Core Requirements',
+            kind: 'matched',
+            items: [
+              {
+                canonicalId: 'typescript',
+                category: 'TECHNICAL',
+                title: 'TypeScript',
+                matchType: 'expanded',
+                scoreContribution: 32,
+                rationale: 'Profile demonstrates TypeScript depth.',
+                sourceTerms: ['TypeScript'],
+                scoreFactors: [
+                  {
+                    kind: 'expanded',
+                    label: 'Alias match',
+                    weight: 1,
+                    rationale: 'Matched via normalized synonym.',
+                  },
+                ],
+                evidence: [
+                  {
+                    type: 'expanded',
+                    sourceTerm: 'TypeScript',
+                    matchedTerm: 'TS',
+                    canonicalId: 'typescript',
+                    rationale: 'Alias relation from taxonomy.',
+                    weight: 1,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+
+      mockJobAnalysisOrchestratorService.analyzeSavedJobDescription.mockResolvedValue(enrichedAnalysis);
+
+      const result = await service.analyzeJob('job-123', 'user-123');
+
+      expect(result).toBe(enrichedAnalysis);
+      expect(mockJobAnalysisOrchestratorService.analyzeSavedJobDescription).toHaveBeenCalledWith('job-123', 'user-123');
     });
   });
 });

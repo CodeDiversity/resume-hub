@@ -1,0 +1,42 @@
+[
+  {
+    "source": "React",
+    "implied": "JavaScript",
+    "reason": "React usage typically depends on practical JavaScript fluency."
+  },
+  {
+    "source": "TypeScript",
+    "implied": "JavaScript",
+    "reason": "TypeScript work builds on the JavaScript runtime and language model."
+  },
+  {
+    "source": "Node.js",
+    "implied": "JavaScript",
+    "reason": "Node.js application work normally requires JavaScript familiarity."
+  },
+  {
+    "source": "Amazon Web Services",
+    "implied": "Cloud Infrastructure",
+    "reason": "AWS experience usually implies exposure to cloud deployment and operations concepts."
+  },
+  {
+    "source": "Docker",
+    "implied": "Containerization",
+    "reason": "Docker work commonly indicates container workflow knowledge."
+  },
+  {
+    "source": "Kubernetes",
+    "implied": "Containerization",
+    "reason": "Kubernetes use builds on container concepts rather than replacing them."
+  },
+  {
+    "source": "CI/CD",
+    "implied": "Automation",
+    "reason": "Delivery pipeline work usually implies build and release automation habits."
+  },
+  {
+    "source": "GraphQL",
+    "implied": "API Design",
+    "reason": "GraphQL implementation often involves schema and interface design decisions."
+  }
+]

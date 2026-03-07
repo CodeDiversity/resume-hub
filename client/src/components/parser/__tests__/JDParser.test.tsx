@@ -13,6 +13,21 @@ const mockAnalysis: KeywordAnalysis = {
   bulletSuggestions: ['Demonstrated experience with node'],
 };
 
+const compatAnalysis = {
+  score: 82,
+  summary: 'Strong match',
+  matched: [{ canonicalId: 'React', score: 1, isPriority: false, category: 'TECHNICAL' }],
+  missing: [{ canonicalId: 'GraphQL', isPriority: true, category: 'TECHNICAL' }],
+  suggestions: [],
+  breakdown: [],
+  keywords: ['React', 'GraphQL'],
+  responsibilities: [],
+  coverageScore: 82,
+  matchedKeywords: ['React'],
+  missingKeywords: ['GraphQL'],
+  bulletSuggestions: [],
+} satisfies KeywordAnalysis;
+
 describe('JDParser', () => {
   const mockOnAnalyze = vi.fn();
 
@@ -105,6 +120,22 @@ describe('JDParser', () => {
     );
 
     expect(screen.getByText('Identified Responsibilities')).toBeInTheDocument();
+  });
+
+  it('should not crash when optional legacy arrays are empty on enriched analysis results', () => {
+    render(
+      <JDParser
+        analysis={compatAnalysis}
+        loading={false}
+        error={null}
+        onAnalyze={mockOnAnalyze}
+        hasJobDescription={true}
+      />,
+    );
+
+    expect(screen.getByText('JD Keyword Analysis')).toBeInTheDocument();
+    expect(screen.queryByText('Identified Responsibilities')).not.toBeInTheDocument();
+    expect(screen.queryByText('Suggested Bullets to Add')).not.toBeInTheDocument();
   });
 
   it('should render bullet suggestions', () => {

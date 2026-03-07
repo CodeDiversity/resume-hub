@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Box, Typography, Alert } from "@mui/material";
 import BulletForm from "@/features/bullets/components/BulletForm";
 import { createBullet } from "@/services/bullets";
+import { linkBullet } from "@/services/workHistory";
 import type { CreateBulletDto, UpdateBulletDto } from "@/services/bullets";
 
 interface AddBulletStepProps {
@@ -16,10 +17,14 @@ export default function AddBulletStep({ onNext, onSkip }: AddBulletStepProps) {
     data: CreateBulletDto | UpdateBulletDto,
     workHistoryIds: string[],
   ) => {
-    void workHistoryIds;
     try {
       setError(null);
-      await createBullet(data as CreateBulletDto);
+      const createdBullet = await createBullet(data as CreateBulletDto);
+      await Promise.all(
+        workHistoryIds.map((workHistoryId) =>
+          linkBullet(workHistoryId, createdBullet.id),
+        ),
+      );
       onNext();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create bullet");

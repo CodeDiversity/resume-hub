@@ -1,7 +1,7 @@
 import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
-import { ParserService } from './parser.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { IsString, MaxLength } from 'class-validator';
+import { JobAnalysisOrchestratorService } from '../analysis/job-analysis-orchestrator.service';
 
 class AnalyzeJobDescriptionDto {
   @IsString()
@@ -11,7 +11,7 @@ class AnalyzeJobDescriptionDto {
 
 @Controller('parser')
 export class ParserController {
-  constructor(private parserService: ParserService) { }
+  constructor(private readonly jobAnalysisOrchestratorService: JobAnalysisOrchestratorService) { }
 
   @UseGuards(JwtAuthGuard)
   @Post('analyze')
@@ -19,7 +19,7 @@ export class ParserController {
     const { jobId } = body;
     const userId = req.user.id;
 
-    const analysis = await this.parserService.analyzeJobDescription(jobId, userId);
+    const analysis = await this.jobAnalysisOrchestratorService.analyzeSavedJobDescription(jobId, userId);
 
     return analysis;
   }

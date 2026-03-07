@@ -1,20 +1,10 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQuery } from '@/services/rtk';
 import type { Skill, CreateSkillDto, UpdateSkillDto } from '@/services/skills';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 export const skillsApi = createApi({
   reducerPath: 'skillsApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_BASE,
-    prepareHeaders: (headers) => {
-      const token = localStorage.getItem('auth_token');
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery,
   tagTypes: ['Skill'],
   endpoints: (builder) => ({
     getSkills: builder.query<Skill[], void>({

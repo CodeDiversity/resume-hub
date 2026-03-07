@@ -8,7 +8,9 @@ interface KeywordAnalysisProps {
 }
 
 export default function KeywordAnalysisDisplay({ analysis }: KeywordAnalysisProps) {
-  const { coverageScore, matchedKeywords, missingKeywords } = analysis;
+  const coverageScore = analysis.coverageScore ?? 0;
+  const matchedKeywords = analysis.matchedKeywords ?? [];
+  const missingKeywords = analysis.missingKeywords ?? [];
 
   const getCoverageColor = (score: number) => {
     if (score >= 70) return '#4caf50';

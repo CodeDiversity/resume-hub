@@ -156,7 +156,7 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({
         <Paper variant="outlined" sx={{ p: 2, height: "100%" }}>
           <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
             <WarningIcon color="warning" sx={{ mr: 1 }} />
-            <Typography variant="h6">Missing Gaps</Typography>
+            <Typography variant="h6">Direct Missing Gaps</Typography>
             <Chip
               label={missing.length}
               size="small"

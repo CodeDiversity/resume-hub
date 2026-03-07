@@ -1,79 +1,40 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQuery } from '@/services/rtk';
 import type { Job, CreateJobDto, UpdateJobDto } from '@/services/jobs';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-
-export interface Provenance {
-  source: string;
-  detail: string;
-}
-
-export interface MatchedKeyword {
-  canonicalId: string;
-  score: number;
-  isPriority: boolean;
-  provenance: Provenance[];
-  category: string;
-}
-
-export interface MissingKeyword {
-  canonicalId: string;
-  isPriority: boolean;
-  category: string;
-}
+import type {
+  ActionType as SharedActionType,
+  JobAnalysis,
+  SuggestionCategory as SharedSuggestionCategory,
+} from '@shared/analysis.schema';
+export type {
+  BreakdownGroup,
+  BreakdownItem,
+  GapType,
+  MatchType,
+  MatchedKeyword,
+  MissingKeyword,
+  Provenance,
+  ScoreFactor,
+  Suggestion,
+} from '@shared/analysis.schema';
 
 export const ActionType = {
   ADD_TO_RESUME: 'ADD_TO_RESUME',
   CREATE_CONTENT: 'CREATE_CONTENT',
   UPDATE_SKILLS: 'UPDATE_SKILLS',
 } as const;
-export type ActionType = (typeof ActionType)[keyof typeof ActionType];
+export type ActionType = SharedActionType;
 
 export const SuggestionCategory = {
   EXISTING_BULLET: 'EXISTING_BULLET',
   EXISTING_SKILL: 'EXISTING_SKILL',
   CONTENT_GAP: 'CONTENT_GAP',
 } as const;
-export type SuggestionCategory = (typeof SuggestionCategory)[keyof typeof SuggestionCategory];
-
-export interface SuggestionMetadata {
-  bulletId?: string;
-  skillId?: string;
-  contentHint?: string;
-  keyword?: string;
-  category?: string;
-}
-
-export interface Suggestion {
-  id: string;
-  keyword: string;
-  category: SuggestionCategory;
-  action: ActionType;
-  title: string;
-  description: string;
-  metadata: SuggestionMetadata;
-}
-
-export interface JobAnalysis {
-  score: number;
-  summary: string;
-  matched: MatchedKeyword[];
-  missing: MissingKeyword[];
-  suggestions: Suggestion[];
-}
+export type SuggestionCategory = SharedSuggestionCategory;
 
 export const jobsApi = createApi({
   reducerPath: 'jobsApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_BASE,
-    prepareHeaders: (headers) => {
-      const token = localStorage.getItem('auth_token');
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery,
   tagTypes: ['Job'],
   endpoints: (builder) => ({
     getJobs: builder.query<Job[], void>({

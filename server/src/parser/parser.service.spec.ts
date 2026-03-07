@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ParserService } from './parser.service';
 import { BulletsService } from '../bullets/bullets.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { ParserEngineService } from './parser-engine.service';
 import {
   UserProfile,
   Proficiency,
@@ -23,6 +24,7 @@ describe('ParserService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ParserService,
+        ParserEngineService,
         { provide: BulletsService, useValue: mockBulletsService },
         { provide: PrismaService, useValue: mockPrismaService },
       ],
@@ -312,6 +314,52 @@ describe('ParserService', () => {
         const uniqueIds = new Set(ids);
         expect(uniqueIds.size).toBe(existingSkillSuggestions.length);
       });
+    });
+  });
+
+  describe('analysis transparency groups', () => {
+    it('separates direct missing gaps from advisory implied recommendations', () => {
+      const analysis = service.analyzeJobDescription(
+        'Need React and GraphQL experience.',
+        {
+          skills: [],
+          workHistories: [],
+          projects: [],
+          education: [],
+          training: [],
+        },
+        { bullets: [] },
+      );
+
+      const missingGroup = analysis.breakdown.find((group) => group.id === 'missing');
+      const advisoryGroup = analysis.breakdown.find((group) => group.id === 'advisory');
+
+      expect(missingGroup).toBeDefined();
+      expect(advisoryGroup).toBeDefined();
+
+      expect(missingGroup?.items.some((item) => item.gapType === 'direct_missing')).toBe(true);
+      expect(advisoryGroup?.items.every((item) => item.gapType === 'implied_recommendation')).toBe(true);
+      expect(advisoryGroup?.items.every((item) => item.scoreContribution === 0)).toBe(true);
+    });
+
+    it('includes implied rationale with triggering source term', () => {
+      const analysis = service.analyzeJobDescription(
+        'Need React experience.',
+        {
+          skills: [],
+          workHistories: [],
+          projects: [],
+          education: [],
+          training: [],
+        },
+      );
+
+      const advisoryGroup = analysis.breakdown.find((group) => group.id === 'advisory');
+      const implied = advisoryGroup?.items.find((item) => item.gapType === 'implied_recommendation');
+
+      expect(implied).toBeDefined();
+      expect(implied?.rationale).toContain('React');
+      expect(implied?.scoreFactors[0]?.weight).toBe(0);
     });
   });
 });

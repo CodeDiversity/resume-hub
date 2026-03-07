@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
@@ -152,5 +152,23 @@ describe('WorkHistorySelector', () => {
         'work-history-selector-bullet-highlight',
       );
     });
+  });
+
+  it('toggles individual bullet selection from the work history list', async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+
+    render(
+      <WorkHistorySelector selectedBulletIds={['b1']} onSelectionChange={onSelectionChange} sectionVisible />,
+    );
+
+    await screen.findByText('Acme');
+    await user.click(screen.getByText('Acme'));
+
+    const bulletRow = await screen.findByText('Bullet 2');
+    const bulletCheckbox = within(bulletRow.closest('li') as HTMLElement).getByRole('checkbox');
+    await user.click(bulletCheckbox);
+
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['b1', 'b2']);
   });
 });

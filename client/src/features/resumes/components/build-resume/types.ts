@@ -1,4 +1,11 @@
-export const RESUME_BUILDER_STAGES = ['select-content', 'organize-sections', 'review-export'] as const;
+export const RESUME_BUILDER_STAGES = [
+  'personal-info',
+  'experience',
+  'projects',
+  'skills',
+  'education',
+  'review-export'
+] as const;
 
 export type ResumeBuilderStageId = (typeof RESUME_BUILDER_STAGES)[number];
 

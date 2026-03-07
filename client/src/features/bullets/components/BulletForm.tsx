@@ -42,6 +42,15 @@ const TAG_OPTIONS = [
 ];
 const MAX_BULLET_LENGTH = 500;
 const EMPTY_TAGS: string[] = [];
+const normalizeTags = (tags: unknown): string[] => {
+  if (Array.isArray(tags)) {
+    return tags.filter((tag): tag is string => typeof tag === "string");
+  }
+  if (typeof tags === "string" && tags.trim()) {
+    return [tags];
+  }
+  return [];
+};
 
 export default function BulletForm({
   open,
@@ -87,7 +96,7 @@ export default function BulletForm({
     [bullet?.tags],
   );
   const selectedTagIds = useMemo(
-    () => [...selectedTags].sort().join(","),
+    () => normalizeTags(selectedTags).sort().join(","),
     [selectedTags],
   );
 
@@ -118,50 +127,40 @@ export default function BulletForm({
   const bulletId = bullet?.id;
   useEffect(() => {
     if (open) {
-      const targetText = bullet?.text || "";
-      const targetStrength = bullet?.strength || 3;
-      const targetTags = bullet?.tags?.map((t) => t.name) || initialTags;
-
-      if (text !== targetText) setText(targetText);
-      if (strength !== targetStrength) setStrength(targetStrength);
-      if (selectedTags.join(",") !== targetTags.join(",")) {
-        setSelectedTags(targetTags);
+      setText(bullet?.text || "");
+      setStrength(bullet?.strength || 3);
+      setSelectedTags(
+        normalizeTags(bullet?.tags?.map((t) => t.name) ?? initialTags),
+      );
+      setNewTag("");
+      if (!bullet?.workHistories) {
+        setSelectedWorkHistories([]);
       }
-      if (newTag !== "") setNewTag("");
     }
   }, [
     bulletId,
     initialTags,
     open,
-    selectedTags,
-    text,
-    strength,
-    newTag,
     bullet?.text,
     bullet?.strength,
     bullet?.tags,
+    bullet?.workHistories,
   ]);
 
   // Sync selected work histories
   useEffect(() => {
-    if (open) {
-      if (bullet?.workHistories && workHistories.length > 0) {
-        const selected = workHistories.filter((wh) =>
-          bullet.workHistories?.some((whb) => whb.id === wh.id),
-        );
-        // Only update if there is an actual change to avoid loops
-        const currentIds = selectedWorkHistories.map((wh) => wh.id).join(",");
-        const newIds = selected.map((wh) => wh.id).join(",");
-        if (currentIds !== newIds) {
-          setSelectedWorkHistories(selected);
-        }
-      } else {
-        if (selectedWorkHistories.length > 0) {
-          setSelectedWorkHistories([]);
-        }
-      }
+    if (!open || !bullet?.workHistories || workHistories.length === 0) {
+      return;
     }
-  }, [bulletId, open, workHistories, selectedWorkHistories, bullet?.workHistories]);
+    const selected = workHistories.filter((wh) =>
+      bullet.workHistories?.some((whb) => whb.id === wh.id),
+    );
+    setSelectedWorkHistories((current) => {
+      const currentIds = current.map((wh) => wh.id).join(",");
+      const nextIds = selected.map((wh) => wh.id).join(",");
+      return currentIds === nextIds ? current : selected;
+    });
+  }, [bulletId, open, workHistories, bullet?.workHistories]);
 
   useEffect(() => {
     if (!open) {
@@ -212,14 +211,19 @@ export default function BulletForm({
   };
 
   const toggleTag = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
-    );
+    setSelectedTags((prev) => {
+      const safePrev = normalizeTags(prev);
+      return safePrev.includes(tag)
+        ? safePrev.filter((t) => t !== tag)
+        : [...safePrev, tag];
+    });
   };
 
   const addCustomTag = () => {
-    if (newTag.trim() && !selectedTags.includes(newTag.trim())) {
-      setSelectedTags((prev) => [...prev, newTag.trim()]);
+    const trimmedTag = newTag.trim();
+    const safeSelectedTags = normalizeTags(selectedTags);
+    if (trimmedTag && !safeSelectedTags.includes(trimmedTag)) {
+      setSelectedTags((prev) => [...normalizeTags(prev), trimmedTag]);
       setNewTag("");
     }
   };
@@ -330,13 +334,17 @@ export default function BulletForm({
             loading={loadingWorkHistories}
             disabled={loadingWorkHistories}
             renderTags={(value, getTagProps) =>
-              value.map((option, index) => (
-                <Chip
-                  label={`${option.company} - ${option.title}`}
-                  size="small"
-                  {...getTagProps({ index })}
-                />
-              ))
+              value.map((option, index) => {
+                const { key, ...chipProps } = getTagProps({ index });
+                return (
+                  <Chip
+                    key={key}
+                    label={`${option.company} - ${option.title}`}
+                    size="small"
+                    {...chipProps}
+                  />
+                );
+              })
             }
             renderInput={(params) => (
               <TextField

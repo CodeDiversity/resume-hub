@@ -4,9 +4,9 @@
   "main": "index.js",
   "scripts": {
     "build": "nest build",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:prod": "node dist/main",
+    "start": "nest start --entryFile server/src/main",
+    "start:dev": "nest start --watch --entryFile server/src/main",
+    "start:prod": "node dist/server/src/main",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
@@ -36,11 +36,16 @@
     "class-validator": "^0.14.3",
     "compression": "^1.8.1",
     "helmet": "^8.1.0",
+    "nanoid": "^3.3.8",
+    "nestjs-zod": "^5.1.1",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "prisma": "^6.19.2",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "wink-eng-lite-web-model": "^1.8.1",
+    "wink-nlp": "^2.4.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.16",

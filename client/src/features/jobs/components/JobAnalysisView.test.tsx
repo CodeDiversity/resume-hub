@@ -85,6 +85,71 @@ const mockAnalysis = {
     },
   ],
   suggestions: [],
+  breakdown: [
+    {
+      id: "matched",
+      title: "Matched evidence",
+      kind: "matched",
+      items: [
+        {
+          canonicalId: "React",
+          category: "TECHNICAL",
+          title: "React",
+          matchType: "exact",
+          scoreContribution: 1,
+          rationale: "React appears directly in your resume evidence.",
+          sourceTerms: ["React"],
+          scoreFactors: [],
+          evidence: [
+            {
+              type: "exact",
+              sourceTerm: "React",
+              matchedTerm: "React",
+              canonicalId: "React",
+              rationale: "Direct keyword match.",
+              weight: 1,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "missing",
+      title: "Missing evidence",
+      kind: "missing",
+      items: [
+        {
+          canonicalId: "Communication",
+          category: "SOFT",
+          title: "Communication",
+          gapType: "direct_missing",
+          scoreContribution: 0,
+          rationale: "No direct evidence in profile.",
+          sourceTerms: ["Communication"],
+          scoreFactors: [],
+          evidence: [],
+        },
+      ],
+    },
+    {
+      id: "advisory",
+      title: "Implied recommendations",
+      kind: "advisory",
+      items: [
+        {
+          canonicalId: "Redux",
+          category: "TECHNICAL",
+          title: "Redux",
+          gapType: "implied_recommendation",
+          scoreContribution: 0,
+          rationale: "React often implies Redux in role expectations.",
+          sourceTerms: ["React"],
+          scoreFactors: [],
+          evidence: [],
+        },
+      ],
+    },
+  ],
 };
 
 describe("JobAnalysisView", () => {
@@ -142,11 +207,14 @@ describe("JobAnalysisView", () => {
 
     // Check Matched Skills
     expect(screen.getByText("Matched Skills")).toBeInTheDocument();
-    expect(screen.getByText("React")).toBeInTheDocument();
+    expect(screen.getAllByText("React").length).toBeGreaterThan(0);
 
     // Check Missing Gaps
-    expect(screen.getByText("Missing Gaps")).toBeInTheDocument();
-    expect(screen.getByText("Communication")).toBeInTheDocument();
+    expect(screen.getByText("Direct Missing Gaps")).toBeInTheDocument();
+    expect(screen.getAllByText("Communication").length).toBeGreaterThan(0);
+
+    // Breakdown section
+    expect(screen.getByText("Score Breakdown")).toBeInTheDocument();
   });
 
   it("should show alert if no job description", () => {
@@ -166,5 +234,107 @@ describe("JobAnalysisView", () => {
 
     // Keywords section should still show counts
     expect(screen.getByText(/TECHNICAL: 2/)).toBeInTheDocument();
+  });
+
+  it("should keep phrase evidence and direct missing terms in separate transparency sections", () => {
+    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
+      isLoading: false,
+      data: {
+        ...mockAnalysis,
+        breakdown: [
+          {
+            id: "matched",
+            title: "Matched evidence",
+            kind: "matched",
+            items: [
+              {
+                canonicalId: "frontend development",
+                category: "TECHNICAL",
+                title: "Frontend development",
+                matchType: "phrase_partial",
+                scoreContribution: 0.4,
+                rationale: "Partial phrase overlap detected.",
+                sourceTerms: ["frontend development"],
+                scoreFactors: [],
+                evidence: [],
+              },
+            ],
+          },
+          {
+            id: "missing",
+            title: "Missing evidence",
+            kind: "missing",
+            items: [
+              {
+                canonicalId: "System Design",
+                category: "TECHNICAL",
+                title: "System Design",
+                gapType: "phrase_gap",
+                scoreContribution: 0,
+                rationale: "Phrase-level gap found.",
+                sourceTerms: ["system design"],
+                scoreFactors: [],
+                evidence: [],
+              },
+              {
+                canonicalId: "Communication",
+                category: "SOFT",
+                title: "Communication",
+                gapType: "direct_missing",
+                scoreContribution: 0,
+                rationale: "No direct evidence in profile.",
+                sourceTerms: ["communication"],
+                scoreFactors: [],
+                evidence: [],
+              },
+            ],
+          },
+          {
+            id: "advisory",
+            title: "Implied recommendations",
+            kind: "advisory",
+            items: [
+              {
+                canonicalId: "Redux",
+                category: "TECHNICAL",
+                title: "Redux",
+                gapType: "implied_recommendation",
+                scoreContribution: 0,
+                rationale: "React often implies Redux in role expectations.",
+                sourceTerms: ["React"],
+                scoreFactors: [],
+                evidence: [],
+              },
+            ],
+          },
+        ],
+      },
+    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+
+    renderWithAll(<JobAnalysisView job={mockJob} />);
+
+    expect(screen.getByText("Phrase partials and gaps")).toBeInTheDocument();
+    expect(screen.getByText("Frontend development")).toBeInTheDocument();
+    expect(screen.getAllByText("System Design")).toHaveLength(1);
+    expect(screen.getByText("Direct missing terms")).toBeInTheDocument();
+    expect(screen.getByText("Implied recommendations")).toBeInTheDocument();
+    expect(screen.getByText(/advisory only/i)).toBeInTheDocument();
+  });
+
+  it("should show a graceful fallback when additive breakdown data is unavailable", () => {
+    vi.mocked(useGetJobAnalysisQuery).mockReturnValue({
+      isLoading: false,
+      data: {
+        ...mockAnalysis,
+        breakdown: [],
+      },
+    } as unknown as ReturnType<typeof useGetJobAnalysisQuery>);
+
+    renderWithAll(<JobAnalysisView job={mockJob} />);
+
+    expect(screen.getByText("Score Breakdown")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Detailed scoring evidence is not available/i),
+    ).toBeInTheDocument();
   });
 });

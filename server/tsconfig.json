@@ -10,6 +10,10 @@
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": "./",
+    "paths": {
+      "@shared/*": ["../shared/src/*"],
+      "zod": ["./node_modules/zod"]
+    },
     "incremental": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
@@ -19,5 +23,6 @@
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false
-  }
+  },
+  "exclude": ["node_modules", "dist"]
 }

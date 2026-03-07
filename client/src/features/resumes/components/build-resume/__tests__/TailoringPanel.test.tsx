@@ -46,7 +46,7 @@ const mockJob: Job = {
 };
 
 const mockDraft: ResumeBuilderDraft = {
-  currentStep: "select-content",
+  currentStep: "personal-info",
   metadata: { name: "My Resume", jobId: "job-1" },
   selections: {
     bulletIds: [],
@@ -81,12 +81,44 @@ const mockDraft: ResumeBuilderDraft = {
 
 const mockProfile: UserProfileData = {
   bullets: [
-    { id: "bullet-1", text: "Used React to build apps" },
-    { id: "bullet-2", text: "Worked with TypeScript" },
+    {
+      id: "bullet-1",
+      text: "Used React to build apps",
+      strength: 0,
+      userId: "",
+      tags: [],
+      createdAt: "",
+      updatedAt: "",
+    },
+    {
+      id: "bullet-2",
+      text: "Worked with TypeScript",
+      strength: 0,
+      userId: "",
+      tags: [],
+      createdAt: "",
+      updatedAt: "",
+    },
   ],
   skills: [
-    { id: "skill-1", name: "React", proficiency: Proficiency.EXPERT },
-    { id: "skill-2", name: "TypeScript", proficiency: Proficiency.ADVANCED },
+    {
+      id: "skill-1",
+      name: "React",
+      proficiency: Proficiency.EXPERT,
+      category: "TECHNICAL",
+      userId: "",
+      createdAt: "",
+      updatedAt: "",
+    },
+    {
+      id: "skill-2",
+      name: "TypeScript",
+      proficiency: Proficiency.ADVANCED,
+      category: "TECHNICAL",
+      userId: "",
+      createdAt: "",
+      updatedAt: "",
+    },
   ],
   projects: [],
   workHistory: [
@@ -94,13 +126,35 @@ const mockProfile: UserProfileData = {
       id: "wh-1",
       company: "Previous Co",
       title: "Dev",
-      bullets: [{ id: "bullet-1", text: "Used React to build apps" }],
+      bullets: [
+        {
+          id: "bullet-1",
+          text: "Used React to build apps",
+          strength: 0,
+        },
+      ],
+      startDate: "",
+      endDate: null,
+      userId: "",
+      createdAt: "",
+      updatedAt: "",
     },
     {
       id: "wh-2",
       company: "Another Co",
       title: "Senior Dev",
-      bullets: [{ id: "bullet-2", text: "Worked with TypeScript" }],
+      bullets: [
+        {
+          id: "bullet-2",
+          text: "Worked with TypeScript",
+          strength: 0,
+        },
+      ],
+      startDate: "",
+      endDate: null,
+      userId: "",
+      createdAt: "",
+      updatedAt: "",
     },
   ],
 };
@@ -123,6 +177,20 @@ const mockActions: ReturnType<typeof useResumeBuilderDraft>["actions"] = {
 describe("TailoringPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      () =>
+        ({
+          width: 120,
+          height: 32,
+          top: 0,
+          left: 0,
+          right: 120,
+          bottom: 32,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        }) as DOMRect,
+    );
   });
 
   it("renders correctly when open", () => {

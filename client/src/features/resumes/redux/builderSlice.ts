@@ -1,0 +1,129 @@
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import {
+  RESUME_BUILDER_STAGES,
+  type ResumeBuilderDraft,
+  type ResumeBuilderMetadata,
+  type ResumeBuilderStageId,
+  type ResumeSectionNode,
+} from '@/features/resumes/components/build-resume/types';
+import type { Resume, ResumeSection } from '@/services/resumes';
+
+const initialState: ResumeBuilderDraft = {
+  currentStep: 'personal-info',
+  metadata: {
+    name: '',
+    jobId: undefined,
+  },
+  selections: {
+    bulletIds: [],
+    workHistoryBulletIds: [],
+    skillIds: [],
+    projectIds: [],
+  },
+  sections: [],
+};
+
+const builderSlice = createSlice({
+  name: 'builder',
+  initialState,
+  reducers: {
+    nextStep: (state) => {
+      const currentIndex = RESUME_BUILDER_STAGES.indexOf(state.currentStep);
+      const nextIndex = Math.min(currentIndex + 1, RESUME_BUILDER_STAGES.length - 1);
+      state.currentStep = RESUME_BUILDER_STAGES[nextIndex];
+    },
+    previousStep: (state) => {
+      const currentIndex = RESUME_BUILDER_STAGES.indexOf(state.currentStep);
+      const nextIndex = Math.max(currentIndex - 1, 0);
+      state.currentStep = RESUME_BUILDER_STAGES[nextIndex];
+    },
+    setStep: (state, action: PayloadAction<ResumeBuilderStageId>) => {
+      state.currentStep = action.payload;
+    },
+    setMetadata: (state, action: PayloadAction<ResumeBuilderMetadata>) => {
+      state.metadata = action.payload;
+    },
+    updateMetadata: (state, action: PayloadAction<Partial<ResumeBuilderMetadata>>) => {
+      state.metadata = { ...state.metadata, ...action.payload };
+    },
+    setSelectedBulletIds: (state, action: PayloadAction<string[]>) => {
+      state.selections.bulletIds = action.payload;
+    },
+    setWorkHistoryBulletIds: (state, action: PayloadAction<string[]>) => {
+      state.selections.workHistoryBulletIds = action.payload;
+    },
+    setSelectedSkillIds: (state, action: PayloadAction<string[]>) => {
+      state.selections.skillIds = action.payload;
+    },
+    setSelectedProjectIds: (state, action: PayloadAction<string[]>) => {
+      state.selections.projectIds = action.payload;
+    },
+    setSections: (state, action: PayloadAction<ResumeSectionNode[]>) => {
+      state.sections = action.payload;
+    },
+    reorderSections: (state, action: PayloadAction<{ from: number; to: number }>) => {
+      const { from, to } = action.payload;
+      if (from < 0 || to < 0 || from >= state.sections.length || to >= state.sections.length) {
+        return;
+      }
+      const [moved] = state.sections.splice(from, 1);
+      state.sections.splice(to, 0, moved);
+      state.sections = state.sections.map((section, index) => ({ ...section, order: index }));
+    },
+    setSectionVisibility: (state, action: PayloadAction<{ index: number; visible: boolean }>) => {
+      const { index, visible } = action.payload;
+      if (state.sections[index]) {
+        state.sections[index].visible = visible;
+      }
+    },
+    setResume: (state, action: PayloadAction<Resume>) => {
+      const resume = action.payload;
+      state.metadata = {
+        name: resume.name,
+        jobId: resume.jobId,
+      };
+      
+      state.sections = (resume.sections || []).map((section: ResumeSection, index: number) => ({
+        title: section.title,
+        bulletIds: [...(section.bulletIds || [])],
+        visible: section.visible !== false,
+        type: section.type,
+        order: index,
+      }));
+
+      // Sync selections from sections
+      const workHistorySection = state.sections.find(s => s.type === 'work-history');
+      state.selections.workHistoryBulletIds = workHistorySection ? [...workHistorySection.bulletIds] : [];
+
+      const skillsSection = state.sections.find(s => s.type === 'skills');
+      state.selections.skillIds = skillsSection ? [...skillsSection.bulletIds] : [];
+
+      const projectsSection = state.sections.find(s => s.type === 'projects');
+      state.selections.projectIds = projectsSection ? [...projectsSection.bulletIds] : [];
+    },
+    setDraft: (_state, action: PayloadAction<ResumeBuilderDraft>) => {
+      return { ...action.payload };
+    },
+    resetBuilder: () => initialState,
+  },
+});
+
+export const {
+  nextStep,
+  previousStep,
+  setStep,
+  setMetadata,
+  updateMetadata,
+  setSelectedBulletIds,
+  setWorkHistoryBulletIds,
+  setSelectedSkillIds,
+  setSelectedProjectIds,
+  setSections,
+  reorderSections,
+  setSectionVisibility,
+  setResume,
+  setDraft,
+  resetBuilder,
+} = builderSlice.actions;
+
+export default builderSlice.reducer;

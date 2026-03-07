@@ -298,6 +298,8 @@ function SortableJobAccordion({
                       className: "work-history-selector-checkbox",
                     }}
                     onChange={() => onBulletToggle(bullet.id)}
+                    onClick={(e) => e.stopPropagation()}
+                    onPointerDown={(e) => e.stopPropagation()}
                     size="small"
                     sx={{ py: 0, my: 0, ml: 0.75 }}
                   />
@@ -415,7 +417,9 @@ export default function WorkHistorySelector({
 
   // Configure DnD sensors
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 8 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
