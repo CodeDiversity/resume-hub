@@ -8,6 +8,7 @@ import AddBulletPage from '@/pages/AddBulletPage';
 import EditBulletPage from '@/pages/EditBulletPage';
 import JobsPage from '@/pages/JobsPage';
 import JobDetailPage from '@/pages/JobDetailPage';
+import JobAnalysisPage from '@/pages/JobAnalysisPage';
 import ParseJDPage from '@/pages/ParseJDPage';
 import BuildResumePage from '@/pages/BuildResumePage';
 import { ApplicationsPage } from '@/pages/ApplicationsPage';
@@ -43,6 +44,7 @@ export const routes = [
       { path: '/bullets/:id', element: <EditBulletPage /> },
       { path: '/jobs', element: <JobsPage /> },
       { path: '/jobs/:id', element: <JobDetailPage /> },
+      { path: '/jobs/:id/analysis', element: <JobAnalysisPage /> },
       { path: '/jobs/:id/parse', element: <ParseJDPage /> },
       { path: '/applications', element: <ApplicationsPage /> },
       { path: '/resumes/build', element: <BuildResumePage /> },

@@ -11,8 +11,6 @@ import {
   Alert,
   IconButton,
   Stack,
-  Tabs,
-  Tab,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
@@ -24,7 +22,6 @@ import WorkIcon from '@mui/icons-material/Work';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
 import DescriptionIcon from '@mui/icons-material/Description';
 import JobForm from '@/features/jobs/components/JobForm';
-import JobAnalysisView from '@/features/jobs/components/JobAnalysisView';
 import { useGetJobQuery, useUpdateJobMutation, useDeleteJobMutation } from '@/features/jobs/jobsApi';
 import type { UpdateJobDto } from '@/services/jobs';
 import { BreadcrumbsNav, type BreadcrumbItem } from '@/components/common/BreadcrumbsNav';
@@ -44,7 +41,6 @@ export default function JobDetailPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
-  const [currentTab, setCurrentTab] = useState(0);
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return 'N/A';
@@ -180,42 +176,29 @@ export default function JobDetailPage() {
 
         <Divider sx={{ my: 3 }} />
 
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
-          <Tabs value={currentTab} onChange={(_, v) => setCurrentTab(v)} aria-label="job detail tabs">
-            <Tab icon={<DescriptionIcon />} iconPosition="start" label="Job Description" />
-            <Tab icon={<AnalyticsIcon />} iconPosition="start" label="Analysis" />
-          </Tabs>
-        </Box>
-
-        {currentTab === 0 && (
-          <Box>
-            <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-              Job Description
+        <Box>
+          <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+            Job Description
+          </Typography>
+          {job.jobDescription ? (
+            <Paper
+              variant="outlined"
+              sx={{
+                p: 2,
+                whiteSpace: 'pre-wrap',
+                fontFamily: 'inherit',
+                lineHeight: 1.6,
+                bgcolor: 'grey.50',
+              }}
+            >
+              {job.jobDescription}
+            </Paper>
+          ) : (
+            <Typography color="text.secondary">
+              No job description provided.
             </Typography>
-            {job.jobDescription ? (
-              <Paper
-                variant="outlined"
-                sx={{
-                  p: 2,
-                  whiteSpace: 'pre-wrap',
-                  fontFamily: 'inherit',
-                  lineHeight: 1.6,
-                  bgcolor: 'grey.50',
-                }}
-              >
-                {job.jobDescription}
-              </Paper>
-            ) : (
-              <Typography color="text.secondary">
-                No job description provided.
-              </Typography>
-            )}
-          </Box>
-        )}
-
-        {currentTab === 1 && (
-          <JobAnalysisView job={job} />
-        )}
+          )}
+        </Box>
 
         <Divider sx={{ my: 3 }} />
 
@@ -224,9 +207,9 @@ export default function JobDetailPage() {
             <Button
               variant="outlined"
               startIcon={<AnalyticsIcon />}
-              onClick={() => navigate(`/jobs/${job.id}/parse`)}
+              onClick={() => navigate(`/jobs/${job.id}/analysis`)}
             >
-              Parse JD Keywords
+              View Analysis
             </Button>
             <Button
               variant="contained"
