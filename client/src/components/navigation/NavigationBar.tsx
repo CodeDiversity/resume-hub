@@ -247,97 +247,96 @@ export default function NavigationBar() {
 
           {!isMobile && (
             <Box sx={{ display: 'flex', justifyContent: 'space-between', flexGrow: 1, alignItems: 'center', overflowX: 'auto' }}>
-              {sortedByOrder(navigationGroups).map((group, groupIndex) => (
-                <Box key={group.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 'fit-content' }}>
-                  {groupIndex > 0 && (
-                    <Box
-                      aria-hidden
-                      sx={{
-                        width: 1,
-                        height: 20,
-                        backgroundColor: 'semantic.action.selected',
-                        mx: 0.5,
-                      }}
-                    />
-                  )}
-                  {sortedByOrder(group.items).map((item) => (
-                    <Button
-                      key={item.id}
-                      onClick={() => handleNavigation(item.path)}
-                      className="nav-focus-visible"
-                      focusVisibleClassName="nav-focus-visible"
-                      aria-current={isDesktopItemActive(item) ? 'page' : undefined}
-                      sx={{
-                        color: isDesktopItemActive(item) ? 'semantic.action.primary' : 'semantic.text.strong',
-                        fontWeight: isDesktopItemActive(item) ? 700 : 500,
-                        textTransform: 'none',
-                        borderRadius: 1.5,
-                        position: 'relative',
-                        minWidth: 'fit-content',
-                        px: 1.25,
-                        '&:hover': {
-                          backgroundColor: 'semantic.action.hover',
-                        },
-                        '&.Mui-disabled': {
-                          backgroundColor: 'semantic.action.disabledFill',
-                          color: 'semantic.action.disabledText',
-                          cursor: 'not-allowed',
-                          pointerEvents: 'none',
-                        },
-                        ...focusVisibleStyle,
-                      }}
-                    >
-                      {item.label}
-                      {isDesktopItemActive(item) && (
-                        <Box
-                          component="span"
-                          data-testid={`desktop-nav-indicator-${item.path}`}
-                          aria-hidden
-                          sx={{
-                            position: 'absolute',
-                            left: 8,
-                            right: 8,
-                            bottom: 3,
-                            height: 2,
-                            borderRadius: 1,
-                            backgroundColor: 'semantic.action.primary',
-                          }}
-                        />
-                      )}
-                    </Button>
-                  ))}
-                </Box>
-              ))}
-            </Box>
-          )}
-
-          {!isMobile && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Typography variant="body2" sx={{ color: 'semantic.text.muted' }}>
-                {user.email}
-              </Typography>
-              <Button
-                onClick={handleLogout}
-                className="nav-focus-visible"
-                focusVisibleClassName="nav-focus-visible"
-                sx={{
-                  color: 'semantic.text.strong',
-                  fontWeight: 600,
-                  textTransform: 'none',
-                  '&:hover': {
-                    backgroundColor: 'semantic.action.hover',
-                  },
-                  '&.Mui-disabled': {
-                    backgroundColor: 'semantic.action.disabledFill',
-                    color: 'semantic.action.disabledText',
-                    cursor: 'not-allowed',
-                    pointerEvents: 'none',
-                  },
-                  ...focusVisibleStyle,
-                }}
-              >
-                Logout
-              </Button>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                {sortedByOrder(navigationGroups).map((group, groupIndex) => (
+                  <Box key={group.id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    {groupIndex > 0 && (
+                      <Box
+                        aria-hidden
+                        sx={{
+                          width: 1,
+                          height: 20,
+                          backgroundColor: 'semantic.action.selected',
+                          mx: 0.5,
+                        }}
+                      />
+                    )}
+                    {sortedByOrder(group.items).map((item) => (
+                      <Button
+                        key={item.id}
+                        onClick={() => handleNavigation(item.path)}
+                        className="nav-focus-visible"
+                        focusVisibleClassName="nav-focus-visible"
+                        aria-current={isDesktopItemActive(item) ? 'page' : undefined}
+                        sx={{
+                          color: isDesktopItemActive(item) ? 'semantic.action.primary' : 'semantic.text.strong',
+                          fontWeight: isDesktopItemActive(item) ? 700 : 500,
+                          textTransform: 'none',
+                          borderRadius: 1.5,
+                          position: 'relative',
+                          minWidth: 'fit-content',
+                          px: 1.25,
+                          '&:hover': {
+                            backgroundColor: 'semantic.action.hover',
+                          },
+                          '&.Mui-disabled': {
+                            backgroundColor: 'semantic.action.disabledFill',
+                            color: 'semantic.action.disabledText',
+                            cursor: 'not-allowed',
+                            pointerEvents: 'none',
+                          },
+                          ...focusVisibleStyle,
+                        }}
+                      >
+                        {item.label}
+                        {isDesktopItemActive(item) && (
+                          <Box
+                            component="span"
+                            data-testid={`desktop-nav-indicator-${item.path}`}
+                            aria-hidden
+                            sx={{
+                              position: 'absolute',
+                              left: 8,
+                              right: 8,
+                              bottom: 3,
+                              height: 2,
+                              borderRadius: 1,
+                              backgroundColor: 'semantic.action.primary',
+                            }}
+                          />
+                        )}
+                      </Button>
+                    ))}
+                  </Box>
+                ))}
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Typography variant="body2" sx={{ color: 'semantic.text.muted' }}>
+                  {user.email}
+                </Typography>
+                <Button
+                  onClick={handleLogout}
+                  className="nav-focus-visible"
+                  focusVisibleClassName="nav-focus-visible"
+                  sx={{
+                    color: 'semantic.text.strong',
+                    fontWeight: 600,
+                    textTransform: 'none',
+                    '&:hover': {
+                      backgroundColor: 'semantic.action.hover',
+                    },
+                    '&.Mui-disabled': {
+                      backgroundColor: 'semantic.action.disabledFill',
+                      color: 'semantic.action.disabledText',
+                      cursor: 'not-allowed',
+                      pointerEvents: 'none',
+                    },
+                    ...focusVisibleStyle,
+                  }}
+                >
+                  Logout
+                </Button>
+              </Box>
             </Box>
           )}
         </Toolbar>
