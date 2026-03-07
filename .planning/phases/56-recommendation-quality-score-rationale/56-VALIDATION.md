@@ -17,7 +17,7 @@ created: 2026-03-07
 
 | Property | Value |
 |----------|-------|
-| **Framework** | Jest (server), React Testing Library (client) |
+| **Framework** | Jest (server), Vitest (client) |
 | **Config file** | Root `package.json` scripts |
 | **Quick run command** | `npm run test:ci` |
 | **Full suite command** | `npm run test:ci` |
@@ -38,12 +38,13 @@ created: 2026-03-07
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 56-01-01 | 01 | 1 | QUAL-01 | unit | `npm run test:ci` | ❌ W0 | ⬜ pending |
-| 56-01-02 | 01 | 1 | QUAL-01 | unit | `npm run test:ci` | ❌ W0 | ⬜ pending |
-| 56-01-03 | 01 | 1 | EVID-03 | unit | `npm run test:ci` | ❌ W0 | ⬜ pending |
-| 56-02-01 | 02 | 2 | QUAL-02 | unit + visual | `npm run test:ci` | ❌ W0 | ⬜ pending |
-| 56-02-02 | 02 | 2 | EVID-03 | unit | `npm run test:ci` | ❌ W0 | ⬜ pending |
-| 56-02-03 | 02 | 2 | QUAL-01 | integration | `npm run test:ci` | ❌ W0 | ⬜ pending |
+| 56-01-01 | 01 | 1 | QUAL-01 | unit | `npm run test:ci` | W0 | ⬜ pending |
+| 56-01-02 | 01 | 1 | QUAL-01 | unit | `npm run test:ci` | W0 | ⬜ pending |
+| 56-01-03 | 01 | 1 | EVID-03 | unit | `npm run test:ci` | W0 | ⬜ pending |
+| 56-02-01 | 02 | 2 | QUAL-02 | unit + visual | `npm run test:ci` | W0 | ⬜ pending |
+| 56-02-02 | 02 | 2 | EVID-03 | unit | `npm run test:ci` | W0 | ⬜ pending |
+| 56-03-01 | 03 | 3 | QUAL-01 | integration | `npm run test:ci` | W0 | ⬜ pending |
+| 56-03-02 | 03 | 3 | QUAL-02 | unit | `npm run test:ci` | W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -55,7 +56,7 @@ created: 2026-03-07
 - [ ] `client/src/features/jobs/components/__tests__/ScoreFactorBreakdown.test.tsx` — renders factor bars correctly
 - [ ] `client/src/features/jobs/components/__tests__/EnhancedSuggestionItem.test.tsx` — shows rationale and priority badge
 - [ ] `client/src/features/jobs/components/__tests__/MatchComparison-gap-types.test.tsx` — phrase gaps have distinct visual treatment
-- [ ] `client/src/features/jobs/utils/__tests__/priority-computation.test.ts` — client-side priority helpers (if any)
+- [ ] `client/src/features/jobs/utils/__tests__/priority-computation.test.ts` — **N/A** — no client-side priority computation utility created; priority logic is server-side only in `JobAnalysisOrchestratorService`
 
 ---
 

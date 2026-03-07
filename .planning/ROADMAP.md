@@ -60,11 +60,12 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 **Goal**: The unified analysis experience becomes materially more useful through better prioritization and clearer reasoning.
 **Depends on**: Phase 55
 **Requirements**: EVID-03, QUAL-01, QUAL-02
-**Plan Progress**: 0/4 plans (56-00, 56-01, 56-02 planned)
+**Plan Progress**: 0/4 plans (56-00, 56-01, 56-02, 56-03 planned)
 **Plans**:
 - [ ] 56-00-PLAN.md — Create test scaffold files for priority scoring and UI components
 - [ ] 56-01-PLAN.md — Implement server-side priority scoring and rationale generation
-- [ ] 56-02-PLAN.md — Build client UI for score factors, priority badges, and gap distinction
+- [ ] 56-02-PLAN.md — Build score explainability: ScoreFactorBreakdown component and MatchGauge tooltip
+- [ ] 56-03-PLAN.md — Build gap visuals and priority display: MatchComparison enhancement, EnhancedSuggestionItem, JobAnalysisView wiring
 **Success Criteria** (what must be TRUE):
 1. Recommendations are prioritized by actionability instead of appearing as an undifferentiated missing-keyword list.
 2. Phrase partials and other recoverable gaps are surfaced distinctly from exact matches and advisory-only suggestions.
