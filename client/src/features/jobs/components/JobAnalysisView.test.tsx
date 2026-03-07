@@ -232,7 +232,7 @@ describe("JobAnalysisView", () => {
     expect(screen.getAllByText("React").length).toBeGreaterThan(0);
 
     // Check Missing Gaps
-    expect(screen.getByText("Direct Missing Gaps")).toBeInTheDocument();
+    expect(screen.getByText("Direct Missing")).toBeInTheDocument();
     expect(screen.getAllByText("Communication").length).toBeGreaterThan(0);
 
     // Breakdown section
