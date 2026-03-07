@@ -1,9 +1,9 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.0
-milestone_name: milestone
-status: unknown
-last_updated: "2026-03-06T17:58:46.216Z"
+milestone: v3.1
+milestone_name: "Analysis Convergence & Upgrade"
+status: ready_to_plan
+last_updated: "2026-03-06T18:05:00.000Z"
 progress:
   total_phases: 5
   completed_phases: 1
@@ -18,20 +18,21 @@ progress:
 **Current Focus**: Execute the v3.1 roadmap for analysis convergence and upgrade work.
 
 ## Current Position
-**Phase**: 53 - Canonical Analysis Contract & Orchestration
-**Plan**: Completed Plan 53-03; phase ready to advance to Phase 54
-**Status**: Phase 53 complete
-**Current Plan in Phase**: 3/3
+**Phase**: 54 - Shared Client Analysis Entry Path
+**Plan**: Not started
+**Status**: Ready to plan
+**Current Plan in Phase**: 0/0
 **Overall Plans Complete**: 3/3
 
 ```mermaid
 graph LR
-    V30[v3.0 Archived] --> P53[Phase 53 Planned]
+    V30[v3.0 Archived] --> P53[Phase 53 Complete] --> P54[Phase 54 Ready]
 
-    style P53 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
+    style P53 fill:#2da44e,stroke:#116329,color:#fff,stroke-width:2px
+    style P54 fill:#007bff,stroke:#0366d6,color:#fff,stroke-width:2px
 ```
 
-**Progress (Milestone v3.1)**: [██████████] 100% (3/3 plans complete in Phase 53)
+**Progress (Milestone v3.1)**: [██░░░░░░░░] 20% (1/5 phases complete; 3 plans shipped in Phase 53)
 
 ## Performance Metrics
 - **Velocity**: Archived milestone v3.0 after shipping phases 46 through 50 across 18 completed plans
@@ -56,6 +57,6 @@ graph LR
 - [Phase 53-canonical-analysis-contract-orchestration]: Controller boundary parity now validates canonical and legacy outputs with JobAnalysisSchema.
 
 ## Session Continuity
-**Last activity**: 2026-03-06 - Executed Phase 53 Plan 03 and completed canonical/legacy route parity hardening.
-**Last Session**: Removed parser saved-job shim, enforced canonical-derived client compatibility fields, and added controller-boundary parity contract tests.
-**Next Steps**: Begin Phase 54 planning/execution for shared client analysis entry path convergence.
+**Last activity**: 2026-03-06 - Completed Phase 53 and advanced the project state to Phase 54 planning.
+**Last Session**: Shipped canonical analysis contract convergence, centralized server orchestration, and added route-boundary parity coverage.
+**Next Steps**: Plan and execute Phase 54 for shared client analysis entry path convergence.
