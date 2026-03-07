@@ -2,12 +2,12 @@ import React from "react";
 import {
   Box,
   Typography,
-  Grid,
   Chip,
   Tooltip,
   Paper,
   Divider,
   Badge,
+  Stack,
 } from "@mui/material";
 import {
   CheckCircle as CheckIcon,
@@ -28,6 +28,8 @@ interface MatchComparisonProps {
   suggestions?: Suggestion[];
 }
 
+type GapType = "direct_missing" | "phrase_gap" | "implied_recommendation";
+
 const ProvenanceTooltip = ({ provenance }: { provenance: Provenance[] }) => (
   <Box sx={{ p: 0.5 }}>
     <Typography
@@ -38,10 +40,65 @@ const ProvenanceTooltip = ({ provenance }: { provenance: Provenance[] }) => (
     </Typography>
     {provenance.map((p, idx) => (
       <Typography key={idx} variant="caption" sx={{ display: "block" }}>
-        • {p.source}: {p.detail}
+        {p.source}: {p.detail}
       </Typography>
     ))}
   </Box>
+);
+
+interface SectionProps {
+  title: string;
+  icon: React.ReactNode;
+  items: MissingKeyword[];
+  tone?: "default" | "warning" | "advisory";
+  emptyMessage: string;
+  renderItem: (kw: MissingKeyword) => React.ReactNode;
+}
+
+const Section: React.FC<SectionProps> = ({
+  title,
+  icon,
+  items,
+  tone = "default",
+  emptyMessage,
+  renderItem,
+}) => (
+  <Paper
+    variant="outlined"
+    sx={{
+      p: 2,
+      borderColor:
+        tone === "warning"
+          ? "warning.light"
+          : tone === "advisory"
+            ? "info.light"
+            : "divider",
+      bgcolor:
+        tone === "warning"
+          ? "warning.50"
+          : tone === "advisory"
+            ? "info.50"
+            : "background.paper",
+    }}
+  >
+    <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+      {icon}
+      <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+        {title}
+      </Typography>
+      <Chip size="small" label={items.length} />
+    </Stack>
+    <Divider sx={{ mb: 1.5 }} />
+    {items.length === 0 ? (
+      <Typography variant="body2" color="text.secondary">
+        {emptyMessage}
+      </Typography>
+    ) : (
+      <Box sx={{ display: "flex", flexWrap: "wrap" }}>
+        {items.map(renderItem)}
+      </Box>
+    )}
+  </Paper>
 );
 
 export const MatchComparison: React.FC<MatchComparisonProps> = ({
@@ -49,132 +106,136 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({
   missing,
   suggestions = [],
 }) => {
-  const renderKeyword = (
-    kw: MatchedKeyword | MissingKeyword,
-    isMatched: boolean,
+  const renderMatchedKeyword = (kw: MatchedKeyword) => {
+    const isPriority = kw.isPriority;
+    return (
+      <Tooltip
+        title={<ProvenanceTooltip provenance={kw.provenance} />}
+        arrow
+        key={kw.canonicalId}
+      >
+        <Chip
+          label={kw.canonicalId}
+          size="small"
+          color={isPriority ? "primary" : "default"}
+          variant={isPriority ? "filled" : "outlined"}
+          icon={<CheckIcon sx={{ fontSize: "1rem !important" }} />}
+          sx={{
+            m: 0.5,
+            fontWeight: isPriority ? "bold" : "normal",
+            border: isPriority ? "2px solid" : undefined,
+            borderColor: isPriority ? "primary.main" : undefined,
+          }}
+        />
+      </Tooltip>
+    );
+  };
+
+  const renderMissingKeyword = (
+    kw: MissingKeyword,
+    sectionGapType?: GapType,
   ) => {
     const isPriority = kw.isPriority;
     const hasSuggestion =
-      !isMatched && suggestions.some((s) => s.keyword === kw.canonicalId);
+      suggestions.some((s) => s.keyword === kw.canonicalId);
 
-    if (isMatched) {
-      const mkw = kw as MatchedKeyword;
+    const chip = (
+      <Chip
+        key={kw.canonicalId}
+        label={kw.canonicalId}
+        size="small"
+        color={isPriority ? "error" : "default"}
+        variant="outlined"
+        icon={
+          sectionGapType === "phrase_gap" ? (
+            <HelpIcon sx={{ fontSize: "1rem !important" }} />
+          ) : isPriority ? (
+            <WarningIcon sx={{ fontSize: "1rem !important" }} />
+          ) : (
+            <HelpIcon sx={{ fontSize: "1rem !important" }} />
+          )
+        }
+        sx={{
+          m: 0.5,
+          opacity: 0.8,
+          borderStyle: isPriority ? "solid" : "dashed",
+          fontWeight: isPriority ? "bold" : "normal",
+        }}
+      />
+    );
+
+    if (hasSuggestion) {
       return (
-        <Tooltip
-          title={<ProvenanceTooltip provenance={mkw.provenance} />}
-          arrow
-          key={mkw.canonicalId}
-        >
-          <Chip
-            label={mkw.canonicalId}
-            size="small"
-            color={isPriority ? "primary" : "default"}
-            variant={isPriority ? "filled" : "outlined"}
-            icon={<CheckIcon sx={{ fontSize: "1rem !important" }} />}
-            sx={{
-              m: 0.5,
-              fontWeight: isPriority ? "bold" : "normal",
-              border: isPriority ? "2px solid" : undefined,
-              borderColor: isPriority ? "primary.main" : undefined,
-            }}
-          />
+        <Tooltip key={kw.canonicalId} title="Suggestion Available" arrow>
+          <Badge
+            badgeContent={
+              <LightbulbIcon
+                sx={{ fontSize: "10px", color: "primary.main" }}
+              />
+            }
+            color="default"
+            overlap="circular"
+            anchorOrigin={{ vertical: "top", horizontal: "right" }}
+          >
+            {chip}
+          </Badge>
         </Tooltip>
       );
-    } else {
-      const chip = (
-        <Chip
-          key={kw.canonicalId}
-          label={kw.canonicalId}
-          size="small"
-          color={isPriority ? "error" : "default"}
-          variant="outlined"
-          icon={
-            isPriority ? (
-              <WarningIcon sx={{ fontSize: "1rem !important" }} />
-            ) : (
-              <HelpIcon sx={{ fontSize: "1rem !important" }} />
-            )
-          }
-          sx={{
-            m: 0.5,
-            opacity: 0.8,
-            borderStyle: isPriority ? "solid" : "dashed",
-            fontWeight: isPriority ? "bold" : "normal",
-          }}
-        />
-      );
-
-      if (hasSuggestion) {
-        return (
-          <Tooltip key={kw.canonicalId} title="Suggestion Available" arrow>
-            <Badge
-              badgeContent={
-                <LightbulbIcon
-                  sx={{ fontSize: "10px", color: "primary.main" }}
-                />
-              }
-              color="default"
-              overlap="circular"
-              anchorOrigin={{ vertical: "top", horizontal: "right" }}
-            >
-              {chip}
-            </Badge>
-          </Tooltip>
-        );
-      }
-      return chip;
     }
+    return chip;
   };
 
-  return (
-    <Grid container spacing={2}>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <Paper variant="outlined" sx={{ p: 2, height: "100%" }}>
-          <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-            <CheckIcon color="success" sx={{ mr: 1 }} />
-            <Typography variant="h6">Matched Skills</Typography>
-            <Chip
-              label={matched.length}
-              size="small"
-              sx={{ ml: 1, height: 20 }}
-            />
-          </Box>
-          <Divider sx={{ mb: 2 }} />
-          <Box sx={{ display: "flex", flexWrap: "wrap" }}>
-            {matched.length > 0 ? (
-              matched.map((kw) => renderKeyword(kw, true))
-            ) : (
-              <Typography variant="body2" color="text.secondary">
-                No direct matches found.
-              </Typography>
-            )}
-          </Box>
-        </Paper>
-      </Grid>
+  // Split missing keywords by gapType
+  const directMissing = missing.filter(
+    (kw) => kw.gapType === "direct_missing" || !kw.gapType,
+  );
+  const phrasePartial = missing.filter((kw) => kw.gapType === "phrase_gap");
+  const advisory = missing.filter(
+    (kw) => kw.gapType === "implied_recommendation",
+  );
 
-      <Grid size={{ xs: 12, md: 6 }}>
-        <Paper variant="outlined" sx={{ p: 2, height: "100%" }}>
-          <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-            <WarningIcon color="warning" sx={{ mr: 1 }} />
-            <Typography variant="h6">Direct Missing Gaps</Typography>
-            <Chip
-              label={missing.length}
-              size="small"
-              sx={{ ml: 1, height: 20 }}
-            />
-          </Box>
-          <Divider sx={{ mb: 2 }} />
-          <Box sx={{ display: "flex", flexWrap: "wrap" }}>
-            {missing.length > 0 ? (
-              missing.map((kw) => renderKeyword(kw, false))
-            ) : (
-              <Typography variant="body2" color="text.secondary">
-                Excellent! No major gaps detected.
-              </Typography>
-            )}
-          </Box>
-        </Paper>
-      </Grid>
-    </Grid>
+  return (
+    <Stack spacing={2}>
+      {/* Section 1: Matched Skills */}
+      <Section
+        title="Matched Skills"
+        icon={<CheckIcon color="success" />}
+        items={matched as unknown as MissingKeyword[]}
+        emptyMessage="No direct matches found."
+        renderItem={(kw) =>
+          renderMatchedKeyword(kw as unknown as MatchedKeyword)
+        }
+      />
+
+      {/* Section 2: Direct Missing */}
+      <Section
+        title="Direct Missing"
+        icon={<WarningIcon color="error" />}
+        items={directMissing}
+        tone="warning"
+        emptyMessage="Excellent! No major gaps detected."
+        renderItem={(kw) => renderMissingKeyword(kw, "direct_missing")}
+      />
+
+      {/* Section 3: Phrase Partial */}
+      <Section
+        title="Phrase Partial"
+        icon={<HelpIcon color="warning" />}
+        items={phrasePartial}
+        tone="warning"
+        emptyMessage="No phrase-level gaps detected."
+        renderItem={(kw) => renderMissingKeyword(kw, "phrase_gap")}
+      />
+
+      {/* Section 4: Advisory */}
+      <Section
+        title="Advisory"
+        icon={<LightbulbIcon color="info" />}
+        items={advisory}
+        tone="advisory"
+        emptyMessage="No advisory recommendations."
+        renderItem={(kw) => renderMissingKeyword(kw, "implied_recommendation")}
+      />
+    </Stack>
   );
 };
