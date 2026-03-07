@@ -407,7 +407,7 @@ export class ParserEngineService {
         if (scoredCanonicals.has(canonicalId)) {
           continue;
         }
-        missing.push({
+        const impliedMissing: MissingKeyword = {
           canonicalId,
           isPriority: false,
           category: winner.category,
@@ -422,6 +422,12 @@ export class ParserEngineService {
               rationale: winner.rationale,
             },
           ],
+        };
+        const priorityResult = this.computeRecommendationPriority(impliedMissing);
+        missing.push({
+          ...impliedMissing,
+          priorityScore: priorityResult.priorityScore,
+          priorityFactors: priorityResult.priorityFactors,
         });
         continue;
       }
@@ -429,7 +435,7 @@ export class ParserEngineService {
       scoredCanonicals.add(canonicalId);
       if (!profileInfo) {
         const gapType: GapType = winner.matchType.startsWith('phrase') ? 'phrase_gap' : 'direct_missing';
-        missing.push({
+        const missingKeyword: MissingKeyword = {
           canonicalId,
           isPriority,
           category: winner.category,
@@ -437,6 +443,12 @@ export class ParserEngineService {
           rationale: this.buildMissingRationale(winner, canonicalId),
           sourceTerms: [winner.sourceTerm],
           scoreFactors: this.buildMissingScoreFactors(gapType, winner.sourceTerm, canonicalId, isPriority),
+        };
+        const priorityResult = this.computeRecommendationPriority(missingKeyword);
+        missing.push({
+          ...missingKeyword,
+          priorityScore: priorityResult.priorityScore,
+          priorityFactors: priorityResult.priorityFactors,
         });
         continue;
       }
@@ -444,6 +456,18 @@ export class ParserEngineService {
       const matchType = this.resolveFinalMatchType(winner.matchType, phraseEvidence);
       const weightedScore = profileInfo.maxScore * MATCH_TYPE_WEIGHTS[matchType];
       totalScore += weightedScore;
+
+      // For matched keywords, compute priority factors (gapSeverity=0 since it's matched)
+      const matchedForPriority: MissingKeyword = {
+        canonicalId,
+        isPriority,
+        category: winner.category,
+        gapType: 'direct_missing', // Use as placeholder, but we'll override gapSeverity
+      };
+      const matchedPriorityResult = this.computeRecommendationPriority(matchedForPriority);
+      // Override gapSeverity to 0 since this is a matched keyword, not missing
+      matchedPriorityResult.priorityFactors.gapSeverity = 0;
+      matchedPriorityResult.priorityScore = matchedPriorityResult.priorityFactors.scoreImpact + matchedPriorityResult.priorityFactors.actionability + matchedPriorityResult.priorityFactors.frequency;
 
       matched.push({
         canonicalId,
@@ -455,6 +479,8 @@ export class ParserEngineService {
         rationale: this.buildMatchedRationale(matchType, canonicalId, winner.sourceTerm),
         sourceTerms: [winner.sourceTerm],
         scoreFactors: this.buildScoreFactors(matchType, profileInfo.maxScore, weightedScore, isPriority, profileInfo.provenance),
+        priorityScore: matchedPriorityResult.priorityScore,
+        priorityFactors: matchedPriorityResult.priorityFactors,
       });
     }
 
