@@ -8,8 +8,7 @@ export class ResumeSectionDto {
 
   @IsArray()
   @IsString({ each: true })
-  @IsOptional()
-  bulletIds?: string[];
+  bulletIds: string[];
 
   @IsBoolean()
   @IsOptional()
@@ -66,8 +65,7 @@ export class UpdateResumeDto {
   sections?: ResumeSectionDto[];
 
   @IsBoolean()
-  @IsOptional()
-  isPublic?: boolean;
+  isPublic: boolean;
 
   @IsString()
   @IsOptional()

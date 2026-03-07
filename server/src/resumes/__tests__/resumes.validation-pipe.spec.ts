@@ -48,13 +48,14 @@ describe('Resumes DTO validation', () => {
       expect(errors).toHaveLength(0);
     });
 
-    it('should allow optional fields', async () => {
+    it('should require bulletIds field', async () => {
       const dto = plainToInstance(ResumeSectionDto, {
         title: 'Work History',
       });
 
       const errors = await validate(dto);
-      expect(errors).toHaveLength(0);
+      expect(errors.length).toBeGreaterThan(0);
+      expect(errors[0].property).toBe('bulletIds');
     });
 
     it('should require title field', async () => {
