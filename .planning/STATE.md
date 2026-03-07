@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: "Analysis Convergence & Upgrade"
 status: ready_to_plan
-last_updated: "2026-03-07T00:37:00.000Z"
+last_updated: "2026-03-07T01:05:48.000Z"
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 5
+  completed_plans: 5
 ---
 
 # Project State: Resume Hub
@@ -19,10 +19,10 @@ progress:
 
 ## Current Position
 **Phase**: 54 - Shared Client Analysis Entry Path
-**Plan**: 01 (completed)
+**Plan**: 02 (completed)
 **Status**: Phase in progress
-**Current Plan in Phase**: 1/1
-**Overall Plans Complete**: 4/4
+**Current Plan in Phase**: 2/3
+**Overall Plans Complete**: 5/5
 
 ```mermaid
 graph LR
@@ -57,11 +57,14 @@ graph LR
 - [Phase 53-canonical-analysis-contract-orchestration]: Controller boundary parity now validates canonical and legacy outputs with JobAnalysisSchema.
 
 ## Session Continuity
-**Last activity**: 2026-03-07 - Completed Phase 54 Plan 01 for shared client analysis entry path.
-**Last Session**: Created canonical useSharedJobAnalysis hook with normalized state matrix and refactored JobAnalysisView to consume it.
-**Next Steps**: Ready for remaining Phase 54 plans or Phase 55 for unified explainability experience.
+**Last activity**: 2026-03-07 - Completed Phase 54 Plan 02 for shared client analysis entry path.
+**Last Session**: Created canonical /jobs/:id/analysis route, refactored JobDetailPage to navigate via router instead of local tabs, reduced /jobs/:id/parse to redirect shim.
+**Next Steps**: Ready for Phase 54 Plan 03 or Phase 55 for unified explainability experience.
 
 ## Decisions
 - [Phase 54-01]: Created useSharedJobAnalysis as the ONLY owner of saved-job analysis query semantics.
 - [Phase 54-01]: Normalized RTK Query state into explicit buckets: loading, refreshing, empty, error, success.
 - [Phase 54-01]: JobAnalysisView now consumes shared hook state instead of raw RTK Query fields.
+- [Phase 54-02]: Canonical analysis route is /jobs/:id/analysis.
+- [Phase 54-02]: JobDetailPage no longer owns analysis via local tab state - navigates to canonical route.
+- [Phase 54-02]: ParseJDPage reduced to redirect-only shim for backward compatibility.
