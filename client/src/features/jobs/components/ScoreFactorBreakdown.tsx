@@ -32,27 +32,33 @@ const ORDERED_KINDS: ScoreFactor['kind'][] = [
   'phrase_gap',
 ];
 
+const toMagnitude = (value: number): number => Math.abs(Math.round(value * 10) / 10);
+
 const groupFactors = (factors: ScoreFactor[]): GroupedFactor[] => {
   const groups = new Map<ScoreFactor['kind'], GroupedFactor>();
 
   for (const factor of factors) {
     const existing = groups.get(factor.kind);
     if (existing) {
-      existing.weight += factor.weight;
+      existing.weight = toMagnitude(existing.weight + factor.weight);
       continue;
     }
 
     groups.set(factor.kind, {
       kind: factor.kind,
       label: factor.label || KIND_LABELS[factor.kind] || factor.kind.replaceAll('_', ' '),
-      weight: factor.weight,
+      weight: toMagnitude(factor.weight),
       rationale: factor.rationale,
     });
   }
 
-  return ORDERED_KINDS
+  const ordered = ORDERED_KINDS
     .map((kind) => groups.get(kind))
     .filter((factor): factor is GroupedFactor => Boolean(factor));
+  const orderedSet = new Set(ORDERED_KINDS);
+  const extras = [...groups.values()].filter((factor) => !orderedSet.has(factor.kind));
+
+  return [...ordered, ...extras];
 };
 
 const renderFactorRows = (
@@ -117,4 +123,3 @@ export const ScoreFactorBreakdown: React.FC<ScoreFactorBreakdownProps> = ({
     </Box>
   );
 };
-

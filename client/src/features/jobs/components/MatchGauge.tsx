@@ -11,6 +11,7 @@ interface MatchGaugeProps {
 }
 
 const toWeight = (value: number): number => Math.round(value * 10) / 10;
+const toMagnitude = (value: number): number => Math.abs(toWeight(value));
 
 export const MatchGauge: React.FC<MatchGaugeProps> = ({
   score,
@@ -34,11 +35,11 @@ export const MatchGauge: React.FC<MatchGaugeProps> = ({
   };
 
   const positiveWeight = useMemo(
-    () => toWeight(matched.flatMap((item) => item.scoreFactors ?? []).reduce((sum, factor) => sum + factor.weight, 0)),
+    () => toMagnitude(matched.flatMap((item) => item.scoreFactors ?? []).reduce((sum, factor) => sum + factor.weight, 0)),
     [matched],
   );
   const negativeWeight = useMemo(
-    () => toWeight(missing.flatMap((item) => item.scoreFactors ?? []).reduce((sum, factor) => sum + factor.weight, 0)),
+    () => toMagnitude(missing.flatMap((item) => item.scoreFactors ?? []).reduce((sum, factor) => sum + factor.weight, 0)),
     [missing],
   );
   const hasFactors = positiveWeight > 0 || negativeWeight > 0;
@@ -63,6 +64,23 @@ export const MatchGauge: React.FC<MatchGaugeProps> = ({
       title={tooltipContent}
       arrow
       disableInteractive={false}
+      slotProps={{
+        tooltip: {
+          sx: {
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: 6,
+            maxWidth: 360,
+          },
+        },
+        arrow: {
+          sx: {
+            color: 'background.paper',
+          },
+        },
+      }}
       open={hasFactors ? isTooltipOpen : false}
       onOpen={() => setIsTooltipOpen(true)}
       onClose={() => setIsTooltipOpen(false)}

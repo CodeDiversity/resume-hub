@@ -62,6 +62,27 @@ describe('ScoreFactorBreakdown', () => {
     expect(factorBars[0]).toBeInTheDocument();
   });
 
+  it('handles negative magnitudes and non-core factor kinds', () => {
+    render(
+      <ScoreFactorBreakdown
+        matched={[]}
+        missing={[
+          {
+            canonicalId: 'architecture',
+            isPriority: true,
+            category: 'TECHNICAL',
+            scoreFactors: [
+              { kind: 'priority', label: 'Priority penalty', weight: -11, rationale: 'Priority skill missing' },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText(/priority penalty/i)).toBeInTheDocument();
+    expect(screen.getByText('-11')).toBeInTheDocument();
+  });
+
   it('shows positive factors with success color', () => {
     render(<ScoreFactorBreakdown matched={matched} missing={missing} />);
 
