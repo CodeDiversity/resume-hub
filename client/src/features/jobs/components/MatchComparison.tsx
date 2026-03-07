@@ -46,6 +46,75 @@ const ProvenanceTooltip = ({ provenance }: { provenance: Provenance[] }) => (
   </Box>
 );
 
+interface MissingKeywordTooltipProps {
+  canonicalId: string;
+  gapType?: GapType;
+  category?: string;
+  rationale?: string;
+  hasSuggestion: boolean;
+}
+
+const MissingKeywordTooltip: React.FC<MissingKeywordTooltipProps> = ({
+  canonicalId,
+  gapType,
+  category,
+  rationale,
+  hasSuggestion,
+}) => {
+  const getGapTypeLabel = (type?: GapType) => {
+    switch (type) {
+      case "direct_missing":
+        return "Missing";
+      case "phrase_gap":
+        return "Partial Match";
+      case "implied_recommendation":
+        return "Advisory";
+      default:
+        return "Missing";
+    }
+  };
+
+  return (
+    <Box sx={{ p: 0.5, minWidth: 150 }}>
+      <Typography
+        variant="caption"
+        sx={{ fontWeight: "bold", display: "block", mb: 0.5 }}
+      >
+        {canonicalId}
+      </Typography>
+      <Box sx={{ display: "flex", gap: 0.5, mb: 0.5, flexWrap: "wrap" }}>
+        <Chip
+          size="small"
+          label={getGapTypeLabel(gapType)}
+          color={gapType === "phrase_gap" ? "warning" : "error"}
+          sx={{ height: 18, fontSize: "0.65rem" }}
+        />
+        {category && (
+          <Chip
+            size="small"
+            label={category}
+            variant="outlined"
+            sx={{ height: 18, fontSize: "0.65rem" }}
+          />
+        )}
+      </Box>
+      {rationale && (
+        <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
+          {rationale}
+        </Typography>
+      )}
+      {hasSuggestion && (
+        <Typography
+          variant="caption"
+          sx={{ color: "primary.main", fontWeight: "bold" }}
+        >
+          Suggestion available
+        </Typography>
+      )}
+    </Box>
+  );
+};
+
 interface SectionProps {
   title: string;
   icon: React.ReactNode;
@@ -164,9 +233,22 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({
       />
     );
 
-    if (hasSuggestion) {
-      return (
-        <Tooltip key={kw.canonicalId} title="Suggestion Available" arrow>
+    // Wrap in interactive tooltip showing gap type, category, rationale, and suggestion availability
+    return (
+      <Tooltip
+        key={kw.canonicalId}
+        title={
+          <MissingKeywordTooltip
+            canonicalId={kw.canonicalId}
+            gapType={sectionGapType}
+            category={kw.category}
+            rationale={kw.rationale}
+            hasSuggestion={hasSuggestion}
+          />
+        }
+        arrow
+      >
+        {hasSuggestion ? (
           <Badge
             badgeContent={
               <LightbulbIcon
@@ -179,10 +261,11 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({
           >
             {chip}
           </Badge>
-        </Tooltip>
-      );
-    }
-    return chip;
+        ) : (
+          chip
+        )}
+      </Tooltip>
+    );
   };
 
   // Split missing keywords by gapType
