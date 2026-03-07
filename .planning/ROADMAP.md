@@ -60,7 +60,7 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 **Goal**: The unified analysis experience becomes materially more useful through better prioritization and clearer reasoning.
 **Depends on**: Phase 55
 **Requirements**: EVID-03, QUAL-01, QUAL-02
-**Plan Progress**: 1/4 plans (56-00 complete, 56-01 complete, 56-02 and 56-03 pending)
+**Plan Progress**: 2/4 plans (56-00 complete, 56-01 complete, 56-02 and 56-03 pending)
 **Plans**:
 - [x] 56-00-PLAN.md — Create test scaffold files for priority scoring and UI components
 - [x] 56-01-PLAN.md — Implement server-side priority scoring and rationale generation
