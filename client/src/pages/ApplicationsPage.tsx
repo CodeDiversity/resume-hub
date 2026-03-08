@@ -9,11 +9,16 @@ import {
   Alert,
   Paper,
   Skeleton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Button,
 } from '@mui/material';
 import ViewKanbanIcon from '@mui/icons-material/ViewKanban';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import AddIcon from '@mui/icons-material/Add';
-import { Button } from '@mui/material';
 import {
   useGetApplicationsQuery,
   useCreateApplicationMutation,
@@ -27,11 +32,42 @@ import { ApplicationForm } from '@/features/applications/components/ApplicationF
 import { showSnackbar } from '@/features/ui/uiSlice';
 import type { Application, CreateApplicationDto, UpdateApplicationDto } from '@/services/applications';
 
+function DeleteConfirmationDialog({
+  open,
+  onClose,
+  onConfirm,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Delete Application</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Are you sure you want to delete this application? This action cannot be undone.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} color="inherit">
+          Cancel
+        </Button>
+        <Button onClick={onConfirm} color="error" variant="contained">
+          Delete
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 export function ApplicationsPage() {
   const dispatch = useDispatch();
   const [view, setView] = useState<'kanban' | 'list'>('kanban');
   const [formOpen, setFormOpen] = useState(false);
   const [editingApplication, setEditingApplication] = useState<Application | undefined>();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const { data: applications = [], isLoading, error } = useGetApplicationsQuery();
   const [createApplication] = useCreateApplicationMutation();
@@ -73,15 +109,27 @@ export function ApplicationsPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this application?')) {
+  const handleDelete = (id: string) => {
+    setDeletingId(id);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (deletingId) {
       try {
-        await deleteApplication(id).unwrap();
+        await deleteApplication(deletingId).unwrap();
         dispatch(showSnackbar({ message: 'Application deleted successfully', severity: 'success' }));
       } catch {
         dispatch(showSnackbar({ message: 'Failed to delete application', severity: 'error' }));
       }
     }
+    setDeleteDialogOpen(false);
+    setDeletingId(null);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    setDeleteDialogOpen(false);
+    setDeletingId(null);
   };
 
   const handleUpdateStage = async (id: string, stage: Application['stage']) => {
@@ -191,6 +239,12 @@ export function ApplicationsPage() {
         onClose={() => setFormOpen(false)}
         onSubmit={handleSubmit}
         application={editingApplication}
+      />
+
+      <DeleteConfirmationDialog
+        open={deleteDialogOpen}
+        onClose={handleCloseDeleteDialog}
+        onConfirm={confirmDelete}
       />
     </Box>
   );
