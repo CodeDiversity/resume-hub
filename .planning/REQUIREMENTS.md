@@ -9,19 +9,19 @@ Documentation requirements for this milestone.
 
 ### Server Documentation
 
-- [ ] **DOCS-01**: Parser architecture — Document how job descriptions flow through the parser, key services, and data transformations
+- [x] **DOCS-01**: Parser architecture — Document how job descriptions flow through the parser, key services, and data transformations
 - [x] **DOCS-02**: Scoring algorithm — Document how match scores are computed (weighted scoring, keyword matching, gap analysis)
-- [ ] **DOCS-03**: Priority algorithm — Document how recommendation priority scores are calculated and what factors influence rankings
+- [x] **DOCS-03**: Priority algorithm — Document how recommendation priority scores are calculated and what factors influence rankings
 
 ### Client Documentation
 
-- [ ] **DOCS-04**: Analysis hooks — Document useSharedJobAnalysis hook, state management patterns, entry points
+- [x] **DOCS-04**: Analysis hooks — Document useSharedJobAnalysis hook, state management patterns, entry points
 - [x] **DOCS-05**: State model — Document loading/empty/error/retry states, how analysis data flows through components
 
 ### API Documentation
 
 - [x] **DOCS-06**: REST endpoints — Document key API routes (/jobs/:id/analysis, /parser/analyze), request/response contracts
-- [ ] **DOCS-07**: Integration flows — Document end-to-end flows (entry → analysis → tailoring)
+- [x] **DOCS-07**: Integration flows — Document end-to-end flows (entry → analysis → tailoring)
 
 ## v2 Requirements
 
@@ -47,13 +47,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DOCS-01 | Phase 58 | Pending |
+| DOCS-01 | Phase 58 | Complete |
 | DOCS-02 | Phase 58 | Complete |
-| DOCS-03 | Phase 58 | Pending |
-| DOCS-04 | Phase 59 | Pending |
+| DOCS-03 | Phase 58 | Complete |
+| DOCS-04 | Phase 59 | Complete |
 | DOCS-05 | Phase 59 | Complete |
 | DOCS-06 | Phase 60 | Complete |
-| DOCS-07 | Phase 60 | Pending |
+| DOCS-07 | Phase 60 | Complete |
 
 **Coverage:**
 - v1 requirements: 7 total
