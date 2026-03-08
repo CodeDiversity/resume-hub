@@ -20,9 +20,9 @@ progress:
 
 ## Current Position
 **Phase**: 56 - Recommendation Quality & Score Rationale
-**Plan**: 02 (COMPLETE - 3/3 tasks)
+**Plan**: 03 (COMPLETE - 4/4 tasks)
 **Status**: Plan complete
-**Current Plan in Phase**: 2/4
+**Current Plan in Phase**: 3/4
 **Overall Plans Complete**: 14/15
 
 ```mermaid
@@ -97,6 +97,9 @@ graph LR
 - [Phase 56-01]: Rationale templates are simple one-liners tied to suggestion category for consistent UX messaging.
 - [Phase 56-02]: ScoreFactorBreakdown component groups factors by kind and renders contribution bars using MUI LinearProgress.
 - [Phase 56-02]: MatchGauge tooltip triggers on click for better mobile support and displays score factors with human-readable labels.
+- [Phase 56-03]: phrase_gap items use dashed border with + badge for recoverability indication
+- [Phase 56-03]: Suggestions sorted by priorityScore descending (highest first) instead of by category
+- [Phase 56-03]: Priority badges: High (>=70, error), Medium (40-69, warning), Low (<40, default)
 
 ### Quick Tasks Completed
 
