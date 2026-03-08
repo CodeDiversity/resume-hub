@@ -30,6 +30,7 @@ import { ApplicationKanban } from '@/features/applications/components/Applicatio
 import { ApplicationList } from '@/features/applications/components/ApplicationList';
 import { ApplicationForm } from '@/features/applications/components/ApplicationForm';
 import { ApplicationFilterBar } from '@/features/applications/components/ApplicationFilterBar';
+import { ApplicationStats } from '@/features/applications/components/ApplicationStats';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import type { Application, CreateApplicationDto, UpdateApplicationDto } from '@/services/applications';
 
@@ -228,6 +229,8 @@ export function ApplicationsPage() {
           </ToggleButtonGroup>
         </Box>
       </Box>
+
+      <ApplicationStats applications={applications} />
 
       <ApplicationFilterBar
         searchQuery={searchQuery}
