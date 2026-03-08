@@ -15,7 +15,7 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 - [x] **Phase 54: Shared Client Analysis Entry Path** - Route every supported entry point through one client analysis hook and one resilient state model. (3/3 plans complete: 54-01, 54-02, 54-03) (completed 2026-03-07)
 - [x] **Phase 55: Unified Explainability Experience** - Present one shared analysis screen with aligned terminology, evidence, and in-context actions. (3/3 plans: 55-00, 55-01, 55-02 complete) (completed 2026-03-07)
 - [ ] **Phase 56: Recommendation Quality & Score Rationale** - Improve recommendation prioritization, recoverable-gap handling, and explanation of score drivers.
-- [ ] **Phase 57: Legacy Path Removal & Parity Hardening** - Remove migration seams and lock in end-to-end continuity for analysis-to-tailoring flows.
+- [x] **Phase 57: Legacy Path Removal & Parity Hardening** - Remove migration seams and lock in end-to-end continuity for analysis-to-tailoring flows. (2/2 plans complete) (completed 2026-03-07)
 
 ## Phase Details
 
@@ -76,10 +76,10 @@ Active milestone: **v3.1 Analysis Convergence & Upgrade**
 **Goal**: Remove legacy analysis drift and preserve seamless movement from analysis into tailoring.
 **Depends on**: Phase 56
 **Requirements**: ACTN-02
-**Plan Progress**: 2/2 complete (`57-01` complete, `57-02` at human-verify checkpoint)
+**Plan Progress**: 2/2 complete (`57-01` complete, `57-02` complete)
 **Plans**:
 - [x] 57-01-PLAN.md — Harden analysis-to-builder navigation with URL handoff contract and job context restoration
-- [x] 57-02-PLAN.md — Legacy path removal and parity hardening (3/4 tasks complete, awaiting human verification)
+- [x] 57-02-PLAN.md — Legacy path removal and parity hardening (4/4 tasks complete, human verified)
 **Success Criteria** (what must be TRUE):
 1. Users can move from the unified analysis experience into resume tailoring without losing job context or suggested next actions.
 2. Legacy parse-route UI behavior that would create a second long-term analysis experience is removed or reduced to a non-user-facing compatibility seam.
