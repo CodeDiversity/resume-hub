@@ -13,7 +13,7 @@ Active milestone: **v3.2 Documentation**
 
 - [x] **Phase 58: Server Documentation** - Document parser architecture, scoring algorithm, and priority computation. (3 plans) (completed 2026-03-08)
 - [ ] **Phase 59: Client Documentation** - Document analysis hooks, state management, and component flows. (2 plans)
-- [ ] **Phase 60: API Documentation** - Document REST endpoints, contracts, and integration flows. (2 plans)
+- [x] **Phase 60: API Documentation** - Document REST endpoints, contracts, and integration flows. (2 plans) (completed 2026-03-08)
 
 ## Phase Details
 
@@ -21,11 +21,11 @@ Active milestone: **v3.2 Documentation**
 **Goal**: Document server-side parser, scoring, and analysis systems
 **Depends on**: Nothing (start of milestone)
 **Requirements**: DOCS-01, DOCS-02, DOCS-03
-**Plan Progress**: 1/3 complete
+**Plan Progress**: 3/3 complete
 
 **Plans**:
-- [ ] 58-01-PLAN.md — Parser architecture documentation
-- [ ] 58-02-PLAN.md — Scoring algorithm documentation
+- [x] 58-01-PLAN.md — Parser architecture documentation
+- [x] 58-02-PLAN.md — Scoring algorithm documentation
 - [x] 58-03-PLAN.md — Priority algorithm documentation
 
 **Success Criteria** (what must be TRUE):
@@ -51,11 +51,11 @@ Active milestone: **v3.2 Documentation**
 **Goal**: Document REST endpoints and integration flows
 **Depends on**: Phase 59
 **Requirements**: DOCS-06, DOCS-07
-**Plan Progress**: 1/1 complete
+**Plan Progress**: 2/2 complete
 
 **Plans**:
 - [x] 60-01-PLAN.md — REST endpoints documentation (COMPLETED)
-- [ ] 60-02-PLAN.md — Integration flows documentation
+- [x] 60-02-PLAN.md — Integration flows documentation (COMPLETED)
 
 **Success Criteria** (what must be TRUE):
 1. REST endpoints documented — Request/response contracts for /jobs/:id/analysis, /parser/analyze
