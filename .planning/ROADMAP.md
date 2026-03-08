@@ -45,7 +45,7 @@
 5. User can edit existing application details
 6. User can delete an application from tracking
 
-**Plans:** 1 plan (61-01)
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 61-01-PLAN.md — Fix drag-drop, update list columns, add header button (COMPLETE)
@@ -111,7 +111,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 61. Core Application Management | 1/1 | Complete | 2026-03-08 |
+| 61. Core Application Management | 1/1 | Complete    | 2026-03-08 |
 | 62. Search & Filter | 0/1 | Not started | - |
 | 63. Stats Dashboard | 0/1 | Not started | - |
 | 64. Quick Actions & Polish | 0/1 | Not started | - |
