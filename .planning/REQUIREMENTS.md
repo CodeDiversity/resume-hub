@@ -20,7 +20,7 @@ Documentation requirements for this milestone.
 
 ### API Documentation
 
-- [ ] **DOCS-06**: REST endpoints — Document key API routes (/jobs/:id/analysis, /parser/analyze), request/response contracts
+- [x] **DOCS-06**: REST endpoints — Document key API routes (/jobs/:id/analysis, /parser/analyze), request/response contracts
 - [ ] **DOCS-07**: Integration flows — Document end-to-end flows (entry → analysis → tailoring)
 
 ## v2 Requirements
@@ -52,7 +52,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DOCS-03 | Phase 58 | Pending |
 | DOCS-04 | Phase 59 | Pending |
 | DOCS-05 | Phase 59 | Pending |
-| DOCS-06 | Phase 60 | Pending |
+| DOCS-06 | Phase 60 | Complete |
 | DOCS-07 | Phase 60 | Pending |
 
 **Coverage:**
