@@ -13,6 +13,7 @@ import {
 import ViewKanbanIcon from '@mui/icons-material/ViewKanban';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import AddIcon from '@mui/icons-material/Add';
+import { Button } from '@mui/material';
 import {
   useGetApplicationsQuery,
   useCreateApplicationMutation,
@@ -135,21 +136,31 @@ export function ApplicationsPage() {
     <Box sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4">Applications</Typography>
-        <ToggleButtonGroup
-          value={view}
-          exclusive
-          onChange={handleViewChange}
-          size="small"
-        >
-          <ToggleButton value="kanban">
-            <ViewKanbanIcon sx={{ mr: 1 }} />
-            Kanban
-          </ToggleButton>
-          <ToggleButton value="list">
-            <ViewListIcon sx={{ mr: 1 }} />
-            List
-          </ToggleButton>
-        </ToggleButtonGroup>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleAdd}
+            sx={{ mr: 2 }}
+          >
+            Add Application
+          </Button>
+          <ToggleButtonGroup
+            value={view}
+            exclusive
+            onChange={handleViewChange}
+            size="small"
+          >
+            <ToggleButton value="kanban">
+              <ViewKanbanIcon sx={{ mr: 1 }} />
+              Kanban
+            </ToggleButton>
+            <ToggleButton value="list">
+              <ViewListIcon sx={{ mr: 1 }} />
+              List
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
       </Box>
 
       {view === 'kanban' ? (
