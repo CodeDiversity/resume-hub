@@ -66,7 +66,7 @@ Plans:
 3. User can select a specific stage from a filter dropdown to show only applications in that stage
 4. Search and filter functionality works identically in both Kanban view and List view
 
-**Plans:** 1/1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 62-01-PLAN.md — Search & filter implementation (Create filter bar, add filter state, add empty state) (COMPLETE)
@@ -116,7 +116,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 61. Core Application Management | 2/2 | Complete    | 2026-03-08 |
-| 62. Search & Filter | 1/1 | Complete | 2026-03-08 |
+| 62. Search & Filter | 1/1 | Complete    | 2026-03-08 |
 | 63. Stats Dashboard | 0/1 | Not started | - |
 | 64. Quick Actions & Polish | 0/1 | Not started | - |
 
