@@ -1,14 +1,14 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.1
-milestone_name: milestone
+milestone: v3.3
+milestone_name: Applications Refresh
 status: unknown
-last_updated: "2026-03-08T05:38:55.940Z"
+last_updated: "2026-03-08T06:00:00.000Z"
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State: Resume Hub
@@ -16,25 +16,31 @@ progress:
 ## Project Reference
 
 **Core Value**: Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current Focus**: v3.2 Documentation milestone - Phase 59 Client Documentation
+**Current Focus**: v3.3 Applications Refresh - Defining requirements
 
 ## Current Position
 
-**Phase**: 59 (Client Documentation)
-**Plan**: 1 of 2 (completed analysis hooks documentation)
-**Status**: In Progress
-**Last activity**: 2026-03-08 — Completed useSharedJobAnalysis hook documentation
+**Phase**: Not started (defining requirements)
+**Plan**: —
+**Status**: Defining requirements
+**Last activity**: 2026-03-08 — Milestone v3.3 started
 
-## Decisions
+## Accumulated Context
 
-- [59-01]: Documented useSharedJobAnalysis hook with skipToken pattern, normalized state model, RTK Query providesTags
-- [60-02]: Documented integration flows (Entry to Analysis, Analysis to Tailoring, State Management)
-- [60-01]: Documented REST API endpoints with full request/response contracts, JWT authentication, and orchestrator flow
+- v3.2 shipped: Documentation for parser, client hooks, and API
+- v3.1 shipped: Analysis convergence and upgrades
+- Current Applications feature: Kanban + List views, basic form
+
+---
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 23 | auto-checkmark matching skills in build resume workflow and add select all buttons per section | 2026-03-08 | fefdee85 | [23-auto-checkmark-matching-skills-in-build-](./quick/23-auto-checkmark-matching-skills-in-build-/) |
 
 ---
 
 *Last updated: 2026-03-08*
-- [Phase 59-client-documentation]: 59-01: Documented useSharedJobAnalysis hook with skipToken pattern, RTK Query integration, and five-state normalization model
-- [Phase 60-api-documentation]: 60-02: Documented integration flows with Entry-to-Analysis, Analysis-to-Tailoring flows, RTK Query state patterns
-- [Phase 60-api-documentation]: 60-01: Documented GET /jobs/:id/analysis and POST /parser/analyze endpoints with complete JobAnalysis schema
-- [Phase 58-server-documentation]: 58-01: Documented parser architecture with 5-stage analysis flow, code references to parser-engine.service.ts (lines 140-1160), and key data resources
+- [v3.3 started]: Initiated Applications Refresh milestone - fixing drag-drop, adding stats, search, quick actions
+- [quick-23]: Added auto-checkmark matching skills when job selected + Select All buttons for skill categories
