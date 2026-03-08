@@ -144,7 +144,6 @@ export function ApplicationsPage() {
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleClearFilters = () => {
     setSearchQuery('');
     setStageFilter('');
@@ -237,7 +236,17 @@ export function ApplicationsPage() {
         onStageChange={setStageFilter}
       />
 
-      {view === 'kanban' ? (
+      {/* Empty state when filters match no applications but user has applications */}
+      {filteredApplications.length === 0 && applications.length > 0 ? (
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8 }}>
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            No applications match your search
+          </Typography>
+          <Button variant="outlined" onClick={handleClearFilters}>
+            Clear filters
+          </Button>
+        </Box>
+      ) : view === 'kanban' ? (
         <ApplicationKanban
           applications={filteredApplications}
           onUpdateStage={handleUpdateStage}
