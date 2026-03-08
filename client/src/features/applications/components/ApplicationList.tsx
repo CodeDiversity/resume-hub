@@ -40,7 +40,12 @@ const getStageColor = (stage: string) => {
 };
 
 export function ApplicationList({ applications, onDelete, onEdit }: ApplicationListProps) {
-  if (applications.length === 0) {
+  // Sort applications by appliedDate descending (newest first)
+  const sortedApplications = [...applications].sort(
+    (a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime()
+  );
+
+  if (sortedApplications.length === 0) {
     return (
       <Box sx={{ textAlign: 'center', py: 4 }}>
         <Typography color="text.secondary">No applications found</Typography>
@@ -53,8 +58,8 @@ export function ApplicationList({ applications, onDelete, onEdit }: ApplicationL
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Company</TableCell>
             <TableCell>Title</TableCell>
+            <TableCell>Company</TableCell>
             <TableCell>Stage</TableCell>
             <TableCell>Applied Date</TableCell>
             <TableCell>Notes</TableCell>
@@ -62,10 +67,10 @@ export function ApplicationList({ applications, onDelete, onEdit }: ApplicationL
           </TableRow>
         </TableHead>
         <TableBody>
-          {applications.map((application) => (
+          {sortedApplications.map((application) => (
             <TableRow key={application.id} hover>
-              <TableCell>{application.job.company}</TableCell>
               <TableCell>{application.job.title}</TableCell>
+              <TableCell>{application.job.company}</TableCell>
               <TableCell>
                 <Chip
                   label={application.stage}
