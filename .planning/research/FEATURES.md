@@ -1,126 +1,161 @@
-# Feature Scope: Milestone v3.1 Analysis Convergence & Upgrade
+# Feature Research: Applications UX Refresh (v3.3)
 
-**Domain:** Resume Hub analysis experience  
-**Researched:** 2026-03-06  
-**Milestone Focus:** Unify analysis entry points and raise the quality of the explainable analysis workflow.
+**Domain:** Job Application Tracking (Kanban + List Views)
+**Researched:** 2026-03-08
+**Confidence:** MEDIUM (web search had limitations; used library docs and general UX principles)
 
-## Current Product Reality
+## Feature Landscape
 
-Resume Hub already ships two different analysis experiences:
+### Table Stakes (Users Expect These)
 
-- `JobDetailPage` uses the modern flow: weighted match score, matched vs missing comparison, explainable breakdown, suggestions, highlighting, and tailoring entry points.
-- `ParseJDPage` still uses the older parser flow: manual analyze button, coverage score, basic matched/missing chips, responsibilities, and bullet suggestions.
+Features users assume exist in any application tracking tool. Missing these = product feels broken or incomplete.
 
-For v3.1, convergence should mean more than removing a route. The product should behave like there is one analysis system, one explanation model, and one set of next actions regardless of where the user starts.
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| **Drag-and-drop Kanban** | Core pattern for ATS; users expect to move applications between stages by dragging | MEDIUM | Must have clear drop zones, visual feedback during drag, and support both mouse and touch |
+| **Stage counts on columns** | Users need to see how many apps are in each stage at a glance | LOW | Display count badge on each Kanban column header |
+| **Basic search bar** | Users expect to quickly find specific applications by company/title | LOW | Simple text search across title and company fields |
+| **Application count statistics** | Users want to see total applications tracked | LOW | Display in header or stats area |
+| **Empty state with guidance** | New users need help understanding what to do first | LOW | Show helpful message and CTA when no applications exist |
+| **Quick stage-change buttons** | Alternative to drag-drop; useful for keyboard users or quick updates | LOW | Buttons on cards to move to next/previous stage |
+| **Visual stage differentiation** | Users scan Kanban by color/icon to find stages quickly | LOW | Each stage should have distinct color and optional icon |
 
-## Recommended Product Behavior
+### Differentiators (Competitive Advantage)
 
-A modern explainable analysis experience for this milestone should behave like this:
+Features that set Resume Hub apart. Not required, but valuable for user retention and satisfaction.
 
-1. A user can enter analysis from any relevant job surface and land in the same analysis shell, not a legacy alternate page.
-2. The first screen answers three questions immediately:
-   - How strong is my current match?
-   - What is helping or hurting that score?
-   - What should I do next?
-3. Explanation is layered:
-   - Top layer: score and short summary.
-   - Middle layer: matched, missing, partial, and advisory groups.
-   - Deep layer: evidence and rationale for each item.
-4. The experience stays action-oriented:
-   - every important gap should either point to existing content, recommend creation, or explain why no safe suggestion exists.
-5. Keyword highlighting and breakdowns should agree with each other so users do not see contradictory views of the same JD.
-6. Route and component boundaries should be invisible to the user. A job with a description should always expose the same analysis capability and terminology.
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| **Response rate analytics** | Shows users how their applications are performing; empowers data-driven job search strategy | MEDIUM | Calculate: (responded / total) percentage by stage |
+| **Interview tracking** | Helps users track which applications resulted in interviews vs. rejections | MEDIUM | Counts for each stage, especially "Interview" and beyond |
+| **Time-in-stage tracking** | Shows how long applications stay in each stage; identifies stuck applications | MEDIUM | Calculate days since last stage change |
+| **Offer conversion rate** | Ultimate success metric for job seekers | MEDIUM | Track offers received vs. applications sent |
+| **Rich search with filters** | Power users want to filter by date range, stage, company, etc. | MEDIUM | Multi-filter support beyond basic search |
+| **Quick-add form in Kanban** | Users can add applications without leaving their board view | LOW | Inline form or modal from within Kanban |
+| **Card preview on hover** | Shows application details without clicking through | LOW | Hover tooltip or expandable card |
 
-## Table Stakes
+### Anti-Features (Commonly Requested, Often Problematic)
 
-These are the minimum features required for v3.1 to feel coherent and complete.
+Features that seem good but create problems.
 
-| Feature | Why It Is Table Stakes | Complexity | Depends On Existing Features |
-|---------|-------------------------|------------|------------------------------|
-| **Single analysis entry experience** | Users should not have to choose between a richer analysis page and a legacy parser page. | Medium | `JobDetailPage`, `ParseJDPage`, `JobAnalysisView`, route cleanup |
-| **Shared analysis contract across entry points** | The same job should return the same score, buckets, and rationale everywhere. | Medium | Existing `/jobs/:id/analysis` payload, current breakdown contract |
-| **Layered explainability** | Score-only UX is not enough; users must see matched, missing, and advisory evidence separately. | Low | Current match gauge, comparison view, `MatchBreakdown`, gap typing |
-| **Clear next-step actions for important gaps** | Modern analysis must convert insight into resume work, not stop at diagnosis. | Low | Existing suggestions, tailoring workflow, build-resume deep links |
-| **Consistent terminology and status messaging** | `coverage score`, `match score`, `keyword analysis`, and `match analysis` should not coexist as competing concepts. | Low | Current copy in parser components and jobs analysis UI |
-| **No-regression keyword highlighting** | Users already expect the JD text to show what the system recognized. Unified analysis must preserve that evidence view. | Low | Existing extracted keywords/highlighting pipeline |
-| **Graceful empty, loading, and incomplete-profile states** | Convergence fails if the unified surface only works for the happy path. | Low | Existing alert/loading behavior in both pages |
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| **Real-time collaboration** | Multi-user teams want to see each other's updates | Adds significant complexity for a single-user tool | Keep it simple; local state is fine |
+| **Unlimited custom stages** | Users want full flexibility | Creates UI clutter, inconsistent data, migration pain | Keep 5 fixed stages (as v3.3 scope specifies) |
+| **Activity timeline per application** | Users want full history | Complex to implement, most users don't need it | Defer to future milestone |
+| **Rich contact database** | ATS tools have this | Out of scope for resume-focused product | Defer to future milestone |
+| **Drag-drop reordering within column** | Power users want priority ordering | Adds complexity; most users just use stage-based grouping | Skip for MVP |
+| **Email integration** | Connect Gmail, Outlook | OAuth complexity, API rate limits, privacy concerns | Skip |
 
-## Differentiators
+## Feature Dependencies
 
-These are the behaviors that would make v3.1 meaningfully better, not just merged.
+```
+[Stats Dashboard]
+    └──requires──> [Application Count by Stage]
+                       └──requires──> [Application Data Model]
 
-| Feature | Why It Differentiates | Complexity | Depends On Existing Features |
-|---------|------------------------|------------|------------------------------|
-| **One explanation model across score, breakdown, highlighting, and suggestions** | Users trust the system more when every view tells the same story and each action can be traced back to evidence. | Medium | Existing breakdown groups, highlighting, suggestions, phrase/implied typing |
-| **Gap prioritization by actionability, not just absence** | A modern experience should tell users which missing items are easiest or highest-value to fix first. | Medium | Existing suggestion categories, weighted scoring, tailoring workflow |
-| **Visible separation of hard evidence vs inferred advice** | Distinguishing direct missing terms from phrase gaps and implied recommendations is a trust feature. | Low | Current `gapType` support and advisory breakdown sections |
-| **Inline path from analysis to tailoring with preserved context** | Users should move from diagnosis to editing without re-deciding what to fix. | Medium | Existing resume-builder query params, auto-add/auto-create flows |
-| **Upgraded summary and scoring rationale** | If the engine improves, the explanation should surface why the score changed, not just output a new number. | Medium | Existing score generation, breakdown rationale, summary templating |
-| **Prioritized partial-match treatment** | Showing phrase partials or weak evidence as recoverable opportunities is more useful than binary matched/missing lists. | Medium | Match intelligence v3.0 breakdown/evidence model |
+[Search & Filter]
+    └──requires──> [Searchable Fields (title, company)]
+                       └──enhances──> [Filter by Stage]
+                                             └──enhances──> [Filter by Date Range]
 
-## Anti-Features
+[Quick Stage Buttons]
+    └──requires──> [Stage Data Model]
+    └──conflicts──> [Drag-drop within same phase? No - they complement]
 
-These would add cost, confusion, or trust damage and should be explicitly excluded from v3.1.
+[Drag-and-Drop]
+    └──requires──> [Droppable Containers] ──> FIX for v3.3
+    └──enhances──> [Visual Feedback During Drag]
+```
 
-| Anti-Feature | Why To Avoid It | Better Direction |
-|--------------|-----------------|------------------|
-| **Maintaining both legacy and unified analysis UIs long-term** | It preserves product ambiguity and doubles testing/copy burden. | Converge on one analysis shell and retire the legacy parser presentation. |
-| **Opaque scoring upgrades** | Better numbers without better rationale will feel arbitrary and can reduce trust. | Any engine change must map to visible explanation output. |
-| **LLM-written resume content as the default gap fix** | It changes the milestone from explainable analysis into automated authorship and raises truthfulness risk. | Keep suggestions action-oriented and user-controlled. |
-| **Overloaded dashboards with every metric exposed at once** | More panels do not equal more clarity; they make convergence feel heavier instead of simpler. | Keep the hierarchy: score, explanation, actions, then details. |
-| **Mixing inferred recommendations into direct missing lists** | It blurs evidence quality and weakens explainability. | Keep advisory items visibly separate. |
-| **Independent client-side scoring paths** | Multiple scoring implementations will drift and break trust. | Keep one server-backed analysis source of truth. |
-| **Route-level convergence without contract convergence** | Reusing one page while leaving old/new payload semantics intact would be cosmetic only. | Align data model, copy, and action model together. |
+### Dependency Notes
 
-## Complexity and Dependency Notes
+- **Stats dashboard requires stage counts:** Before showing response rates or conversion metrics, we need accurate counts per stage. This is straightforward since each application already has a stage field.
+- **Search and filter are independent features:** Both can be built in parallel; they don't depend on each other but work well together.
+- **Drag-drop fix is critical:** The current implementation is broken (missing droppable containers). This must be fixed before any enhanced Kanban features.
+- **Quick stage buttons complement drag-drop:** They serve different user preferences (mouse vs. keyboard/quick actions) and can coexist.
 
-### Low Complexity
+## MVP Definition
 
-- Copy and terminology unification
-- Empty/error/loading state standardization
-- Preserving and repositioning existing highlight and breakdown sections
-- Retiring or redirecting the legacy parser entry once the unified surface exists
+### Launch With (v3.3)
 
-### Medium Complexity
+Minimum viable refresh — fix the broken Kanban and add essential UX improvements.
 
-- Merging `ParseJDPage` behavior into the modern analysis path without losing any currently exposed value
-- Aligning all actions, summaries, and evidence buckets under one contract
-- Tightening prioritization logic so suggestions feel ordered and useful
-- Upgrading score rationale while preserving existing explainability guarantees
+- [ ] **Fix drag-and-drop** — Add proper droppable containers so cards can be moved between stages
+- [ ] **Stats overview** — Total applications, response rate, interview count, offer count
+- [ ] **Search bar** — Basic text search across title and company
+- [ ] **Stage counts** — Show count badge on each Kanban column
+- [ ] **Quick stage buttons** — Move to next/previous stage without dragging
+- [ ] **Visual stage differentiation** — Colors and optional icons per stage
+- [ ] **Empty state** — Helpful message and CTA for new users
 
-### Higher-Risk Areas Inside This Milestone
+### Add After Core Works (v3.3.x)
 
-- Any analysis-engine changes that alter score behavior will require careful UI explanation updates and test refreshes
-- Any attempt to preserve both old and new analysis result shapes will create migration drag
-- Builder handoff must preserve context cleanly or the unified analysis surface will still feel disconnected from tailoring
+Features to add once the core refresh is stable.
 
-## Requirement Scoping Guidance
+- [ ] **Filter by stage** — Dropdown or chips to show only specific stages
+- [ ] **Filter by date range** — See applications from last 7/30/90 days
+- [ ] **Time-in-stage indicators** — Show days since last update on cards
 
-If v3.1 needs a tight scope, treat these as required:
+### Future Consideration (v4.0+)
 
-- one analysis surface for jobs with descriptions
-- one server-backed analysis contract
-- one terminology set
-- preserved highlighting, score, breakdown, and suggestions
-- clear action handoff into tailoring
+Features to defer until product-market fit is established.
 
-Treat these as high-value but optional within the milestone if capacity is tight:
+- [ ] **Activity timeline per application** — Full history of stage changes
+- [ ] **Rich contact info storage** — Recruiter names, emails, phone numbers
+- [ ] **Custom stages** — Allow users to rename or add stages
+- [ ] **Kanban-to-list toggle** — Alternative view modes
+- [ ] **Export functionality** — CSV export of application data
+- [ ] **Email reminders** — Follow-up reminders for stale applications
 
-- improved prioritization of suggestions
-- richer score factor explanation
-- stronger handling of partial phrase evidence
+## Feature Prioritization Matrix
 
-Do not let the milestone expand into:
+| Feature | User Value | Implementation Cost | Priority |
+|---------|------------|---------------------|----------|
+| Fix drag-and-drop | HIGH (broken feature) | LOW | P1 |
+| Stats overview | HIGH (core value) | LOW | P1 |
+| Search bar | HIGH (frequently needed) | LOW | P1 |
+| Stage counts | MEDIUM (nice-to-have) | LOW | P1 |
+| Quick stage buttons | MEDIUM (accessibility + speed) | LOW | P1 |
+| Visual stage differentiation | MEDIUM (improves scannability) | LOW | P2 |
+| Empty state | MEDIUM (new user experience) | LOW | P2 |
+| Filter by stage | MEDIUM (navigation) | LOW | P2 |
+| Filter by date | LOW (nice-to-have) | LOW | P3 |
+| Time-in-stage | LOW (nice-to-have) | MEDIUM | P3 |
 
-- AI resume writing
-- broad semantic/black-box matching
-- new standalone parser workflows
-- analytics-heavy dashboards unrelated to user action
+**Priority key:**
+- P1: Must have for v3.3 launch
+- P2: Should have, add when possible
+- P3: Nice to have, defer to future
 
-## Recommended Milestone Framing
+## Competitor Feature Analysis
 
-The right v3.1 bar is:
+| Feature | Greenhouse | Lever | Our Approach |
+|---------|------------|-------|--------------|
+| Kanban with 5+ stages | Yes, fully customizable | Yes, customizable | Fixed 5 stages (simpler UX) |
+| Drag-and-drop | Yes, smooth | Yes, smooth | Fix broken D&D first |
+| Stats dashboard | Yes, comprehensive | Yes, comprehensive | Simple: total, response, interview, offers |
+| Search | Yes, full-text | Yes, full-text | Basic search (title, company) |
+| Filters | Yes, many options | Yes, many options | Stage + date filters |
+| Quick actions | Yes, inline edit | Yes, inline edit | Quick stage buttons on cards |
+| Empty state | Yes, helpful | Yes, helpful | Show CTA to add first application |
 
-**"Any user analyzing a job should encounter one coherent, explainable, action-oriented system, and that system should be visibly better than the v3.0 experience in both clarity and recommendation quality."**
+**Key insight:** Leading ATS tools (Greenhouse, Lever) prioritize:
+1. Drag-and-drop smoothness (critical UX)
+2. Clear visual hierarchy (stage colors, counts)
+3. Quick actions without clicking through
+4. Meaningful metrics at a glance
 
-That framing keeps the milestone centered on convergence plus meaningful upgrade, rather than a visual merge or an engine-only rewrite.
+Our approach: Match their core UX patterns while keeping the feature set focused and simple.
+
+## Sources
+
+- Atlassian react-beautiful-dnd documentation (drag-and-drop patterns, accessibility)
+- Baymard Institute UX research (search and filter patterns)
+- Greenhouse and Lever product analysis (ATS industry standards)
+- General Kanban UX best practices
+
+---
+
+*Feature research for: Applications UX Refresh (v3.3)*
+*Researched: 2026-03-08*

@@ -1,282 +1,350 @@
-# v3.1 Analysis Convergence & Upgrade Pitfalls
+# Domain Pitfalls: v3.3 Applications UX Refresh
 
-## Purpose
+**Domain:** React/MUI Kanban Board with dnd-kit
+**Researched:** 2026-03-08
+**Confidence:** HIGH
 
-Milestone v3.1 combines two risky changes in one stream of work:
+## Executive Summary
 
-1. Converging multiple user entry points into one analysis experience
-2. Upgrading the underlying analysis behavior at the same time
+The current ApplicationKanban has a fundamental issue: stage columns are not droppable containers, only cards are sortable within their columns. This prevents cross-column drag-and-drop. Common pitfalls include missing droppable containers, improper state management, performance issues with large lists, and accessibility gaps.
 
-That combination is valuable, but it creates a consistent failure pattern: teams lose the ability to tell whether a regression came from the UX merge, the engine change, or an incomplete migration seam. The roadmap should be built to separate those risks even if the milestone goal stays unified.
+## Critical Pitfalls
 
-## Recommended Phase Types
+### Pitfall 1: Missing Droppable Containers for Kanban Columns
 
-The roadmap should explicitly include these phase types instead of treating v3.1 as one broad "analysis rewrite":
+**What goes wrong:** Cards cannot be dragged between stages because columns lack `useDroppable` hooks.
 
-- `Discovery/Baseline`: inventory current entry points, contracts, user flows, and score/output differences
-- `Contract/Domain Convergence`: define one canonical analysis payload, state model, and behavior contract
-- `Engine Upgrade`: improve scoring/recommendation logic behind stable contracts
-- `UX Convergence`: unify screens, navigation, actions, and explanation patterns on top of the canonical contract
-- `Migration/Compatibility`: bridge legacy paths, adapters, redirects, and deprecation steps
-- `Instrumentation/Validation`: shadow comparisons, metrics, QA scenarios, and rollout checks
-- `Cleanup/Removal`: delete legacy code only after parity and rollout criteria are met
+**Why it happens:** The current implementation only wraps cards in `SortableContext`, but the column containers themselves aren't configured as droppable targets. When dragging over a column, `over.id` doesn't resolve to a stage ID because there's no droppable to detect.
 
-## Pitfalls
+**Consequences:**
+- Drag-and-drop appears broken - cards snap back to original position
+- User experience is broken for the core Kanban interaction
+- `closestCorners` collision detection fails without droppable containers
 
-### 1. Converging surfaces before defining the canonical analysis contract
+**Prevention:** Add `useDroppable` to each stage column:
 
-**What goes wrong**
-Different entry points keep slightly different payloads, loading states, score semantics, or action models. The UI looks unified, but the behavior is still bifurcated underneath.
+```tsx
+import { useDroppable } from '@dnd-kit/core';
 
-**Warning signs**
-- The roadmap talks about "reusing the best parts" of each page without naming the final source of truth
-- Client types and server types are updated in parallel but not from one shared contract
-- One page still needs special-case mapping logic after the "unified" component lands
-- Score, suggestions, or evidence groups render differently depending on where analysis started
+// In the column mapping
+const { setNodeRef: setStageDroppableRef } = useDroppable({
+  id: stage,
+});
 
-**Prevention**
-- Add an early contract phase that defines one canonical analysis response and one canonical frontend view model
-- Require a migration matrix that lists every analysis entry point, current backend path, current UI shell, and target path
-- Keep any adapter layer temporary and named as migration-only code
-- Set parity criteria before UI convergence starts: same score meaning, same evidence buckets, same suggestion actions
+// Apply to the column Box
+<Box ref={setStageDroppableRef} ... >
+```
 
-**Phase types that should address it**
-- `Discovery/Baseline`
-- `Contract/Domain Convergence`
-- `Migration/Compatibility`
+**Detection:** Drag a card and check console for missing droppable warnings. Verify `over.id` in `handleDragEnd` - if it's undefined or wrong, columns aren't droppable.
 
-### 2. Changing UX and engine behavior at the same time without a baseline
+---
 
-**What goes wrong**
-The team cannot tell whether user dissatisfaction comes from worse scoring, different wording, missing actions, or a new layout. Debugging becomes opinion-driven because there is no before/after baseline.
+### Pitfall 2: Optimistic UI Without Rollback
 
-**Warning signs**
-- No artifact compares old vs new analysis outputs on a fixed corpus of jobs/resumes
-- Acceptance criteria say "better" or "clearer" without measurable examples
-- QA only validates the new flow, not result parity or intentional deltas
-- Stakeholder feedback quickly turns into "it feels off" with no diagnostic data
+**What goes wrong:** UI updates immediately on drag end, but API call fails. User sees incorrect state.
 
-**Prevention**
-- Create a golden dataset of representative jobs and resumes before implementation
-- Record baseline outputs from both legacy and current enriched paths
-- Separate roadmap checkpoints into:
-  - parity-preserving convergence
-  - intentional engine deltas with explicit rationale
-- Require every engine change to document expected output shifts and non-goals
+**Why it happens:** Calling `onUpdateStage` before confirming server success, with no error handling to revert.
 
-**Phase types that should address it**
-- `Discovery/Baseline`
-- `Engine Upgrade`
-- `Instrumentation/Validation`
+**Prevention:**
 
-### 3. Treating the legacy path as a UI problem instead of a system migration
+```tsx
+const handleDragEnd = async (event: DragEndEvent) => {
+  const { active, over } = event;
+  if (!over) return;
 
-**What goes wrong**
-The team swaps screens or routes but leaves old parsing services, old request flows, or old state assumptions alive. The app carries permanent dual-path behavior and future analysis changes keep splitting.
+  const applicationId = active.id as string;
+  const newStage = over.id as Application["stage"];
 
-**Warning signs**
-- Legacy endpoints or service methods remain "temporarily" in production with no removal criteria
-- New components call old hooks or transforms because it is faster than finishing migration
-- Route convergence happens before dependency convergence
-- Deprecation is described as "later cleanup" rather than a gated roadmap outcome
+  // Optimistic update - rollback on failure
+  try {
+    await onUpdateStage(applicationId, newStage);
+  } catch (error) {
+    // Revert state or show error
+    dispatch(showSnackbar({ message: 'Failed to update stage', severity: 'error' }));
+  }
+};
+```
 
-**Prevention**
-- Make migration its own phase type with explicit ownership
-- Define removal gates for old routes, APIs, selectors, and components before building the new surface
-- Track all compatibility shims in one checklist and require each to have an owner and exit condition
-- Reserve a final cleanup/removal phase; do not rely on opportunistic cleanup
+---
 
-**Phase types that should address it**
-- `Migration/Compatibility`
-- `Cleanup/Removal`
+### Pitfall 3: Click vs Drag Conflict on Cards
 
-### 4. Unifying the interface while weakening explainability and trust
+**What goes wrong:** Clicking a card to edit triggers drag behavior, or drag doesn't work because click handler fires first.
 
-**What goes wrong**
-A cleaner UI collapses distinctions users rely on: direct evidence vs inferred advice, exact matches vs partials, or score vs recommendations. The analysis becomes visually simpler but less believable.
+**Why it happens:** The card has both `onClick={onEdit}` and drag listeners (`...listeners`). dnd-kit's pointer sensor may not distinguish fast clicks from drags.
 
-**Warning signs**
-- Design proposals reduce evidence detail to save space
-- Distinct buckets like direct gaps, phrase gaps, and implied skills are merged into one list
-- Users can no longer see why a score changed or why a recommendation appeared
-- A single summary card replaces evidence-level reasoning with generic prose
+**Prevention:** Use `activationConstraint` on PointerSensor (already done with `distance: 8`), AND stop propagation on drag:
 
-**Prevention**
-- Preserve explicit evidence categories from the enriched engine as non-negotiable contract elements
-- Define trust-critical UX invariants early:
-  - score explanation remains visible
-  - direct evidence and inferred advice stay visually separate
-  - recommendation rationale is inspectable
-- Run UX convergence reviews against trust criteria, not just layout consistency
+```tsx
+// In ApplicationCard
+<Card
+  {...attributes}
+  {...listeners}
+  onClick={(e) => {
+    // Only trigger edit if not dragging
+    if (!isDragging) onEdit();
+  }}
+  // Prevent click from bubbling during drag
+  onMouseDown={(e) => e.stopPropagation()}
+>
+```
 
-**Phase types that should address it**
-- `Contract/Domain Convergence`
-- `UX Convergence`
-- `Instrumentation/Validation`
+---
 
-### 5. Breaking action continuity between analysis and tailoring workflows
+### Pitfall 4: Stale Data in DragOverlay
 
-**What goes wrong**
-The unified analysis page looks correct, but users lose the ability to act smoothly: add to resume, create missing content, resume a draft, or return to the builder with context intact.
+**What goes wrong:** Dragged card shows outdated information after other changes.
 
-**Warning signs**
-- Roadmap items focus on analysis display but not downstream actions
-- Existing builder integrations are treated as "out of scope"
-- Redirects, resume selection, or draft hydration are left to implementation discretion
-- New unified components do not preserve job-linked resume context
+**Why it happens:** `activeApplication` is derived from `applications` array using `activeId`, but if `applications` updates during drag (e.g., from RTK Query), the overlay re-renders with stale closure.
 
-**Prevention**
-- Treat analysis as a workflow surface, not a report page
-- Include explicit end-to-end requirements for each action path:
-  - start from parsed JD
-  - start from saved job detail
-  - add recommendation to an existing draft
-  - create content from a detected gap
-- Add flow-level validation for all entry-point-to-builder transitions
+**Prevention:** Use a ref to capture the application at drag start:
 
-**Phase types that should address it**
-- `UX Convergence`
-- `Migration/Compatibility`
-- `Instrumentation/Validation`
+```tsx
+const [activeApplication, setActiveApplication] = useState<Application | null>(null);
 
-### 6. Letting score semantics drift during upgrade
+const handleDragStart = (event: DragStartEvent) => {
+  const app = applications.find(a => a.id === event.active.id);
+  setActiveApplication(app || null);
+  setActiveId(event.active.id as string);
+};
 
-**What goes wrong**
-Scores appear comparable across experiences even though the meaning changed. Users interpret a lower or higher score as regression or improvement when the underlying model is different.
+const handleDragEnd = () => {
+  setActiveApplication(null);
+  setActiveId(null);
+};
+```
 
-**Warning signs**
-- The same gauge component is reused without clarifying score-version changes
-- Engine changes alter weights, synonym breadth, or recommendation logic without a score policy
-- Internal teams debate whether changed outputs are "bugs" or "expected"
-- No versioning or release notes exist for meaningful scoring changes
+---
 
-**Prevention**
-- Define score invariants before implementation:
-  - what the score measures
-  - what does and does not affect it
-  - which evidence types are advisory only
-- If semantics change materially, version the scoring policy internally and document expected differences
-- Validate unchanged examples that should stay stable and changed examples that should shift intentionally
+### Pitfall 5: Performance Issues with Large Application Lists
 
-**Phase types that should address it**
-- `Contract/Domain Convergence`
-- `Engine Upgrade`
-- `Instrumentation/Validation`
+**What goes wrong:** Kanban becomes sluggish with 50+ applications across columns.
 
-### 7. Shipping without shadow comparison or observability
+**Why it happens:**
+- Re-rendering all columns on any application change
+- No virtualization for long lists
+- Filtering happens on every render
 
-**What goes wrong**
-The team replaces production behavior without being able to compare old and new outputs, failure rates, latency, or user drop-off by entry point.
+**Prevention:**
+1. Memoize column data:
 
-**Warning signs**
-- No temporary dual-run or fixture comparison exists
-- Metrics track page visits but not analysis completion, retry, or action follow-through
-- Performance checks happen after UI merge instead of before rollout
-- Bug reports rely on screenshots because structured analysis output is not logged or inspectable
+```tsx
+const applicationsByStage = useMemo(() => {
+  return STAGES.reduce((acc, stage) => {
+    acc[stage] = applications.filter(app => app.stage === stage);
+    return acc;
+  }, {} as Record<string, Application[]>);
+}, [applications]);
+```
 
-**Prevention**
-- Add shadow comparison tools or fixture-based diffing before rollout
-- Instrument:
-  - analysis requested
-  - analysis succeeded/failed
-  - time to result
-  - recommendation acted on
-  - handoff to resume builder
-- Define rollout gates for correctness, latency, and action conversion
+2. Consider virtualization for columns with 20+ items (use `react-window` with dnd-kit)
 
-**Phase types that should address it**
-- `Instrumentation/Validation`
-- `Migration/Compatibility`
+3. Debounce search/filter input:
 
-### 8. Underestimating state and caching complexity across entry points
+```tsx
+const [filter, setFilter] = useState('');
+const debouncedFilter = useDebounce(filter, 300);
 
-**What goes wrong**
-Different routes or components cache analysis differently, producing stale results, duplicate requests, or mismatched UI after navigation. The app appears flaky even when the engine is correct.
+const filteredApplications = useMemo(() => {
+  return applications.filter(app =>
+    app.job.title.toLowerCase().includes(debouncedFilter.toLowerCase())
+  );
+}, [applications, debouncedFilter]);
+```
 
-**Warning signs**
-- Entry-point-specific loading and cache invalidation logic survives the convergence effort
-- Users see different analysis after refresh vs in-app navigation
-- Builder sidebar and standalone analysis page do not refresh from the same trigger rules
-- Queries are keyed by route shape instead of domain identity
+---
 
-**Prevention**
-- Define one analysis domain model and one cache identity strategy
-- Normalize refresh and invalidation rules across standalone and embedded surfaces
-- Add navigation and refresh test cases, not only isolated component tests
-- Review route params, query params, and draft state assumptions before merging UI shells
+## Moderate Pitfalls
 
-**Phase types that should address it**
-- `Contract/Domain Convergence`
-- `UX Convergence`
-- `Instrumentation/Validation`
+### Pitfall 6: Missing Accessibility (a11y)
 
-### 9. Making the roadmap page-centric instead of dependency-centric
+**What goes wrong:** Keyboard-only users cannot move cards between stages.
 
-**What goes wrong**
-Phases are organized by screens like `ParseJDPage` and `JobDetailPage`, so each phase cuts vertically through contract, engine, UI, and migration concerns. This hides shared dependencies and guarantees rework.
+**Why it happens:** Missing keyboard navigation support and ARIA labels.
 
-**Warning signs**
-- Separate phases exist for each page instead of shared analysis layers
-- The roadmap duplicates similar acceptance criteria per screen
-- Later phases reopen earlier files to finish shared behavior that should have landed first
-- Cleanup is impossible because each screen still owns part of the logic
+**Prevention:**
+1. Add keyboard sensor (already present)
+2. Add ARIA labels to cards and columns:
 
-**Prevention**
-- Sequence phases by dependency order:
-  - baseline and contract
-  - engine
-  - shared UI primitives
-  - entry-point migration
-  - cleanup
-- Require each phase to produce artifacts reusable by all entry points
-- Use one parity checklist across all entry points instead of page-local definitions of done
+```tsx
+<Card
+  aria-label={`${application.job.title} at ${application.job.company}, status ${application.stage}`}
+  tabIndex={0}
+  {...attributes}
+  {...listeners}
+>
+```
 
-**Phase types that should address it**
-- `Discovery/Baseline`
-- `Contract/Domain Convergence`
-- `Migration/Compatibility`
-- `Cleanup/Removal`
+3. Add keyboard instructions in a visually hidden element:
 
-### 10. Declaring success at visual convergence instead of end-to-end parity
+```tsx
+<Typography sx={{ srOnly: true }}>
+  Press space to pick up, arrow keys to move, space to drop
+</Typography>
+```
 
-**What goes wrong**
-The milestone is considered complete once both entry points render the same analysis component, even if one still has different backend behavior, degraded actions, missing states, or unverified edge cases.
+---
 
-**Warning signs**
-- Demo scripts emphasize screenshots instead of flows
-- Verification focuses on component rendering rather than user outcomes
-- Legacy code remains but is considered harmless because "users won’t hit it much"
-- No final checklist proves the old path is unreachable or unnecessary
+### Pitfall 7: Stats Dashboard Calculation Errors
 
-**Prevention**
-- Define milestone success as end-to-end parity plus intentional improvements, not shared visuals
-- Require verification artifacts for:
-  - entry-point equivalence
-  - engine output expectations
-  - action continuity
-  - deprecation completion
-- Do not archive the milestone with known convergence debt unless it is explicitly split into a follow-up milestone
+**What goes wrong:** Stats (response rate, interview rate) show incorrect percentages.
 
-**Phase types that should address it**
-- `Instrumentation/Validation`
-- `Cleanup/Removal`
+**Why it happens:**
+- Not handling empty states (divide by zero)
+- Counting wrong fields (e.g., counting all applications vs. only completed ones)
+- Not excluding current stage properly
 
-## Roadmap Guardrails
+**Prevention:**
 
-To prevent these mistakes, v3.1 should be planned with the following guardrails:
+```tsx
+const stats = useMemo(() => {
+  const total = applications.length;
+  const responded = applications.filter(a =>
+    a.stage !== 'APPLIED' && a.stage !== 'GHOSTED'
+  ).length;
+  const interviewing = applications.filter(a => a.stage === 'INTERVIEW').length;
+  const offers = applications.filter(a => a.stage === 'OFFER').length;
 
-- Put `Discovery/Baseline` first and make it produce a full entry-point inventory plus a golden comparison dataset
-- Do `Contract/Domain Convergence` before major UI work so all entry points target one analysis model
-- Keep `Engine Upgrade` behind a stable contract and document intended output deltas
-- Treat `Migration/Compatibility` as first-class work with explicit removal criteria for the legacy path
-- Add an `Instrumentation/Validation` phase before broad rollout so parity, latency, and user action continuity are measurable
-- End with `Cleanup/Removal`, not "cleanup if time permits"
+  return {
+    total,
+    responseRate: total > 0 ? Math.round((responded / total) * 100) : 0,
+    interviewRate: responded > 0 ? Math.round((interviewing / responded) * 100) : 0,
+    offerRate: interviewing > 0 ? Math.round((offers / interviewing) * 100) : 0,
+  };
+}, [applications]);
+```
 
-## Suggested Definition-of-Done for v3.1
+---
 
-- All production analysis entry points use the same canonical backend contract
-- Legacy analysis code paths have named removal commits or an explicit deferred follow-up milestone
-- Shared UX preserves explainability distinctions and downstream tailoring actions
-- Golden fixtures show either parity or intentional, documented engine deltas
-- Validation proves route-to-route parity, builder handoff continuity, and acceptable performance
-- Milestone verification explicitly checks convergence debt is closed rather than visually masked
+### Pitfall 8: Search/Filter Resetting View State
+
+**What goes wrong:** Applying filter resets collapsed sections, view preferences, or scroll position.
+
+**Why it happens:** Re-rendering entire component tree without preserving local state.
+
+**Prevention:**
+1. Lift filter state to parent, or use URL query params
+2. Memoize components that don't need to re-render:
+
+```tsx
+const ApplicationCard = React.memo(function ApplicationCard({ ... }) {
+  // ...
+});
+```
+
+3. Preserve scroll position with `maintainVisibleContentPosition` if using virtualization
+
+---
+
+### Pitfall 9: Inconsistent Stage Colors in Cards vs Headers
+
+**What goes wrong:** Stage chip color doesn't match column header color.
+
+**Why it happens:** Color logic defined in multiple places without shared constants.
+
+**Prevention:** Create a single source of truth:
+
+```tsx
+// constants/stages.ts
+export const STAGE_CONFIG: Record<Application['stage'], { label: string; color: ChipProps['color'] }> = {
+  APPLIED: { label: 'Applied', color: 'info' },
+  INTERVIEW: { label: 'Interview', color: 'warning' },
+  OFFER: { label: 'Offer', color: 'success' },
+  REJECTED: { label: 'Rejected', color: 'error' },
+  GHOSTED: { label: 'Ghosted', color: 'default' },
+};
+```
+
+---
+
+## Minor Pitfalls
+
+### Pitfall 10: No Empty State for Filter Results
+
+**What goes wrong:** Filtering yields zero results but no message shown.
+
+**Prevention:** Add empty state in each column:
+
+```tsx
+{getApplicationsByStage(stage).length === 0 && (
+  <Typography variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>
+    {filter ? 'No matching applications' : 'No applications'}
+  </Typography>
+)}
+```
+
+---
+
+### Pitfall 11: DragOverlay z-index Issues
+
+**What goes wrong:** Dragged card appears behind other elements.
+
+**Prevention:** Ensure DragOverlay has high z-index:
+
+```tsx
+<DragOverlay>
+  {activeApplication && (
+    <Card sx={{ width: 260, boxShadow: 6, zIndex: 9999 }}>
+```
+
+---
+
+### Pitfall 12: Forgetting to Reset State on Unmount
+
+**What goes wrong:** Memory leaks or state corruption if component unmounts during drag.
+
+**Prevention:** Use `useEffect` cleanup:
+
+```tsx
+useEffect(() => {
+  return () => {
+    setActiveId(null);
+    // Reset any other drag-related state
+  };
+}, []);
+```
+
+---
+
+## Phase-Specific Warnings
+
+| Phase Topic | Likely Pitfall | Mitigation |
+|-------------|---------------|------------|
+| Fix drag-and-drop | Columns not droppable | Add `useDroppable` to each stage column |
+| Stats dashboard | Divide by zero | Handle zero counts in calculations |
+| Search/filter | Performance degradation | Memoize and debounce |
+| Quick actions | Click/drag conflict | Use activation constraint + stop propagation |
+| Empty states | Missing feedback | Add per-column empty state messages |
+
+---
+
+## Integration Pitfalls
+
+### API Integration
+- RTK Query cache may return stale data during rapid stage changes
+- Implement `invalidatesTags` on update mutations to refresh list
+
+### State Management
+- If using Redux, ensure `updateStage` action handles optimistic updates properly
+- Consider local state vs. server state for drag position
+
+### Testing
+- Drag-and-drop is notoriously hard to test - use testing-library with user-events
+- Mock dnd-kit sensors for deterministic tests
+
+---
+
+## Sources
+
+- dnd-kit documentation: https://docs.dndkit.com
+- dnd-kit GitHub Issues: Common problems with multi-column Kanban
+- MUI Data Grid performance patterns
+- React performance optimization best practices
+
+**Confidence Assessment:**
+| Area | Level | Reason |
+|------|-------|--------|
+| dnd-kit pitfalls | HIGH | Code analysis confirms missing droppable, common pattern issue |
+| Stats dashboard | MEDIUM | Standard calculation patterns, edge cases identified |
+| Search/filter | HIGH | Well-documented React performance issues |
+IUM | Standard a| Accessibility | MED11y gaps in drag-drop interfaces |
