@@ -29,6 +29,7 @@ import {
 import { ApplicationKanban } from '@/features/applications/components/ApplicationKanban';
 import { ApplicationList } from '@/features/applications/components/ApplicationList';
 import { ApplicationForm } from '@/features/applications/components/ApplicationForm';
+import { ApplicationFilterBar } from '@/features/applications/components/ApplicationFilterBar';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import type { Application, CreateApplicationDto, UpdateApplicationDto } from '@/services/applications';
 
@@ -68,6 +69,8 @@ export function ApplicationsPage() {
   const [editingApplication, setEditingApplication] = useState<Application | undefined>();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [stageFilter, setStageFilter] = useState('');
 
   const { data: applications = [], isLoading, error } = useGetApplicationsQuery();
   const [createApplication] = useCreateApplicationMutation();
@@ -141,6 +144,22 @@ export function ApplicationsPage() {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setStageFilter('');
+  };
+
+  // Filter applications based on search query and stage filter
+  const filteredApplications = applications.filter((app) => {
+    const query = searchQuery.toLowerCase().trim();
+    const matchesSearch = !query ||
+      app.job.title.toLowerCase().includes(query) ||
+      app.job.company.toLowerCase().includes(query);
+    const matchesStage = !stageFilter || app.stage === stageFilter;
+    return matchesSearch && matchesStage;
+  });
+
   if (isLoading) {
     return (
       <Box sx={{ p: 3 }}>
@@ -211,16 +230,23 @@ export function ApplicationsPage() {
         </Box>
       </Box>
 
+      <ApplicationFilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        stageFilter={stageFilter}
+        onStageChange={setStageFilter}
+      />
+
       {view === 'kanban' ? (
         <ApplicationKanban
-          applications={applications}
+          applications={filteredApplications}
           onUpdateStage={handleUpdateStage}
           onDelete={handleDelete}
           onEdit={handleEdit}
         />
       ) : (
         <ApplicationList
-          applications={applications}
+          applications={filteredApplications}
           onDelete={handleDelete}
           onEdit={handleEdit}
         />
