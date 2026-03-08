@@ -33,9 +33,10 @@ Search, filter, stats, and quick actions are separate phases.
 - Keep existing form as-is: Job (select), Resume (select), Stage (select), Applied Date, Notes
 - All fields already implemented in ApplicationForm.tsx
 
-### Empty State
-- Show friendly message + "Add Application" CTA button
-- No illustration needed — keep it simple
+### Add Button Visibility
+- Current FAB (bottom-right) is not intuitive
+- Replace with prominent "Add Application" button in the header, next to the view toggle
+- Keep FAB as secondary option or remove entirely
 
 </decisions>
 
