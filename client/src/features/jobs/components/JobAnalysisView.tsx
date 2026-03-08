@@ -10,15 +10,10 @@ import {
   CircularProgress,
   Divider,
   Grid,
-  Card,
-  CardContent,
   Button,
 } from "@mui/material";
 import {
   LightbulbOutlined as LightbulbIcon,
-  AddCircleOutline as AddIcon,
-  EditNote as CreateIcon,
-  CheckCircleOutline as DoneIcon,
   Refresh as RefreshIcon,
   Edit as EditIcon,
 } from "@mui/icons-material";
@@ -26,121 +21,14 @@ import HighlightedText from "@/features/jobs/components/HighlightedText";
 import { MatchGauge } from "@/features/jobs/components/MatchGauge";
 import { MatchComparison } from "@/features/jobs/components/MatchComparison";
 import { MatchBreakdown } from "@/features/jobs/components/MatchBreakdown";
+import { EnhancedSuggestionItem } from "@/features/jobs/components/EnhancedSuggestionItem";
 import { useSharedJobAnalysis } from "@/features/jobs/hooks/useSharedJobAnalysis";
-import { ActionType, SuggestionCategory } from "@/features/jobs/jobsApi";
 import { useGetResumesQuery } from "@/features/resumes/resumesApi";
 import type { Job } from "@/services/jobs";
-import type { Suggestion } from "@/features/jobs/jobsApi";
 
 interface JobAnalysisViewProps {
   job: Job;
 }
-
-const SuggestionItem: React.FC<{
-  suggestion: Suggestion;
-  jobId: string;
-  resumeId?: string;
-}> = ({ suggestion, jobId, resumeId }) => {
-  const navigate = useNavigate();
-
-  const getIcon = () => {
-    switch (suggestion.action) {
-      case ActionType.ADD_TO_RESUME:
-        return <AddIcon color="primary" />;
-      case ActionType.CREATE_CONTENT:
-        return <CreateIcon color="warning" />;
-      case ActionType.UPDATE_SKILLS:
-        return <DoneIcon color="success" />;
-      default:
-        return <LightbulbIcon />;
-    }
-  };
-
-  const getButtonText = () => {
-    switch (suggestion.action) {
-      case ActionType.ADD_TO_RESUME:
-        return "Add to Resume";
-      case ActionType.CREATE_CONTENT:
-        return suggestion.metadata.category === "SOFT"
-          ? "Add Skill"
-          : "Add Bullet";
-      case ActionType.UPDATE_SKILLS:
-        return "Update Skills";
-      default:
-        return "Take Action";
-    }
-  };
-
-  const handleAction = () => {
-    const baseUrl = "/resumes/build";
-    const params = new URLSearchParams();
-    params.append("job", jobId);
-    if (resumeId) params.append("resume", resumeId);
-
-    if (suggestion.action === ActionType.ADD_TO_RESUME) {
-      if (suggestion.metadata.bulletId) {
-        params.append("autoAdd", suggestion.metadata.bulletId);
-        params.append("type", "bullet");
-      } else if (suggestion.metadata.skillId) {
-        params.append("autoAdd", suggestion.metadata.skillId);
-        params.append("type", "skill");
-      }
-    } else if (suggestion.action === ActionType.CREATE_CONTENT) {
-      const keyword = suggestion.metadata.keyword;
-      const category = suggestion.metadata.category;
-      if (keyword) {
-        params.append("autoCreate", category === "SOFT" ? "skill" : "bullet");
-        params.append("keyword", keyword);
-      }
-    }
-
-    navigate(`${baseUrl}?${params.toString()}`);
-  };
-
-  return (
-    <Card
-      variant="outlined"
-      sx={{
-        mb: 2,
-        borderLeft: "4px solid",
-        borderColor:
-          suggestion.category === SuggestionCategory.CONTENT_GAP
-            ? "warning.main"
-            : "primary.main",
-      }}
-    >
-      <CardContent sx={{ py: 1.5, "&:last-child": { pb: 1.5 } }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-          }}
-        >
-          <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
-            <Box sx={{ mt: 0.5 }}>{getIcon()}</Box>
-            <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: "bold" }}>
-                {suggestion.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {suggestion.description}
-              </Typography>
-            </Box>
-          </Box>
-          <Button
-            size="small"
-            variant="text"
-            sx={{ ml: 2, whiteSpace: "nowrap" }}
-            onClick={handleAction}
-          >
-            {getButtonText()}
-          </Button>
-        </Box>
-      </CardContent>
-    </Card>
-  );
-};
 
 const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
   const navigate = useNavigate();
@@ -287,15 +175,13 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
 
                 <MatchBreakdown breakdown={analysis.breakdown} />
 
-                {/* Sort suggestions by impact/priority: CONTENT_GAP first, then by action type */}
+                {/* Sort suggestions by priorityScore (highest first) */}
                 {analysis.suggestions && analysis.suggestions.length > 0 && (() => {
                   const sortedSuggestions = [...analysis.suggestions].sort((a, b) => {
-                    // CONTENT_GAP first
-                    if (a.category === SuggestionCategory.CONTENT_GAP && b.category !== SuggestionCategory.CONTENT_GAP) return -1;
-                    if (b.category === SuggestionCategory.CONTENT_GAP && a.category !== SuggestionCategory.CONTENT_GAP) return 1;
-                    // Then by action type: CREATE_CONTENT > ADD_TO_RESUME > UPDATE_SKILLS
-                    const actionOrder = { [ActionType.CREATE_CONTENT]: 0, [ActionType.ADD_TO_RESUME]: 1, [ActionType.UPDATE_SKILLS]: 2 };
-                    return (actionOrder[a.action] ?? 3) - (actionOrder[b.action] ?? 3);
+                    // Sort by priorityScore descending (highest first)
+                    const scoreA = a.priorityScore ?? 0;
+                    const scoreB = b.priorityScore ?? 0;
+                    return scoreB - scoreA;
                   });
                   <>
                     <Typography
@@ -314,7 +200,7 @@ const JobAnalysisView: React.FC<JobAnalysisViewProps> = ({ job }) => {
                     </Typography>
                     <Box sx={{ mb: 2 }}>
                       {sortedSuggestions.map((suggestion) => (
-                        <SuggestionItem
+                        <EnhancedSuggestionItem
                           key={suggestion.id}
                           suggestion={suggestion}
                           jobId={job.id}
