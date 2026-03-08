@@ -25,10 +25,10 @@ Requirements for v3.3 Applications Refresh.
 
 ### Stats Dashboard
 
-- [ ] **APP-11**: User can view total application count
-- [ ] **APP-12**: User can view response rate (percentage of applications not rejected/ghosted)
-- [ ] **APP-13**: User can view interview count (applications in Interview stage)
-- [ ] **APP-14**: User can view offer count (applications in Offer stage)
+- [x] **APP-11**: User can view total application count
+- [x] **APP-12**: User can view response rate (percentage of applications not rejected/ghosted)
+- [x] **APP-13**: User can view interview count (applications in Interview stage)
+- [x] **APP-14**: User can view offer count (applications in Offer stage)
 
 ### Quick Actions
 
@@ -83,10 +83,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | APP-08 | Phase 62 | Pending |
 | APP-09 | Phase 62 | Pending |
 | APP-10 | Phase 62 | Pending |
-| APP-11 | Phase 63 | Pending |
-| APP-12 | Phase 63 | Pending |
-| APP-13 | Phase 63 | Pending |
-| APP-14 | Phase 63 | Pending |
+| APP-11 | Phase 63 | Complete |
+| APP-12 | Phase 63 | Complete |
+| APP-13 | Phase 63 | Complete |
+| APP-14 | Phase 63 | Complete |
 | APP-15 | Phase 64 | Pending |
 | APP-16 | Phase 64 | Pending |
 | APP-17 | Phase 64 | Pending |
