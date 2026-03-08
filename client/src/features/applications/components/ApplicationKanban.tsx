@@ -16,6 +16,7 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  useDroppable,
   type DragStartEvent,
   type DragEndEvent,
 } from "@dnd-kit/core";
@@ -48,6 +49,13 @@ interface ApplicationCardProps {
   application: Application;
   onDelete: () => void;
   onEdit: () => void;
+}
+
+interface KanbanColumnProps {
+  stage: string;
+  applications: Application[];
+  onDelete: (id: string) => void;
+  onEdit: (application: Application) => void;
 }
 
 function ApplicationCard({
@@ -155,6 +163,63 @@ function ApplicationCard({
   );
 }
 
+function KanbanColumn({
+  stage,
+  applications,
+  onDelete,
+  onEdit,
+}: KanbanColumnProps) {
+  const { setNodeRef } = useDroppable({ id: stage });
+
+  const getApplicationsByStage = (stage: string) => {
+    return applications.filter((app) => app.stage === stage);
+  };
+
+  return (
+    <Box
+      ref={setNodeRef}
+      sx={{
+        minWidth: 280,
+        flex: "1 0 auto",
+        bgcolor: "#f5f5f5",
+        borderRadius: 2,
+        p: 1,
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 1,
+        }}
+      >
+        <Typography variant="subtitle2" fontWeight="bold">
+          {stage.charAt(0) + stage.slice(1).toLowerCase()}
+        </Typography>
+        <Chip
+          label={getApplicationsByStage(stage).length}
+          size="small"
+          variant="outlined"
+        />
+      </Box>
+      <SortableContext
+        items={getApplicationsByStage(stage).map((app) => app.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        {getApplicationsByStage(stage).map((app) => (
+          <ApplicationCard
+            key={app.id}
+            application={app}
+            onDelete={() => onDelete(app.id)}
+            onEdit={() => onEdit(app)}
+          />
+        ))}
+      </SortableContext>
+    </Box>
+  );
+}
+
 export function ApplicationKanban({
   applications,
   onUpdateStage,
@@ -174,10 +239,6 @@ export function ApplicationKanban({
     }),
   );
 
-  const getApplicationsByStage = (stage: string) => {
-    return applications.filter((app) => app.stage === stage);
-  };
-
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
   };
@@ -191,9 +252,22 @@ export function ApplicationKanban({
     }
 
     const applicationId = active.id as string;
-    const newStage = over.id as Application["stage"];
 
-    if (STAGES.includes(newStage)) {
+    // Determine the new stage: check if over.id is a stage name directly,
+    // or find the application being dropped over to get its stage
+    let newStage: Application["stage"] | null = null;
+
+    if (STAGES.includes(over.id as Application["stage"])) {
+      newStage = over.id as Application["stage"];
+    } else {
+      // Dropped on another card - find that card's stage
+      const droppedOnApp = applications.find((app) => app.id === over.id);
+      if (droppedOnApp) {
+        newStage = droppedOnApp.stage;
+      }
+    }
+
+    if (newStage) {
       onUpdateStage(applicationId, newStage);
     }
 
@@ -220,47 +294,13 @@ export function ApplicationKanban({
         }}
       >
         {STAGES.map((stage) => (
-          <Box
+          <KanbanColumn
             key={stage}
-            sx={{
-              minWidth: 280,
-              flex: "1 0 auto",
-              bgcolor: "#f5f5f5",
-              borderRadius: 2,
-              p: 1,
-            }}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                mb: 1,
-              }}
-            >
-              <Typography variant="subtitle2" fontWeight="bold">
-                {stage.charAt(0) + stage.slice(1).toLowerCase()}
-              </Typography>
-              <Chip
-                label={getApplicationsByStage(stage).length}
-                size="small"
-                variant="outlined"
-              />
-            </Box>
-            <SortableContext
-              items={getApplicationsByStage(stage).map((app) => app.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              {getApplicationsByStage(stage).map((app) => (
-                <ApplicationCard
-                  key={app.id}
-                  application={app}
-                  onDelete={() => onDelete(app.id)}
-                  onEdit={() => onEdit(app)}
-                />
-              ))}
-            </SortableContext>
-          </Box>
+            stage={stage}
+            applications={applications}
+            onDelete={onDelete}
+            onEdit={onEdit}
+          />
         ))}
       </Box>
       <DragOverlay>
