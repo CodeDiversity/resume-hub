@@ -49,6 +49,7 @@
 
 Plans:
 - [x] 61-01-PLAN.md — Fix drag-drop, update list columns, add header button (COMPLETE)
+- [ ] 61-02-PLAN.md — Close UAT gaps (drag ghost, delete modal), update list columns, add header button (COMPLETE)
 
 ---
 
