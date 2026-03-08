@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { ApplicationStats } from '../ApplicationStats';
+import { ApplicationStats } from '@/features/applications/components/ApplicationStats';
 import type { Application } from '@/services/applications';
 
 const mockApplications: Application[] = [
