@@ -10,7 +10,7 @@
 
 **Active Milestone: v3.3 Applications Refresh** — Phases 61-64
 
-- [ ] Phase 61: Core Application Management — Planned (1 plan)
+- [x] Phase 61: Core Application Management — Executing (1/1 plans)
 - [ ] Phase 62: Search & Filter — Not started
 - [ ] Phase 63: Stats Dashboard — Not started
 - [ ] Phase 64: Quick Actions & Polish — Not started
@@ -48,7 +48,7 @@
 **Plans:** 1 plan (61-01)
 
 Plans:
-- [ ] 61-01-PLAN.md — Fix drag-drop, update list columns, add header button
+- [x] 61-01-PLAN.md — Fix drag-drop, update list columns, add header button (COMPLETE)
 
 ---
 
@@ -111,7 +111,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 61. Core Application Management | 0/1 | Planned | - |
+| 61. Core Application Management | 1/1 | Complete | 2026-03-08 |
 | 62. Search & Filter | 0/1 | Not started | - |
 | 63. Stats Dashboard | 0/1 | Not started | - |
 | 64. Quick Actions & Polish | 0/1 | Not started | - |

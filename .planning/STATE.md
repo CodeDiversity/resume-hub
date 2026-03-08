@@ -2,8 +2,10 @@
 gsd_state_version: 1.0
 milestone: v3.3
 milestone_name: Applications Refresh
-status: roadmap_defined
-last_updated: "2026-03-08T06:00:00.000Z"
+status: executing
+last_updated: "2026-03-08T20:08:55.000Z"
+current_phase: 61
+current_plan: 1
 progress:
   total_phases: 4
   completed_phases: 0
@@ -16,14 +18,14 @@ progress:
 ## Project Reference
 
 **Core Value**: Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current Focus**: v3.3 Applications Refresh - Roadmap defined
+**Current Focus**: v3.3 Applications Refresh - Executing Phase 61 Plan 01
 
 ## Current Position
 
-**Phase**: Not started (roadmap defined)
-**Plan**: —
-**Status**: Ready to plan
-**Last activity**: 2026-03-08 — Roadmap defined for v3.3 (4 phases)
+**Phase**: 61 - Core Application Management
+**Plan**: 01 (Core Application Management)
+**Status**: Executing
+**Last activity**: 2026-03-08 — Completed 4 tasks: Kanban drag-drop fix, list view reorder, header button, CRUD verification
 
 ## Phase Summary
 
@@ -40,6 +42,7 @@ progress:
 - v3.1 shipped: Analysis convergence and upgrades
 - Current Applications feature: Kanban + List views, basic form (broken drag-drop)
 - v3.3 Focus: Fix drag-and-drop foundation, add stats, search, quick actions
+- Phase 61 Plan 01 completed: Fixed Kanban drag-drop, updated list columns, added header button
 
 ---
 
@@ -52,6 +55,7 @@ progress:
 ---
 
 *Last updated: 2026-03-08*
+- [61-01 complete]: Fixed Kanban drag-drop with useDroppable, reordered list columns, added header button, verified CRUD
 - [v3.3 roadmap defined]: Created 4-phase roadmap covering core management, search/filter, stats, and polish
 - [v3.3 started]: Initiated Applications Refresh milestone - fixing drag-drop, adding stats, search, quick actions
 - [quick-23]: Added auto-checkmark matching skills when job selected + Select All buttons for skill categories
