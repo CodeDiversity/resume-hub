@@ -12,7 +12,7 @@
 
 - [x] Phase 61: Core Application Management — Complete (2/2 plans)
 - [x] Phase 62: Search & Filter — Complete (1/1 plan)
-- [ ] Phase 63: Stats Dashboard — Not started
+- [ ] Phase 63: Stats Dashboard — In progress (1/1 plan)
 - [ ] Phase 64: Quick Actions & Polish — Not started
 
 ## Phases
@@ -86,7 +86,10 @@ Plans:
 3. User can see the count of applications currently in the Interview stage
 4. User can see the count of applications currently in the Offer stage
 
-**Plans:** TBD
+**Plans:** 1/1 plans
+
+Plans:
+- [ ] 63-01-PLAN.md — Stats dashboard (ApplicationStats component, integration in ApplicationsPage)
 
 ---
 
@@ -117,7 +120,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 61. Core Application Management | 2/2 | Complete    | 2026-03-08 |
 | 62. Search & Filter | 1/1 | Complete    | 2026-03-08 |
-| 63. Stats Dashboard | 0/1 | Not started | - |
+| 63. Stats Dashboard | 0/1 | In progress | - |
 | 64. Quick Actions & Polish | 0/1 | Not started | - |
 
 ---
