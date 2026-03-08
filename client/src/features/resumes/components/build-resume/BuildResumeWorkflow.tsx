@@ -25,6 +25,9 @@ import {
   useResumeBuilderDraft,
 } from "@/features/resumes/hooks/useResumeBuilderDraft";
 import {
+  analyzeJobMatch,
+} from "@/features/resumes/utils/clientMatcher";
+import {
   mapDraftSectionsToResumeSections,
 } from "@/features/resumes/utils/sectionMapping";
 import type {
@@ -334,6 +337,50 @@ export default function BuildResumeWorkflow({
     draft.selections.skillIds,
     draft.selections.projectIds,
   ]);
+
+  // Auto-check matching skills when job is selected
+  const previousJobIdRef = useRef<string | null | undefined>(null);
+  useEffect(() => {
+    const currentJobId = draft.metadata.jobId;
+    const previousJobId = previousJobIdRef.current;
+
+    // Only trigger when jobId changes from null/undefined to a valid job
+    if (currentJobId && currentJobId !== previousJobId && skills.length > 0) {
+      const selectedJob = jobs.find((job) => job.id === currentJobId);
+      if (selectedJob && selectedJob.keywords && selectedJob.keywords.length > 0) {
+        // Get matching skills by analyzing job keywords against user's skills
+        const matchAnalysis = analyzeJobMatch(
+          selectedJob,
+          [],
+          skills,
+          [],
+          []
+        );
+
+        // Extract skill IDs that match job keywords (by canonicalId)
+        const matchingSkillIds: string[] = [];
+        const matchedCanonicals = new Set(
+          matchAnalysis.matched.map((m) => m.canonicalId.toLowerCase())
+        );
+
+        for (const skill of skills) {
+          // Match by skill name against matched canonicals
+          if (matchedCanonicals.has(skill.name.toLowerCase())) {
+            matchingSkillIds.push(skill.id);
+          }
+        }
+
+        // Auto-select matching skills while preserving existing selections
+        if (matchingSkillIds.length > 0) {
+          const combinedIds = [...new Set([...draft.selections.skillIds, ...matchingSkillIds])];
+          actions.setSelectedSkillIds(combinedIds);
+        }
+      }
+    }
+
+    // Update previous jobId ref
+    previousJobIdRef.current = currentJobId;
+  }, [draft.metadata.jobId, skills, jobs, draft.selections.skillIds, actions]);
 
   // 4. Derived state
   const currentIndex = STAGES.findIndex(
