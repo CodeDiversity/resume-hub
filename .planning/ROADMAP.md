@@ -51,7 +51,11 @@ Active milestone: **v3.2 Documentation**
 **Goal**: Document REST endpoints and integration flows
 **Depends on**: Phase 59
 **Requirements**: DOCS-06, DOCS-07
-**Plan Progress**: 0/2 complete
+**Plan Progress**: 2/2 complete
+
+**Plans**:
+- [x] 60-01-PLAN.md — REST endpoints documentation
+- [x] 60-02-PLAN.md — Integration flows documentation
 
 **Success Criteria** (what must be TRUE):
 1. REST endpoints documented — Request/response contracts for /jobs/:id/analysis, /parser/analyze
