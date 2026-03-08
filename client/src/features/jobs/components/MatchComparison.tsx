@@ -66,7 +66,7 @@ const MissingKeywordTooltip: React.FC<MissingKeywordTooltipProps> = ({
       case "direct_missing":
         return "Missing";
       case "phrase_gap":
-        return "Partial Match";
+        return "Recoverable";
       case "implied_recommendation":
         return "Advisory";
       default:
@@ -207,16 +207,26 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({
     const isPriority = kw.isPriority;
     const hasSuggestion =
       suggestions.some((s) => s.keyword === kw.canonicalId);
+    const isPhraseGap = sectionGapType === "phrase_gap";
+    const isImpliedRec = sectionGapType === "implied_recommendation";
 
     const chip = (
       <Chip
         key={kw.canonicalId}
         label={kw.canonicalId}
         size="small"
-        color={isPriority ? "error" : "default"}
-        variant="outlined"
+        color={
+          isPhraseGap
+            ? "warning"
+            : isImpliedRec
+              ? "info"
+              : isPriority
+                ? "error"
+                : "default"
+        }
+        variant={isImpliedRec ? "outlined" : "filled"}
         icon={
-          sectionGapType === "phrase_gap" ? (
+          isPhraseGap ? (
             <HelpIcon sx={{ fontSize: "1rem !important" }} />
           ) : isPriority ? (
             <WarningIcon sx={{ fontSize: "1rem !important" }} />
@@ -227,8 +237,9 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({
         sx={{
           m: 0.5,
           opacity: 0.8,
-          borderStyle: isPriority ? "solid" : "dashed",
+          borderStyle: isPhraseGap ? "dashed" : isPriority ? "solid" : "dashed",
           fontWeight: isPriority ? "bold" : "normal",
+          position: "relative",
         }}
       />
     );
@@ -248,7 +259,24 @@ export const MatchComparison: React.FC<MatchComparisonProps> = ({
         }
         arrow
       >
-        {hasSuggestion ? (
+        {isPhraseGap ? (
+          <Badge
+            badgeContent="+"
+            color="warning"
+            overlap="circular"
+            anchorOrigin={{ vertical: "top", horizontal: "right" }}
+            sx={{
+              '& .MuiBadge-badge': {
+                fontSize: '9px',
+                fontWeight: 'bold',
+                height: '14px',
+                minWidth: '14px',
+              }
+            }}
+          >
+            {chip}
+          </Badge>
+        ) : hasSuggestion ? (
           <Badge
             badgeContent={
               <LightbulbIcon
