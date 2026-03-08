@@ -19,10 +19,10 @@ progress:
 **Current Focus**: Execute the v3.1 roadmap for analysis convergence and upgrade work.
 
 ## Current Position
-**Phase**: 57 - Legacy Path Removal & Parity Hardening
-**Plan**: 02 (COMPLETE - 4/4 tasks)
-**Status**: Phase complete
-**Current Plan in Phase**: 2/2
+**Phase**: 56 - Recommendation Quality & Score Rationale
+**Plan**: 02 (COMPLETE - 3/3 tasks)
+**Status**: Plan complete
+**Current Plan in Phase**: 2/4
 **Overall Plans Complete**: 14/15
 
 ```mermaid
@@ -95,6 +95,8 @@ graph LR
 - [Phase 56-01]: Priority scores attached to both missing and matched keywords for API consistency - matched keywords have gapSeverity=0.
 - [Phase 56-01]: Scoring algorithm uses additive factors (gapSeverity + scoreImpact + actionability + frequency) for transparency.
 - [Phase 56-01]: Rationale templates are simple one-liners tied to suggestion category for consistent UX messaging.
+- [Phase 56-02]: ScoreFactorBreakdown component groups factors by kind and renders contribution bars using MUI LinearProgress.
+- [Phase 56-02]: MatchGauge tooltip triggers on click for better mobile support and displays score factors with human-readable labels.
 
 ### Quick Tasks Completed
 
