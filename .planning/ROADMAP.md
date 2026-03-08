@@ -21,7 +21,13 @@ Active milestone: **v3.2 Documentation**
 **Goal**: Document server-side parser, scoring, and analysis systems
 **Depends on**: Nothing (start of milestone)
 **Requirements**: DOCS-01, DOCS-02, DOCS-03
-**Plan Progress**: 0/3 complete
+**Plan Progress**: 3/3 planned
+
+**Plans**:
+- [ ] 58-01-PLAN.md — Parser architecture documentation
+- [ ] 58-02-PLAN.md — Scoring algorithm documentation
+- [ ] 58-03-PLAN.md — Priority algorithm documentation
+
 **Success Criteria** (what must be TRUE):
 1. Parser architecture documented — How JD flows through parser-engine.service.ts, key transformations
 2. Scoring algorithm documented — Weighted matching, keyword extraction, gap analysis logic
