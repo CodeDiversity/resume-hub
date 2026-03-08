@@ -227,6 +227,7 @@ export function ApplicationKanban({
   onEdit,
 }: ApplicationKanbanProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [localApplications, setLocalApplications] = useState<Application[] | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -251,6 +252,7 @@ export function ApplicationKanban({
       return;
     }
 
+    const currentApps = localApplications ?? applications;
     const applicationId = active.id as string;
 
     // Determine the new stage: check if over.id is a stage name directly,
@@ -261,21 +263,29 @@ export function ApplicationKanban({
       newStage = over.id as Application["stage"];
     } else {
       // Dropped on another card - find that card's stage
-      const droppedOnApp = applications.find((app) => app.id === over.id);
+      const droppedOnApp = currentApps.find((app) => app.id === over.id);
       if (droppedOnApp) {
         newStage = droppedOnApp.stage;
       }
     }
 
     if (newStage) {
+      // Optimistically update local state immediately
+      setLocalApplications((prev) =>
+        (prev ?? applications).map((app) =>
+          app.id === applicationId ? { ...app, stage: newStage! } : app
+        )
+      );
+      // Then call the API
       onUpdateStage(applicationId, newStage);
     }
 
     setActiveId(null);
   };
 
+  const currentApps = localApplications ?? applications;
   const activeApplication = activeId
-    ? applications.find((app) => app.id === activeId)
+    ? currentApps.find((app) => app.id === activeId)
     : null;
 
   return (
@@ -297,7 +307,7 @@ export function ApplicationKanban({
           <KanbanColumn
             key={stage}
             stage={stage}
-            applications={applications}
+            applications={currentApps}
             onDelete={onDelete}
             onEdit={onEdit}
           />
