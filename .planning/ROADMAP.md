@@ -38,6 +38,11 @@ Active milestone: **v3.2 Documentation**
 **Depends on**: Phase 58
 **Requirements**: DOCS-04, DOCS-05
 **Plan Progress**: 0/2 complete
+
+**Plans**:
+- [ ] 59-01-PLAN.md — Analysis hooks documentation
+- [ ] 59-02-PLAN.md — State model documentation
+
 **Success Criteria** (what must be TRUE):
 1. Analysis hooks documented — useSharedJobAnalysis usage, API integration
 2. State model documented — Loading/empty/error/retry states, component data flow
@@ -47,6 +52,7 @@ Active milestone: **v3.2 Documentation**
 **Depends on**: Phase 59
 **Requirements**: DOCS-06, DOCS-07
 **Plan Progress**: 0/2 complete
+
 **Success Criteria** (what must be TRUE):
 1. REST endpoints documented — Request/response contracts for /jobs/:id/analysis, /parser/analyze
 2. Integration flows documented — User entry → analysis → tailoring end-to-end
