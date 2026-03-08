@@ -1,5 +1,14 @@
 # Milestones
 
+## v3.1 Analysis Convergence & Upgrade (Shipped: 2026-03-08)
+
+**Phases completed:** 5 phases, 15 plans, 7 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v2.4 User Profile & Settings (Shipped: 2026-03-05)
 
 **Phases completed:** 3 phases, 11 plans

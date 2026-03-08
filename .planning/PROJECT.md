@@ -10,24 +10,49 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Current State
 
-**Shipped Version:** v3.0 (2026-03-06)  
-**Delivery Status:** Archived by user approval with accepted audit and convergence gaps. No active milestone is currently defined.
+**Shipped Version:** v3.1 (2026-03-08)
+**Delivery Status:** Milestone complete. All requirements satisfied. No active milestone defined.
 
 **Features:**
-- **User Profile & Settings:** Full control over personal data, credentials, and data portability.
-- **Public Resume Sharing:** Public/private resume toggles, slug-based guest access, PII-safe public views, and dashboard sharing controls.
-- **Explainable Match Intelligence:** Synonym-aware and phrase-aware analysis with richer breakdowns and advisory suggestions.
-- **End-to-End Tailoring Workflow:** Seamless movement from job analysis to resume building with in-flow content creation.
-- **Technical Foundation Hardening:** Shared schema contracts, centralized routing/error handling, modular PDF rendering, and decomposed builder workflow.
+- **Unified Analysis Experience:** Single analysis surface from every entry point (JobDetailPage, ParseJDPage both route to /jobs/:id/analysis)
+- **Canonical Server Contract:** One server-side analysis generation path with stable saved-job results
+- **Shared Client Hook:** useSharedJobAnalysis provides consistent loading/empty/error/retry states
+- **Enhanced Explainability:** Layered explanations (matched, missing, partial, advisory), tooltips with evidence
+- **Priority-Based Recommendations:** Suggestions sorted by actionability with priority badges and rationale
+- **Score Factor Breakdown:** Interactive tooltip shows what drove the score
+- **Gap Type Visuals:** Phrase partials distinguished with dashed border and "+" badge
+- **Seamless Tailoring:** URL-driven handoff from analysis to builder with job context restoration
+- **Legacy Path Removed:** ParseJDPage now redirects to canonical analysis route
 
-## Next Milestone Goals: v3.1 Analysis Convergence & Upgrade
+## Requirements
 
-**Goal:** Unify Resume Hub's analysis experience across every entry point while improving both the usefulness of the UI and the quality of the underlying analysis behavior.
+### Validated (Shipped)
 
-**Target features:**
-- **One Analysis Experience:** Remove the split between `JobDetailPage` and `ParseJDPage` so users see one explainable analysis surface regardless of where they start.
-- **Better Analysis UX:** Improve how users inspect results, understand gaps, and act on recommendations from a single workflow.
-- **Stronger Analysis Engine:** Upgrade scoring and recommendation behavior where needed so the unified experience is meaningfully better, not just visually consistent.
+- ✓ ANLY-01 — User can open the same explainable analysis experience from every supported entry point — v3.1
+- ✓ ANLY-02 — User receives one canonical analysis result for a saved job — v3.1
+- ✓ ANLY-03 — User sees consistent analysis terminology, score semantics — v3.1
+- ✓ EVID-01 — User can see job match summarized with layered explanation — v3.1
+- ✓ EVID-02 — User can inspect highlighted job-description evidence — v3.1
+- ✓ EVID-03 — User can understand which factors most influenced the score — v3.1
+- ✓ ACTN-01 — User can act on analysis gaps from the unified experience — v3.1
+- ✓ ACTN-02 — User can move from analysis into resume tailoring without losing context — v3.1
+- ✓ QUAL-01 — User receives recommendations prioritized by actionability — v3.1
+- ✓ QUAL-02 — User sees phrase partials surfaced distinctly from exact matches — v3.1
+- ✓ RELY-01 — User gets reliable loading, empty, error, and retry states — v3.1
+- ✓ RELY-02 — User sees stable analysis results for the same saved job — v3.1
+
+### Active (Next Milestone)
+
+(Define next milestone with `/gsd:new-milestone`)
+
+### Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| AI-written resume bullets | Changes trust model from explainable analysis to generated authorship |
+| New analysis infrastructure | Convergence should happen on existing stack |
+| Parallel legacy parser UI | Preserves product drift this milestone removed |
+| Broad sharing expansion | Custom slugs, analytics, password protection not part of analysis |
 
 <details>
 <summary>Previous Milestones & Project Details</summary>
@@ -43,25 +68,30 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ v2.3 Job Analysis & Keyword Matching
 - ✓ v2.4 User Profile & Settings
 - ✓ v3.0 Sharing, Intelligence & Technical Excellence (archived with accepted gaps)
+- ✓ v3.1 Analysis Convergence & Upgrade
 
 ## Context
 
 - **Tech Stack:** Vite + React 19 (client), NestJS + Prisma (server), PostgreSQL
-- **Lines of Code:** 40,952 TypeScript/TSX
-- **Tests:** 554 passing (366 client, 188 server)
-- **Status:** Awaiting next milestone definition
+- **Lines of Code:** ~41,000 TypeScript/TSX
+- **Tests:** 554+ passing
+- **Status:** Ready for next milestone definition
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Privacy-first public sharing | Shared resumes should not leak contact details or invite indexing | ✓ Implemented in v3.0 |
-| Explainable matching | Users need breakdowns they can act on, not opaque scores | ✓ Implemented in v3.0 |
-| Shared contracts | Client and server resume flows should validate against the same schema | ✓ Implemented in v3.0 |
-| Technical excellence first | Refactor the foundation before layering on more product behavior | ✓ Implemented in v3.0 |
-| Archive by exception | User accepted known v3.0 audit debt rather than continue closure phases | ✓ Recorded in archive |
+| Privacy-first public sharing | Shared resumes should not leak contact details | ✓ Implemented in v3.0 |
+| Explainable matching | Users need breakdowns they can act on | ✓ Implemented in v3.0 |
+| Unified analysis entry | Single canonical route /jobs/:id/analysis | ✓ Implemented in v3.1 |
+| Priority-based recommendations | Actionability over alphabetical | ✓ Implemented in v3.1 |
+| URL-driven handoff | Stateless navigation between analysis and builder | ✓ Implemented in v3.1 |
 
 ---
+
+## [Archive] Milestone: v3.1 Analysis Convergence & Upgrade
+**Status:** ✅ SHIPPED 2026-03-08
+**Delivered:** Unified Analysis Experience, Canonical Contracts, Priority Recommendations, Score Factor Breakdown, Seamless Tailoring.
 
 ## [Archive] Milestone: v3.0 Sharing, Intelligence & Technical Excellence
 **Status:** ✅ SHIPPED 2026-03-06 (accepted known gaps)
@@ -90,4 +120,4 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 </details>
 
 ---
-*Last updated: 2026-03-06 after starting v3.1 milestone definition*
+*Last updated: 2026-03-08 after v3.1 milestone completion*
