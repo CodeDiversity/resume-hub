@@ -11,7 +11,7 @@ Active milestone: **v3.2 Documentation**
 
 ## Phases
 
-- [ ] **Phase 58: Server Documentation** - Document parser architecture, scoring algorithm, and priority computation. (3 plans)
+- [x] **Phase 58: Server Documentation** - Document parser architecture, scoring algorithm, and priority computation. (3 plans) (completed 2026-03-08)
 - [ ] **Phase 59: Client Documentation** - Document analysis hooks, state management, and component flows. (2 plans)
 - [ ] **Phase 60: API Documentation** - Document REST endpoints, contracts, and integration flows. (2 plans)
 
