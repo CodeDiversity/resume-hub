@@ -8,7 +8,12 @@
 
 ## Current Status
 
-No active milestone. Run `/gsd:new-milestone` to start the next milestone.
+**Active Milestone: v3.3 Applications Refresh** — Phases 61-64
+
+- [ ] Phase 61: Core Application Management — Not started
+- [ ] Phase 62: Search & Filter — Not started
+- [ ] Phase 63: Stats Dashboard — Not started
+- [ ] Phase 64: Quick Actions & Polish — Not started
 
 ## Phases
 
@@ -20,3 +25,94 @@ No active milestone. Run `/gsd:new-milestone` to start the next milestone.
 - [x] Phase 60: API Documentation (2/2 plans) — completed 2026-03-08
 
 </details>
+
+---
+
+## Phase Details
+
+### Phase 61: Core Application Management
+**Goal:** Users can view and manage job applications in both Kanban and list formats with full CRUD operations.
+
+**Depends on:** Nothing (first phase)
+
+**Requirements:** APP-01, APP-02, APP-03, APP-04, APP-05, APP-06
+
+**Success Criteria** (what must be TRUE):
+1. User can view all applications displayed in a Kanban board organized by 5 stages (Applied, Interview, Offer, Rejected, Ghosted)
+2. User can drag applications between Kanban stage columns to update their status
+3. User can switch to a list format to view all applications in a tabular layout
+4. User can add a new application via a form containing job title, company, resume selection, stage, date applied, and notes
+5. User can edit existing application details
+6. User can delete an application from tracking
+
+**Plans:** TBD
+
+---
+
+### Phase 62: Search & Filter
+**Goal:** Users can find applications quickly using search and filter across both views.
+
+**Depends on:** Phase 61
+
+**Requirements:** APP-07, APP-08, APP-09, APP-10
+
+**Success Criteria** (what must be TRUE):
+1. User can enter text in a search field to find applications matching a job title
+2. User can enter text in a search field to find applications matching a company name
+3. User can select a specific stage from a filter dropdown to show only applications in that stage
+4. Search and filter functionality works identically in both Kanban view and List view
+
+**Plans:** TBD
+
+---
+
+### Phase 63: Stats Dashboard
+**Goal:** Users can view key application metrics at a glance to track their job search progress.
+
+**Depends on:** Phase 61
+
+**Requirements:** APP-11, APP-12, APP-13, APP-14
+
+**Success Criteria** (what must be TRUE):
+1. User can see the total count of all applications being tracked
+2. User can see the response rate displayed as a percentage (applications not in Rejected or Ghosted stages divided by total)
+3. User can see the count of applications currently in the Interview stage
+4. User can see the count of applications currently in the Offer stage
+
+**Plans:** TBD
+
+---
+
+### Phase 64: Quick Actions & Polish
+**Goal:** Users can quickly update application stages and see helpful UI states for better usability.
+
+**Depends on:** Phase 61
+
+**Requirements:** APP-15, APP-16, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22
+
+**Success Criteria** (what must be TRUE):
+1. User can click a button on an application card to advance it to the next stage
+2. User can click a button on an application card to move it back to the previous stage
+3. Quick action buttons (advance/move back) become visible when user hovers over an application card
+4. When Kanban board is empty, user sees a helpful message with a call-to-action button to add their first application
+5. When list view is empty, user sees a helpful message with a call-to-action button to add their first application
+6. Each Kanban stage column displays a badge showing the count of applications in that stage
+7. Each Kanban stage column has a distinct background color for visual differentiation
+8. Each application card displays a visual indicator (color stripe or icon) representing its current stage
+
+**Plans:** TBD
+
+---
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 61. Core Application Management | 0/1 | Not started | - |
+| 62. Search & Filter | 0/1 | Not started | - |
+| 63. Stats Dashboard | 0/1 | Not started | - |
+| 64. Quick Actions & Polish | 0/1 | Not started | - |
+
+---
+
+*Roadmap created: 2026-03-08*
