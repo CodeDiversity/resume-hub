@@ -11,7 +11,7 @@
 **Active Milestone: v3.3 Applications Refresh** — Phases 61-64
 
 - [x] Phase 61: Core Application Management — Complete (2/2 plans)
-- [ ] Phase 62: Search & Filter — Not started
+- [ ] Phase 62: Search & Filter — Planned (1/1 plan)
 - [ ] Phase 63: Stats Dashboard — Not started
 - [ ] Phase 64: Quick Actions & Polish — Not started
 
@@ -66,7 +66,10 @@ Plans:
 3. User can select a specific stage from a filter dropdown to show only applications in that stage
 4. Search and filter functionality works identically in both Kanban view and List view
 
-**Plans:** TBD
+**Plans:** 1/1 plan
+
+Plans:
+- [ ] 62-01-PLAN.md — Search & filter implementation (Create filter bar, add filter state, add empty state)
 
 ---
 
@@ -113,10 +116,11 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 61. Core Application Management | 2/2 | Complete    | 2026-03-08 |
-| 62. Search & Filter | 0/1 | Not started | - |
+| 62. Search & Filter | 1/1 | Planned | - |
 | 63. Stats Dashboard | 0/1 | Not started | - |
 | 64. Quick Actions & Polish | 0/1 | Not started | - |
 
 ---
 
 *Roadmap created: 2026-03-08*
+*Updated: 2026-03-08*
