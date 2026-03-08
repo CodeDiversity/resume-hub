@@ -7,8 +7,8 @@ last_updated: "2026-03-08T20:21:38.350Z"
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
+  total_plans: 4
+  completed_plans: 2
 ---
 
 # Project State: Resume Hub
@@ -16,14 +16,14 @@ progress:
 ## Project Reference
 
 **Core Value**: Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current Focus**: v3.3 Applications Refresh - Executing Phase 61 Plan 01
+**Current Focus**: v3.3 Applications Refresh - Completed Phase 61 (2/2 plans)
 
 ## Current Position
 
 **Phase**: 61 - Core Application Management
-**Plan**: 01 (Core Application Management)
-**Status**: Executing
-**Last activity**: 2026-03-08 — Completed 4 tasks: Kanban drag-drop fix, list view reorder, header button, CRUD verification
+**Plan**: 02 (UAT Gap Closure)
+**Status**: Complete
+**Last activity**: 2026-03-08 — Completed 2 tasks: Drag ghost shadow fix, custom delete confirmation dialog
 
 ## Phase Summary
 
@@ -40,7 +40,7 @@ progress:
 - v3.1 shipped: Analysis convergence and upgrades
 - Current Applications feature: Kanban + List views, basic form (broken drag-drop)
 - v3.3 Focus: Fix drag-and-drop foundation, add stats, search, quick actions
-- Phase 61 Plan 01 completed: Fixed Kanban drag-drop, updated list columns, added header button
+- Phase 61 completed: Fixed Kanban drag-drop, updated list columns, added header button, closed UAT gaps (drag ghost, delete modal)
 
 ---
 
@@ -53,6 +53,7 @@ progress:
 ---
 
 *Last updated: 2026-03-08*
+- [61-02 complete]: Fixed drag ghost shadow in Kanban, replaced window.confirm with custom MUI dialog
 - [61-01 complete]: Fixed Kanban drag-drop with useDroppable, reordered list columns, added header button, verified CRUD
 - [v3.3 roadmap defined]: Created 4-phase roadmap covering core management, search/filter, stats, and polish
 - [v3.3 started]: Initiated Applications Refresh milestone - fixing drag-drop, adding stats, search, quick actions
