@@ -13,7 +13,7 @@ import LocationCityIcon from "@mui/icons-material/LocationCity";
 import BuildIcon from "@mui/icons-material/Build";
 import PsychologyIcon from "@mui/icons-material/Psychology";
 import GroupsIcon from "@mui/icons-material/Groups";
-import type { Interview, InterviewType, InterviewOutcome } from "@/features/interviews/types";
+import { InterviewTypes, type Interview, type InterviewType, type InterviewOutcome } from "@/features/interviews/types";
 
 interface InterviewCardProps {
   interview: Interview;
@@ -21,21 +21,21 @@ interface InterviewCardProps {
 }
 
 const INTERVIEW_TYPE_ICONS: Record<InterviewType, React.ReactNode> = {
-  [InterviewType.PHONE]: <PhoneIcon fontSize="small" />,
-  [InterviewType.VIDEO]: <VideoCallIcon fontSize="small" />,
-  [InterviewType.ONSITE]: <LocationCityIcon fontSize="small" />,
-  [InterviewType.TECHNICAL]: <BuildIcon fontSize="small" />,
-  [InterviewType.BEHAVIORAL]: <PsychologyIcon fontSize="small" />,
-  [InterviewType.PANEL]: <GroupsIcon fontSize="small" />,
+  [InterviewTypes.PHONE]: <PhoneIcon fontSize="small" />,
+  [InterviewTypes.VIDEO]: <VideoCallIcon fontSize="small" />,
+  [InterviewTypes.ONSITE]: <LocationCityIcon fontSize="small" />,
+  [InterviewTypes.TECHNICAL]: <BuildIcon fontSize="small" />,
+  [InterviewTypes.BEHAVIORAL]: <PsychologyIcon fontSize="small" />,
+  [InterviewTypes.PANEL]: <GroupsIcon fontSize="small" />,
 };
 
 const INTERVIEW_TYPE_LABELS: Record<InterviewType, string> = {
-  [InterviewType.PHONE]: "Phone",
-  [InterviewType.VIDEO]: "Video",
-  [InterviewType.ONSITE]: "On-site",
-  [InterviewType.TECHNICAL]: "Technical",
-  [InterviewType.BEHAVIORAL]: "Behavioral",
-  [InterviewType.PANEL]: "Panel",
+  [InterviewTypes.PHONE]: "Phone",
+  [InterviewTypes.VIDEO]: "Video",
+  [InterviewTypes.ONSITE]: "On-site",
+  [InterviewTypes.TECHNICAL]: "Technical",
+  [InterviewTypes.BEHAVIORAL]: "Behavioral",
+  [InterviewTypes.PANEL]: "Panel",
 };
 
 const OUTCOME_COLORS: Record<InterviewOutcome, "warning" | "success" | "error" | "default"> = {

@@ -17,12 +17,13 @@ import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs, { type Dayjs } from "dayjs";
-import type {
-  Interview,
-  InterviewType,
-  InterviewOutcome,
-  CreateInterviewDto,
-  UpdateInterviewDto,
+import {
+  InterviewTypes,
+  type Interview,
+  type InterviewType,
+  type InterviewOutcome,
+  type CreateInterviewDto,
+  type UpdateInterviewDto,
 } from "@/features/interviews/types";
 
 interface InterviewFormProps {
@@ -34,21 +35,21 @@ interface InterviewFormProps {
 }
 
 const INTERVIEW_TYPES = [
-  InterviewType.PHONE,
-  InterviewType.VIDEO,
-  InterviewType.ONSITE,
-  InterviewType.TECHNICAL,
-  InterviewType.BEHAVIORAL,
-  InterviewType.PANEL,
+  InterviewTypes.PHONE,
+  InterviewTypes.VIDEO,
+  InterviewTypes.ONSITE,
+  InterviewTypes.TECHNICAL,
+  InterviewTypes.BEHAVIORAL,
+  InterviewTypes.PANEL,
 ] as const;
 
 const INTERVIEW_TYPE_LABELS: Record<InterviewType, string> = {
-  [InterviewType.PHONE]: "Phone",
-  [InterviewType.VIDEO]: "Video",
-  [InterviewType.ONSITE]: "On-site",
-  [InterviewType.TECHNICAL]: "Technical",
-  [InterviewType.BEHAVIORAL]: "Behavioral",
-  [InterviewType.PANEL]: "Panel",
+  [InterviewTypes.PHONE]: "Phone",
+  [InterviewTypes.VIDEO]: "Video",
+  [InterviewTypes.ONSITE]: "On-site",
+  [InterviewTypes.TECHNICAL]: "Technical",
+  [InterviewTypes.BEHAVIORAL]: "Behavioral",
+  [InterviewTypes.PANEL]: "Panel",
 };
 
 const OUTCOMES = [
@@ -96,7 +97,7 @@ function InterviewFormDialog({
   const isEditMode = !!interview;
 
   const [type, setType] = useState<InterviewType>(
-    () => interview?.type ?? InterviewType.PHONE
+    () => interview?.type ?? InterviewTypes.PHONE
   );
   const [interviewer, setInterviewer] = useState<string>(
     () => interview?.interviewer ?? ""

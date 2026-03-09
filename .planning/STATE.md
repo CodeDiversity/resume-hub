@@ -52,9 +52,16 @@ See: .planning/PROJECT.md (updated 2026-03-09)
 
 None yet.
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 25 | Fix InterviewType not defined error in InterviewCard.tsx | 2026-03-09 | 0ecda52b | [25-fix-interviewtype-not-defined-error-in-i](./quick/25-fix-interviewtype-not-defined-error-in-i/) |
+
 ---
 
 *Last updated: 2026-03-09*
+- [25 quick complete]: Fix InterviewType not defined error - renamed const to InterviewTypes
 - [67-01 complete]: Interview count badges on Kanban/List, InterviewModal header with job title and company
 - [66-03 complete]: InterviewModal integration - Add Interview buttons on Kanban/List, modal with list + form
 - [66-02 complete]: Interview UI components - InterviewCard, InterviewList, InterviewForm

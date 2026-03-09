@@ -1,6 +1,6 @@
 // Interview type - matches server InterviewType enum
 // Using const object instead of enum due to erasableSyntaxOnly TypeScript config
-export const InterviewType = {
+export const InterviewTypes = {
   PHONE: 'PHONE',
   VIDEO: 'VIDEO',
   ONSITE: 'ONSITE',
