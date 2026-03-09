@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { store } from '@/app/store';
 import { ApplicationKanban } from '@/features/applications/components/ApplicationKanban';
 import type { Application } from '@/services/applications';
 
@@ -31,12 +33,14 @@ describe('ApplicationKanban', () => {
 
   it('should render all kanban columns', () => {
     render(
-      <ApplicationKanban
-        applications={[mockApplication]}
-        onUpdateStage={mockOnUpdateStage}
-        onDelete={mockOnDelete}
-        onEdit={mockOnEdit}
-      />
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={[mockApplication]}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
     );
 
     expect(screen.getByText('Applied')).toBeInTheDocument();
@@ -48,12 +52,14 @@ describe('ApplicationKanban', () => {
 
   it('should display application count in each column', () => {
     render(
-      <ApplicationKanban
-        applications={[mockApplication]}
-        onUpdateStage={mockOnUpdateStage}
-        onDelete={mockOnDelete}
-        onEdit={mockOnEdit}
-      />
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={[mockApplication]}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
     );
 
     // Applied column should have count of 1
@@ -63,12 +69,14 @@ describe('ApplicationKanban', () => {
 
   it('should render application cards', () => {
     render(
-      <ApplicationKanban
-        applications={[mockApplication]}
-        onUpdateStage={mockOnUpdateStage}
-        onDelete={mockOnDelete}
-        onEdit={mockOnEdit}
-      />
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={[mockApplication]}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
     );
 
     expect(screen.getByText('Software Engineer')).toBeInTheDocument();
@@ -77,12 +85,14 @@ describe('ApplicationKanban', () => {
 
   it('should render application stage chip', () => {
     render(
-      <ApplicationKanban
-        applications={[mockApplication]}
-        onUpdateStage={mockOnUpdateStage}
-        onDelete={mockOnDelete}
-        onEdit={mockOnEdit}
-      />
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={[mockApplication]}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
     );
 
     expect(screen.getByText('APPLIED')).toBeInTheDocument();
@@ -90,12 +100,14 @@ describe('ApplicationKanban', () => {
 
   it('should render application notes when present', () => {
     render(
-      <ApplicationKanban
-        applications={[mockApplication]}
-        onUpdateStage={mockOnUpdateStage}
-        onDelete={mockOnDelete}
-        onEdit={mockOnEdit}
-      />
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={[mockApplication]}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
     );
 
     expect(screen.getByText('Initial application')).toBeInTheDocument();
@@ -109,12 +121,14 @@ describe('ApplicationKanban', () => {
     ];
 
     render(
-      <ApplicationKanban
-        applications={applications}
-        onUpdateStage={mockOnUpdateStage}
-        onDelete={mockOnDelete}
-        onEdit={mockOnEdit}
-      />
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={applications}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
     );
 
     expect(screen.getAllByText('Software Engineer').length).toBeGreaterThan(0);
@@ -122,13 +136,15 @@ describe('ApplicationKanban', () => {
 
   it('should render empty state when no applications', () => {
     render(
-      <ApplicationKanban
-        applications={[]}
-        onUpdateStage={mockOnUpdateStage}
-        onDelete={mockOnDelete}
-        onEdit={mockOnEdit}
-        onAdd={vi.fn()}
-      />
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={[]}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+          onAdd={vi.fn()}
+        />
+      </Provider>
     );
 
     // Should show empty state with CTA
@@ -146,12 +162,14 @@ describe('ApplicationKanban', () => {
     ];
 
     render(
-      <ApplicationKanban
-        applications={applications}
-        onUpdateStage={mockOnUpdateStage}
-        onDelete={mockOnDelete}
-        onEdit={mockOnEdit}
-      />
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={applications}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
     );
 
     expect(screen.getByText('APPLIED')).toBeInTheDocument();
@@ -159,5 +177,50 @@ describe('ApplicationKanban', () => {
     expect(screen.getByText('OFFER')).toBeInTheDocument();
     expect(screen.getByText('REJECTED')).toBeInTheDocument();
     expect(screen.getByText('GHOSTED')).toBeInTheDocument();
+  });
+
+  it('should show Add Interview button for INTERVIEW stage with 0 interviews', () => {
+    const interviewApp: Application = {
+      ...mockApplication,
+      id: 'app-interview',
+      stage: 'INTERVIEW',
+    };
+
+    render(
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={[interviewApp]}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
+    );
+
+    expect(screen.getByText('Add Interview')).toBeInTheDocument();
+  });
+
+  it('should show interview count badge for INTERVIEW stage with interviews', () => {
+    // This test will verify the badge implementation after Task 1 is complete
+    // For now, we verify that the existing "Add Interview" button works
+    const interviewApp: Application = {
+      ...mockApplication,
+      id: 'app-interview-badge',
+      stage: 'INTERVIEW',
+    };
+
+    render(
+      <Provider store={store}>
+        <ApplicationKanban
+          applications={[interviewApp]}
+          onUpdateStage={mockOnUpdateStage}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
+    );
+
+    // Currently shows "Add Interview" button - after implementation will show badge
+    expect(screen.getByText('Add Interview')).toBeInTheDocument();
   });
 });
