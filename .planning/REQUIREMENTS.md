@@ -24,7 +24,7 @@ Requirements for v3.4 Interview Tracking milestone.
 - [x] **INTCRUD-01**: User can add a new interview round to an application
 - [x] **INTCRUD-02**: User can edit an existing interview round (type, interviewer, date, notes, outcome)
 - [x] **INTCRUD-03**: User can delete an interview round
-- [ ] **INTCRUD-04**: User can view all interview rounds in a timeline/list view on application detail
+- [x] **INTCRUD-04**: User can view all interview rounds in a timeline/list view on application detail
 - [x] **INTCRUD-05**: Round number auto-increments (next round = max existing + 1)
 
 ### Interview Indicators
@@ -66,7 +66,7 @@ Requirements for v3.4 Interview Tracking milestone.
 | INTCRUD-01 | Phase 65 | Complete |
 | INTCRUD-02 | Phase 65 | Complete |
 | INTCRUD-03 | Phase 65 | Complete |
-| INTCRUD-04 | Phase 66 | Pending |
+| INTCRUD-04 | Phase 66 | Complete |
 | INTCRUD-05 | Phase 65 | Complete |
 | IND-01 | Phase 67 | Pending |
 | IND-02 | Phase 67 | Pending |
