@@ -21,11 +21,11 @@ Requirements for v3.4 Interview Tracking milestone.
 
 ### Interview CRUD
 
-- [ ] **INTCRUD-01**: User can add a new interview round to an application
-- [ ] **INTCRUD-02**: User can edit an existing interview round (type, interviewer, date, notes, outcome)
-- [ ] **INTCRUD-03**: User can delete an interview round
+- [x] **INTCRUD-01**: User can add a new interview round to an application
+- [x] **INTCRUD-02**: User can edit an existing interview round (type, interviewer, date, notes, outcome)
+- [x] **INTCRUD-03**: User can delete an interview round
 - [ ] **INTCRUD-04**: User can view all interview rounds in a timeline/list view on application detail
-- [ ] **INTCRUD-05**: Round number auto-increments (next round = max existing + 1)
+- [x] **INTCRUD-05**: Round number auto-increments (next round = max existing + 1)
 
 ### Interview Indicators
 
@@ -63,11 +63,11 @@ Requirements for v3.4 Interview Tracking milestone.
 | INTM-07 | Phase 65 | Pending |
 | INTM-08 | Phase 65 | Pending |
 | INTM-09 | Phase 65 | Pending |
-| INTCRUD-01 | Phase 65 | Pending |
-| INTCRUD-02 | Phase 65 | Pending |
-| INTCRUD-03 | Phase 65 | Pending |
+| INTCRUD-01 | Phase 65 | Complete |
+| INTCRUD-02 | Phase 65 | Complete |
+| INTCRUD-03 | Phase 65 | Complete |
 | INTCRUD-04 | Phase 66 | Pending |
-| INTCRUD-05 | Phase 65 | Pending |
+| INTCRUD-05 | Phase 65 | Complete |
 | IND-01 | Phase 67 | Pending |
 | IND-02 | Phase 67 | Pending |
 | IND-03 | Phase 67 | Pending |
