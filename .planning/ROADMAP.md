@@ -37,7 +37,7 @@
 5. Round number auto-increments to next available number when creating new round
 
 **Plans:**
-- [ ] 65-01-PLAN.md — Database model and service layer (wave 1)
+- [x] 65-01-PLAN.md — Database model and service layer (wave 1)
 - [ ] 65-02-PLAN.md — API controller, module wiring, and tests (wave 2)
 
 ---
@@ -101,7 +101,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 65. Database & Backend | 0/2 | Ready to execute | - |
+| 65. Database & Backend | 1/2 | In progress | 2026-03-09 |
 | 66. Frontend API & Form | 0/1 | Not started | - |
 | 67. App Detail Integration | 0/1 | Not started | - |
 | 68. Stats Dashboard | 0/1 | Not started | - |
