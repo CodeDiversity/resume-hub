@@ -121,6 +121,8 @@ Plans:
 
 - **Stats Refinement** — Response rate shows "0%" when no applications exist. Consider showing "-" or hiding the card when empty. Add note: "Add your first application to start tracking" when totalCount is 0.
 
+- **Archive Applications** — Add ability to archive/hide applications (e.g., "Got the job!", "Withdrew", "Not interested"). Archived apps should still count toward historical stats (total applications, response rate) but be hidden from active Kanban/list views.
+
 ---
 
 ## Progress
