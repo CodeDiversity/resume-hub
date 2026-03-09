@@ -16,6 +16,9 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import EventIcon from "@mui/icons-material/Event";
 import { InterviewModal } from "@/features/interviews/components/InterviewModal";
+import {
+  useGetInterviewsByApplicationQuery,
+} from "@/features/interviews/interviewsApi";
 import { EmptyState } from "@/features/applications/components/EmptyState";
 import type { Application } from "@/services/applications";
 
@@ -24,6 +27,40 @@ interface ApplicationListProps {
   onDelete: (id: string) => void;
   onEdit: (application: Application) => void;
   onAdd?: () => void;
+}
+
+interface InterviewCountCellProps {
+  applicationId: string;
+  onClick: () => void;
+}
+
+function InterviewCountCell({ applicationId, onClick }: InterviewCountCellProps) {
+  const { data: interviews = [] } = useGetInterviewsByApplicationQuery(
+    applicationId,
+    { skip: !applicationId }
+  );
+
+  const interviewCount = interviews.length;
+
+  if (interviewCount === 0) {
+    return (
+      <IconButton size="small" onClick={onClick}>
+        <EventIcon />
+      </IconButton>
+    );
+  }
+
+  const roundLabel = interviewCount === 1 ? "round" : "rounds";
+
+  return (
+    <Chip
+      label={`${interviewCount} ${roundLabel}`}
+      color="primary"
+      size="small"
+      onClick={onClick}
+      sx={{ mr: 1, cursor: "pointer" }}
+    />
+  );
 }
 
 const getStageColor = (stage: string) => {
@@ -116,15 +153,13 @@ export function ApplicationList({
                 <TableCell align="right">
                   <>
                     {application.stage === "INTERVIEW" && (
-                      <IconButton
-                        size="small"
+                      <InterviewCountCell
+                        applicationId={application.id}
                         onClick={() => {
                           setSelectedAppId(application.id);
                           setInterviewModalOpen(true);
                         }}
-                      >
-                        <EventIcon />
-                      </IconButton>
+                      />
                     )}
                     <IconButton
                       size="small"
