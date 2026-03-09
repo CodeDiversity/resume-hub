@@ -38,7 +38,9 @@ export function InterviewModal({
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const { data: interviews = [], isLoading } =
-    useGetInterviewsByApplicationQuery(applicationId);
+    useGetInterviewsByApplicationQuery(applicationId, {
+      skip: !applicationId,
+    });
   const [createInterview] = useCreateInterviewMutation();
   const [updateInterview] = useUpdateInterviewMutation();
 
