@@ -82,7 +82,7 @@
 4. User sees interview count on application card in Kanban/list view when in Interview stage
 
 **Plans:**
-1/1 plan complete
+1/1 plans complete
 - [x] 67-01-PLAN.md — Interview count badge integration (wave 1) - COMPLETE
 
 **Note:** IND-02 and IND-03 already implemented in Phase 66 (InterviewCard.tsx)
@@ -112,7 +112,7 @@
 |-------|----------------|--------|-----------|
 | 65. Database & Backend | 3/3 | Complete | 2026-03-09 |
 | 66. Frontend API & Form | 3/3 | Complete    | 2026-03-09 |
-| 67. App Detail Integration | 1/1 | Complete | 2026-03-09 |
+| 67. App Detail Integration | 1/1 | Complete    | 2026-03-09 |
 | 68. Stats Dashboard | 0/1 | Not started | - |
 
 ---
