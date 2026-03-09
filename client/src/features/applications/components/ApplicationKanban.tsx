@@ -28,6 +28,8 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import DeleteIcon from "@mui/icons-material/Delete";
+import EventIcon from "@mui/icons-material/Event";
+import { InterviewModal } from "@/features/interviews/components/InterviewModal";
 import { QuickActionButtons } from "@/features/applications/components/QuickActionButtons";
 import { StageIndicator } from "@/features/applications/components/StageIndicator";
 import { EmptyState } from "@/features/applications/components/EmptyState";
@@ -64,6 +66,7 @@ interface ApplicationCardProps {
   onDelete: () => void;
   onEdit: () => void;
   onUpdateStage: (id: string, stage: Application["stage"]) => void;
+  onAddInterview: (applicationId: string) => void;
 }
 
 interface KanbanColumnProps {
@@ -72,6 +75,7 @@ interface KanbanColumnProps {
   onDelete: (id: string) => void;
   onEdit: (application: Application) => void;
   onUpdateStage: (id: string, stage: Application["stage"]) => void;
+  onAddInterview: (applicationId: string) => void;
 }
 
 function ApplicationCard({
@@ -79,6 +83,7 @@ function ApplicationCard({
   onDelete,
   onEdit,
   onUpdateStage,
+  onAddInterview,
 }: ApplicationCardProps) {
   const {
     attributes,
@@ -195,6 +200,19 @@ function ApplicationCard({
           onAdvance={handleAdvance}
           onGoBack={handleGoBack}
         />
+        {application.stage === "INTERVIEW" && (
+          <Button
+            size="small"
+            startIcon={<EventIcon />}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddInterview(application.id);
+            }}
+            sx={{ mt: 1 }}
+          >
+            Add Interview
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
@@ -206,6 +224,7 @@ function KanbanColumn({
   onDelete,
   onEdit,
   onUpdateStage,
+  onAddInterview,
 }: KanbanColumnProps) {
   const { setNodeRef } = useDroppable({ id: stage });
 
@@ -252,6 +271,7 @@ function KanbanColumn({
             onDelete={() => onDelete(app.id)}
             onEdit={() => onEdit(app)}
             onUpdateStage={onUpdateStage}
+            onAddInterview={onAddInterview}
           />
         ))}
       </SortableContext>
@@ -268,6 +288,8 @@ export function ApplicationKanban({
 }: ApplicationKanbanProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [localApplications, setLocalApplications] = useState<Application[] | null>(null);
+  const [interviewModalOpen, setInterviewModalOpen] = useState(false);
+  const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -362,6 +384,10 @@ export function ApplicationKanban({
             onDelete={onDelete}
             onEdit={onEdit}
             onUpdateStage={onUpdateStage}
+            onAddInterview={(appId: string) => {
+              setSelectedAppId(appId);
+              setInterviewModalOpen(true);
+            }}
           />
         ))}
       </Box>
@@ -379,6 +405,12 @@ export function ApplicationKanban({
           </Card>
         )}
       </DragOverlay>
+      <InterviewModal
+        open={interviewModalOpen}
+        onClose={() => setInterviewModalOpen(false)}
+        applicationId={selectedAppId || ""}
+        applicationStage="INTERVIEW"
+      />
     </DndContext>
   );
 }
