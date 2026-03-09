@@ -10,6 +10,7 @@ import { BulletsModule } from './bullets/bullets.module';
 import { JobsModule } from './jobs/jobs.module';
 import { ParserModule } from './parser/parser.module';
 import { ApplicationsModule } from './applications/applications.module';
+import { InterviewsModule } from './interviews/interviews.module';
 import { ResumesModule } from './resumes/resumes.module';
 import { WorkHistoryModule } from './work-history/work-history.module';
 import { ProjectsModule } from './projects/projects.module';
@@ -36,6 +37,7 @@ import { CorrelationIdMiddleware } from './common/correlation-id.middleware';
     JobsModule,
     ParserModule,
     ApplicationsModule,
+    InterviewsModule,
     ResumesModule,
     WorkHistoryModule,
     ProjectsModule,
