@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Box,
   Typography,
@@ -7,6 +7,7 @@ import {
   FormControlLabel,
   Chip,
   Divider,
+  Button,
 } from "@mui/material";
 import type { Skill } from "@/services/skills";
 
@@ -39,6 +40,44 @@ export const SelectSkillsStep: React.FC<SelectSkillsStepProps> = ({
     onSelectedSkillIdsChange(nextIds);
   };
 
+  // Compute per-category selected counts for button labels
+  const categoryStats = useMemo(() => {
+    const stats: Record<string, { total: number; selected: number }> = {};
+    for (const [category, categorySkills] of Object.entries(groupedSkills)) {
+      const selectedCount = categorySkills.filter((s) =>
+        selectedSkillIds.includes(s.id)
+      ).length;
+      stats[category] = {
+        total: categorySkills.length,
+        selected: selectedCount,
+      };
+    }
+    return stats;
+  }, [groupedSkills, selectedSkillIds]);
+
+  const handleSelectAllCategory = (category: string) => {
+    const categorySkillIds = groupedSkills[category]?.map((s) => s.id) || [];
+    const existingSelected = categorySkillIds.filter((id) =>
+      selectedSkillIds.includes(id)
+    );
+
+    let nextIds: string[];
+    if (existingSelected.length === 0) {
+      // No skills selected in category - select all
+      nextIds = [...new Set([...selectedSkillIds, ...categorySkillIds])];
+    } else if (existingSelected.length === categorySkillIds.length) {
+      // All selected - deselect all in category
+      nextIds = selectedSkillIds.filter((id) => !categorySkillIds.includes(id));
+    } else {
+      // Some selected - select remaining to get all
+      const remainingIds = categorySkillIds.filter(
+        (id) => !selectedSkillIds.includes(id)
+      );
+      nextIds = [...new Set([...selectedSkillIds, ...remainingIds])];
+    }
+    onSelectedSkillIdsChange(nextIds);
+  };
+
   return (
     <Box>
       <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 700 }}>
@@ -50,18 +89,36 @@ export const SelectSkillsStep: React.FC<SelectSkillsStepProps> = ({
 
       {Object.entries(groupedSkills).map(([category, categorySkills]) => (
         <Box key={category} sx={{ mb: 4 }}>
-          <Typography
-            variant="subtitle2"
-            color="primary"
-            gutterBottom
+          <Box
             sx={{
-              fontWeight: 600,
-              textTransform: "uppercase",
-              letterSpacing: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              mb: 1,
             }}
           >
-            {category}
-          </Typography>
+            <Typography
+              variant="subtitle2"
+              color="primary"
+              sx={{
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: 1,
+              }}
+            >
+              {category}
+            </Typography>
+            <Button
+              size="small"
+              variant="text"
+              onClick={() => handleSelectAllCategory(category)}
+              sx={{ textTransform: "none", fontSize: "0.75rem" }}
+            >
+              {categoryStats[category]?.selected === categoryStats[category]?.total
+                ? "All Selected"
+                : `Select All (${(categoryStats[category]?.total || 0) - (categoryStats[category]?.selected || 0)})`}
+            </Button>
+          </Box>
           <Divider sx={{ mb: 2 }} />
           <Grid container spacing={1}>
             {categorySkills.map((skill) => (

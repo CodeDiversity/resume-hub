@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsDateString } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsDateString, IsDate } from 'class-validator';
 import { ApplicationStage } from '@prisma/client';
 
 export class UpdateApplicationDto {
@@ -13,6 +13,10 @@ export class UpdateApplicationDto {
   @IsEnum(ApplicationStage)
   @IsOptional()
   stage?: ApplicationStage;
+
+  @IsDate()
+  @IsOptional()
+  respondedAt?: Date;
 
   @IsString()
   @IsOptional()

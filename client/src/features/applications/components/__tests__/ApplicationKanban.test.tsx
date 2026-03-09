@@ -32,7 +32,7 @@ describe('ApplicationKanban', () => {
   it('should render all kanban columns', () => {
     render(
       <ApplicationKanban
-        applications={[]}
+        applications={[mockApplication]}
         onUpdateStage={mockOnUpdateStage}
         onDelete={mockOnDelete}
         onEdit={mockOnEdit}
@@ -127,12 +127,13 @@ describe('ApplicationKanban', () => {
         onUpdateStage={mockOnUpdateStage}
         onDelete={mockOnDelete}
         onEdit={mockOnEdit}
+        onAdd={vi.fn()}
       />
     );
 
-    // Should still show columns
-    expect(screen.getByText('Applied')).toBeInTheDocument();
-    expect(screen.getByText('Interview')).toBeInTheDocument();
+    // Should show empty state with CTA
+    expect(screen.getByText('No applications yet')).toBeInTheDocument();
+    expect(screen.getByText('Add Application')).toBeInTheDocument();
   });
 
   it('should display correct stage colors', () => {

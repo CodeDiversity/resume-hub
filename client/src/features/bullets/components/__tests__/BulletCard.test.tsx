@@ -7,7 +7,6 @@ describe('BulletCard', () => {
   const mockBullet: Bullet = {
     id: 'bullet-123',
     text: 'Built a React application',
-    strength: 4,
     userId: 'user-123',
     tags: [
       { id: 'tag-1', name: 'React' },
@@ -37,12 +36,6 @@ describe('BulletCard', () => {
     expect(screen.getByText('TypeScript')).toBeDefined();
   });
 
-  it('should render strength rating', () => {
-    render(<BulletCard bullet={mockBullet} onEdit={mockOnEdit} onDelete={mockOnDelete} />);
-
-    expect(screen.getByText('4/5')).toBeDefined();
-  });
-
   it('should render "No tags" when bullet has no tags', () => {
     const bulletNoTags = { ...mockBullet, tags: [] };
     render(<BulletCard bullet={bulletNoTags} onEdit={mockOnEdit} onDelete={mockOnDelete} />);
@@ -66,21 +59,5 @@ describe('BulletCard', () => {
     fireEvent.click(deleteButtons[1]); // Second button is delete
 
     expect(mockOnDelete).toHaveBeenCalledWith('bullet-123');
-  });
-
-  it('should render 5 stars with correct filled/empty state', () => {
-    render(<BulletCard bullet={mockBullet} onEdit={mockOnEdit} onDelete={mockOnDelete} />);
-
-    // With strength 4, we should have 4 filled stars and 1 empty
-    // The component uses StarIcon and StarBorderIcon
-    const stars = document.querySelectorAll('[data-testid="StarIcon"], [data-testid="StarBorderIcon"]');
-    expect(stars.length).toBe(5);
-  });
-
-  it('should use default strength of 3 when not provided', () => {
-    const bulletNoStrength = { ...mockBullet, strength: undefined };
-    render(<BulletCard bullet={bulletNoStrength} onEdit={mockOnEdit} onDelete={mockOnDelete} />);
-
-    expect(screen.getByText('3/5')).toBeDefined();
   });
 });

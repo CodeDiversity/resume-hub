@@ -16,6 +16,7 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  useDroppable,
   type DragStartEvent,
   type DragEndEvent,
 } from "@dnd-kit/core";
@@ -27,7 +28,20 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import DeleteIcon from "@mui/icons-material/Delete";
+import { QuickActionButtons } from "@/features/applications/components/QuickActionButtons";
+import { StageIndicator } from "@/features/applications/components/StageIndicator";
+import { EmptyState } from "@/features/applications/components/EmptyState";
 import type { Application } from "@/services/applications";
+
+const STAGE_ORDER = ['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'] as const;
+
+const STAGE_COLORS: Record<string, string> = {
+  APPLIED: '#E3F2FD',
+  INTERVIEW: '#FFF3E0',
+  OFFER: '#E8F5E9',
+  REJECTED: '#FFEBEE',
+  GHOSTED: '#F5F5F5',
+};
 
 const STAGES = [
   "APPLIED",
@@ -42,18 +56,29 @@ interface ApplicationKanbanProps {
   onUpdateStage: (id: string, stage: Application["stage"]) => void;
   onDelete: (id: string) => void;
   onEdit: (application: Application) => void;
+  onAdd?: () => void;
 }
 
 interface ApplicationCardProps {
   application: Application;
   onDelete: () => void;
   onEdit: () => void;
+  onUpdateStage: (id: string, stage: Application["stage"]) => void;
+}
+
+interface KanbanColumnProps {
+  stage: string;
+  applications: Application[];
+  onDelete: (id: string) => void;
+  onEdit: (application: Application) => void;
+  onUpdateStage: (id: string, stage: Application["stage"]) => void;
 }
 
 function ApplicationCard({
   application,
   onDelete,
   onEdit,
+  onUpdateStage,
 }: ApplicationCardProps) {
   const {
     attributes,
@@ -66,8 +91,8 @@ function ApplicationCard({
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
+    transition: isDragging ? "none" : transition,
+    opacity: isDragging ? 0 : 1,
   };
 
   const getStageColor = (stage: string): ChipProps["color"] => {
@@ -87,16 +112,31 @@ function ApplicationCard({
     }
   };
 
+  const handleAdvance = () => {
+    const currentIndex = STAGE_ORDER.indexOf(application.stage as typeof STAGE_ORDER[number]);
+    if (currentIndex < STAGE_ORDER.length - 1) {
+      onUpdateStage(application.id, STAGE_ORDER[currentIndex + 1]);
+    }
+  };
+
+  const handleGoBack = () => {
+    const currentIndex = STAGE_ORDER.indexOf(application.stage as typeof STAGE_ORDER[number]);
+    if (currentIndex > 0) {
+      onUpdateStage(application.id, STAGE_ORDER[currentIndex - 1]);
+    }
+  };
+
   return (
     <Card
       ref={setNodeRef}
       style={style}
       {...attributes}
       {...listeners}
-      sx={{ mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 } }}
+      sx={{ mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 }, display: 'flex' }}
       onClick={onEdit}
     >
-      <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
+      <StageIndicator stage={application.stage} />
+      <CardContent sx={{ p: 2, "&:last-child": { pb: 2 }, flex: 1 }}>
         <Box
           sx={{
             display: "flex",
@@ -150,8 +190,72 @@ function ApplicationCard({
           size="small"
           sx={{ mt: 1 }}
         />
+        <QuickActionButtons
+          stage={application.stage}
+          onAdvance={handleAdvance}
+          onGoBack={handleGoBack}
+        />
       </CardContent>
     </Card>
+  );
+}
+
+function KanbanColumn({
+  stage,
+  applications,
+  onDelete,
+  onEdit,
+  onUpdateStage,
+}: KanbanColumnProps) {
+  const { setNodeRef } = useDroppable({ id: stage });
+
+  const getApplicationsByStage = (stage: string) => {
+    return applications.filter((app) => app.stage === stage);
+  };
+
+  return (
+    <Box
+      ref={setNodeRef}
+      sx={{
+        minWidth: 280,
+        flex: "1 0 auto",
+        bgcolor: STAGE_COLORS[stage] || '#F5F5F5',
+        borderRadius: 2,
+        p: 1,
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 1,
+        }}
+      >
+        <Typography variant="subtitle2" fontWeight="bold">
+          {stage.charAt(0) + stage.slice(1).toLowerCase()}
+        </Typography>
+        <Chip
+          label={getApplicationsByStage(stage).length}
+          size="small"
+          variant="outlined"
+        />
+      </Box>
+      <SortableContext
+        items={getApplicationsByStage(stage).map((app) => app.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        {getApplicationsByStage(stage).map((app) => (
+          <ApplicationCard
+            key={app.id}
+            application={app}
+            onDelete={() => onDelete(app.id)}
+            onEdit={() => onEdit(app)}
+            onUpdateStage={onUpdateStage}
+          />
+        ))}
+      </SortableContext>
+    </Box>
   );
 }
 
@@ -160,8 +264,10 @@ export function ApplicationKanban({
   onUpdateStage,
   onDelete,
   onEdit,
+  onAdd,
 }: ApplicationKanbanProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [localApplications, setLocalApplications] = useState<Application[] | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -173,10 +279,6 @@ export function ApplicationKanban({
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
-
-  const getApplicationsByStage = (stage: string) => {
-    return applications.filter((app) => app.stage === stage);
-  };
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
@@ -190,19 +292,52 @@ export function ApplicationKanban({
       return;
     }
 
+    const currentApps = localApplications ?? applications;
     const applicationId = active.id as string;
-    const newStage = over.id as Application["stage"];
 
-    if (STAGES.includes(newStage)) {
+    // Determine the new stage: check if over.id is a stage name directly,
+    // or find the application being dropped over to get its stage
+    let newStage: Application["stage"] | null = null;
+
+    if (STAGES.includes(over.id as Application["stage"])) {
+      newStage = over.id as Application["stage"];
+    } else {
+      // Dropped on another card - find that card's stage
+      const droppedOnApp = currentApps.find((app) => app.id === over.id);
+      if (droppedOnApp) {
+        newStage = droppedOnApp.stage;
+      }
+    }
+
+    if (newStage) {
+      // Optimistically update local state immediately
+      setLocalApplications((prev) =>
+        (prev ?? applications).map((app) =>
+          app.id === applicationId ? { ...app, stage: newStage! } : app
+        )
+      );
+      // Then call the API
       onUpdateStage(applicationId, newStage);
     }
 
     setActiveId(null);
   };
 
+  const currentApps = localApplications ?? applications;
   const activeApplication = activeId
-    ? applications.find((app) => app.id === activeId)
+    ? currentApps.find((app) => app.id === activeId)
     : null;
+
+  if (applications.length === 0) {
+    return (
+      <EmptyState
+        title="No applications yet"
+        message="Start tracking your job applications by adding your first one."
+        actionLabel="Add Application"
+        onAction={onAdd}
+      />
+    );
+  }
 
   return (
     <DndContext
@@ -220,47 +355,14 @@ export function ApplicationKanban({
         }}
       >
         {STAGES.map((stage) => (
-          <Box
+          <KanbanColumn
             key={stage}
-            sx={{
-              minWidth: 280,
-              flex: "1 0 auto",
-              bgcolor: "#f5f5f5",
-              borderRadius: 2,
-              p: 1,
-            }}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                mb: 1,
-              }}
-            >
-              <Typography variant="subtitle2" fontWeight="bold">
-                {stage.charAt(0) + stage.slice(1).toLowerCase()}
-              </Typography>
-              <Chip
-                label={getApplicationsByStage(stage).length}
-                size="small"
-                variant="outlined"
-              />
-            </Box>
-            <SortableContext
-              items={getApplicationsByStage(stage).map((app) => app.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              {getApplicationsByStage(stage).map((app) => (
-                <ApplicationCard
-                  key={app.id}
-                  application={app}
-                  onDelete={() => onDelete(app.id)}
-                  onEdit={() => onEdit(app)}
-                />
-              ))}
-            </SortableContext>
-          </Box>
+            stage={stage}
+            applications={currentApps}
+            onDelete={onDelete}
+            onEdit={onEdit}
+            onUpdateStage={onUpdateStage}
+          />
         ))}
       </Box>
       <DragOverlay>

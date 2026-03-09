@@ -9,6 +9,12 @@ import {
   Alert,
   Paper,
   Skeleton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Button,
 } from '@mui/material';
 import ViewKanbanIcon from '@mui/icons-material/ViewKanban';
 import ViewListIcon from '@mui/icons-material/ViewList';
@@ -23,14 +29,49 @@ import {
 import { ApplicationKanban } from '@/features/applications/components/ApplicationKanban';
 import { ApplicationList } from '@/features/applications/components/ApplicationList';
 import { ApplicationForm } from '@/features/applications/components/ApplicationForm';
+import { ApplicationFilterBar } from '@/features/applications/components/ApplicationFilterBar';
+import { ApplicationStats } from '@/features/applications/components/ApplicationStats';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import type { Application, CreateApplicationDto, UpdateApplicationDto } from '@/services/applications';
+
+function DeleteConfirmationDialog({
+  open,
+  onClose,
+  onConfirm,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Delete Application</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Are you sure you want to delete this application? This action cannot be undone.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} color="inherit">
+          Cancel
+        </Button>
+        <Button onClick={onConfirm} color="error" variant="contained">
+          Delete
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
 
 export function ApplicationsPage() {
   const dispatch = useDispatch();
   const [view, setView] = useState<'kanban' | 'list'>('kanban');
   const [formOpen, setFormOpen] = useState(false);
   const [editingApplication, setEditingApplication] = useState<Application | undefined>();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [stageFilter, setStageFilter] = useState('');
 
   const { data: applications = [], isLoading, error } = useGetApplicationsQuery();
   const [createApplication] = useCreateApplicationMutation();
@@ -72,15 +113,27 @@ export function ApplicationsPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this application?')) {
+  const handleDelete = (id: string) => {
+    setDeletingId(id);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (deletingId) {
       try {
-        await deleteApplication(id).unwrap();
+        await deleteApplication(deletingId).unwrap();
         dispatch(showSnackbar({ message: 'Application deleted successfully', severity: 'success' }));
       } catch {
         dispatch(showSnackbar({ message: 'Failed to delete application', severity: 'error' }));
       }
     }
+    setDeleteDialogOpen(false);
+    setDeletingId(null);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    setDeleteDialogOpen(false);
+    setDeletingId(null);
   };
 
   const handleUpdateStage = async (id: string, stage: Application['stage']) => {
@@ -91,6 +144,21 @@ export function ApplicationsPage() {
       dispatch(showSnackbar({ message: 'Failed to update stage', severity: 'error' }));
     }
   };
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setStageFilter('');
+  };
+
+  // Filter applications based on search query and stage filter
+  const filteredApplications = applications.filter((app) => {
+    const query = searchQuery.toLowerCase().trim();
+    const matchesSearch = !query ||
+      app.job.title.toLowerCase().includes(query) ||
+      app.job.company.toLowerCase().includes(query);
+    const matchesStage = !stageFilter || app.stage === stageFilter;
+    return matchesSearch && matchesStage;
+  });
 
   if (isLoading) {
     return (
@@ -135,35 +203,66 @@ export function ApplicationsPage() {
     <Box sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4">Applications</Typography>
-        <ToggleButtonGroup
-          value={view}
-          exclusive
-          onChange={handleViewChange}
-          size="small"
-        >
-          <ToggleButton value="kanban">
-            <ViewKanbanIcon sx={{ mr: 1 }} />
-            Kanban
-          </ToggleButton>
-          <ToggleButton value="list">
-            <ViewListIcon sx={{ mr: 1 }} />
-            List
-          </ToggleButton>
-        </ToggleButtonGroup>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleAdd}
+            sx={{ mr: 2 }}
+          >
+            Add Application
+          </Button>
+          <ToggleButtonGroup
+            value={view}
+            exclusive
+            onChange={handleViewChange}
+            size="small"
+          >
+            <ToggleButton value="kanban">
+              <ViewKanbanIcon sx={{ mr: 1 }} />
+              Kanban
+            </ToggleButton>
+            <ToggleButton value="list">
+              <ViewListIcon sx={{ mr: 1 }} />
+              List
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
       </Box>
 
-      {view === 'kanban' ? (
+      <ApplicationStats applications={applications} />
+
+      <ApplicationFilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        stageFilter={stageFilter}
+        onStageChange={setStageFilter}
+      />
+
+      {/* Empty state when filters match no applications but user has applications */}
+      {filteredApplications.length === 0 && applications.length > 0 ? (
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8 }}>
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            No applications match your search
+          </Typography>
+          <Button variant="outlined" onClick={handleClearFilters}>
+            Clear filters
+          </Button>
+        </Box>
+      ) : view === 'kanban' ? (
         <ApplicationKanban
-          applications={applications}
+          applications={filteredApplications}
           onUpdateStage={handleUpdateStage}
           onDelete={handleDelete}
           onEdit={handleEdit}
+          onAdd={handleAdd}
         />
       ) : (
         <ApplicationList
-          applications={applications}
+          applications={filteredApplications}
           onDelete={handleDelete}
           onEdit={handleEdit}
+          onAdd={handleAdd}
         />
       )}
 
@@ -180,6 +279,12 @@ export function ApplicationsPage() {
         onClose={() => setFormOpen(false)}
         onSubmit={handleSubmit}
         application={editingApplication}
+      />
+
+      <DeleteConfirmationDialog
+        open={deleteDialogOpen}
+        onClose={handleCloseDeleteDialog}
+        onConfirm={confirmDelete}
       />
     </Box>
   );

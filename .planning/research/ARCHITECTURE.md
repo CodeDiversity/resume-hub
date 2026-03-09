@@ -1,303 +1,343 @@
-# Architecture: v3.1 Analysis Convergence & Upgrade
+# Architecture Research: Applications UX Refresh
 
-**Domain:** Analysis Convergence, Match UX, Engine Upgrade
-**Researched:** 2026-03-06
-**Scope:** Resume Hub v3.1 milestone architecture, specific to the current Vite + React 19 client, NestJS + Prisma server, and existing analysis split across `jobs` and `parser` paths.
+**Domain:** React Web Application — Kanban Board with Stats, Search, and Quick Actions
+**Researched:** 2026-03-08
+**Confidence:** HIGH
 
-## Current Repo Shape
+## Current Architecture Overview
 
-The app already has two analysis entry points backed by the same core engine:
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Presentation Layer                       │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────────┐    ┌──────────────────────────┐   │
+│  │  ApplicationsPage   │    │   ApplicationKanban      │   │
+│  │  (Container/Page)   │───▶│   (DndContext + Cards)   │   │
+│  └─────────┬───────────┘    └────────────┬───────────┘   │
+│            │                              │                │
+│            ▼                              ▼                │
+│  ┌─────────────────────┐    ┌──────────────────────────┐   │
+│  │  ApplicationList    │    │   ApplicationCard        │   │
+│  │  (Table View)       │    │   (Sortable + Drag)      │   │
+│  └─────────────────────┘    └──────────────────────────┘   │
+├─────────────────────────────────────────────────────────────┤
+│                    State Management                         │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────────┐    ┌──────────────────────────┐   │
+│  │  applicationsSlice  │    │   applicationsApi       │   │
+│  │  (Local UI State)   │    │   (RTK Query)            │   │
+│  │  - filters          │    │   - getApplications     │   │
+│  │  - selected         │    │   - updateStage         │   │
+│  │  - isLoading        │    │   - create/update/delete│   │
+│  └─────────────────────┘    └──────────────────────────┘   │
+├─────────────────────────────────────────────────────────────┤
+│                    Service/API Layer                        │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────────────────────────────────────────┐  │
+│  │              Backend API (Express/Nest)              │  │
+│  └─────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────┘
+```
 
-1. `client/src/pages/JobDetailPage.tsx`
-   Uses `client/src/features/jobs/components/JobAnalysisView.tsx`
-   Fetches `GET /jobs/:id/analysis` via `client/src/features/jobs/jobsApi.ts`
+## Component Responsibilities
 
-2. `client/src/pages/ParseJDPage.tsx`
-   Uses `client/src/hooks/useJDParser.ts` + `client/src/services/parser.ts` + `client/src/components/parser/JDParser.tsx`
-   Calls `POST /parser/analyze`
+| Component | Responsibility | Implementation Pattern |
+|-----------|----------------|-----------------------|
+| ApplicationsPage | Container, view switching, form handling, data fetching | React component with RTK Query hooks |
+| ApplicationKanban | DndContext setup, column rendering, drag handling | dnd-kit with SortableContext per column |
+| ApplicationCard | Individual card display, sortable wrapper | useSortable hook from dnd-kit |
+| ApplicationList | Table view for applications | MUI Table component |
+| ApplicationForm | Create/edit modal form | MUI Dialog with form fields |
+| applicationsSlice | Local UI state (filters, selected, loading) | Redux Toolkit slice |
+| applicationsApi | Server state, caching, mutations | RTK Query with optimistic updates |
 
-On the server, both routes already end up in `ParserService`:
+## Recommended Project Structure
 
-1. `server/src/jobs/jobs.controller.ts` -> `JobsService.analyzeJob()`
-2. `server/src/parser/parser.controller.ts` -> `ParserService.analyzeSavedJobDescription()`
+```
+client/src/features/applications/
+├── components/
+│   ├── ApplicationKanban.tsx           # EXISTING - needs fix (add useDroppable to columns)
+│   ├── ApplicationList.tsx            # EXISTING - needs search/filter integration
+│   ├── ApplicationCard.tsx             # NEW - extracted from Kanban for reusability
+│   ├── ApplicationForm.tsx             # EXISTING
+│   ├── KanbanColumn.tsx               # NEW - stage column wrapper with useDroppable
+│   ├── QuickStageButtons.tsx          # NEW - quick action buttons
+│   ├── StatsBar.tsx                   # NEW - stats overview
+│   ├── SearchFilterBar.tsx           # NEW - search and filter
+│   └── EmptyState.tsx                 # NEW - empty state CTA
+├── hooks/
+│   ├── useApplicationStats.ts         # NEW - stats computation
+│   ├── useApplicationFilters.ts      # NEW - filter logic
+│   └── useQuickStageUpdate.ts         # NEW - stage mutation hook
+└── types/
+    └── index.ts                        # NEW - filter types, stats types
+```
 
-This means the engine is mostly converged already, but the orchestration and UI contracts are not:
+### Structure Rationale
 
-- The `jobs` path exposes the richer v3.0 explainable payload.
-- The legacy `parser` path still maps that payload into a compatibility shape with `coverageScore`, `matchedKeywords`, `missingKeywords`, `responsibilities`, and `bulletSuggestions`.
-- The client therefore maintains two analysis contracts and two presentation systems for the same job.
+- **components/**: All UI components — follows existing pattern
+- **hooks/**: Business logic extraction — keeps components lean
+- **types/**: TypeScript types for new features — better organization than services/
 
-## Recommended Integration Strategy
+## Architectural Patterns for New Features
 
-Make `job analysis` a first-class feature boundary centered on the existing `GET /jobs/:id/analysis` contract, then treat the legacy parser route and page as temporary adapters until the UX fully converges.
+### Pattern 1: Stats Computation (useMemo)
 
-The clean integration point is:
+**What:** Compute stats from existing application data without additional API calls
+**When to use:** Stats derived directly from loaded applications array
+**Trade-offs:** Re-computes on every render unless memoized
 
-- Canonical server entry point: `JobsController` / `JobsService.analyzeJob`
-- Canonical client data contract: `JobAnalysis` in `client/src/features/jobs/jobsApi.ts`
-- Canonical shared UI surface: a new analysis feature module that both `/jobs/:id` and `/jobs/:id/parse` can render during transition
+```typescript
+// In ApplicationsPage or StatsBar component
+const stats = useMemo(() => {
+  const total = applications.length;
+  const byStage = applications.reduce((acc, app) => {
+    acc[app.stage] = (acc[app.stage] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+  const responseRate = total > 0
+    ? ((byStage.INTERVIEW || 0) + (byStage.OFFER || 0) + (byStage.REJECTED || 0)) / total * 100
+    : 0;
+  return { total, byStage, responseRate };
+}, [applications]);
+```
 
-Do not build a second engine or a second analysis DTO for v3.1. The milestone should remove duplication around orchestration and presentation, not add another compatibility layer.
+### Pattern 2: Client-Side Filtering (useMemo + selectors)
+
+**What:** Filter applications in memory using search query and stage filter
+**When to use:** Dataset is small (< 1000 items), filtering doesn't require backend
+**Trade-offs:** All data must be loaded; scales with data size
+
+```typescript
+// In ApplicationsPage
+const [searchQuery, setSearchQuery] = useState('');
+const [stageFilter, setStageFilter] = useState<string | null>(null);
+
+const filteredApplications = useMemo(() => {
+  return applications.filter(app => {
+    const matchesSearch = !searchQuery ||
+      app.job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      app.job.company.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStage = !stageFilter || app.stage === stageFilter;
+    return matchesSearch && matchesStage;
+  });
+}, [applications, searchQuery, stageFilter]);
+```
+
+### Pattern 3: Quick Stage Actions (Optimistic Updates)
+
+**What:** Update UI immediately while API call progresses
+**When to use:** User-initiated state changes that should feel instant
+**Trade-offs:** Requires rollback logic if API fails
+
+```typescript
+// NEW: useQuickStageUpdate hook
+import { useUpdateStageMutation } from '@/features/applications/applicationsApi';
+
+export function useQuickStageUpdate() {
+  const [updateStage, { undo }] = useUpdateStageMutation();
+
+  const moveToStage = useCallback(async (appId: string, newStage: Application['stage'], currentStage: Application['stage']) => {
+    // Optimistic update would go through cache
+    try {
+      await updateStage({ id: appId, stage: newStage }).unwrap();
+    } catch (error) {
+      // Handle rollback
+      console.error('Failed to update stage:', error);
+    }
+  }, [updateStage]);
+
+  return { moveToStage };
+}
+```
+
+### Pattern 4: dnd-kit Droppable Columns
+
+**What:** Make Kanban columns droppable targets for drag-and-drop
+**When to use:** Need to drag cards between columns (stage changes)
+**Trade-offs:** Requires proper collision detection and droppable setup
+
+```typescript
+// Column component needs useDroppable
+import { useDroppable } from '@dnd-kit/core';
+
+function KanbanColumn({ stage, applications }: KanbanColumnProps) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: stage,
+    data: { stage },
+  });
+
+  return (
+    <Box
+      ref={setNodeRef}
+      sx={{
+        minWidth: 280,
+        bgcolor: isOver ? 'action.hover' : '#f5f5f5',
+        transition: 'background-color 0.2s',
+      }}
+    >
+      {/* Column content */}
+    </Box>
+  );
+}
+```
+
+## Data Flow for New Features
+
+### Stats Data Flow
+
+```
+RTK Query Cache (applicationsApi)
+         │
+         ▼ (useGetApplicationsQuery returns applications[])
+ApplicationsPage
+         │
+         ▼ (passes to StatsBar)
+StatsBar ─── useMemo ─── Computed stats object
+         │
+         ▼ (displays)
+MUI Cards/Chips with stage counts
+```
+
+### Search/Filter Data Flow
+
+```
+User Input (TextField / Select)
+         │
+         ▼
+ApplicationsPage state (searchQuery, stageFilter)
+         │
+         ▼
+useMemo([applications, searchQuery, stageFilter])
+         │
+         ▼
+filteredApplications[]
+         │
+         ▼ (passed to Kanban/List)
+Filtered view rendered
+```
+
+### Quick Actions Data Flow
+
+```
+User clicks stage button (QuickStageButtons)
+         │
+         ▼
+handleQuickStage(appId, newStage)
+         │
+         ▼
+updateStage mutation (RTK Query)
+         │
+         ├─▶ Optimistic: Cache updated immediately
+         │
+         └─▶ API call to /applications/:id (PATCH {stage})
+              │
+              ├─▶ Success: Cache invalidated
+              │
+              └─▶ Error: Show snackbar, optionally rollback
+```
 
 ## Integration Points
 
-### Server
+### External Services
 
-**Primary integration point:** `server/src/jobs/jobs.service.ts`
+| Service | Integration Pattern | Notes |
+|---------|---------------------|-------|
+| RTK Query | applicationsApi hook | Already exists, extend with filtered queries if needed |
+| Redux Store | applicationsSlice | Add search/filter state or keep in component |
 
-Why:
+### Internal Boundaries
 
-- It already owns the authenticated job resource.
-- It already gathers the full user profile and bullet library.
-- It already exposes the richer analysis payload consumed by `JobAnalysisView`.
+| Boundary | Communication | Notes |
+|----------|---------------|-------|
+| ApplicationsPage ↔ StatsBar | Props (applications array) | Pass raw data, let StatsBar compute |
+| ApplicationsPage ↔ SearchFilterBar | Callbacks + state | Parent holds state, children receive handlers |
+| QuickStageButtons ↔ applicationsApi | Mutation hook | Direct API call, no parent involvement needed |
 
-**Convergence recommendation:**
+## Anti-Patterns to Avoid
 
-- Introduce a private analysis assembly method inside `JobsService` or a dedicated application-layer service such as `JobAnalysisService`.
-- Move the duplicated profile + library loading currently split between `JobsService.analyzeJob()` and `ParserService.analyzeSavedJobDescription()` into that shared assembly point.
-- Keep `ParserService` focused on engine behavior: keyword extraction, phrase evidence, implied recommendations, scoring, and suggestion generation.
+### Anti-Pattern 1: Duplicate State
 
-**Transitional compatibility:**
+**What:** Store filtered results in Redux while also having original data
+**Why:** Creates sync issues, redundant state, potential bugs
+**Do this instead:** Compute filtered results in component with useMemo, keep single source of truth
 
-- Keep `POST /parser/analyze` for one milestone as an alias if needed for safe rollout.
-- Re-implement that controller as a thin delegate to the canonical jobs-side orchestration so the old path no longer owns any separate data loading behavior.
-- After client migration, remove the parser controller and its client service.
+### Anti-Pattern 2: Filtering on Server (Premature)
 
-### Client
+**What:** Adding backend filter endpoints before confirming client-side filtering is insufficient
+**Why:** Complexity cost, more round trips, harder to debug
+**Do this instead:** Start with client-side filtering; add server filtering only if performance degrades with scale
 
-**Primary integration point:** `client/src/features/jobs`
+### Anti-Pattern 3: Stats in Redux
 
-Why:
+**What:** Storing computed stats in Redux slice
+**Why:** Stats are derived from existing data; recomputing is cheap; storage adds sync burden
+**Do this instead:** Compute stats with useMemo in component or custom hook
 
-- It already owns job fetches and the richer analysis contract.
-- `JobAnalysisView.tsx` already contains the explainable v3.0 UX.
-- Resume builder integrations already depend on suggestions emitted by this flow.
+### Anti-Pattern 4: Blocking DnD with Optimistic Updates
 
-**Convergence recommendation:**
+**What:** Waiting for API response before allowing next drag operation
+**Why:** Creates poor UX; user feels lag
+**Do this instead:** dnd-kit updates immediately; API call happens in background
 
-- Create a dedicated feature boundary under `client/src/features/analysis` or expand `client/src/features/jobs` to own all job-analysis surfaces.
-- Replace `useJDParser` + `services/parser.ts` + `components/parser/*` with shared hooks/components built on `useGetJobAnalysisQuery`.
-- Keep `ParseJDPage.tsx` only as a route compatibility shell during migration.
+## Build Order Considerations
 
-### UX Surfaces That Must Stay Aligned
+### Phase Dependencies
 
-These surfaces should render from the same source of truth:
+1. **Fix DnD (highest priority)**
+   - Add `useDroppable` to KanbanColumn
+   - Fix collision detection
+   - Verify drag works between columns
 
-- `JobDetailPage` analysis tab
-- `/jobs/:id/parse` route
-- Job-detail CTA buttons that currently split "Parse JD Keywords" and "Build Resume"
-- Resume builder deep-link actions from analysis suggestions
-- Navigation matching in `client/src/components/navigation/navigationModel.ts`
+2. **Add Search/Filter**
+   - Create SearchFilterBar component
+   - Add state to ApplicationsPage
+   - Implement useMemo filtering
+   - Pass filtered data to views
 
-If these continue to use different components or different response shapes, the milestone will ship visual convergence only on one surface and drift will return quickly.
+3. **Add Stats Bar**
+   - Create useApplicationStats hook
+   - Create StatsBar component
+   - Add to ApplicationsPage above views
 
-## New vs Modified Components
+4. **Add Quick Actions**
+   - Extract QuickStageButtons component
+   - Add to ApplicationCard
+   - Wire up mutation
 
-### New Components Recommended
+### Suggested Implementation Order
 
-| Component | Type | Responsibility |
-|-----------|------|----------------|
-| `JobAnalysisScreen` | Client container | Shared screen used by both job detail analysis tab and legacy parse route during transition. |
-| `useJobAnalysis` | Client hook | Thin wrapper around `useGetJobAnalysisQuery`, centralizes empty/error/loading handling. |
-| `JobAnalysisService` or private `JobsService` helper | Server app-layer orchestration | Loads job, profile, bullets, and calls `ParserService`. Eliminates duplicated orchestration. |
-| `AnalysisRouteRedirect` or route-state helper | Client routing utility | Redirects `/jobs/:id/parse` to the canonical analysis surface without breaking old links. |
+1. ApplicationKanban.tsx fix (droppable columns)
+2. SearchFilterBar.tsx + integration
+3. useApplicationFilters.ts hook
+4. StatsBar.tsx + useApplicationStats.ts
+5. QuickStageButtons.tsx + integration
+6. EmptyState.tsx component
 
-### Components to Modify
+## Scaling Considerations
 
-| Component | Change |
-|-----------|--------|
-| `client/src/pages/JobDetailPage.tsx` | Make analysis the canonical in-app surface; preserve tab or move to dedicated shared analysis screen. |
-| `client/src/pages/ParseJDPage.tsx` | Stop using legacy parser hook; render the shared analysis screen or redirect into `/jobs/:id?tab=analysis`. |
-| `client/src/features/jobs/components/JobAnalysisView.tsx` | Likely split into smaller presentational sections so it can power both full-page and embedded layouts cleanly. |
-| `client/src/features/jobs/jobsApi.ts` | Remains canonical analysis contract; may add helper selectors but should not add a second DTO. |
-| `client/src/services/parser.ts` | Deprecate, then remove after migration. |
-| `client/src/hooks/useJDParser.ts` | Deprecate, then remove after migration. |
-| `client/src/components/parser/JDParser.tsx` | Remove or replace with a lightweight compatibility wrapper. |
-| `client/src/components/parser/KeywordAnalysis.tsx` | Remove once legacy summary chips are absorbed into the shared analysis view. |
-| `server/src/jobs/jobs.service.ts` | Extract shared analysis orchestration. |
-| `server/src/parser/parser.controller.ts` | Convert to alias behavior or retire. |
-| `server/src/parser/parser.service.ts` | Keep as engine core; upgrade internals here after contract convergence. |
+| Scale | Architecture Adjustments |
+|-------|--------------------------|
+| 0-100 applications | Client-side filtering is sufficient |
+| 100-1000 applications | Consider debouncing search; add virtual scrolling for list |
+| 1000+ applications | Add server-side filtering via API query params |
 
-## Data-Flow Changes
+### Scaling Priorities
 
-### Current Flow
+1. **First bottleneck:** Large Kanban columns causing render lag
+   - Fix: Use React.memo on ApplicationCard
+2. **Second bottleneck:** Search input causes re-filters on every keystroke
+   - Fix: Add debounce (300ms) to search input
 
-**Entry point A:**
-
-`JobDetailPage` -> `useGetJobAnalysisQuery(job.id)` -> `GET /jobs/:id/analysis` -> `JobsService.analyzeJob()` -> `ParserService.analyzeJobDescription()`
-
-**Entry point B:**
-
-`ParseJDPage` -> `useJDParser()` -> `services/parser.ts` -> `POST /parser/analyze` -> `ParserService.analyzeSavedJobDescription()` -> `ParserService.analyzeJobDescription()`
-
-Problems:
-
-- Two client fetch stacks
-- Two client DTOs
-- Two loading/error/empty-state implementations
-- Two server orchestration paths to gather the same job + profile context
-
-### Target Flow
-
-All entry points should become:
-
-`route/surface` -> `useJobAnalysis(jobId)` -> `useGetJobAnalysisQuery(jobId)` -> `GET /jobs/:id/analysis` -> `JobAnalysisService`/shared `JobsService` helper -> `ParserService.analyzeJobDescription()`
-
-This preserves the current engine boundary while eliminating duplicated app-layer behavior.
-
-### Persistence and Cache Implications
-
-- Keep `job.keywords` as the fast, persisted keyword-highlighting source generated on job create/update.
-- Treat full explainable analysis as computed-on-read for v3.1; do not add database persistence for analysis output in the same milestone unless performance proves it necessary.
-- Continue invalidating analysis from the existing `Job` tag family in RTK Query when jobs mutate.
-
-This is the safest build because it avoids schema changes while convergence work is underway.
-
-## UX Alignment Recommendation
-
-The safest product architecture is:
-
-- One canonical analysis layout
-- One canonical fetch contract
-- One canonical action set
-
-Concretely:
-
-- Keep the analysis tab inside `JobDetailPage` as the primary surface because that page already owns job metadata, edit/delete actions, and the build-resume entry.
-- Repoint `/jobs/:id/parse` to that same surface, either by redirect or by rendering the same screen component.
-- Remove the separate "Parse JD Keywords" mental model from the UI. Analysis should be presented as part of the job workflow, not a separate tool.
-
-Recommended CTA structure on job detail:
-
-- Primary action: `Build Resume`
-- Secondary action: `Open Analysis` only if analysis becomes a distinct full-screen surface
-- Otherwise no separate parse button; use the analysis tab as the destination
-
-That keeps the UX aligned with the milestone goal of "one analysis experience" and reduces user confusion around whether parsing and analysis are different systems.
-
-## Safe Engine Upgrade Boundary
-
-Upgrade the engine only behind the already-rich `JobAnalysis` contract. Do not change the user-facing architecture and engine internals in the same first step.
-
-Safe boundary:
-
-- `ParserService.analyzeJobDescription()` can evolve internally
-- `JobAnalysis` response shape should remain stable while upgrading scoring logic
-- Existing components like `MatchGauge`, `MatchComparison`, `MatchBreakdown`, and suggestion deep-links should continue to render without contract churn
-
-That lets the milestone improve:
-
-- phrase scoring
-- suggestion ranking
-- summary quality
-- gap classification
-
-without destabilizing routes, tabs, or resume-builder actions at the same time.
-
-## Suggested Build Order
-
-### 1. Converge orchestration first
-
-- Extract shared server-side analysis assembly from `JobsService.analyzeJob()` and `ParserService.analyzeSavedJobDescription()`.
-- Make `/parser/analyze` delegate to the same orchestration path as `/jobs/:id/analysis`.
-- Add server tests proving both endpoints return the same payload while both exist.
-
-Reason:
-
-- This removes hidden duplication before any UI migration.
-
-### 2. Converge client contract second
-
-- Introduce `useJobAnalysis(jobId)` on top of `jobsApi`.
-- Rebuild `ParseJDPage` to consume the canonical analysis query instead of `useJDParser`.
-- Keep the route alive so bookmarks, tests, and navigation matching do not break yet.
-
-Reason:
-
-- This gives immediate architectural convergence with low user-visible risk.
-
-### 3. Converge UI surfaces third
-
-- Split `JobAnalysisView` into reusable sections if needed.
-- Use the same analysis screen in the job detail tab and the parse route.
-- Remove or collapse legacy parser-only widgets that exist only because of the old DTO.
-
-Reason:
-
-- At this point both routes already share data and backend behavior, so UI convergence is mostly composition work.
-
-### 4. Upgrade engine behavior fourth
-
-- Improve scoring, phrase handling, recommendation ranking, or summary generation inside `ParserService`.
-- Protect with server tests around canonical outputs and client tests around transparency sections and suggestion actions.
-
-Reason:
-
-- Engine changes are safer once the architectural seams are reduced.
-
-### 5. Remove legacy path last
-
-- Delete `client/src/services/parser.ts`
-- Delete `client/src/hooks/useJDParser.ts`
-- Delete `client/src/components/parser/*` if fully unused
-- Remove `POST /parser/analyze` and its tests once no client code references it
-- Clean `navigationModel.ts` route matching if `/jobs/:id/parse` is retired
-
-Reason:
-
-- Cleanup should happen only after route compatibility is no longer needed.
-
-## Risks and Guardrails
-
-### Risk: Hidden behavior drift between old and new surfaces
-
-Guardrail:
-
-- Snapshot or assertion-level tests comparing old parse-route output to job-detail analysis output during transition.
-
-### Risk: Resume-builder deep links regress
-
-Guardrail:
-
-- Preserve suggestion metadata fields used by `JobAnalysisView` to build `/resumes/build` URLs with `job`, `resume`, `autoAdd`, `type`, `autoCreate`, and `keyword`.
-
-### Risk: Engine upgrades change the score semantics too early
-
-Guardrail:
-
-- Land engine upgrades after contract convergence and keep the `JobAnalysis` DTO stable.
-
-### Risk: Keyword highlighting diverges from full analysis
-
-Guardrail:
-
-- Keep `job.keywords` for static highlighting until a deliberate follow-up decides whether highlighting should also derive from the richer analysis model.
-
-## Repo-Specific Recommendation
-
-For this repo, the cleanest v3.1 architecture is not a new service stack. It is a convergence refactor:
-
-- `JobsService` owns authenticated job-analysis orchestration
-- `ParserService` remains the analysis engine
-- `jobsApi` owns the client analysis contract
-- a shared analysis screen replaces the current split between `ParseJDPage` and `JobAnalysisView`
-- the legacy parser page and endpoint survive only as temporary compatibility shells until migration is complete
-
-That build order gives the milestone one analysis experience, aligned UX surfaces, and a safe place to ship engine upgrades without destabilizing job CRUD, resume builder links, or navigation.
+---
 
 ## Sources
 
-- `.planning/PROJECT.md`
-- `client/src/pages/JobDetailPage.tsx`
-- `client/src/pages/ParseJDPage.tsx`
-- `client/src/features/jobs/jobsApi.ts`
-- `client/src/features/jobs/components/JobAnalysisView.tsx`
-- `client/src/components/parser/JDParser.tsx`
-- `client/src/services/parser.ts`
-- `client/src/hooks/useJDParser.ts`
-- `client/src/components/navigation/navigationModel.ts`
-- `server/src/jobs/jobs.controller.ts`
-- `server/src/jobs/jobs.service.ts`
-- `server/src/parser/parser.controller.ts`
-- `server/src/parser/parser.service.ts`
-- `server/src/parser/types.ts`
+- dnd-kit documentation: https://docs.dndkit.com
+- RTK Query caching: https://redux-toolkit.js.org/rtk-query/overview
+- MUI Table/Kanban patterns: https://mui.com/material-ui/
+
+---
+
+*Architecture research for: Applications UX Refresh*
+*Researched: 2026-03-08*

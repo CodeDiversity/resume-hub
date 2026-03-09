@@ -127,6 +127,14 @@ export class ApplicationsService {
         updateData.appliedDate = new Date(updateData.appliedDate);
       }
 
+      // Auto-set respondedAt when stage becomes INTERVIEW or OFFER (if not already set)
+      if (updateData.stage && (updateData.stage === 'INTERVIEW' || updateData.stage === 'OFFER')) {
+        const existing = await this.prisma.application.findUnique({ where: { id } });
+        if (existing && !existing.respondedAt) {
+          updateData.respondedAt = new Date();
+        }
+      }
+
       return await this.prisma.application.update({
         where: { id },
         data: updateData,

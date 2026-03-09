@@ -9,17 +9,18 @@ import {
   Chip,
   type ChipProps,
   IconButton,
-  Box,
   Typography,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { EmptyState } from '@/features/applications/components/EmptyState';
 import type { Application } from '@/services/applications';
 
 interface ApplicationListProps {
   applications: Application[];
   onDelete: (id: string) => void;
   onEdit: (application: Application) => void;
+  onAdd?: () => void;
 }
 
 const getStageColor = (stage: string) => {
@@ -39,12 +40,20 @@ const getStageColor = (stage: string) => {
   }
 };
 
-export function ApplicationList({ applications, onDelete, onEdit }: ApplicationListProps) {
-  if (applications.length === 0) {
+export function ApplicationList({ applications, onDelete, onEdit, onAdd }: ApplicationListProps) {
+  // Sort applications by appliedDate descending (newest first)
+  const sortedApplications = [...applications].sort(
+    (a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime()
+  );
+
+  if (sortedApplications.length === 0) {
     return (
-      <Box sx={{ textAlign: 'center', py: 4 }}>
-        <Typography color="text.secondary">No applications found</Typography>
-      </Box>
+      <EmptyState
+        title="No applications yet"
+        message="Start tracking your job applications by adding your first one."
+        actionLabel="Add Application"
+        onAction={onAdd}
+      />
     );
   }
 
@@ -53,8 +62,8 @@ export function ApplicationList({ applications, onDelete, onEdit }: ApplicationL
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Company</TableCell>
             <TableCell>Title</TableCell>
+            <TableCell>Company</TableCell>
             <TableCell>Stage</TableCell>
             <TableCell>Applied Date</TableCell>
             <TableCell>Notes</TableCell>
@@ -62,10 +71,10 @@ export function ApplicationList({ applications, onDelete, onEdit }: ApplicationL
           </TableRow>
         </TableHead>
         <TableBody>
-          {applications.map((application) => (
+          {sortedApplications.map((application) => (
             <TableRow key={application.id} hover>
-              <TableCell>{application.job.company}</TableCell>
               <TableCell>{application.job.title}</TableCell>
+              <TableCell>{application.job.company}</TableCell>
               <TableCell>
                 <Chip
                   label={application.stage}

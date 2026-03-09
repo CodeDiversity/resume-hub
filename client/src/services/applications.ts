@@ -12,6 +12,7 @@ export interface Application {
   };
   resumeId?: string;
   stage: 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED' | 'GHOSTED';
+  respondedAt?: string;
   notes?: string;
   appliedDate: string;
   userId: string;
