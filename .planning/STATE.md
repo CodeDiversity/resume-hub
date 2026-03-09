@@ -57,6 +57,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 25 | Fix InterviewType not defined error in InterviewCard.tsx | 2026-03-09 | 0ecda52b | [25-fix-interviewtype-not-defined-error-in-i](./quick/25-fix-interviewtype-not-defined-error-in-i/) |
+| 26 | Fix Kanban card width to fill full column space | 2026-03-09 | 86b700a1 | [26-fix-kanban-card-width-to-fill-full-colum](./quick/26-fix-kanban-card-width-to-fill-full-colum/) |
 
 ---
 
