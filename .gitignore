@@ -44,3 +44,4 @@ next-env.d.ts
 /app/generated/prisma
 /server/dist
 /server/node_modules/*
+/server/coverage
