@@ -24,12 +24,16 @@ interface InterviewModalProps {
   onClose: () => void;
   applicationId: string;
   applicationStage: string;
+  applicationJobTitle?: string;
+  applicationCompany?: string;
 }
 
 export function InterviewModal({
   open,
   onClose,
   applicationId,
+  applicationJobTitle,
+  applicationCompany,
 }: InterviewModalProps) {
   const dispatch = useDispatch();
   const [editingInterview, setEditingInterview] = useState<
@@ -99,9 +103,13 @@ export function InterviewModal({
     setEditingInterview(undefined);
   };
 
+  const dialogTitle = applicationJobTitle && applicationCompany
+    ? `Interviews for ${applicationJobTitle} at ${applicationCompany}`
+    : "Interviews";
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Interviews</DialogTitle>
+      <DialogTitle>{dialogTitle}</DialogTitle>
       <DialogContent>
         <Box sx={{ mb: 2 }}>
           {isLoading ? (
