@@ -112,6 +112,8 @@ model Application {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  interviews   Interview[]
+
   @@index([userId])
   @@index([jobId])
 }
@@ -242,4 +244,37 @@ enum ApplicationStage {
   OFFER
   REJECTED
   GHOSTED
+}
+
+enum InterviewType {
+  PHONE
+  VIDEO
+  ONSITE
+  TECHNICAL
+  BEHAVIORAL
+  PANEL
+}
+
+enum InterviewOutcome {
+  PASSED
+  FAILED
+  WITHDRAWN
+}
+
+model Interview {
+  id            String         @id @default(cuid())
+  applicationId String
+  application   Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  type          InterviewType
+  interviewer   String
+  scheduledDate DateTime
+  roundNumber   Int
+  outcome       InterviewOutcome?
+  notes         String?        @db.Text
+  deletedAt     DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([applicationId])
+  @@index([applicationId, roundNumber])
 }
