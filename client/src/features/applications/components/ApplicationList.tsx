@@ -9,17 +9,18 @@ import {
   Chip,
   type ChipProps,
   IconButton,
-  Box,
   Typography,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { EmptyState } from '@/features/applications/components/EmptyState';
 import type { Application } from '@/services/applications';
 
 interface ApplicationListProps {
   applications: Application[];
   onDelete: (id: string) => void;
   onEdit: (application: Application) => void;
+  onAdd?: () => void;
 }
 
 const getStageColor = (stage: string) => {
@@ -39,7 +40,7 @@ const getStageColor = (stage: string) => {
   }
 };
 
-export function ApplicationList({ applications, onDelete, onEdit }: ApplicationListProps) {
+export function ApplicationList({ applications, onDelete, onEdit, onAdd }: ApplicationListProps) {
   // Sort applications by appliedDate descending (newest first)
   const sortedApplications = [...applications].sort(
     (a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime()
@@ -47,9 +48,12 @@ export function ApplicationList({ applications, onDelete, onEdit }: ApplicationL
 
   if (sortedApplications.length === 0) {
     return (
-      <Box sx={{ textAlign: 'center', py: 4 }}>
-        <Typography color="text.secondary">No applications found</Typography>
-      </Box>
+      <EmptyState
+        title="No applications yet"
+        message="Start tracking your job applications by adding your first one."
+        actionLabel="Add Application"
+        onAction={onAdd}
+      />
     );
   }
 

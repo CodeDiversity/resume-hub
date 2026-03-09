@@ -255,12 +255,14 @@ export function ApplicationsPage() {
           onUpdateStage={handleUpdateStage}
           onDelete={handleDelete}
           onEdit={handleEdit}
+          onAdd={handleAdd}
         />
       ) : (
         <ApplicationList
           applications={filteredApplications}
           onDelete={handleDelete}
           onEdit={handleEdit}
+          onAdd={handleAdd}
         />
       )}
 

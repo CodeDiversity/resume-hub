@@ -28,7 +28,20 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import DeleteIcon from "@mui/icons-material/Delete";
+import { QuickActionButtons } from "@/features/applications/components/QuickActionButtons";
+import { StageIndicator } from "@/features/applications/components/StageIndicator";
+import { EmptyState } from "@/features/applications/components/EmptyState";
 import type { Application } from "@/services/applications";
+
+const STAGE_ORDER = ['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'] as const;
+
+const STAGE_COLORS: Record<string, string> = {
+  APPLIED: '#E3F2FD',
+  INTERVIEW: '#FFF3E0',
+  OFFER: '#E8F5E9',
+  REJECTED: '#FFEBEE',
+  GHOSTED: '#F5F5F5',
+};
 
 const STAGES = [
   "APPLIED",
@@ -43,12 +56,14 @@ interface ApplicationKanbanProps {
   onUpdateStage: (id: string, stage: Application["stage"]) => void;
   onDelete: (id: string) => void;
   onEdit: (application: Application) => void;
+  onAdd?: () => void;
 }
 
 interface ApplicationCardProps {
   application: Application;
   onDelete: () => void;
   onEdit: () => void;
+  onUpdateStage: (id: string, stage: Application["stage"]) => void;
 }
 
 interface KanbanColumnProps {
@@ -56,12 +71,14 @@ interface KanbanColumnProps {
   applications: Application[];
   onDelete: (id: string) => void;
   onEdit: (application: Application) => void;
+  onUpdateStage: (id: string, stage: Application["stage"]) => void;
 }
 
 function ApplicationCard({
   application,
   onDelete,
   onEdit,
+  onUpdateStage,
 }: ApplicationCardProps) {
   const {
     attributes,
@@ -95,16 +112,31 @@ function ApplicationCard({
     }
   };
 
+  const handleAdvance = () => {
+    const currentIndex = STAGE_ORDER.indexOf(application.stage as typeof STAGE_ORDER[number]);
+    if (currentIndex < STAGE_ORDER.length - 1) {
+      onUpdateStage(application.id, STAGE_ORDER[currentIndex + 1]);
+    }
+  };
+
+  const handleGoBack = () => {
+    const currentIndex = STAGE_ORDER.indexOf(application.stage as typeof STAGE_ORDER[number]);
+    if (currentIndex > 0) {
+      onUpdateStage(application.id, STAGE_ORDER[currentIndex - 1]);
+    }
+  };
+
   return (
     <Card
       ref={setNodeRef}
       style={style}
       {...attributes}
       {...listeners}
-      sx={{ mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 } }}
+      sx={{ mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 }, display: 'flex' }}
       onClick={onEdit}
     >
-      <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
+      <StageIndicator stage={application.stage} />
+      <CardContent sx={{ p: 2, "&:last-child": { pb: 2 }, flex: 1 }}>
         <Box
           sx={{
             display: "flex",
@@ -158,6 +190,11 @@ function ApplicationCard({
           size="small"
           sx={{ mt: 1 }}
         />
+        <QuickActionButtons
+          stage={application.stage}
+          onAdvance={handleAdvance}
+          onGoBack={handleGoBack}
+        />
       </CardContent>
     </Card>
   );
@@ -168,6 +205,7 @@ function KanbanColumn({
   applications,
   onDelete,
   onEdit,
+  onUpdateStage,
 }: KanbanColumnProps) {
   const { setNodeRef } = useDroppable({ id: stage });
 
@@ -181,7 +219,7 @@ function KanbanColumn({
       sx={{
         minWidth: 280,
         flex: "1 0 auto",
-        bgcolor: "#f5f5f5",
+        bgcolor: STAGE_COLORS[stage] || '#F5F5F5',
         borderRadius: 2,
         p: 1,
       }}
@@ -213,6 +251,7 @@ function KanbanColumn({
             application={app}
             onDelete={() => onDelete(app.id)}
             onEdit={() => onEdit(app)}
+            onUpdateStage={onUpdateStage}
           />
         ))}
       </SortableContext>
@@ -225,6 +264,7 @@ export function ApplicationKanban({
   onUpdateStage,
   onDelete,
   onEdit,
+  onAdd,
 }: ApplicationKanbanProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [localApplications, setLocalApplications] = useState<Application[] | null>(null);
@@ -288,6 +328,17 @@ export function ApplicationKanban({
     ? currentApps.find((app) => app.id === activeId)
     : null;
 
+  if (applications.length === 0) {
+    return (
+      <EmptyState
+        title="No applications yet"
+        message="Start tracking your job applications by adding your first one."
+        actionLabel="Add Application"
+        onAction={onAdd}
+      />
+    );
+  }
+
   return (
     <DndContext
       sensors={sensors}
@@ -310,6 +361,7 @@ export function ApplicationKanban({
             applications={currentApps}
             onDelete={onDelete}
             onEdit={onEdit}
+            onUpdateStage={onUpdateStage}
           />
         ))}
       </Box>
