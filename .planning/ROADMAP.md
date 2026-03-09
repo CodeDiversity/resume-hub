@@ -81,7 +81,11 @@
 3. Outcome badges show correct colors (Pending: yellow, Passed: green, Failed: red)
 4. User sees interview count on application card in Kanban/list view when in Interview stage
 
-**Plans:** TBD
+**Plans:**
+1/1 plan created
+- [ ] 67-01-PLAN.md — Interview count badge integration (wave 1)
+
+**Note:** IND-02 and IND-03 already implemented in Phase 66 (InterviewCard.tsx)
 
 ---
 
