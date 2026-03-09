@@ -9,15 +9,15 @@ Requirements for v3.4 Interview Tracking milestone.
 
 ### Interview Data Model
 
-- [ ] **INTM-01**: User can view interview rounds for an application in the Interview stage
-- [ ] **INTM-02**: Each interview round has a round number (1, 2, 3...)
-- [ ] **INTM-03**: Interview rounds are ordered chronologically (newest first)
-- [ ] **INTM-04**: Interviewer name field (required) to track who conducted the interview
-- [ ] **INTM-05**: Interviewer email field (optional) for follow-up
-- [ ] **INTM-06**: Interview type enum: PHONE, VIDEO, ONSITE, TECHNICAL, BEHAVIORAL, PANEL
-- [ ] **INTM-07**: Scheduled date/time field with date picker
-- [ ] **INTM-08**: Notes field (optional) for recording interview details
-- [ ] **INTM-09**: Outcome enum: PENDING, PASSED, FAILED, WITHDRAWN (default: PENDING)
+- [x] **INTM-01**: User can view interview rounds for an application in the Interview stage
+- [x] **INTM-02**: Each interview round has a round number (1, 2, 3...)
+- [x] **INTM-03**: Interview rounds are ordered chronologically (newest first)
+- [x] **INTM-04**: Interviewer name field (required) to track who conducted the interview
+- [x] **INTM-05**: Interviewer email field (optional) for follow-up
+- [x] **INTM-06**: Interview type enum: PHONE, VIDEO, ONSITE, TECHNICAL, BEHAVIORAL, PANEL
+- [x] **INTM-07**: Scheduled date/time field with date picker
+- [x] **INTM-08**: Notes field (optional) for recording interview details
+- [x] **INTM-09**: Outcome enum: PENDING, PASSED, FAILED, WITHDRAWN (default: PENDING)
 
 ### Interview CRUD
 
@@ -54,15 +54,15 @@ Requirements for v3.4 Interview Tracking milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INTM-01 | Phase 65 | Pending |
-| INTM-02 | Phase 65 | Pending |
-| INTM-03 | Phase 65 | Pending |
-| INTM-04 | Phase 65 | Pending |
-| INTM-05 | Phase 65 | Pending |
-| INTM-06 | Phase 65 | Pending |
-| INTM-07 | Phase 65 | Pending |
-| INTM-08 | Phase 65 | Pending |
-| INTM-09 | Phase 65 | Pending |
+| INTM-01 | Phase 65 | Complete |
+| INTM-02 | Phase 65 | Complete |
+| INTM-03 | Phase 65 | Complete |
+| INTM-04 | Phase 65 | Complete |
+| INTM-05 | Phase 65 | Complete |
+| INTM-06 | Phase 65 | Complete |
+| INTM-07 | Phase 65 | Complete |
+| INTM-08 | Phase 65 | Complete |
+| INTM-09 | Phase 65 | Complete |
 | INTCRUD-01 | Phase 65 | Complete |
 | INTCRUD-02 | Phase 65 | Complete |
 | INTCRUD-03 | Phase 65 | Complete |

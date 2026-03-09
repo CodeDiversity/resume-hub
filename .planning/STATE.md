@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v3.4
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-09T18:40:05.379Z"
+last_updated: "2026-03-09T18:44:49.276Z"
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 4
+  total_plans: 3
   completed_plans: 3
   percent: 75
 ---
