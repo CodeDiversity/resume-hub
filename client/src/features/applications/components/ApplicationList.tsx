@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Table,
   TableBody,
@@ -10,9 +11,12 @@ import {
   type ChipProps,
   IconButton,
   Typography,
+  Button,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import EventIcon from '@mui/icons-material/Event';
+import { InterviewModal } from '@/features/interviews/components/InterviewModal';
 import { EmptyState } from '@/features/applications/components/EmptyState';
 import type { Application } from '@/services/applications';
 
@@ -41,6 +45,9 @@ const getStageColor = (stage: string) => {
 };
 
 export function ApplicationList({ applications, onDelete, onEdit, onAdd }: ApplicationListProps) {
+  const [interviewModalOpen, setInterviewModalOpen] = useState(false);
+  const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+
   // Sort applications by appliedDate descending (newest first)
   const sortedApplications = [...applications].sort(
     (a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime()
@@ -99,17 +106,36 @@ export function ApplicationList({ applications, onDelete, onEdit, onAdd }: Appli
                 </Typography>
               </TableCell>
               <TableCell align="right">
-                <IconButton size="small" onClick={() => onEdit(application)}>
-                  <EditIcon />
-                </IconButton>
-                <IconButton size="small" onClick={() => onDelete(application.id)}>
-                  <DeleteIcon />
-                </IconButton>
+                <>
+                  {application.stage === 'INTERVIEW' && (
+                    <IconButton
+                      size="small"
+                      onClick={() => {
+                        setSelectedAppId(application.id);
+                        setInterviewModalOpen(true);
+                      }}
+                    >
+                      <EventIcon />
+                    </IconButton>
+                  )}
+                  <IconButton size="small" onClick={() => onEdit(application)}>
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton size="small" onClick={() => onDelete(application.id)}>
+                    <DeleteIcon />
+                  </IconButton>
+                </>
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
     </TableContainer>
+    <InterviewModal
+      open={interviewModalOpen}
+      onClose={() => setInterviewModalOpen(false)}
+      applicationId={selectedAppId || ''}
+      applicationStage="INTERVIEW"
+    />
   );
 }
