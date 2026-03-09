@@ -54,32 +54,32 @@ Requirements for v3.4 Interview Tracking milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INTM-01 | Phase 1 | Pending |
-| INTM-02 | Phase 1 | Pending |
-| INTM-03 | Phase 1 | Pending |
-| INTM-04 | Phase 1 | Pending |
-| INTM-05 | Phase 1 | Pending |
-| INTM-06 | Phase 1 | Pending |
-| INTM-07 | Phase 1 | Pending |
-| INTM-08 | Phase 1 | Pending |
-| INTM-09 | Phase 1 | Pending |
-| INTCRUD-01 | Phase 1 | Pending |
-| INTCRUD-02 | Phase 1 | Pending |
-| INTCRUD-03 | Phase 1 | Pending |
-| INTCRUD-04 | Phase 2 | Pending |
-| INTCRUD-05 | Phase 1 | Pending |
-| IND-01 | Phase 2 | Pending |
-| IND-02 | Phase 2 | Pending |
-| IND-03 | Phase 2 | Pending |
-| INSTATS-01 | Phase 3 | Pending |
-| INSTATS-02 | Phase 3 | Pending |
-| INSTATS-03 | Phase 3 | Pending |
+| INTM-01 | Phase 65 | Pending |
+| INTM-02 | Phase 65 | Pending |
+| INTM-03 | Phase 65 | Pending |
+| INTM-04 | Phase 65 | Pending |
+| INTM-05 | Phase 65 | Pending |
+| INTM-06 | Phase 65 | Pending |
+| INTM-07 | Phase 65 | Pending |
+| INTM-08 | Phase 65 | Pending |
+| INTM-09 | Phase 65 | Pending |
+| INTCRUD-01 | Phase 65 | Pending |
+| INTCRUD-02 | Phase 65 | Pending |
+| INTCRUD-03 | Phase 65 | Pending |
+| INTCRUD-04 | Phase 66 | Pending |
+| INTCRUD-05 | Phase 65 | Pending |
+| IND-01 | Phase 67 | Pending |
+| IND-02 | Phase 67 | Pending |
+| IND-03 | Phase 67 | Pending |
+| INSTATS-01 | Phase 68 | Pending |
+| INSTATS-02 | Phase 68 | Pending |
+| INSTATS-03 | Phase 68 | Pending |
 
 **Coverage:**
-- v3.4 requirements: 22 total
-- Mapped to phases: 22
+- v3.4 requirements: 20 total
+- Mapped to phases: 20
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-09*
-*Last updated: 2026-03-09 after initial definition*
+*Last updated: 2026-03-09 after roadmap created*
