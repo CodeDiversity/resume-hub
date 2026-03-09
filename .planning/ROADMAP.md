@@ -12,7 +12,7 @@
 
 **Active Milestone: v3.4 Interview Tracking** — Phases 65-68
 
-- [ ] Phase 65: Database & Backend Foundation — Not started
+- [ ] Phase 65: Database & Backend Foundation — Ready to execute (2 plans)
 - [ ] Phase 66: Frontend API & Interview Form — Not started
 - [ ] Phase 67: Application Detail Integration — Not started
 - [ ] Phase 68: Stats Dashboard — Not started
@@ -36,7 +36,9 @@
 4. User can delete an interview round and it cascades properly
 5. Round number auto-increments to next available number when creating new round
 
-**Plans:** TBD
+**Plans:**
+- [ ] 65-01-PLAN.md — Database model and service layer (wave 1)
+- [ ] 65-02-PLAN.md — API controller, module wiring, and tests (wave 2)
 
 ---
 
@@ -99,7 +101,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 65. Database & Backend | 0/1 | Not started | - |
+| 65. Database & Backend | 0/2 | Ready to execute | - |
 | 66. Frontend API & Form | 0/1 | Not started | - |
 | 67. App Detail Integration | 0/1 | Not started | - |
 | 68. Stats Dashboard | 0/1 | Not started | - |
@@ -107,3 +109,4 @@
 ---
 
 *Roadmap created: 2026-03-09*
+*Plans created: 2026-03-09*
