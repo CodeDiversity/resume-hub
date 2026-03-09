@@ -151,8 +151,18 @@ export class ApplicationsService {
   async remove(id: string, userId: string) {
     await this.findOne(id, userId); // Verify ownership
 
-    return this.prisma.application.delete({
-      where: { id },
+    // Use transaction to ensure atomic operation
+    return this.prisma.$transaction(async (tx) => {
+      // First, soft-delete all interviews for this application
+      await tx.interview.updateMany({
+        where: { applicationId: id },
+        data: { deletedAt: new Date() },
+      });
+
+      // Then delete the application
+      return tx.application.delete({
+        where: { id },
+      });
     });
   }
 }
