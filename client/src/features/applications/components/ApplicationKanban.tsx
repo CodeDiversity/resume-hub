@@ -153,7 +153,8 @@ function ApplicationCard({
       overlap="circular"
       anchorOrigin={{ vertical: "top", horizontal: "right" }}
       sx={{
-        display: "inline-flex",
+        display: "flex",
+        width: "100%",
         "& .MuiBadge-badge": {
           cursor: hasInterviews ? "pointer" : "default",
         },
