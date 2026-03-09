@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v3.4
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-09T20:10:47.645Z"
+last_updated: "2026-03-09T21:10:00.000Z"
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 6
-  completed_plans: 6
+  total_plans: 7
+  completed_plans: 7
   percent: 100
 ---
 
@@ -19,14 +19,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-09)
 
 **Core value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current focus:** Phase 66 - Frontend API & Interview Form
+**Current focus:** Phase 67 - Application Detail Integration
 
 ## Current Position
 
-**Phase**: 66 of 4 (Frontend API & Interview Form)
-**Plan**: 03 of 03 (completed)
-**Status**: Phase complete
-**Last activity**: 2026-03-09 — Completed plan 66-03 (Interview modal integration)
+**Phase**: 67 of 4 (Application Detail Integration)
+**Plan**: 01 of 01 (completed)
+**Status**: Plan complete
+**Last activity**: 2026-03-09 — Completed plan 67-01 (Interview count badges and modal header)
 
 **Progress:** [██████████] 100%
 
@@ -35,8 +35,8 @@ See: .planning/PROJECT.md (updated 2026-03-09)
 | Phase | Goal | Status |
 |-------|------|--------|
 | 65 | Database & Backend Foundation | Completed |
-| 66 | Frontend API & Interview Form | In progress |
-| 67 | Application Detail Integration | Not started |
+| 66 | Frontend API & Interview Form | Completed |
+| 67 | Application Detail Integration | In progress |
 | 68 | Stats Dashboard | Not started |
 
 ## Accumulated Context
@@ -55,6 +55,7 @@ None yet.
 ---
 
 *Last updated: 2026-03-09*
+- [67-01 complete]: Interview count badges on Kanban/List, InterviewModal header with job title and company
 - [66-03 complete]: InterviewModal integration - Add Interview buttons on Kanban/List, modal with list + form
 - [66-02 complete]: Interview UI components - InterviewCard, InterviewList, InterviewForm
 - [66-01 complete]: Interview API layer with RTK Query - types, interviewsApi, store integration
