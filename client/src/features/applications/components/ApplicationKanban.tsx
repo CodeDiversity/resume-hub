@@ -7,6 +7,7 @@ import {
   IconButton,
   Chip,
   Button,
+  Badge,
   type ChipProps,
 } from "@mui/material";
 import {
@@ -31,6 +32,9 @@ import { CSS } from "@dnd-kit/utilities";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EventIcon from "@mui/icons-material/Event";
 import { InterviewModal } from "@/features/interviews/components/InterviewModal";
+import {
+  useGetInterviewsByApplicationQuery,
+} from "@/features/interviews/interviewsApi";
 import { QuickActionButtons } from "@/features/applications/components/QuickActionButtons";
 import { StageIndicator } from "@/features/applications/components/StageIndicator";
 import { EmptyState } from "@/features/applications/components/EmptyState";
@@ -95,10 +99,20 @@ function ApplicationCard({
     isDragging,
   } = useSortable({ id: application.id });
 
+  // Fetch interviews for INTERVIEW stage applications
+  const { data: interviews = [] } = useGetInterviewsByApplicationQuery(
+    application.id,
+    { skip: application.stage !== "INTERVIEW" }
+  );
+
+  const interviewCount = interviews.length;
+  const hasInterviews = interviewCount > 0;
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition: isDragging ? "none" : transition,
     opacity: isDragging ? 0 : 1,
+    position: "relative" as const,
   };
 
   const getStageColor = (stage: string): ChipProps["color"] => {
@@ -133,89 +147,109 @@ function ApplicationCard({
   };
 
   return (
-    <Card
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-      sx={{ mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 }, display: 'flex' }}
-      onClick={onEdit}
+    <Badge
+      badgeContent={interviewCount}
+      color="primary"
+      overlap="circular"
+      anchorOrigin={{ vertical: "top", horizontal: "right" }}
+      sx={{
+        display: "inline-flex",
+        "& .MuiBadge-badge": {
+          cursor: hasInterviews ? "pointer" : "default",
+        },
+      }}
+      onClick={(e: React.MouseEvent) => {
+        if (hasInterviews) {
+          e.stopPropagation();
+          onAddInterview(application.id);
+        }
+      }}
+      invisible={!hasInterviews}
     >
-      <StageIndicator stage={application.stage} />
-      <CardContent sx={{ p: 2, "&:last-child": { pb: 2 }, flex: 1 }}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="subtitle2" fontWeight="bold">
-              {application.job.title}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {application.job.company}
-            </Typography>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              display="block"
-            >
-              {new Date(application.appliedDate).toLocaleDateString()}
-            </Typography>
-            {application.notes && (
-              <Typography
-                variant="body2"
-                sx={{
-                  mt: 1,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  display: "-webkit-box",
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: "vertical",
-                }}
-              >
-                {application.notes}
+      <Card
+        ref={setNodeRef}
+        style={style}
+        {...attributes}
+        {...listeners}
+        sx={{ mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 }, display: "flex" }}
+        onClick={onEdit}
+      >
+        <StageIndicator stage={application.stage} />
+        <CardContent sx={{ p: 2, "&:last-child": { pb: 2 }, flex: 1 }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+            }}
+          >
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="subtitle2" fontWeight="bold">
+                {application.job.title}
               </Typography>
-            )}
+              <Typography variant="body2" color="text.secondary">
+                {application.job.company}
+              </Typography>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+              >
+                {new Date(application.appliedDate).toLocaleDateString()}
+              </Typography>
+              {application.notes && (
+                <Typography
+                  variant="body2"
+                  sx={{
+                    mt: 1,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                  }}
+                >
+                  {application.notes}
+                </Typography>
+              )}
+            </Box>
+            <IconButton
+              size="small"
+              onClick={(e: React.MouseEvent) => {
+                e.stopPropagation();
+                onDelete();
+              }}
+            >
+              <DeleteIcon fontSize="small" />
+            </IconButton>
           </Box>
-          <IconButton
+          <Chip
+            label={application.stage}
+            color={getStageColor(application.stage)}
             size="small"
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation();
-              onDelete();
-            }}
-          >
-            <DeleteIcon fontSize="small" />
-          </IconButton>
-        </Box>
-        <Chip
-          label={application.stage}
-          color={getStageColor(application.stage)}
-          size="small"
-          sx={{ mt: 1 }}
-        />
-        <QuickActionButtons
-          stage={application.stage}
-          onAdvance={handleAdvance}
-          onGoBack={handleGoBack}
-        />
-        {application.stage === "INTERVIEW" && (
-          <Button
-            size="small"
-            startIcon={<EventIcon />}
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation();
-              onAddInterview(application.id);
-            }}
             sx={{ mt: 1 }}
-          >
-            Add Interview
-          </Button>
-        )}
-      </CardContent>
-    </Card>
+          />
+          <QuickActionButtons
+            stage={application.stage}
+            onAdvance={handleAdvance}
+            onGoBack={handleGoBack}
+          />
+          {application.stage === "INTERVIEW" && !hasInterviews && (
+            <Button
+              size="small"
+              startIcon={<EventIcon />}
+              onClick={(e: React.MouseEvent) => {
+                e.stopPropagation();
+                onAddInterview(application.id);
+              }}
+              sx={{ mt: 1 }}
+            >
+              Add Interview
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    </Badge>
   );
 }
 
