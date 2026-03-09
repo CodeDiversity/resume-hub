@@ -1,350 +1,320 @@
-# Domain Pitfalls: v3.3 Applications UX Refresh
+# Pitfalls Research: Interview Tracking (v3.4)
 
-**Domain:** React/MUI Kanban Board with dnd-kit
-**Researched:** 2026-03-08
+**Domain:** Adding Interview Tracking to Existing Job Application Tracker
+**Researched:** 2026-03-09
 **Confidence:** HIGH
 
 ## Executive Summary
 
-The current ApplicationKanban has a fundamental issue: stage columns are not droppable containers, only cards are sortable within their columns. This prevents cross-column drag-and-drop. Common pitfalls include missing droppable containers, improper state management, performance issues with large lists, and accessibility gaps.
+Adding interview tracking to an existing application system requires careful attention to data modeling, cascade deletes, round numbering, and business logic integration. The most critical pitfalls involve creating a separate Interview model (not embedding in Application), handling cascade deletes properly, tracking round numbers, and integrating interview outcomes with application stage transitions.
+
+---
 
 ## Critical Pitfalls
 
-### Pitfall 1: Missing Droppable Containers for Kanban Columns
+### Pitfall 1: Embedding Interview Data in Application Instead of Separate Model
 
-**What goes wrong:** Cards cannot be dragged between stages because columns lack `useDroppable` hooks.
+**What goes wrong:**
+Adding interview fields (interviewer, date, type, notes, outcome) directly to the Application model. When companies have multiple rounds (phone screen, technical, onsite), the Application table becomes cluttered with nullable fields or requires schema changes for each new round type.
 
-**Why it happens:** The current implementation only wraps cards in `SortableContext`, but the column containers themselves aren't configured as droppable targets. When dragging over a column, `over.id` doesn't resolve to a stage ID because there's no droppable to detect.
+**Why it happens:**
+Developers take the path of least resistance. Adding columns to existing tables seems simpler than creating new models. The existing Application has just one "INTERVIEW" stage, so it feels like interviews are a property of the application.
 
-**Consequences:**
-- Drag-and-drop appears broken - cards snap back to original position
-- User experience is broken for the core Kanban interaction
-- `closestCorners` collision detection fails without droppable containers
+**How to avoid:**
+Create a separate Interview model with a one-to-many relationship to Application. This allows unlimited interview rounds per application without schema changes.
 
-**Prevention:** Add `useDroppable` to each stage column:
+```prisma
+// CORRECT: Separate model
+model Application {
+  id        String    @id @default(cuid())
+  stage     ApplicationStage
+  interviews Interview[]
+}
 
-```tsx
-import { useDroppable } from '@dnd-kit/core';
-
-// In the column mapping
-const { setNodeRef: setStageDroppableRef } = useDroppable({
-  id: stage,
-});
-
-// Apply to the column Box
-<Box ref={setStageDroppableRef} ... >
+model Interview {
+  id           String         @id @default(cuid())
+  applicationId String
+  application  Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  roundNumber  Int
+  type         InterviewType
+  interviewerName String?
+  interviewerEmail String?
+  scheduledAt  DateTime?
+  notes        String?       @db.Text
+  outcome      InterviewOutcome?
+}
 ```
 
-**Detection:** Drag a card and check console for missing droppable warnings. Verify `over.id` in `handleDragEnd` - if it's undefined or wrong, columns aren't droppable.
+**Warning signs:**
+- You find yourself adding "interview2Date", "interview2Type" fields
+- Queries require multiple LEFT JOINs for the same table
+- Application model has >20 nullable interview-related fields
+
+**Phase to address:**
+Requirements phase — define the data model before implementation starts.
 
 ---
 
-### Pitfall 2: Optimistic UI Without Rollback
+### Pitfall 2: Forgetting Cascade Delete for Interview Records
 
-**What goes wrong:** UI updates immediately on drag end, but API call fails. User sees incorrect state.
+**What goes wrong:**
+Deleting an Application leaves orphaned Interview records. This causes data inconsistency, potential foreign key errors on re-creation, and leaked storage in production.
 
-**Why it happens:** Calling `onUpdateStage` before confirming server success, with no error handling to revert.
+**Why it happens:**
+Prisma defaults vary. Developers often test delete flows with empty applications or forget to explicitly define cascade behavior.
 
-**Prevention:**
+**How to avoid:**
+Always define `onDelete: Cascade` for the Interview-to-Application relationship:
 
-```tsx
-const handleDragEnd = async (event: DragEndEvent) => {
-  const { active, over } = event;
-  if (!over) return;
+```prisma
+model Interview {
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+```
 
-  const applicationId = active.id as string;
-  const newStage = over.id as Application["stage"];
+Also verify in integration tests: delete an application with 3 interviews, verify no orphaned records remain.
 
-  // Optimistic update - rollback on failure
-  try {
-    await onUpdateStage(applicationId, newStage);
-  } catch (error) {
-    // Revert state or show error
-    dispatch(showSnackbar({ message: 'Failed to update stage', severity: 'error' }));
+**Warning signs:**
+- Application delete tests pass but never check related records
+- Database has `application_id` values in interview table that don't exist in application table
+
+**Phase to address:**
+Implementation phase — database schema and integration tests.
+
+---
+
+### Pitfall 3: Not Tracking Round Numbers Properly
+
+**What goes wrong:**
+Interviews are added without sequence context. Users cannot tell if an interview is round 1, round 2, or round 4. This breaks chronological understanding and makes it impossible to answer "how many interviews have I done with this company?"
+
+**Why it happens:**
+The rush to add features skips ordinal tracking. Round numbers seem implicit when entering data but become critical for reporting and UX.
+
+**How to avoid:**
+Add explicit `roundNumber` field to Interview model and auto-increment based on existing rounds:
+
+```typescript
+async createInterview(applicationId: string, data: CreateInterviewDto) {
+  const lastRound = await this.prisma.interview.findFirst({
+    where: { applicationId },
+    orderBy: { roundNumber: 'desc' }
+  });
+  const nextRound = (lastRound?.roundNumber ?? 0) + 1;
+
+  return this.prisma.interview.create({
+    data: { ...data, roundNumber: nextRound, applicationId }
+  });
+}
+```
+
+Allow manual override for edge cases (rescheduled interviews, combined rounds).
+
+**Warning signs:**
+- Interview list shows no round indication
+- Users ask "which round was this?" in UI
+- Reports can't aggregate by round number
+
+**Phase to address:**
+Requirements phase — specify round tracking; Implementation phase — verify round auto-increment.
+
+---
+
+### Pitfall 4: Breaking Application Stage Transitions with Interview Outcomes
+
+**What goes wrong:**
+Interview outcome (passed/failed) doesn't automatically update the Application stage. User has INTERVIEW stage but all interviews show "failed" outcome, creating inconsistent state. Alternatively, updating stage manually is error-prone.
+
+**Why it happens:**
+Interview and Application are separate concerns in the data model, but they have business logic dependencies. Implementing CRUD without business rules creates silent data corruption.
+
+**How to avoid:**
+Define business rules and implement in service layer:
+
+```typescript
+// When all interviews failed → auto-update to REJECTED
+// When any interview passed → auto-update to next stage
+// When offer received → update to OFFER
+async updateInterviewOutcome(interviewId: string, outcome: InterviewOutcome) {
+  const interview = await this.prisma.interview.update({
+    where: { id: interviewId },
+    data: { outcome }
+  });
+
+  // Check all interviews for this application
+  const allInterviews = await this.prisma.interview.findMany({
+    where: { applicationId: interview.applicationId }
+  });
+
+  const hasPending = allInterviews.some(i => i.outcome === 'PENDING');
+  const allFailed = allInterviews.every(i => i.outcome === 'FAILED');
+  const hasPassed = allInterviews.some(i => i.outcome === 'PASSED');
+
+  if (!hasPending && allFailed) {
+    await this.prisma.application.update({
+      where: { id: interview.applicationId },
+      data: { stage: 'REJECTED' }
+    });
   }
-};
+}
 ```
+
+**Warning signs:**
+- Application shows INTERVIEW stage but all interviews marked FAILED
+- Manual stage updates are required (user complaint or bug report)
+- No logic connects interview outcomes to application state
+
+**Phase to address:**
+Implementation phase — business logic implementation and integration tests.
 
 ---
 
-### Pitfall 3: Click vs Drag Conflict on Cards
+### Pitfall 5: Not Handling Interview-to-Application Date Consistency
 
-**What goes wrong:** Clicking a card to edit triggers drag behavior, or drag doesn't work because click handler fires first.
-
-**Why it happens:** The card has both `onClick={onEdit}` and drag listeners (`...listeners`). dnd-kit's pointer sensor may not distinguish fast clicks from drags.
-
-**Prevention:** Use `activationConstraint` on PointerSensor (already done with `distance: 8`), AND stop propagation on drag:
-
-```tsx
-// In ApplicationCard
-<Card
-  {...attributes}
-  {...listeners}
-  onClick={(e) => {
-    // Only trigger edit if not dragging
-    if (!isDragging) onEdit();
-  }}
-  // Prevent click from bubbling during drag
-  onMouseDown={(e) => e.stopPropagation()}
->
-```
-
----
-
-### Pitfall 4: Stale Data in DragOverlay
-
-**What goes wrong:** Dragged card shows outdated information after other changes.
-
-**Why it happens:** `activeApplication` is derived from `applications` array using `activeId`, but if `applications` updates during drag (e.g., from RTK Query), the overlay re-renders with stale closure.
-
-**Prevention:** Use a ref to capture the application at drag start:
-
-```tsx
-const [activeApplication, setActiveApplication] = useState<Application | null>(null);
-
-const handleDragStart = (event: DragStartEvent) => {
-  const app = applications.find(a => a.id === event.active.id);
-  setActiveApplication(app || null);
-  setActiveId(event.active.id as string);
-};
-
-const handleDragEnd = () => {
-  setActiveApplication(null);
-  setActiveId(null);
-};
-```
-
----
-
-### Pitfall 5: Performance Issues with Large Application Lists
-
-**What goes wrong:** Kanban becomes sluggish with 50+ applications across columns.
+**What goes wrong:**
+Interview scheduled date is stored but doesn't update application "last contact" or "respondedAt" fields. This breaks activity tracking and stats: "time since last contact" calculations become inaccurate.
 
 **Why it happens:**
-- Re-rendering all columns on any application change
-- No virtualization for long lists
-- Filtering happens on every render
+Interview scheduling is treated as standalone data. The Application model has `respondedAt` but it's not synchronized with interview events.
 
-**Prevention:**
-1. Memoize column data:
+**How to avoid:**
+When creating or updating an interview, sync relevant timestamps to Application:
 
-```tsx
-const applicationsByStage = useMemo(() => {
-  return STAGES.reduce((acc, stage) => {
-    acc[stage] = applications.filter(app => app.stage === stage);
-    return acc;
-  }, {} as Record<string, Application[]>);
-}, [applications]);
+```typescript
+async scheduleInterview(applicationId: string, data: CreateInterviewDto) {
+  const interview = await this.prisma.interview.create({
+    data: { ...data, applicationId }
+  });
+
+  // Update application activity timestamp
+  await this.prisma.application.update({
+    where: { id: applicationId },
+    data: { updatedAt: new Date() } // or a dedicated lastContactAt field
+  });
+
+  return interview;
+}
 ```
 
-2. Consider virtualization for columns with 20+ items (use `react-window` with dnd-kit)
+Consider adding a `lastContactAt` field that auto-updates on any interview activity.
 
-3. Debounce search/filter input:
+**Warning signs:**
+- Stats show "days since contact" that doesn't match actual interview dates
+- Activity timeline requires manual reconciliation
+- Application updatedAt doesn't reflect interview additions
 
-```tsx
-const [filter, setFilter] = useState('');
-const debouncedFilter = useDebounce(filter, 300);
-
-const filteredApplications = useMemo(() => {
-  return applications.filter(app =>
-    app.job.title.toLowerCase().includes(debouncedFilter.toLowerCase())
-  );
-}, [applications, debouncedFilter]);
-```
+**Phase to address:**
+Implementation phase — ensure interview operations update application timestamps.
 
 ---
 
-## Moderate Pitfalls
+## Technical Debt Patterns
 
-### Pitfall 6: Missing Accessibility (a11y)
-
-**What goes wrong:** Keyboard-only users cannot move cards between stages.
-
-**Why it happens:** Missing keyboard navigation support and ARIA labels.
-
-**Prevention:**
-1. Add keyboard sensor (already present)
-2. Add ARIA labels to cards and columns:
-
-```tsx
-<Card
-  aria-label={`${application.job.title} at ${application.job.company}, status ${application.stage}`}
-  tabIndex={0}
-  {...attributes}
-  {...listeners}
->
-```
-
-3. Add keyboard instructions in a visually hidden element:
-
-```tsx
-<Typography sx={{ srOnly: true }}>
-  Press space to pick up, arrow keys to move, space to drop
-</Typography>
-```
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Using JSON for interview notes | Flexible schema, no migrations | Can't query/query is slow, no type safety | Never — use proper text field |
+| Storing interviewer as string instead of separate Contact model | Simpler schema now | Can't deduplicate, can't track interviewer history | In MVP only, plan migration |
+| Skipping interview order field | One less field to manage | Chronology becomes ambiguous | Never — essential for multi-round |
+| Not adding indexes on applicationId | Faster initial write | Queries slow dramatically at scale | Never |
+| Hardcoding round types (phone, video, onsite) | Simple enum | Adding new types requires code change | Acceptable for v1 with roadmap for dynamic types |
 
 ---
 
-### Pitfall 7: Stats Dashboard Calculation Errors
+## Integration Gotchas
 
-**What goes wrong:** Stats (response rate, interview rate) show incorrect percentages.
-
-**Why it happens:**
-- Not handling empty states (divide by zero)
-- Counting wrong fields (e.g., counting all applications vs. only completed ones)
-- Not excluding current stage properly
-
-**Prevention:**
-
-```tsx
-const stats = useMemo(() => {
-  const total = applications.length;
-  const responded = applications.filter(a =>
-    a.stage !== 'APPLIED' && a.stage !== 'GHOSTED'
-  ).length;
-  const interviewing = applications.filter(a => a.stage === 'INTERVIEW').length;
-  const offers = applications.filter(a => a.stage === 'OFFER').length;
-
-  return {
-    total,
-    responseRate: total > 0 ? Math.round((responded / total) * 100) : 0,
-    interviewRate: responded > 0 ? Math.round((interviewing / responded) * 100) : 0,
-    offerRate: interviewing > 0 ? Math.round((offers / interviewing) * 100) : 0,
-  };
-}, [applications]);
-```
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Calendar sync (Google/Outlook) | Not handling two-way sync conflicts | Store local copy, sync as overlay, conflict resolution UI |
+| Email reminders | Storing reminder state in client | Server-side job with email service, handle failures gracefully |
+| Stats dashboard | Counting interviews without filtering by outcome | Separate "total interviews" from "successful interviews" metrics |
+| Application detail view | Not eager loading interviews | Use Prisma `include` when fetching application |
 
 ---
 
-### Pitfall 8: Search/Filter Resetting View State
+## Performance Traps
 
-**What goes wrong:** Applying filter resets collapsed sections, view preferences, or scroll position.
-
-**Why it happens:** Re-rendering entire component tree without preserving local state.
-
-**Prevention:**
-1. Lift filter state to parent, or use URL query params
-2. Memoize components that don't need to re-render:
-
-```tsx
-const ApplicationCard = React.memo(function ApplicationCard({ ... }) {
-  // ...
-});
-```
-
-3. Preserve scroll position with `maintainVisibleContentPosition` if using virtualization
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| N+1 queries for interviews | Loading 50 applications triggers 50+ queries | Use Prisma `include` or `fetchMany` with relation loading | At 100+ applications |
+| Missing composite index | Slow query when filtering by user and date | Add index on (userId, scheduledAt) | At 10K records |
+| Loading all interviews for stats | Memory pressure on dashboard | Aggregate in database with COUNT, GROUP BY | At 1K interviews |
 
 ---
 
-### Pitfall 9: Inconsistent Stage Colors in Cards vs Headers
+## Security Mistakes
 
-**What goes wrong:** Stage chip color doesn't match column header color.
-
-**Why it happens:** Color logic defined in multiple places without shared constants.
-
-**Prevention:** Create a single source of truth:
-
-```tsx
-// constants/stages.ts
-export const STAGE_CONFIG: Record<Application['stage'], { label: string; color: ChipProps['color'] }> = {
-  APPLIED: { label: 'Applied', color: 'info' },
-  INTERVIEW: { label: 'Interview', color: 'warning' },
-  OFFER: { label: 'Offer', color: 'success' },
-  REJECTED: { label: 'Rejected', color: 'error' },
-  GHOSTED: { label: 'Ghosted', color: 'default' },
-};
-```
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| Interviewer email stored without encryption | PII leak if database compromised | Encrypt sensitive fields or use field-level encryption |
+| Sharing interview notes via public resume | Confidential company info exposed | Never include interview details in public data export |
+| Allowing access to other users' interviews | Data breach between tenants | Row-level auth: verify userId matches session |
 
 ---
 
-## Minor Pitfalls
+## UX Pitfalls
 
-### Pitfall 10: No Empty State for Filter Results
-
-**What goes wrong:** Filtering yields zero results but no message shown.
-
-**Prevention:** Add empty state in each column:
-
-```tsx
-{getApplicationsByStage(stage).length === 0 && (
-  <Typography variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>
-    {filter ? 'No matching applications' : 'No applications'}
-  </Typography>
-)}
-```
+| Pitfall | User Impact | Better Approach |
+|---------|-------------|-----------------|
+| No way to reorder interviews if entered out of order | Chronology confusion | Allow drag-to-reorder or edit round number |
+| Interview outcome required but user hasn't heard back | Forced incorrect data | Allow "pending" outcome state |
+| Can't add interview without all fields | Friction when partial info known | Make interviewer, notes optional; require date, type, round |
+| Deleting application doesn't warn about interview data loss | Accidental data loss | Confirmation dialog showing interview count to be deleted |
+| No chronological sort for interviews | Newest interviews appear at bottom | Default sort by scheduledAt descending, then roundNumber |
 
 ---
 
-### Pitfall 11: DragOverlay z-index Issues
+## "Looks Done But Isn't" Checklist
 
-**What goes wrong:** Dragged card appears behind other elements.
-
-**Prevention:** Ensure DragOverlay has high z-index:
-
-```tsx
-<DragOverlay>
-  {activeApplication && (
-    <Card sx={{ width: 260, boxShadow: 6, zIndex: 9999 }}>
-```
+- [ ] **Interview creation:** Often missing round number auto-increment — verify with test adding 3 interviews
+- [ ] **Application deletion:** Often missing cascade delete verification — check database for orphans
+- [ ] **Stage sync:** Often missing interview outcome → application stage logic — verify FAILED outcome updates stage
+- [ ] **Interview list:** Often missing chronological sort — verify newest interviews appear first
+- [ ] **Interview editing:** Often allows changing round number to duplicate values — add unique constraint on (applicationId, roundNumber)
+- [ ] **API response:** Often not including interviews when fetching application — verify with integration test
 
 ---
 
-### Pitfall 12: Forgetting to Reset State on Unmount
+## Recovery Strategies
 
-**What goes wrong:** Memory leaks or state corruption if component unmounts during drag.
-
-**Prevention:** Use `useEffect` cleanup:
-
-```tsx
-useEffect(() => {
-  return () => {
-    setActiveId(null);
-    // Reset any other drag-related state
-  };
-}, []);
-```
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| Embedded interview data | HIGH | Requires migration to separate table, data backfill |
+| Missing cascade delete orphans | MEDIUM | Script to find and delete orphaned interviews by applicationId |
+| No round tracking | MEDIUM | Add roundNumber field, infer from createdAt order for existing records |
+| Stage/outcome inconsistency | LOW | Run script to reconcile based on business rules |
 
 ---
 
-## Phase-Specific Warnings
+## Pitfall-to-Phase Mapping
 
-| Phase Topic | Likely Pitfall | Mitigation |
-|-------------|---------------|------------|
-| Fix drag-and-drop | Columns not droppable | Add `useDroppable` to each stage column |
-| Stats dashboard | Divide by zero | Handle zero counts in calculations |
-| Search/filter | Performance degradation | Memoize and debounce |
-| Quick actions | Click/drag conflict | Use activation constraint + stop propagation |
-| Empty states | Missing feedback | Add per-column empty state messages |
-
----
-
-## Integration Pitfalls
-
-### API Integration
-- RTK Query cache may return stale data during rapid stage changes
-- Implement `invalidatesTags` on update mutations to refresh list
-
-### State Management
-- If using Redux, ensure `updateStage` action handles optimistic updates properly
-- Consider local state vs. server state for drag position
-
-### Testing
-- Drag-and-drop is notoriously hard to test - use testing-library with user-events
-- Mock dnd-kit sensors for deterministic tests
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Embedding in Application | Requirements: Define data model | Schema review before implementation |
+| Cascade delete missing | Implementation: Schema definition | Integration test: delete app with interviews |
+| Round number not tracked | Requirements: Specify round fields | Test: add 3 interviews, verify 1,2,3 |
+| Stage transitions broken | Implementation: Business logic | Test: mark all interviews failed, verify stage |
+| Date consistency | Implementation: Timestamp sync | Manual: add interview, check application updatedAt |
+| Performance N+1 | Implementation: Query optimization | Load 50 apps, check query count <10 |
 
 ---
 
 ## Sources
 
-- dnd-kit documentation: https://docs.dndkit.com
-- dnd-kit GitHub Issues: Common problems with multi-column Kanban
-- MUI Data Grid performance patterns
-- React performance optimization best practices
+- General software engineering knowledge on relational data modeling
+- Common patterns from job application tracker implementations
+- Prisma ORM best practices for one-to-many relationships
+
+---
+
+*Pitfalls research for: Interview Tracking (v3.4)*
+*Researched: 2026-03-09*
 
 **Confidence Assessment:**
 | Area | Level | Reason |
 |------|-------|--------|
-| dnd-kit pitfalls | HIGH | Code analysis confirms missing droppable, common pattern issue |
-| Stats dashboard | MEDIUM | Standard calculation patterns, edge cases identified |
-| Search/filter | HIGH | Well-documented React performance issues |
-IUM | Standard a| Accessibility | MED11y gaps in drag-drop interfaces |
+| Data modeling pitfalls | HIGH | Based on standard relational design patterns |
+| Cascade delete | HIGH | Prisma-specific, well-documented |
+| Round tracking | HIGH | Common requirement for multi-round interviews |
+| Stage transitions | MEDIUM | Business logic varies, general pattern applies |
+| Performance | MEDIUM | Scale-dependent, general patterns identified |

@@ -1,343 +1,388 @@
-# Architecture Research: Applications UX Refresh
+# Architecture Research: Interview Tracking Integration
 
-**Domain:** React Web Application — Kanban Board with Stats, Search, and Quick Actions
-**Researched:** 2026-03-08
+**Domain:** Job Application Interview Tracking (nested under Applications)
+**Researched:** 2026-03-09
 **Confidence:** HIGH
 
 ## Current Architecture Overview
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Presentation Layer                       │
-├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────────────┐    ┌──────────────────────────┐   │
-│  │  ApplicationsPage   │    │   ApplicationKanban      │   │
-│  │  (Container/Page)   │───▶│   (DndContext + Cards)   │   │
-│  └─────────┬───────────┘    └────────────┬───────────┘   │
-│            │                              │                │
-│            ▼                              ▼                │
-│  ┌─────────────────────┐    ┌──────────────────────────┐   │
-│  │  ApplicationList    │    │   ApplicationCard        │   │
-│  │  (Table View)       │    │   (Sortable + Drag)      │   │
-│  └─────────────────────┘    └──────────────────────────┘   │
-├─────────────────────────────────────────────────────────────┤
-│                    State Management                         │
-├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────────────┐    ┌──────────────────────────┐   │
-│  │  applicationsSlice  │    │   applicationsApi       │   │
-│  │  (Local UI State)   │    │   (RTK Query)            │   │
-│  │  - filters          │    │   - getApplications     │   │
-│  │  - selected         │    │   - updateStage         │   │
-│  │  - isLoading        │    │   - create/update/delete│   │
-│  └─────────────────────┘    └──────────────────────────┘   │
-├─────────────────────────────────────────────────────────────┤
-│                    Service/API Layer                        │
-├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────────────────────────────────────────────┐  │
-│  │              Backend API (Express/Nest)              │  │
-│  └─────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│                         Frontend (React)                            │
+├─────────────────────────────────────────────────────────────────────┤
+│  ┌──────────────────┐  ┌──────────────────┐                      │
+│  │ ApplicationsPage │  │ ApplicationDetail │ (modal or page)   │
+│  │  (Kanban/List)   │  │  - Job info       │                    │
+│  └────────┬─────────┘  │  - InterviewList │  ← NEW             │
+│           │             └────────┬─────────┘                    │
+│  ┌────────▼─────────────────────▼─────────┐                      │
+│  │         applicationsApi (RTK Query)     │                      │
+│  └────────────────┬───────────────────────┘                      │
+└──────────────────┼────────────────────────────────────────────────┘
+                   │
+┌──────────────────▼────────────────────────────────────────────────┐
+│                    Backend (NestJS)                                │
+├─────────────────────────────────────────────────────────────────────┤
+│  ┌──────────────────┐  ┌──────────────────┐                      │
+│  │ ApplicationsCtrl │  │  InterviewsCtrl   │  ← NEW              │
+│  └────────┬─────────┘  └────────┬─────────┘                      │
+│           │                     │                                 │
+│  ┌────────▼─────────┐  ┌────────▼─────────┐                      │
+│  │ ApplicationsSvc  │  │  InterviewsSvc   │  ← NEW              │
+│  └────────┬─────────┘  └────────┬─────────┘                      │
+│           │                     │                                 │
+├───────────┼─────────────────────┼─────────────────────────────────┤
+│           │         Prisma       │                                 │
+│  ┌────────▼─────────┐  ┌────────▼─────────┐                      │
+│  │  Application    │  │    Interview     │  ← NEW MODEL        │
+│  │  (existing)     │──│    (new entity)  │                     │
+│  └─────────────────┘  └──────────────────┘                      │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-## Component Responsibilities
+### Current Application Model (Existing)
 
-| Component | Responsibility | Implementation Pattern |
-|-----------|----------------|-----------------------|
-| ApplicationsPage | Container, view switching, form handling, data fetching | React component with RTK Query hooks |
-| ApplicationKanban | DndContext setup, column rendering, drag handling | dnd-kit with SortableContext per column |
-| ApplicationCard | Individual card display, sortable wrapper | useSortable hook from dnd-kit |
-| ApplicationList | Table view for applications | MUI Table component |
-| ApplicationForm | Create/edit modal form | MUI Dialog with form fields |
-| applicationsSlice | Local UI state (filters, selected, loading) | Redux Toolkit slice |
-| applicationsApi | Server state, caching, mutations | RTK Query with optimistic updates |
+From `schema.prisma`:
+- `Application` entity with one-to-one relationship to `Job`
+- 5-stage pipeline: APPLIED, INTERVIEW, OFFER, REJECTED, GHOSTED
+- REST API with JWT auth via NestJS controllers
+- RTK Query for client-side data fetching
+
+---
+
+## Recommended Architecture for Interview Tracking
+
+### Data Model: Interview Entity (NEW)
+
+Add to `schema.prisma`:
+
+```prisma
+model Interview {
+  id              String         @id @default(cuid())
+  applicationId   String
+  application     Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  roundNumber     Int            // 1, 2, 3... for ordering
+  interviewType   InterviewType
+  interviewerName String?
+  interviewerEmail String?
+  scheduledAt     DateTime?
+  durationMinutes Int?
+  notes           String?        @db.Text
+  outcome         InterviewOutcome?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([applicationId])
+}
+
+enum InterviewType {
+  PHONE
+  VIDEO
+  ONSITE
+  TECHNICAL
+  BEHAVIORAL
+  PANEL
+}
+
+enum InterviewOutcome {
+  PENDING
+  PASSED
+  FAILED
+  NO_SHOW
+}
+```
+
+**Relationship:** One Application has Many Interviews (one-to-many)
+
+### Component Responsibilities
+
+| Component | Responsibility | Implementation |
+|-----------|----------------|----------------|
+| `Interview` model | Stores interview round data | New Prisma model |
+| `InterviewsService` | CRUD + business logic | New NestJS service |
+| `InterviewsController` | REST endpoints | New NestJS controller |
+| `interviewsApi` | RTK Query definitions | New Redux API slice |
+| `InterviewList` | Display interviews per application | New React component |
+| `InterviewForm` | Add/edit interview | New React component |
+
+---
 
 ## Recommended Project Structure
 
+### Backend (NestJS)
+
 ```
-client/src/features/applications/
-├── components/
-│   ├── ApplicationKanban.tsx           # EXISTING - needs fix (add useDroppable to columns)
-│   ├── ApplicationList.tsx            # EXISTING - needs search/filter integration
-│   ├── ApplicationCard.tsx             # NEW - extracted from Kanban for reusability
-│   ├── ApplicationForm.tsx             # EXISTING
-│   ├── KanbanColumn.tsx               # NEW - stage column wrapper with useDroppable
-│   ├── QuickStageButtons.tsx          # NEW - quick action buttons
-│   ├── StatsBar.tsx                   # NEW - stats overview
-│   ├── SearchFilterBar.tsx           # NEW - search and filter
-│   └── EmptyState.tsx                 # NEW - empty state CTA
-├── hooks/
-│   ├── useApplicationStats.ts         # NEW - stats computation
-│   ├── useApplicationFilters.ts      # NEW - filter logic
-│   └── useQuickStageUpdate.ts         # NEW - stage mutation hook
-└── types/
-    └── index.ts                        # NEW - filter types, stats types
+server/src/
+├── applications/           # EXISTING - no changes needed
+│   ├── applications.controller.ts
+│   ├── applications.service.ts
+│   └── dto/
+├── interviews/             # NEW FOLDER
+│   ├── interviews.module.ts
+│   ├── interviews.controller.ts
+│   ├── interviews.service.ts
+│   ├── dto/
+│   │   ├── create-interview.dto.ts
+│   │   └── update-interview.dto.ts
+│   └── __tests__/
+│       └── interviews.service.spec.ts
+└── prisma/
+    └── schema.prisma       # MODIFIED - add Interview model
 ```
 
-### Structure Rationale
+### Frontend (React)
 
-- **components/**: All UI components — follows existing pattern
-- **hooks/**: Business logic extraction — keeps components lean
-- **types/**: TypeScript types for new features — better organization than services/
+```
+client/src/
+├── features/
+│   ├── applications/       # EXISTING
+│   │   ├── components/
+│   │   │   ├── ApplicationKanban.tsx    # MODIFIED - add interview indicator
+│   │   │   ├── ApplicationList.tsx      # MODIFIED - add interview count
+│   │   │   └── ApplicationDetail.tsx   # NEW - modal/page for details
+│   │   └── ...
+│   └── interviews/        # NEW FOLDER
+│       ├── interviewsApi.ts     # RTK Query definitions
+│       ├── interviewsSlice.ts  # Local state if needed
+│       └── components/
+│           ├── InterviewList.tsx      # Display all rounds
+│           ├── InterviewCard.tsx      # Single interview display
+│           ├── InterviewForm.tsx      # Add/edit form
+│           └── InterviewOutcomeBadge.tsx
+├── services/
+│   └── interviews.ts      # NEW - TypeScript types (shared DTOs)
+└── ...
+```
 
-## Architectural Patterns for New Features
+---
 
-### Pattern 1: Stats Computation (useMemo)
+## Architectural Patterns
 
-**What:** Compute stats from existing application data without additional API calls
-**When to use:** Stats derived directly from loaded applications array
-**Trade-offs:** Re-computes on every render unless memoized
+### Pattern 1: Nested Resource Routing
 
+**What:** Interviews are nested under Applications in the API hierarchy.
+
+**When to use:** When a resource fundamentally belongs to another (one-to-many).
+
+**Routes:**
+```
+GET    /applications/:applicationId/interviews      # List all interviews for an app
+POST   /applications/:applicationId/interviews      # Create new interview for app
+GET    /applications/:applicationId/interviews/:id  # Get specific interview
+PATCH  /applications/:applicationId/interviews/:id  # Update interview
+DELETE /applications/:applicationId/interviews/:id  # Delete interview
+```
+
+**Trade-offs:**
+- PRO: Clear resource hierarchy, RESTful semantics
+- PRO: Easy to enforce application ownership (validate application belongs to user)
+- CON: Slightly more complex routing
+
+### Pattern 2: Cascade Delete
+
+**What:** Deleting an Application deletes all associated Interviews.
+
+**Implementation:** Prisma `@relation(fields: [applicationId], references: [id], onDelete: Cascade)`
+
+**Trade-offs:**
+- PRO: No orphaned interview records
+- PRO: Simple cleanup
+- CON: Accidental application deletion loses interview history (acceptable for MVP)
+
+### Pattern 3: Optimistic UI Updates with RTK Query
+
+**What:** Use RTK Query's caching with optimistic updates for smooth UX.
+
+**Implementation:**
 ```typescript
-// In ApplicationsPage or StatsBar component
-const stats = useMemo(() => {
-  const total = applications.length;
-  const byStage = applications.reduce((acc, app) => {
-    acc[app.stage] = (acc[app.stage] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-  const responseRate = total > 0
-    ? ((byStage.INTERVIEW || 0) + (byStage.OFFER || 0) + (byStage.REJECTED || 0)) / total * 100
-    : 0;
-  return { total, byStage, responseRate };
-}, [applications]);
+// In interviewsApi.ts
+updateInterview: builder.mutation({
+  query: ({ applicationId, id, data }) => ({
+    url: `/applications/${applicationId}/interviews/${id}`,
+    method: 'PATCH',
+    body: data,
+  }),
+  invalidatesTags: (_, __, { applicationId }) => [
+    { type: 'Interview', id: 'LIST' },
+    { type: 'Application', id: applicationId },
+  ],
+}),
 ```
 
-### Pattern 2: Client-Side Filtering (useMemo + selectors)
+---
 
-**What:** Filter applications in memory using search query and stage filter
-**When to use:** Dataset is small (< 1000 items), filtering doesn't require backend
-**Trade-offs:** All data must be loaded; scales with data size
+## Data Flow
 
-```typescript
-// In ApplicationsPage
-const [searchQuery, setSearchQuery] = useState('');
-const [stageFilter, setStageFilter] = useState<string | null>(null);
-
-const filteredApplications = useMemo(() => {
-  return applications.filter(app => {
-    const matchesSearch = !searchQuery ||
-      app.job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      app.job.company.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStage = !stageFilter || app.stage === stageFilter;
-    return matchesSearch && matchesStage;
-  });
-}, [applications, searchQuery, stageFilter]);
-```
-
-### Pattern 3: Quick Stage Actions (Optimistic Updates)
-
-**What:** Update UI immediately while API call progresses
-**When to use:** User-initiated state changes that should feel instant
-**Trade-offs:** Requires rollback logic if API fails
-
-```typescript
-// NEW: useQuickStageUpdate hook
-import { useUpdateStageMutation } from '@/features/applications/applicationsApi';
-
-export function useQuickStageUpdate() {
-  const [updateStage, { undo }] = useUpdateStageMutation();
-
-  const moveToStage = useCallback(async (appId: string, newStage: Application['stage'], currentStage: Application['stage']) => {
-    // Optimistic update would go through cache
-    try {
-      await updateStage({ id: appId, stage: newStage }).unwrap();
-    } catch (error) {
-      // Handle rollback
-      console.error('Failed to update stage:', error);
-    }
-  }, [updateStage]);
-
-  return { moveToStage };
-}
-```
-
-### Pattern 4: dnd-kit Droppable Columns
-
-**What:** Make Kanban columns droppable targets for drag-and-drop
-**When to use:** Need to drag cards between columns (stage changes)
-**Trade-offs:** Requires proper collision detection and droppable setup
-
-```typescript
-// Column component needs useDroppable
-import { useDroppable } from '@dnd-kit/core';
-
-function KanbanColumn({ stage, applications }: KanbanColumnProps) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: stage,
-    data: { stage },
-  });
-
-  return (
-    <Box
-      ref={setNodeRef}
-      sx={{
-        minWidth: 280,
-        bgcolor: isOver ? 'action.hover' : '#f5f5f5',
-        transition: 'background-color 0.2s',
-      }}
-    >
-      {/* Column content */}
-    </Box>
-  );
-}
-```
-
-## Data Flow for New Features
-
-### Stats Data Flow
+### Creating an Interview
 
 ```
-RTK Query Cache (applicationsApi)
-         │
-         ▼ (useGetApplicationsQuery returns applications[])
-ApplicationsPage
-         │
-         ▼ (passes to StatsBar)
-StatsBar ─── useMemo ─── Computed stats object
-         │
-         ▼ (displays)
-MUI Cards/Chips with stage counts
+[User fills InterviewForm]
+    ↓
+[InterviewForm onSubmit]
+    ↓
+[interviewsApi.createInterview mutation]
+    ↓
+[HTTP POST /applications/:id/interviews]
+    ↓
+[InterviewsController.create()]
+    ↓
+[InterviewsService.create() - validates app ownership]
+    ↓
+[Prisma Interview.create()]
+    ↓
+[Returns interview with application]
+    ↓
+[RTK Query cache invalidation]
+    ↓
+[ApplicationKanban refreshes if showing interview count]
 ```
 
-### Search/Filter Data Flow
+### Fetching Interviews (with Application)
 
 ```
-User Input (TextField / Select)
-         │
-         ▼
-ApplicationsPage state (searchQuery, stageFilter)
-         │
-         ▼
-useMemo([applications, searchQuery, stageFilter])
-         │
-         ▼
-filteredApplications[]
-         │
-         ▼ (passed to Kanban/List)
-Filtered view rendered
+[User clicks application to view details]
+    ↓
+[ApplicationDetail loads interviews]
+    ↓
+[interviewsApi.getInterviewsByApplication query]
+    ↓
+[GET /applications/:id/interviews]
+    ↓
+[InterviewsService.findByApplication()]
+    ↓
+[Prisma Interview.findMany({ where: { applicationId } })]
+    ↓
+[InterviewList component renders]
 ```
 
-### Quick Actions Data Flow
+---
 
-```
-User clicks stage button (QuickStageButtons)
-         │
-         ▼
-handleQuickStage(appId, newStage)
-         │
-         ▼
-updateStage mutation (RTK Query)
-         │
-         ├─▶ Optimistic: Cache updated immediately
-         │
-         └─▶ API call to /applications/:id (PATCH {stage})
-              │
-              ├─▶ Success: Cache invalidated
-              │
-              └─▶ Error: Show snackbar, optionally rollback
-```
+## Key Data Flows
+
+1. **Application → Interviews:** When viewing an application, fetch its interviews. The Application query can optionally include interviews for efficiency.
+
+2. **Stage Auto-Update:** When an interview outcome is set to PASSED, consider auto-updating Application stage to INTERVIEW (if not already). This mirrors existing logic in ApplicationsService.
+
+3. **Round Numbering:** New interviews automatically get `roundNumber = max existing + 1`. Handle in service layer.
+
+---
 
 ## Integration Points
 
-### External Services
+### Existing Application Service
 
-| Service | Integration Pattern | Notes |
-|---------|---------------------|-------|
-| RTK Query | applicationsApi hook | Already exists, extend with filtered queries if needed |
-| Redux Store | applicationsSlice | Add search/filter state or keep in component |
+The InterviewsService should validate application ownership:
 
-### Internal Boundaries
+```typescript
+// In InterviewsService
+async findByApplication(applicationId: string, userId: string) {
+  // Verify application exists and belongs to user
+  const application = await this.prisma.application.findFirst({
+    where: { id: applicationId, userId },
+  });
 
-| Boundary | Communication | Notes |
-|----------|---------------|-------|
-| ApplicationsPage ↔ StatsBar | Props (applications array) | Pass raw data, let StatsBar compute |
-| ApplicationsPage ↔ SearchFilterBar | Callbacks + state | Parent holds state, children receive handlers |
-| QuickStageButtons ↔ applicationsApi | Mutation hook | Direct API call, no parent involvement needed |
+  if (!application) {
+    throw new NotFoundException('Application not found');
+  }
 
-## Anti-Patterns to Avoid
+  return this.prisma.interview.findMany({
+    where: { applicationId },
+    orderBy: { roundNumber: 'asc' },
+  });
+}
+```
 
-### Anti-Pattern 1: Duplicate State
+### Application Detail View
 
-**What:** Store filtered results in Redux while also having original data
-**Why:** Creates sync issues, redundant state, potential bugs
-**Do this instead:** Compute filtered results in component with useMemo, keep single source of truth
+The ApplicationDetail component (existing or new) should:
+1. Display application info (existing)
+2. Include InterviewList component (new)
+3. Show add interview button when stage is INTERVIEW or OFFER
 
-### Anti-Pattern 2: Filtering on Server (Premature)
+---
 
-**What:** Adding backend filter endpoints before confirming client-side filtering is insufficient
-**Why:** Complexity cost, more round trips, harder to debug
-**Do this instead:** Start with client-side filtering; add server filtering only if performance degrades with scale
+## Suggested Build Order
 
-### Anti-Pattern 3: Stats in Redux
+Based on dependencies:
 
-**What:** Storing computed stats in Redux slice
-**Why:** Stats are derived from existing data; recomputing is cheap; storage adds sync burden
-**Do this instead:** Compute stats with useMemo in component or custom hook
+1. **Prisma Schema** — Add Interview model, run migration
+2. **InterviewsService** — Core CRUD with ownership validation
+3. **InterviewsController** — REST endpoints (nested routes)
+4. **interviewsApi (RTK)** — Add endpoints to frontend
+5. **InterviewForm Component** — Add/edit form UI
+6. **InterviewList Component** — Display interviews
+7. **Application Detail Integration** — Connect to existing app views
+8. **Application Stage Logic** — Auto-update stage on interview outcome
 
-### Anti-Pattern 4: Blocking DnD with Optimistic Updates
+---
 
-**What:** Waiting for API response before allowing next drag operation
-**Why:** Creates poor UX; user feels lag
-**Do this instead:** dnd-kit updates immediately; API call happens in background
+## Anti-Patterns
 
-## Build Order Considerations
+### Anti-Pattern 1: Storing Interviews as JSON on Application
 
-### Phase Dependencies
+**What people do:** Add `interviews Json` column to Application model instead of separate table.
 
-1. **Fix DnD (highest priority)**
-   - Add `useDroppable` to KanbanColumn
-   - Fix collision detection
-   - Verify drag works between columns
+**Why it's wrong:**
+- Can't efficiently query "all interviews with outcome=PASSED"
+- No cascade delete, must manually manage cleanup
+- Loses relational integrity benefits
+- Harder to extend with additional interview fields
 
-2. **Add Search/Filter**
-   - Create SearchFilterBar component
-   - Add state to ApplicationsPage
-   - Implement useMemo filtering
-   - Pass filtered data to views
+**Do this instead:** Use separate Interview model with foreign key (recommended).
 
-3. **Add Stats Bar**
-   - Create useApplicationStats hook
-   - Create StatsBar component
-   - Add to ApplicationsPage above views
+### Anti-Pattern 2: Not Validating Application Ownership
 
-4. **Add Quick Actions**
-   - Extract QuickStageButtons component
-   - Add to ApplicationCard
-   - Wire up mutation
+**What people do:** Accept applicationId from request without verifying user ownership.
 
-### Suggested Implementation Order
+**Why it's wrong:** Users could access interviews for applications they don't own.
 
-1. ApplicationKanban.tsx fix (droppable columns)
-2. SearchFilterBar.tsx + integration
-3. useApplicationFilters.ts hook
-4. StatsBar.tsx + useApplicationStats.ts
-5. QuickStageButtons.tsx + integration
-6. EmptyState.tsx component
+**Do this instead:** Always verify application belongs to authenticated user in service layer.
+
+### Anti-Pattern 3: Hardcoding Interview Round Numbers
+
+**What people do:** Let users manually enter round number.
+
+**Why it's wrong:** Duplicates, gaps, confusion.
+
+**Do this instead:** Auto-assign `roundNumber = max + 1`, allow reordering only if needed.
+
+---
 
 ## Scaling Considerations
 
 | Scale | Architecture Adjustments |
 |-------|--------------------------|
-| 0-100 applications | Client-side filtering is sufficient |
-| 100-1000 applications | Consider debouncing search; add virtual scrolling for list |
-| 1000+ applications | Add server-side filtering via API query params |
+| 0-1k users | Single NestJS instance fine. Prisma default queries adequate. |
+| 1k-100k users | Add database index on `Interview(applicationId, roundNumber)`. Consider caching interview counts on Application. |
+| 100k+ users | Shard by userId. Consider read replicas for listing interviews. |
 
-### Scaling Priorities
+### First Bottleneck: N+1 Queries
 
-1. **First bottleneck:** Large Kanban columns causing render lag
-   - Fix: Use React.memo on ApplicationCard
-2. **Second bottleneck:** Search input causes re-filters on every keystroke
-   - Fix: Add debounce (300ms) to search input
+**Problem:** Fetching applications with interview counts causes N+1.
+
+**Solution:** Use Prisma's `include` or compute counts in a single query:
+```typescript
+// Bad - N+1
+applications.forEach(app => fetchInterviews(app.id))
+
+// Good - single query
+prisma.application.findMany({
+  include: {
+    interviews: { select: { id: true } }  // Just count
+  }
+})
+```
 
 ---
 
 ## Sources
 
-- dnd-kit documentation: https://docs.dndkit.com
-- RTK Query caching: https://redux-toolkit.js.org/rtk-query/overview
-- MUI Table/Kanban patterns: https://mui.com/material-ui/
+- Prisma Documentation: Relation Mode & cascading deletes
+- NestJS Documentation: Module pattern & controllers
+- Redux Toolkit Query: Cache invalidation patterns
+- RESTful API Design: Nested resource routing conventions
 
 ---
 
-*Architecture research for: Applications UX Refresh*
-*Researched: 2026-03-08*
+*Architecture research for: Interview Tracking v3.4*
+*Researched: 2026-03-09*

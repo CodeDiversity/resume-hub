@@ -1,12 +1,12 @@
-# Stack Research: Kanban UX Refresh
+# Stack Research: Interview Tracking (v3.4)
 
-**Domain:** React Kanban Board Enhancement
-**Researched:** 2026-03-08
+**Domain:** Interview Tracking with Multiple Rounds
+**Researched:** 2026-03-09
 **Confidence:** HIGH
 
 ## Recommendation Summary
 
-The existing stack is sufficient for the Kanban UX refresh. No new libraries are required. The main work is fixing the dnd-kit implementation (columns need to be droppable containers) and leveraging already-installed `@mui/x-charts` for stats.
+The existing stack is sufficient for interview tracking with one small addition. The key need is date/time picking for scheduling interviews, which requires adding MUI X Date Pickers and dayjs. All other functionality (state management, API handling, form validation) is already covered by existing tools.
 
 ## Current Stack Status
 
@@ -14,70 +14,80 @@ The existing stack is sufficient for the Kanban UX refresh. No new libraries are
 |------------|------------------|--------|
 | React | 19.2.0 | Current |
 | MUI | 7.3.8 | Current |
-| @dnd-kit/core | 6.3.1 | Current |
-| @dnd-kit/sortable | 10.0.0 | Current |
-| @dnd-kit/utilities | 3.2.2 | Current |
-| @mui/x-charts | 8.27.0 | Already installed |
-| RTK Query | 2.11.2 | Already installed |
+| Redux Toolkit | 2.11.2 | Current |
+| React Query | 5.90.21 | Current |
+| NestJS | 11.1.14 | Current |
+| Prisma | 6.19.2 | Current |
+| Zod | 4.3.6 | Current |
 
 ## Required Changes
 
-### 1. Fix Drag-and-Drop: Add Droppable Column Containers
+### 1. Date/Time Picker for Interview Scheduling
 
-**Current Problem:** The ApplicationKanban component uses `SortableContext` for cards but the column containers are not droppable. This breaks cross-column drag-and-drop.
+**Need:** Select date and time for interview scheduling
 
-**Solution:** Add `useDroppable` to each column:
+**Solution:** Add MUI X Date Pickers with dayjs adapter:
 
-```typescript
-import { useDroppable } from '@dnd-kit/core';
-
-// Inside each column map:
-const { setNodeRef } = useDroppable({
-  id: stage,
-});
-
-// In the column Box:
-<Box ref={setNodeRef} key={stage} ... >
+```bash
+cd client
+npm install @mui/x-date-pickers@^8.27.0 dayjs@^1.11.13
 ```
 
-This is the standard dnd-kit pattern for Kanban boards with multiple columns.
+MUI X Date Pickers 8.x pairs with MUI 7.x and provides:
+- `DateTimePicker` for combined date + time selection
+- `DatePicker` for date-only selection
+- Built-in dayjs adapter
 
-### 2. Stats: Use Already-Installed @mui/x-charts
+### 2. Prisma Schema Update
 
-The project already has `@mui/x-charts@8.27.0` installed. Use this for stats visualization:
+Add new `InterviewRound` model and enums to `schema.prisma`:
 
-- `BarChart` for stage distribution
-- `PieChart` for response rate visualization
-- Integrates seamlessly with MUI theming
+```prisma
+model InterviewRound {
+  id              String           @id @default(cuid())
+  applicationId   String
+  application     Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  roundNumber     Int
+  interviewerName String?
+  interviewerEmail String?
+  type            InterviewType
+  scheduledAt     DateTime
+  notes           String?          @db.Text
+  outcome         InterviewOutcome @default(PENDING)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
-No additional charting library needed.
+  @@index([applicationId])
+}
 
-### 3. Search and Filter: Use MUI + React State
+enum InterviewType {
+  PHONE
+  VIDEO
+  ONSITE
+}
 
-No new library required. Use:
+enum InterviewOutcome {
+  PENDING
+  PASSED
+  FAILED
+  WITHDRAWN
+}
+```
 
-- `TextField` from `@mui/material` with `InputAdornment` for search icon
-- `FormControl` + `Select` + `MenuItem` for stage filtering
-- `ToggleButtonGroup` for view switching (Kanban/List)
+Add relation to Application model:
+```prisma
+model Application {
+  // ... existing fields
+  interviewRounds InterviewRound[]
+}
+```
 
-Implement filtering in the parent component using React state, combined with RTK Query's cached data.
-
-### 4. Quick Stage-Change Buttons
-
-No library needed. This is a UI pattern:
-
-- Add small icon buttons on each card (chevron icons)
-- Click triggers `onUpdateStage` with next/previous stage
-- Use MUI `IconButton` with `Tooltip`
-
-### 5. Empty States and Visual Hierarchy
-
-No new library needed. Use:
-
-- MUI `Box` with `sx={{ textAlign: 'center', py: 8 }}` for empty states
-- `Typography` for messaging
-- `Button` with `variant="contained"` for CTAs
-- Stage-specific icons from `@mui/icons-material` for visual distinction
+Then run:
+```bash
+cd server
+npx prisma generate
+npx prisma db push
+```
 
 ## Recommended Stack
 
@@ -87,165 +97,187 @@ No new library needed. Use:
 |------------|---------|---------|-----|
 | React | 19.2.0 | UI Framework | Already current |
 | MUI | 7.3.8 | Component Library | Already current |
-| @dnd-kit/core | 6.3.1 | Drag-and-drop foundation | Already current |
-| @dnd-kit/sortable | 10.0.0 | Sortable list strategy | Already current |
-| @dnd-kit/utilities | 3.2.2 | CSS transform utilities | Already current |
-| RTK Query | 2.11.2 | Server state management | Already current |
+| Redux Toolkit | 2.11.2 | Client state | Already handles applications |
+| React Query | 5.90.21 | Server state | Already handles API caching |
+| NestJS | 11.1.14 | Backend | Already handles CRUD |
+| Prisma | 6.19.2 | Database ORM | Already in use |
+| Zod | 4.3.6 | Validation | Already handles DTOs |
 
-### Already Installed Libraries to Use
+### New Libraries Required
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| @mui/x-charts | 8.27.0 | Stats visualization | For stats overview cards |
-| @mui/icons-material | 7.3.8 | Icons | For stage icons, quick actions |
+| @mui/x-date-pickers | ^8.27.0 | Date/time selection | Interview scheduling UI |
+| dayjs | ^1.11.13 | Date manipulation | Required adapter for MUI Date Pickers |
 
-### No New Libraries Required
+### Already Available (No New Install)
 
-| Library | Why Not Needed |
-|---------|----------------|
-| react-beautiful-dnd | Deprecated, dnd-kit is the modern replacement |
-| @dnd-kit/sortable (additional) | Already installed |
-| @dnd-kit/modifiers | Not needed for basic Kanban |
-| react-query | RTK Query already handles caching |
-| fuse.js | Simple filtering can use native Array methods |
-| lodash.debounce | Can use native implementation or useDeferredValue |
+| Library | Purpose | Status |
+|---------|---------|--------|
+| @mui/icons-material | Icons for interview types | Already installed |
+| @mui/material | Form inputs, cards, dialogs | Already installed |
+| @mui/system | Theming | Already installed |
 
 ## Installation
 
-No new packages needed. Verify current versions:
-
 ```bash
-# Already installed - verify
-npm list @dnd-kit/core @dnd-kit/sortable @mui/x-charts
+# Client - Date/Time handling
+cd client
+npm install @mui/x-date-pickers@^8.27.0 dayjs@^1.11.13
 
-# If needed, install/update
-npm install @dnd-kit/core@^6.3.1 @dnd-kit/sortable@^10.0.0 @mui/x-charts@^8.27.0
+# Server - Database update
+cd ../server
+npx prisma generate
+npx prisma db push
 ```
 
-## Integration Patterns
+## Integration Points
 
-### Kanban Column with Droppable
+### Frontend Architecture
 
-```typescript
-import { useDroppable } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+1. **Interview Rounds API** - Create `interviewRoundsApi.ts` using RTK Query pattern:
+   - `getInterviews` - GET /applications/:id/interviews
+   - `createInterview` - POST /applications/:id/interviews
+   - `updateInterview` - PATCH /interviews/:id
+   - `deleteInterview` - DELETE /interviews/:id
 
-function KanbanColumn({ stage, applications }) {
-  const { setNodeRef } = useDroppable({ id: stage });
+2. **Interview Form Component** - Use MUI components:
+   - `Dialog` + `DialogTitle` + `DialogContent` for modal form
+   - `TextField` for interviewer name/email
+   - `Select` for interview type (PHONE, VIDEO, ONSITE)
+   - `DateTimePicker` for scheduledAt
+   - `TextField` multiline for notes
+   - `Select` for outcome (PENDING, PASSED, FAILED)
 
-  return (
-    <Box ref={setNodeRef} sx={{ minWidth: 280, bgcolor: '#f5f5f5', borderRadius: 2, p: 1 }}>
-      <Typography variant="subtitle2" fontWeight="bold">
-        {stage}
-      </Typography>
-      <SortableContext
-        items={applications.map(app => app.id)}
-        strategy={verticalListSortingStrategy}
-      >
-        {applications.map(app => (
-          <ApplicationCard key={app.id} application={app} />
-        ))}
-      </SortableContext>
-    </Box>
-  );
-}
-```
+3. **Interview List Component** - Display rounds:
+   - `List` + `ListItem` for round display
+   - `Chip` for outcome status
+   - Icon for interview type
+   - Sort by scheduledAt descending
 
-### Stats Card with MUI X Charts
+### Backend Architecture
 
-```typescript
-import { BarChart } from '@mui/x-charts';
+1. **Interview Module** - New NestJS module:
+   - `interview-rounds.controller.ts`
+   - `interview-rounds.service.ts`
+   - `dto/create-interview-round.dto.ts`
+   - `dto/update-interview-round.dto.ts`
 
-function StatsOverview({ applications }) {
-  const stageCounts = STAGES.map(stage =>
-    applications.filter(app => app.stage === stage).length
-  );
+2. **Validation** - Use existing Zod:
+   - Create Zod schemas matching Prisma enums
+   - Validate in DTOs with class-validator
 
-  return (
-    <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-      <Card sx={{ flex: 1 }}>
-        <CardContent>
-          <Typography variant="h4">{applications.length}</Typography>
-          <Typography color="text.secondary">Total Applications</Typography>
-        </CardContent>
-      </Card>
-      <Card sx={{ flex: 2 }}>
-        <CardContent>
-          <BarChart
-            xAxis={[{ scaleType: 'band', data: STAGES.map(s => s.toLowerCase()) }]}
-            series={[{ data: stageCounts }]}
-            height={150}
-          />
-        </CardContent>
-      </Card>
-    </Box>
-  );
-}
-```
+3. **Relations** - Already handled:
+   - Application -> InterviewRound cascade delete works with existing relation
 
-### Search and Filter Bar
+## Alternatives Considered
 
-```typescript
-import { TextField, FormControl, Select, MenuItem, ToggleButtonGroup, ToggleButton } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import ViewKanbanIcon from '@mui/icons-material/ViewKanban';
-import ViewListIcon from '@mui/icons-material/ViewList';
-
-function FilterBar({ search, onSearchChange, stageFilter, onStageFilter, view, onViewChange }) {
-  return (
-    <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-      <TextField
-        size="small"
-        placeholder="Search applications..."
-        value={search}
-        onChange={(e) => onSearchChange(e.target.value)}
-        InputProps={{
-          startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment>,
-        }}
-      />
-      <FormControl size="small" sx={{ minWidth: 120 }}>
-        <Select value={stageFilter} onChange={(e) => onStageFilter(e.target.value)}>
-          <MenuItem value="all">All Stages</MenuItem>
-          {STAGES.map(stage => (
-            <MenuItem key={stage} value={stage}>{stage}</MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-      <ToggleButtonGroup value={view} exclusive onChange={(_, v) => v && onViewChange(v)}>
-        <ToggleButton value="kanban"><ViewKanbanIcon /></ToggleButton>
-        <ToggleButton value="list"><ViewListIcon /></ToggleButton>
-      </ToggleButtonGroup>
-    </Box>
-  );
-}
-```
+| Recommended | Alternative | When to Use Alternative |
+|-------------|-------------|-------------------------|
+| MUI Date Pickers | react-datepicker | If MUI removed from stack |
+| dayjs | date-fns | date-fns is larger (70KB vs 2KB) but more functional |
+| dayjs | luxon | If complex timezone handling needed |
+| MUI TextField | Rich text editor | Only if notes need formatting |
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| react-beautiful-dnd | Deprecated, not maintained | @dnd-kit (already installed) |
-| @hello-pangea/dnd | Fork of deprecated library | @dnd-kit (already installed) |
-| react-dnd | More complex API, steeper learning curve | @dnd-kit (already installed) |
-| anychart, recharts | Extra dependency | @mui/x-charts (already installed) |
-| fuse.js, lunr.js | Overkill for simple search | Native Array.filter() |
+| react-datetime | Unmaintained, React 19 incompatible | MUI X Date Pickers |
+| @mui/x-lab-date-pickers | Deprecated package | @mui/x-date-pickers |
+| TipTap / Slate.js | Overkill for interview notes | MUI TextField multiline |
+| FullCalendar | Heavy (~300KB), over-featured | MUI Date Pickers |
+| Any new state library | Redux + React Query sufficient | Existing tools |
+| react-big-calendar | Complex, not needed for simple tracking | MUI Date Pickers |
 
 ## Version Compatibility
 
 | Package | Compatible With | Notes |
 |---------|-----------------|-------|
-| @dnd-kit/core@6.3.1 | @dnd-kit/sortable@10.0.0 | Core must be >= 6.0.0 for sortable 10 |
-| @dnd-kit/sortable@10.0.0 | React 19 | Requires React 18.2+ |
-| @mui/x-charts@8.27.0 | @mui/material@7.3.8 | Must match MUI major version |
-| @mui/material@7.3.8 | React 19 | MUI 7 supports React 19 |
+| @mui/x-date-pickers@^8.27.0 | @mui/material@^7.3.8 | Version 8 = MUI 7 compatible |
+| dayjs@^1.11.13 | @mui/x-date-pickers@^8 | Adapter built-in |
+| @mui/material@7.3.8 | React 19.2.0 | Full React 19 support |
+| Prisma 6.19.2 | PostgreSQL/Supabase | Already configured |
+
+## Implementation Pattern
+
+### DateTimePicker in Dialog Form
+
+```typescript
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import dayjs from 'dayjs';
+
+function InterviewFormDialog({ open, onClose, applicationId }) {
+  const [formData, setFormData] = useState({
+    roundNumber: 1,
+    interviewerName: '',
+    interviewerEmail: '',
+    type: 'VIDEO',
+    scheduledAt: dayjs(),
+    notes: '',
+    outcome: 'PENDING',
+  });
+
+  return (
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Dialog open={open} onClose={onClose}>
+        <DialogTitle>Schedule Interview</DialogTitle>
+        <DialogContent>
+          <TextField
+            label="Interviewer Name"
+            value={formData.interviewerName}
+            onChange={(e) => setFormData({...formData, interviewerName: e.target.value})}
+            fullWidth
+            margin="normal"
+          />
+          <FormControl fullWidth margin="normal">
+            <InputLabel>Type</InputLabel>
+            <Select
+              value={formData.type}
+              label="Type"
+              onChange={(e) => setFormData({...formData, type: e.target.value})}
+            >
+              <MenuItem value="PHONE">Phone</MenuItem>
+              <MenuItem value="VIDEO">Video</MenuItem>
+              <MenuItem value="ONSITE">On-site</MenuItem>
+            </Select>
+          </FormControl>
+          <DateTimePicker
+            label="Scheduled At"
+            value={formData.scheduledAt}
+            onChange={(value) => setFormData({...formData, scheduledAt: value})}
+            slotProps={{ textField: { fullWidth: true, margin: 'normal' } }}
+          />
+          <TextField
+            label="Notes"
+            value={formData.notes}
+            onChange={(e) => setFormData({...formData, notes: e.target.value})}
+            multiline
+            rows={3}
+            fullWidth
+            margin="normal"
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="contained" onClick={handleSubmit}>Save</Button>
+        </DialogActions>
+      </Dialog>
+    </LocalizationProvider>
+  );
+}
+```
 
 ## Sources
 
-- dnd-kit GitHub — Kanban multi-column examples with useDroppable
-- @mui/x-charts official docs — Chart integration patterns
-- Current project package.json — Verified installed versions
+- @mui/x-date-pickers official docs — Date/Time picker integration
+- dayjs documentation — Date manipulation
+- Prisma Schema — Existing data model
+- Current package.json — Verified versions
 
 ---
 
-*Stack research for: Applications Kanban UX Refresh*
-*Researched: 2026-03-08*
+*Stack research for: Interview Tracking v3.4*
+*Researched: 2026-03-09*

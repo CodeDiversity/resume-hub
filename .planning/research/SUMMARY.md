@@ -1,147 +1,158 @@
 # Project Research Summary
 
-**Project:** Resume Hub — Applications UX Refresh (v3.3)
-**Domain:** Job Application Tracking (Kanban + List Views)
-**Researched:** 2026-03-08
+**Project:** Resume Hub - Interview Tracking (v3.4)
+**Domain:** Job Application Interview Round Tracking
+**Researched:** 2026-03-09
 **Confidence:** HIGH
 
 ## Executive Summary
 
-This research addresses the v3.3 refresh of the Applications module, focusing on fixing the broken Kanban drag-and-drop and adding essential UX improvements. The core finding is that the current dnd-kit implementation is incomplete — stage columns lack `useDroppable` hooks, preventing cross-column dragging. This is a well-documented dnd-kit pattern issue with a straightforward fix.
+This research addresses adding interview tracking capability to an existing job application tracker. The product is an ATS (Applicant Tracking System) for individual job seekers, and interview tracking represents the natural next step after application management. The recommended approach uses a separate Interview model with one-to-many relationship to Application, adds MUI X Date Pickers for scheduling UI, and implements nested REST API routes under applications. The most critical risks are data modeling mistakes (embedding interviews in Application instead of separate table) and missing cascade delete behavior that leaves orphaned records. These pitfalls are well-documented and avoidable with proper schema design.
 
-The existing stack (React 19, MUI 7, dnd-kit, RTK Query) is fully sufficient. No new libraries are required — `@mui/x-charts` is already installed for stats visualization. Research recommends fixing drag-and-drop first as the foundational issue, then building search/filter and stats features in sequence. Key risks include the click-vs-drag conflict on cards and optimistic updates without rollback. The recommended approach matches industry standards (Greenhouse, Lever) while keeping scope focused.
+The core implementation involves adding a Prisma model for Interview rounds, creating NestJS CRUD endpoints, building React components for the timeline view and forms, and integrating with existing application stages. All technologies are already in use except MUI X Date Pickers. The feature set is clearly scoped: track multiple rounds with types, outcomes, and notes in v3.4; defer calendar sync, reminders, and CRM features to future milestones.
 
 ## Key Findings
 
 ### Recommended Stack
 
-**Core finding:** No new packages needed. The current stack is complete for v3.3.
+The existing stack is sufficient with one small addition. MUI X Date Pickers and dayjs are required for interview scheduling date/time selection.
 
-**Core technologies:**
+**Core technologies (no changes):**
 - React 19.2.0 — UI framework, already current
-- MUI 7.3.8 — component library, already current
-- @dnd-kit/core 6.3.1 — drag-and-drop foundation, add `useDroppable` to columns
-- @dnd-kit/sortable 10.0.0 — sortable cards within columns
-- @mui/x-charts 8.27.0 — already installed, use for stats visualization
-- RTK Query 2.11.2 — server state, already installed
+- MUI 7.3.8 — Component library, already current
+- Redux Toolkit 2.11.2 — Client state, already handles applications
+- React Query 5.90.21 — Server state, already handles API caching
+- NestJS 11.1.14 — Backend, already handles CRUD
+- Prisma 6.19.2 — Database ORM, already in use
+- Zod 4.3.6 — Validation, already handles DTOs
+
+**New libraries required:**
+- @mui/x-date-pickers ^8.27.0 — Date/time selection for scheduling
+- dayjs ^1.11.13 — Required adapter for MUI Date Pickers
 
 ### Expected Features
 
 **Must have (table stakes):**
-- Fix drag-and-drop — current implementation broken; cards cannot move between stages
-- Stats overview — total applications, response rate, interview count, offer count
-- Search bar — basic text search across title and company
-- Stage counts — count badge on each Kanban column
-- Quick stage buttons — move to next/previous stage without dragging
+- Multiple rounds per application — Users expect to track 2-5 interview rounds
+- Interview type/category — PHONE, VIDEO, ONSITE, TECHNICAL, BEHAVIORAL, PANEL
+- Interviewer contact info — Name required, email optional
+- Scheduled date/time — Date picker with time for interview scheduling
+- Interview notes — Plain text sufficient, no rich text needed
+- Round outcome — PENDING, PASSED, FAILED, WITHDRAWN
+- Timeline view — Chronological list on application detail
+- CRUD operations — Add, edit, delete rounds
 
 **Should have (competitive):**
-- Filter by stage — dropdown to show only specific stages
-- Visual stage differentiation — colors and icons per stage
-- Empty state — helpful message and CTA for new users
+- Interview-to-offer conversion stats — Key metric extending existing dashboard
+- Interview count per application — Quick view on Kanban/list
+- Round-over-round progression — Visual indicator of advancing
 
 **Defer (v2+):**
-- Activity timeline per application
-- Rich contact info storage
-- Custom stages
-- Email integration
+- Calendar integration (Google/Outlook) — OAuth complexity, not essential
+- Email reminders — Notification system, defer to future milestone
+- Interview prep suggestions — Tips based on interview type
+- Interviewer contact management — Reusable database, too HR-focused
 
 ### Architecture Approach
 
-The architecture follows a React + Redux pattern with clear component boundaries. ApplicationsPage is the container that manages view switching and data fetching. ApplicationKanban handles the dnd-kit context and column rendering. Key architectural patterns identified:
+The recommended architecture uses nested resource routing where interviews exist under applications in the API hierarchy. A separate Interview model with one-to-many relationship to Application allows unlimited rounds without schema changes.
 
 **Major components:**
-1. ApplicationsPage — container, view switching, form handling, data fetching via RTK Query
-2. ApplicationKanban — DndContext setup, column rendering, drag handling with useDroppable columns
-3. StatsBar — computed from applications array using useMemo, no additional API calls needed
-4. SearchFilterBar — client-side filtering using useMemo with debounced search input
-5. QuickStageButtons — optimistic updates via RTK Query mutations
+1. Interview model (Prisma) — Stores round data with foreign key to Application
+2. InterviewsService (NestJS) — CRUD operations with ownership validation
+3. InterviewsController (NestJS) — REST endpoints at /applications/:id/interviews
+4. interviewsApi (RTK Query) — Frontend API definitions
+5. InterviewList + InterviewForm (React) — UI components for display and editing
+6. Application Detail integration — Shows interview timeline when viewing application
 
 ### Critical Pitfalls
 
-1. **Missing droppable containers** — Stage columns lack `useDroppable`, breaking cross-column drag. Fix by adding `useDroppable({ id: stage })` to each column.
-2. **Optimistic UI without rollback** — UI updates on drag end but API failures leave incorrect state. Fix with try/catch and error handling.
-3. **Click vs drag conflict** — Clicking card to edit triggers drag behavior. Fix with `activationConstraint: { distance: 8 }` and stop propagation.
-4. **Stale DragOverlay data** — Dragged card shows outdated info during updates. Fix by capturing application in state at drag start.
-5. **Performance degradation** — Large lists cause re-render issues. Fix with React.memo, useMemo, and debounced search.
+1. **Embedding interview data in Application instead of separate model** — This clutters the Application table with nullable fields and makes multi-round tracking impossible. Use separate Interview model with foreign key.
+
+2. **Forgetting cascade delete** — Deleting an Application leaves orphaned Interview records. Define `onDelete: Cascade` in Prisma relation.
+
+3. **Not tracking round numbers properly** — Interviews need explicit roundNumber field (1, 2, 3...) for chronological understanding. Auto-increment based on existing rounds.
+
+4. **Breaking application stage transitions** — Interview outcome (passed/failed) must sync with Application stage. When all interviews fail, auto-update to REJECTED.
+
+5. **Not handling date consistency** — Interview scheduled date should update Application last contact timestamp for accurate stats.
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 1: Fix Drag-and-Drop Foundation
-**Rationale:** This is the broken core feature. All other Kanban improvements depend on working cross-column drag.
-**Delivers:** Functional drag-and-drop between stage columns
-**Addresses:** FEATURES.md — Fix drag-and-drop (P1 priority)
-**Avoids:** PITFALLS.md — Missing droppable containers
+### Phase 1: Database & Backend Foundation
+**Rationale:** Data model must be correct before any UI work. Interview model and service layer establish the foundation.
+**Delivers:** Prisma Interview model with enums, InterviewsService with CRUD, InterviewsController with nested routes
+**Addresses:** Interview model, API CRUD endpoints, round numbering, outcome tracking
+**Avoids:** Pitfall 1 (embedding in Application), Pitfall 2 (cascade delete)
 
-### Phase 2: Search and Filter Infrastructure
-**Rationale:** Basic search is a table stake; filtering is independent of Kanban but enhances it. Can build in parallel with stats.
-**Delivers:** Search bar, stage filter, filtered views
-**Addresses:** FEATURES.md — Search bar, Filter by stage
-**Uses:** MUI TextField, Select, client-side useMemo filtering
-**Implements:** ARCHITECTURE.md — Search/Filter pattern with debounce
+### Phase 2: Frontend API & Form
+**Rationale:** Backend must exist before frontend can consume it. Forms need API endpoints.
+**Delivers:** interviewsApi (RTK Query slice), InterviewForm component with DateTimePicker
+**Addresses:** InterviewForm, Add interview flow, CRUD UI
+**Uses:** MUI X Date Pickers, dayjs for date handling
 
-### Phase 3: Stats Dashboard
-**Rationale:** Stats depend on application data but are independent of Kanban UI. Use already-installed @mui/x-charts.
-**Delivers:** Stats overview (total, response rate, interview count, offer count)
-**Addresses:** FEATURES.md — Stats overview (P1 priority)
-**Uses:** @mui/x-charts BarChart, useMemo for calculations
-**Avoids:** PITFALLS.md — Divide-by-zero errors in stats calculation
+### Phase 3: Application Detail Integration
+**Rationale:** Interviews are meaningless without connecting to applications. Timeline display completes the feature.
+**Delivers:** InterviewList component, ApplicationDetail integration, outcome badges
+**Addresses:** Timeline view, Interview count, Stage integration
+**Avoids:** Pitfall 4 (stage transitions), Pitfall 5 (date consistency)
 
-### Phase 4: Quick Actions and Polish
-**Rationale:** Quick stage buttons enhance usability but are non-critical. Empty states improve new user experience.
-**Delivers:** Quick stage buttons on cards, empty state components, visual stage differentiation
-**Addresses:** FEATURES.md — Quick stage buttons, Empty state, Visual stage differentiation
-**Implements:** ARCHITECTURE.md — QuickStageButtons component with optimistic mutations
-**Avoids:** PITFALLS.md — Click/drag conflict
+### Phase 4: Stats & Polish (v3.4.x)
+**Rationale:** Stats add value but aren't blocking for core functionality.
+**Delivers:** Interview-to-offer conversion in dashboard, interview count on cards
+**Addresses:** Differentiator features
 
 ### Phase Ordering Rationale
 
-- **DnD first:** Broken feature blocks everything else; foundational fix
-- **Search/filter second:** Independent feature, enhances UX immediately
-- **Stats third:** Adds core value without UI complexity
-- **Quick actions last:** Nice-to-have polish, depends on working DnD
+- Phase 1 comes first because schema mistakes cascade into everything else. The data model is the most critical and least reversible decision.
+- Phase 2 follows because forms depend on API endpoints existing.
+- Phase 3 integrates with existing application views, requiring understanding of current UI patterns.
+- Phase 4 is optional enhancement that builds on stable core functionality.
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 1 (DnD):** Standard dnd-kit pattern — no additional research needed
-- **Phase 2 (Search/Filter):** Standard React patterns — no additional research needed
-- **Phase 3 (Stats):** Standard calculation patterns, edge cases documented — minimal research
-- **Phase 4 (Quick Actions):** Simple UI pattern — no additional research needed
+- **Phase 3 (Integration):** Need to examine existing ApplicationDetail component structure for proper integration points
+
+Phases with standard patterns (skip research-phase):
+- **Phase 1 (Backend):** Standard NestJS CRUD patterns, well-documented
+- **Phase 2 (Forms):** Standard MUI + RTK Query patterns, existing in codebase
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Current versions verified from package.json; dnd-kit patterns confirmed in docs |
-| Features | HIGH | Table stakes and differentiators clearly identified; competitor analysis used |
-| Architecture | HIGH | Detailed patterns documented; integration points mapped; anti-patterns identified |
-| Pitfalls | HIGH | Code analysis confirms missing droppable; common patterns well-documented |
+| Stack | HIGH | Uses existing stack with one well-understood addition (MUI Date Pickers) |
+| Features | HIGH | Based on ATS industry patterns (Greenhouse, Lever, Huntr) |
+| Architecture | HIGH | Standard nested resource routing, proven patterns |
+| Pitfalls | HIGH | Based on common relational modeling mistakes, well-documented |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Quick-add form in Kanban:** Not prioritized in v3.3 but mentioned as differentiator; consider for v3.3.x if time permits
-- **List view toggle:** Not in P1 scope but expected by users; ensure view switching is extensible
-- **Testing strategy:** Drag-and-drop testing is complex; may need dedicated phase for test coverage
+- **Stage auto-advance logic:** Business rules for when interview outcomes should update Application stage need clarification during planning. Current research provides general pattern but specific rules depend on product decisions.
+- **Interview type enum:** Research suggests fixed set (PHONE, VIDEO, etc.) but product may need customization. Validate during requirements.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- dnd-kit documentation — Kanban multi-column examples with useDroppable
-- @mui/x-charts official docs — Chart integration patterns
-- Current project package.json — Verified installed versions
+- Greenhouse product analysis — ATS industry leader feature patterns
+- Lever product analysis — ATS industry leader feature patterns
+- Huntr.dev product analysis — Job seeker focused competitor
+- Prisma Documentation — Relation mode & cascading deletes
+- NestJS Documentation — Module pattern & controllers
+- MUI X Date Pickers official docs — Date/Time picker integration
 
-### Secondary (HIGH confidence)
-- Atlassian react-beautiful-dnd documentation — Patterns for drag-and-drop UX
-- Greenhouse and Lever product analysis — ATS industry standards
-- Baymard Institute UX research — Search and filter patterns
+### Secondary (MEDIUM confidence)
+- v3.3 Applications Refresh research — Existing feature context
+- General ATS best practices — Domain knowledge
 
-### Tertiary (MEDIUM confidence)
-- General Kanban UX best practices — Community consensus on features
+### Tertiary (LOW confidence)
+- None identified
 
 ---
-*Research completed: 2026-03-08*
+*Research completed: 2026-03-09*
 *Ready for roadmap: yes*
