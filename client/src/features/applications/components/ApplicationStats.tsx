@@ -20,15 +20,18 @@ const STAGE_COLORS = {
 export function ApplicationStats({ applications }: ApplicationStatsProps) {
   const totalCount = applications.length;
 
-  // Response rate: (Applied + Interview + Offer) / Total * 100
-  // Excludes Rejected and Ghosted
-  const activeApplications = applications.filter(
-    (a) => a.stage !== 'REJECTED' && a.stage !== 'GHOSTED'
-  );
+  // Response rate: applications that ever received a response
+  // - If respondedAt is set, count as responded (tracks historical responses)
+  // - If respondedAt is NOT set, use stage-based check (backward compatibility)
+  // This ensures response rate never decreases: once responded, always counts
+  const respondedCount = applications.filter((a) => {
+    // Explicit historical tracking: if ever responded, always count
+    if (a.respondedAt) return true;
+    // Backward compatibility: if no respondedAt yet, use stage check
+    return a.stage !== 'REJECTED' && a.stage !== 'GHOSTED';
+  }).length;
   const responseRate =
-    totalCount > 0
-      ? Math.round((activeApplications.length / totalCount) * 100)
-      : 0;
+    totalCount > 0 ? Math.round((respondedCount / totalCount) * 100) : 0;
 
   const interviewCount = applications.filter(
     (a) => a.stage === 'INTERVIEW'

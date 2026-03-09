@@ -104,6 +104,7 @@ model Application {
   job          Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
   resumeId     String?
   stage        ApplicationStage @default(APPLIED)
+  respondedAt  DateTime?
   notes        String?       @db.Text
   appliedDate  DateTime
   userId       String

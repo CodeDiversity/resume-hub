@@ -18,6 +18,7 @@ const mockApplications: Application[] = [
     jobId: 'job-2',
     job: { id: 'job-2', company: 'Company B', title: 'Backend Developer' },
     stage: 'INTERVIEW',
+    respondedAt: '2024-01-02',
     appliedDate: '2024-01-02',
     userId: 'user-1',
     createdAt: '2024-01-02',
@@ -28,6 +29,7 @@ const mockApplications: Application[] = [
     jobId: 'job-3',
     job: { id: 'job-3', company: 'Company C', title: 'Full Stack Developer' },
     stage: 'OFFER',
+    respondedAt: '2024-01-03',
     appliedDate: '2024-01-03',
     userId: 'user-1',
     createdAt: '2024-01-03',
@@ -103,5 +105,41 @@ describe('ApplicationStats', () => {
     // Find the Offers card
     const offerCard = screen.getByText('Offers').closest('.MuiCardContent-root');
     expect(offerCard).toHaveTextContent('1');
+  });
+
+  // Test 6: Response rate should not decrease when application goes from INTERVIEW to GHOSTED
+  // Once responded (respondedAt set), they count toward response rate forever
+  it('maintains response rate when application is ghosted after interview', () => {
+    // Application was interviewed (respondedAt set), now ghosted
+    const ghostedAfterInterview: Application[] = [
+      {
+        id: '1',
+        jobId: 'job-1',
+        job: { id: 'job-1', company: 'Company A', title: 'Developer' },
+        stage: 'GHOSTED',
+        respondedAt: '2024-01-01', // Was interviewed before being ghosted
+        appliedDate: '2024-01-01',
+        userId: 'user-1',
+        createdAt: '2024-01-01',
+        updatedAt: '2024-01-02',
+      },
+      {
+        id: '2',
+        jobId: 'job-2',
+        job: { id: 'job-2', company: 'Company B', title: 'Developer' },
+        stage: 'REJECTED', // Never got a response
+        appliedDate: '2024-01-02',
+        userId: 'user-1',
+        createdAt: '2024-01-02',
+        updatedAt: '2024-01-02',
+      },
+    ];
+
+    render(<ApplicationStats applications={ghostedAfterInterview} />);
+
+    // Response rate should be 50% (1 responded / 2 total)
+    // Even though app #1 is now GHOSTED, it still had a response (respondedAt is set)
+    const responseCard = screen.getByText('Response Rate').closest('.MuiCardContent-root');
+    expect(responseCard).toHaveTextContent('50%');
   });
 });
