@@ -38,6 +38,7 @@ export class InterviewsService {
             applicationId,
             type: dto.type,
             interviewer: dto.interviewer,
+            interviewerEmail: dto.interviewerEmail,
             scheduledDate,
             roundNumber: nextRound,
             outcome: dto.outcome,

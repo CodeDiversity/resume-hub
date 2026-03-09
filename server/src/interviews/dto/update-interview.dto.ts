@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsDateString } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsDateString, IsEmail } from 'class-validator';
 import { InterviewType, InterviewOutcome } from '@prisma/client';
 
 export class UpdateInterviewDto {
@@ -9,6 +9,10 @@ export class UpdateInterviewDto {
   @IsOptional()
   @IsString()
   interviewer?: string;
+
+  @IsOptional()
+  @IsEmail()
+  interviewerEmail?: string;
 
   @IsOptional()
   @IsDateString()

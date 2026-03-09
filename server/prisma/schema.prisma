@@ -267,6 +267,7 @@ model Interview {
   application   Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   type          InterviewType
   interviewer   String
+  interviewerEmail String?
   scheduledDate DateTime
   roundNumber   Int
   outcome       InterviewOutcome?
