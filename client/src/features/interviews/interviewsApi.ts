@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '@/services/rtk';
-import type { Interview, CreateInterviewDto, UpdateInterviewDto, InterviewOutcome } from './types';
+import type { Interview, CreateInterviewDto, UpdateInterviewDto, InterviewOutcome } from '@/features/interviews/types';
 
 // Re-export types for convenience
 export type { Interview, CreateInterviewDto, UpdateInterviewDto, InterviewOutcome };
