@@ -6,7 +6,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { useGetJobQuery, useUpdateJobMutation, useDeleteJobMutation } from '@/features/jobs/jobsApi';
 import JobDetailPage from '@/pages/JobDetailPage';
-import type { Job } from '@/features/jobs/jobsApi';
+import type { Job } from '@/services/jobs';
 
 // Mock the jobsApi
 vi.mock('@/features/jobs/jobsApi', () => ({
@@ -20,9 +20,9 @@ const mockJob: Job = {
   title: 'Software Engineer',
   company: 'Tech Corp',
   location: 'San Francisco, CA',
-  status: 'APPLIED',
   jobDescription: 'We are looking for a React developer.',
   remoteStatus: 'ONSITE',
+  userId: 'user-1',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
@@ -60,9 +60,10 @@ describe('JobDetailPage', () => {
       data: mockJob,
       isLoading: false,
       error: null,
-    } as ReturnType<typeof useGetJobQuery>);
-    mockUseUpdateJobMutation.mockReturnValue([vi.fn()] as ReturnType<typeof useUpdateJobMutation>);
-    mockUseDeleteJobMutation.mockReturnValue([vi.fn()] as ReturnType<typeof useDeleteJobMutation>);
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useGetJobQuery>);
+    mockUseUpdateJobMutation.mockReturnValue([vi.fn(), { isLoading: false }] as unknown as ReturnType<typeof useUpdateJobMutation>);
+    mockUseDeleteJobMutation.mockReturnValue([vi.fn(), { isLoading: false }] as unknown as ReturnType<typeof useDeleteJobMutation>);
   });
 
   it('renders job details with company name', async () => {
@@ -95,7 +96,8 @@ describe('JobDetailPage', () => {
       data: { ...mockJob, jobDescription: '' },
       isLoading: false,
       error: null,
-    } as ReturnType<typeof useGetJobQuery>);
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useGetJobQuery>);
 
     renderJobDetailPage();
 

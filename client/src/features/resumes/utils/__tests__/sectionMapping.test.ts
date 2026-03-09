@@ -61,7 +61,7 @@ describe('sectionMapping', () => {
   describe('mapDraftToResumePayload', () => {
     it('maps canonical draft to create dto shape including sections metadata', () => {
       const draft: ResumeBuilderDraft = {
-        currentStep: 'select-content',
+        currentStep: 'experience',
         metadata: { name: 'Backend Resume', jobId: 'job-1' },
         selections: {
           bulletIds: ['b-1', 'b-1', 'b-2'],
@@ -88,7 +88,7 @@ describe('sectionMapping', () => {
 
     it('orders sections and deduplicates bullets in mapped payload', () => {
       const draft: ResumeBuilderDraft = {
-        currentStep: 'select-content',
+        currentStep: 'experience',
         metadata: { name: 'Ordered Resume', jobId: 'job-2' },
         selections: {
           bulletIds: ['b-3', 'b-3', 'b-1'],

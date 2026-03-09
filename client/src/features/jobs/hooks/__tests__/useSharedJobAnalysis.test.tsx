@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { useSharedJobAnalysis } from '@/features/jobs/hooks/useSharedJobAnalysis';
 import { useGetJobAnalysisQuery } from '@/features/jobs/jobsApi';
+import type { JobAnalysis } from '@shared/analysis.schema';
 
 // Mock the jobsApi
 vi.mock('@/features/jobs/jobsApi', () => ({
@@ -41,6 +42,10 @@ const mockAnalysis: JobAnalysis = {
     },
   ],
   suggestions: [],
+  keywords: [
+    { text: 'React', category: 'TECHNICAL', startIndex: 0, length: 5, canonicalId: 'react' },
+    { text: 'TypeScript', category: 'TECHNICAL', startIndex: 0, length: 10, canonicalId: 'typescript' },
+  ],
   breakdown: [
     {
       id: 'matched',

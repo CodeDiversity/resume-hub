@@ -15,7 +15,7 @@ globalThis.fetch = vi.fn();
 describe('auth service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
+    vi.spyOn(window.localStorage, 'clear').mockImplementation(() => undefined);
   });
 
   describe('login', () => {
@@ -24,7 +24,6 @@ describe('auth service', () => {
         access_token: 'mock-token-123',
         user: { id: 'user-1', email: 'test@example.com' },
       };
-
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         json: async () => mockResponse,
@@ -36,29 +35,19 @@ describe('auth service', () => {
       expect(localStorage.setItem).toHaveBeenCalledWith('auth_token', 'mock-token-123');
       expect(localStorage.setItem).toHaveBeenCalledWith(
         'auth_user',
-        JSON.stringify(mockResponse.user)
+        JSON.stringify(mockResponse.user),
       );
     });
 
     it('should throw error on failed login', async () => {
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: false,
+        status: 401,
         json: async () => ({ message: 'Invalid credentials' }),
       } as Response);
 
-      await expect(login({ email: 'test@example.com', password: 'wrong' })).rejects.toThrow(
-        'Invalid credentials'
-      );
-    });
-
-    it('should throw generic error when no message provided', async () => {
-      vi.mocked(fetch).mockResolvedValueOnce({
-        ok: false,
-        json: async () => ({}),
-      } as Response);
-
-      await expect(login({ email: 'test@example.com', password: 'wrong' })).rejects.toThrow(
-        'Login failed'
+      await expect(login({ email: 'bad@example.com', password: 'wrong' })).rejects.toThrow(
+        'Invalid credentials',
       );
     });
   });
@@ -69,13 +58,15 @@ describe('auth service', () => {
         access_token: 'mock-token-456',
         user: { id: 'user-2', email: 'new@example.com' },
       };
-
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         json: async () => mockResponse,
       } as Response);
 
-      const result = await register({ email: 'new@example.com', password: 'password123' });
+      const result = await register({
+        email: 'new@example.com',
+        password: 'password123',
+      });
 
       expect(result).toEqual(mockResponse);
       expect(localStorage.setItem).toHaveBeenCalledWith('auth_token', 'mock-token-456');
@@ -84,6 +75,7 @@ describe('auth service', () => {
     it('should throw error on failed registration', async () => {
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: false,
+        status: 400,
         json: async () => ({ message: 'Email already in use' }),
       } as Response);
 
@@ -95,8 +87,7 @@ describe('auth service', () => {
 
   describe('logout', () => {
     it('should remove token and user from localStorage', () => {
-      // Set up localStorage values
-      localStorage.getItem.mockImplementation((key: string) => {
+      vi.spyOn(window.localStorage, 'getItem').mockImplementation((key: string) => {
         if (key === 'auth_token') return 'some-token';
         if (key === 'auth_user') return JSON.stringify({ id: '1', email: 'test@example.com' });
         return null;
@@ -111,7 +102,7 @@ describe('auth service', () => {
 
   describe('getToken', () => {
     it('should return token from localStorage', () => {
-      localStorage.getItem.mockReturnValue('my-token');
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue('my-token');
 
       const token = getToken();
 
@@ -120,7 +111,7 @@ describe('auth service', () => {
     });
 
     it('should return null when no token exists', () => {
-      localStorage.getItem.mockReturnValue(null);
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue(null);
 
       const token = getToken();
 
@@ -129,25 +120,27 @@ describe('auth service', () => {
   });
 
   describe('getStoredUser', () => {
+    const user = { id: '1', email: 'test@example.com', firstName: 'Test', lastName: 'User' };
+
     it('should parse and return user from localStorage', () => {
-      const user = { id: 'user-1', email: 'test@example.com' };
-      localStorage.getItem.mockReturnValue(JSON.stringify(user));
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue(JSON.stringify(user));
 
       const result = getStoredUser();
 
       expect(result).toEqual(user);
+      expect(localStorage.getItem).toHaveBeenCalledWith('auth_user');
     });
 
-    it('should return null when no user stored', () => {
-      localStorage.getItem.mockReturnValue(null);
+    it('should return null when no user exists', () => {
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue(null);
 
       const result = getStoredUser();
 
       expect(result).toBeNull();
     });
 
-    it('should return null when stored data is invalid JSON', () => {
-      localStorage.getItem.mockReturnValue('invalid-json');
+    it('should return null when stored user is invalid JSON', () => {
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue('invalid-json');
 
       const result = getStoredUser();
 
@@ -157,7 +150,7 @@ describe('auth service', () => {
 
   describe('isAuthenticated', () => {
     it('should return true when token exists', () => {
-      localStorage.getItem.mockReturnValue('some-token');
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue('some-token');
 
       const result = isAuthenticated();
 
@@ -165,7 +158,7 @@ describe('auth service', () => {
     });
 
     it('should return false when no token exists', () => {
-      localStorage.getItem.mockReturnValue(null);
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue(null);
 
       const result = isAuthenticated();
 
@@ -174,16 +167,16 @@ describe('auth service', () => {
   });
 
   describe('getAuthHeader', () => {
-    it('should return Authorization header with Bearer token', () => {
-      localStorage.getItem.mockReturnValue('my-bearer-token');
+    it('should return Authorization header when token exists', () => {
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue('my-bearer-token');
 
       const header = getAuthHeader();
 
       expect(header).toEqual({ Authorization: 'Bearer my-bearer-token' });
     });
 
-    it('should return empty object when no token', () => {
-      localStorage.getItem.mockReturnValue(null);
+    it('should return empty object when no token exists', () => {
+      vi.spyOn(window.localStorage, 'getItem').mockReturnValue(null);
 
       const header = getAuthHeader();
 

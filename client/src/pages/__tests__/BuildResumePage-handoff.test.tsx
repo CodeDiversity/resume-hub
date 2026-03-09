@@ -53,7 +53,8 @@ describe("BuildResumePage Handoff", () => {
       data: { id: "resume-1", name: "Test Resume", userId: "user-1", selectedBullets: [], sections: [], createdAt: "", updatedAt: "" },
       isLoading: false,
       error: null,
-    } as ReturnType<typeof useGetResumeQuery>);
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useGetResumeQuery>);
 
     render(
       <MemoryRouter initialEntries={["/build-resume?resume=resume-1"]}>

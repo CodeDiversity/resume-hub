@@ -15,10 +15,10 @@ describe('buildResumeRenderModel', () => {
   it('excludes hidden sections and preserves configured visible order', () => {
     const model = buildResumeRenderModel({
       sections: [
-        { title: 'Skills', bulletIds: [], visible: false, order: 0, type: 'skills' },
-        { title: 'Experience', bulletIds: ['b-1'], visible: true, order: 1, type: 'experience' },
-        { title: 'Work Experience', bulletIds: ['wh-1'], visible: true, order: 2, type: 'work-history' },
-        { title: 'Projects', bulletIds: ['b-2'], visible: true, order: 3, type: 'projects' },
+        { title: 'Skills', bulletIds: [], visible: false, type: 'skills' },
+        { title: 'Experience', bulletIds: ['b-1'], visible: true, type: 'experience' },
+        { title: 'Work Experience', bulletIds: ['wh-1'], visible: true, type: 'work-history' },
+        { title: 'Projects', bulletIds: ['b-2'], visible: true, type: 'projects' },
       ],
       bullets,
       workHistory: [],
@@ -34,7 +34,7 @@ describe('buildResumeRenderModel', () => {
   it('filters work history jobs and bullets by selected Work History bullet IDs', () => {
     const model = buildResumeRenderModel({
       sections: [
-        { title: WORK_HISTORY_TITLE, bulletIds: ['wh-2'], visible: true, order: 0, type: 'work-history' },
+        { title: WORK_HISTORY_TITLE, bulletIds: ['wh-2'], visible: true, type: 'work-history' },
       ],
       bullets,
       workHistory: [
@@ -74,7 +74,7 @@ describe('buildResumeRenderModel', () => {
   it('maps regular section bullets from selected IDs only', () => {
     const model = buildResumeRenderModel({
       sections: [
-        { title: 'Experience', bulletIds: ['b-1', 'missing-id'], visible: true, order: 0, type: 'experience' },
+        { title: 'Experience', bulletIds: ['b-1', 'missing-id'], visible: true, type: 'experience' },
       ],
       bullets,
       workHistory: [],
@@ -86,7 +86,7 @@ describe('buildResumeRenderModel', () => {
   it('dedupes section bullet IDs to keep preview/pdf parity deterministic', () => {
     const model = buildResumeRenderModel({
       sections: [
-        { title: 'Experience', bulletIds: ['b-1', 'b-1', 'b-2'], visible: true, order: 0, type: 'experience' },
+        { title: 'Experience', bulletIds: ['b-1', 'b-1', 'b-2'], visible: true, type: 'experience' },
       ],
       bullets,
       workHistory: [],
@@ -102,7 +102,7 @@ describe('buildResumeRenderModel', () => {
     ] as Skill[];
     const model = buildResumeRenderModel({
       sections: [
-        { title: 'Skills', bulletIds: ['s-1'], visible: true, order: 0, type: 'skills' },
+        { title: 'Skills', bulletIds: ['s-1'], visible: true, type: 'skills' },
       ],
       bullets: [],
       skills,
@@ -119,7 +119,7 @@ describe('buildResumeRenderModel', () => {
     ] as Project[];
     const model = buildResumeRenderModel({
       sections: [
-        { title: 'Projects', bulletIds: ['p-2'], visible: true, order: 0, type: 'projects' },
+        { title: 'Projects', bulletIds: ['p-2'], visible: true, type: 'projects' },
       ],
       bullets: [],
       projects,

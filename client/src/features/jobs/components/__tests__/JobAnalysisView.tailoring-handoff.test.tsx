@@ -75,14 +75,13 @@ const createMockStore = () => {
 
 const mockJob: Job = {
   id: 'job-123',
-  companyName: 'Test Company',
-  jobTitle: 'Software Engineer',
+  company: 'Test Company',
+  title: 'Software Engineer',
   jobDescription: 'We are looking for a React developer with TypeScript experience.',
   keywords: [
-    { text: 'React', category: 'TECHNICAL', frequency: 5 },
-    { text: 'TypeScript', category: 'TECHNICAL', frequency: 3 },
+    { text: 'React', category: 'TECHNICAL', startIndex: 0, length: 5, canonicalId: 'react' },
+    { text: 'TypeScript', category: 'TECHNICAL', startIndex: 0, length: 10, canonicalId: 'typescript' },
   ],
-  status: 'active',
   userId: 'user-123',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),

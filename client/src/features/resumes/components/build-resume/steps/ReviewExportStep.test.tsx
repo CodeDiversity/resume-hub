@@ -17,6 +17,8 @@ describe("ReviewExportStep", () => {
   const mockProps = {
     selectedBulletCount: 5,
     selectedJobCount: 2,
+    selectedSkillCount: 3,
+    selectedProjectCount: 1,
     visibleSectionCount: 3,
     onPreview: vi.fn(),
     onSave: vi.fn(),

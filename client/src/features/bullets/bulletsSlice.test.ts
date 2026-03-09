@@ -13,26 +13,32 @@ import type { Bullet, BulletTemplate } from '@/services/bullets';
 
 const mockBullet: Bullet = {
   id: 'bullet-1',
-  content: 'Led development team',
-  category: 'leadership',
-  resumeId: 'resume-1',
+  text: 'Led development team',
+  strength: 3,
+  userId: 'user-1',
+  tags: [],
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
 };
 
 const mockBullet2: Bullet = {
   id: 'bullet-2',
-  content: 'Built REST APIs',
-  category: 'technical',
-  resumeId: 'resume-1',
+  text: 'Built REST APIs',
+  strength: 2,
+  userId: 'user-1',
+  tags: [],
   createdAt: '2024-01-02T00:00:00Z',
   updatedAt: '2024-01-02T00:00:00Z',
 };
 
 const mockTemplate: BulletTemplate = {
   id: 'template-1',
-  content: 'Developed ${technology} applications',
+  name: 'Develop Technology Apps',
   category: 'technical',
+  actionPrompt: 'Create an action',
+  resultPrompt: 'Create a result',
+  metricsPrompt: 'Add metrics',
+  createdAt: '2024-01-01T00:00:00Z',
 };
 
 describe('bulletsSlice', () => {
@@ -70,16 +76,16 @@ describe('bulletsSlice', () => {
 
     it('should handle updateBullet in items', () => {
       const stateWithBullets = reducer(initialState, setBullets([mockBullet]));
-      const updatedBullet = { ...mockBullet, content: 'Led engineering team' };
+      const updatedBullet = { ...mockBullet, text: 'Led engineering team' };
       const state = reducer(stateWithBullets, updateBullet(updatedBullet));
-      expect(state.items[0].content).toBe('Led engineering team');
+      expect(state.items[0].text).toBe('Led engineering team');
     });
 
     it('should handle updateBullet as selected', () => {
       const stateWithSelected = { ...initialState, selected: mockBullet };
-      const updatedBullet = { ...mockBullet, content: 'Led engineering team' };
+      const updatedBullet = { ...mockBullet, text: 'Led engineering team' };
       const state = reducer(stateWithSelected, updateBullet(updatedBullet));
-      expect(state.selected?.content).toBe('Led engineering team');
+      expect(state.selected?.text).toBe('Led engineering team');
     });
 
     it('should handle removeBullet from items', () => {

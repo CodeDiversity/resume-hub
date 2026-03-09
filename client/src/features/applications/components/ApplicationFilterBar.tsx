@@ -1,4 +1,4 @@
-import { TextField, FormControl, InputLabel, Select, MenuItem, Box } from '@mui/material';
+import { TextField, FormControl, InputLabel, Select, MenuItem, Box, type SelectChangeEvent } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 
 interface ApplicationFilterBarProps {
@@ -26,7 +26,7 @@ export function ApplicationFilterBar({
     onSearchChange(event.target.value);
   };
 
-  const handleStageChange = (event: React.ChangeEvent<{ name?: string; value: unknown }>) => {
+  const handleStageChange = (event: SelectChangeEvent<string>) => {
     onStageChange(event.target.value as string);
   };
 

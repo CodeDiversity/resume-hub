@@ -112,6 +112,7 @@ describe('resumes service', () => {
 
       const result = await resumesModule.updateResume('resume-123', {
         name: 'Updated Resume',
+        isPublic: false,
       });
 
       expect(result).toEqual(updatedResume);
@@ -130,6 +131,7 @@ describe('resumes service', () => {
 
       const result = await resumesModule.updateResume('resume-123', {
         selectedBullets: ['bullet-1', 'bullet-2', 'bullet-3'],
+        isPublic: false,
       });
 
       expect(result).toEqual(updatedResume);
@@ -142,7 +144,7 @@ describe('resumes service', () => {
       } as Response);
 
       await expect(
-        resumesModule.updateResume('resume-123', { name: 'New Name' }),
+        resumesModule.updateResume('resume-123', { name: 'New Name', isPublic: false }),
       ).rejects.toThrow('Failed to update resume');
     });
   });

@@ -19,6 +19,7 @@ const mockResume: Resume = {
   jobId: 'job-123',
   selectedBullets: ['bullet-1'],
   sections: [],
+  isPublic: false,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
 };

@@ -148,6 +148,7 @@ export const SuggestionSchema = z.object({
   description: z.string(),
   metadata: SuggestionMetadataSchema,
   rationale: z.string().optional(),
+  priorityScore: z.number().optional(),
 }).strict();
 export type Suggestion = z.infer<typeof SuggestionSchema>;
 

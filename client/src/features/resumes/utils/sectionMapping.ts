@@ -49,5 +49,6 @@ export const mapDraftToResumePayload = (
     jobId: draft.metadata.jobId,
     selectedBullets,
     sections,
+    isPublic: false,
   } satisfies UpdateResumeDto;
 };

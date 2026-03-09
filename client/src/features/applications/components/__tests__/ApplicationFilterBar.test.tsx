@@ -197,8 +197,8 @@ describe('Filter logic (APP-07, APP-08, APP-09)', () => {
   });
 
   it('should return all applications when search is empty', () => {
-    const searchQuery = '';
-    const filtered = mockApplications.filter((app) => {
+    const searchQuery: string = '';
+    const filtered = mockApplications.filter((app: Application) => {
       const matchesSearch =
         !searchQuery ||
         app.job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||

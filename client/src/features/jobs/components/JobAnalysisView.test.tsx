@@ -52,8 +52,8 @@ const mockJob: Job = {
   title: "Software Engineer",
   jobDescription: "Looking for React and TypeScript expert.",
   keywords: [
-    { canonicalId: "React", category: "TECHNICAL", frequency: 1 },
-    { canonicalId: "TypeScript", category: "TECHNICAL", frequency: 1 },
+    { text: "React", category: "TECHNICAL", startIndex: 0, length: 5, canonicalId: "react" },
+    { text: "TypeScript", category: "TECHNICAL", startIndex: 0, length: 10, canonicalId: "typescript" },
   ],
   userId: "user-123",
   createdAt: "2024-01-01T00:00:00.000Z",
@@ -82,6 +82,10 @@ const mockAnalysis: JobAnalysis = {
     },
   ],
   suggestions: [],
+  keywords: [
+    { text: "React", category: "TECHNICAL", startIndex: 0, length: 5, canonicalId: "react" },
+    { text: "TypeScript", category: "TECHNICAL", startIndex: 0, length: 10, canonicalId: "typescript" },
+  ],
   breakdown: [
     {
       id: "matched",
@@ -478,7 +482,7 @@ describe("JobAnalysisView", () => {
 
   it("should show refreshing indicator when query is refreshing", () => {
     mockUseSharedJobAnalysis.mockReturnValue({
-      state: { status: "refreshing", data: mockAnalysis },
+      state: { status: "refreshing" },
       data: mockAnalysis,
       isLoading: false,
       isRefreshing: true,

@@ -4,6 +4,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import PublicResumeView from '@/features/resumes/components/PublicResumeView';
 
+// Type declaration for global
+declare const global: { fetch: typeof fetch };
+
 vi.mock('@react-pdf/renderer', () => ({
   Document: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   Page: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -15,7 +18,7 @@ vi.mock('@react-pdf/renderer', () => ({
   Font: {
     register: vi.fn(),
   },
-  PDFDownloadLink: ({ children }: { children: React.ReactNode }) => (
+  PDFDownloadLink: ({ children }: { children: React.ReactNode | ((props: { loading: boolean }) => React.ReactNode) }) => (
     <button type="button">{typeof children === 'function' ? children({ loading: false }) : children}</button>
   ),
 }));

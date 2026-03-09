@@ -15,6 +15,7 @@ import reducer, {
   setResume,
 } from '@/features/resumes/redux/builderSlice';
 import { type ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
+import type { Resume } from '@/services/resumes';
 
 describe('builderSlice', () => {
   const initialState: ResumeBuilderDraft = {

@@ -16,10 +16,8 @@ const mockJob: Job = {
   title: 'Software Engineer',
   company: 'Tech Corp',
   location: 'Remote',
-  status: 'interested',
   jobDescription: 'Build great software',
-  requirements: [],
-  niceToHave: [],
+  userId: 'user-1',
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
 };
@@ -29,10 +27,8 @@ const mockJob2: Job = {
   title: 'Frontend Developer',
   company: 'Web Inc',
   location: 'New York',
-  status: 'applied',
   jobDescription: 'Build websites',
-  requirements: [],
-  niceToHave: [],
+  userId: 'user-1',
   createdAt: '2024-01-02T00:00:00Z',
   updatedAt: '2024-01-02T00:00:00Z',
 };

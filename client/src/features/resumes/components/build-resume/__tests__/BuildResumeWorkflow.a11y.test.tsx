@@ -44,6 +44,18 @@ vi.mock("@/services/projects", () => ({
 
 vi.mock("@/services/skills", () => ({
   getSkills: vi.fn().mockResolvedValue([]),
+  SkillCategory: {
+    TECHNICAL: 'TECHNICAL',
+    SOFT: 'SOFT',
+    LANGUAGE: 'LANGUAGE',
+    TOOL: 'TOOL'
+  },
+  Proficiency: {
+    BEGINNER: 'BEGINNER',
+    INTERMEDIATE: 'INTERMEDIATE',
+    ADVANCED: 'ADVANCED',
+    EXPERT: 'EXPERT'
+  },
 }));
 
 vi.mock("@/services/education", () => ({

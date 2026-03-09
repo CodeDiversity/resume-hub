@@ -13,10 +13,9 @@ import type { Resume } from '@/services/resumes';
 const mockResume: Resume = {
   id: 'resume-1',
   name: 'Software Engineer Resume',
-  summary: 'Experienced developer',
-  experience: [],
-  education: [],
-  skills: ['JavaScript', 'React'],
+  selectedBullets: [],
+  sections: [],
+  isPublic: false,
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
 };
@@ -24,10 +23,9 @@ const mockResume: Resume = {
 const mockResume2: Resume = {
   id: 'resume-2',
   name: 'Frontend Developer Resume',
-  summary: 'React specialist',
-  experience: [],
-  education: [],
-  skills: ['React', 'TypeScript'],
+  selectedBullets: [],
+  sections: [],
+  isPublic: false,
   createdAt: '2024-01-02T00:00:00Z',
   updatedAt: '2024-01-02T00:00:00Z',
 };

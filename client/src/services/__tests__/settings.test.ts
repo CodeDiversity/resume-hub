@@ -107,7 +107,7 @@ describe('settings service', () => {
         json: async () => {
           throw new Error('bad json');
         },
-      } as Response);
+      } as unknown as Response);
 
       const { updateEmail } = await import('@/services/settings');
 
@@ -214,7 +214,7 @@ describe('settings service', () => {
         json: async () => {
           throw new Error('bad json');
         },
-      } as Response);
+      } as unknown as Response);
 
       const { updatePassword } = await import('@/services/settings');
 

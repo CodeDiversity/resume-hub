@@ -86,7 +86,7 @@ describe('profile service', () => {
         json: async () => {
           throw new Error('bad json');
         },
-      } as Response);
+      } as unknown as Response);
 
       await expect(profileModule.updateProfile({ fullName: 'Name' })).rejects.toThrow(
         'Failed to update profile',

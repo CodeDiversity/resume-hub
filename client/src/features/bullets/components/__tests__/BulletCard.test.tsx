@@ -7,6 +7,7 @@ describe('BulletCard', () => {
   const mockBullet: Bullet = {
     id: 'bullet-123',
     text: 'Built a React application',
+    strength: 3,
     userId: 'user-123',
     tags: [
       { id: 'tag-1', name: 'React' },

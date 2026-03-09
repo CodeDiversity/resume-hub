@@ -8,7 +8,7 @@ import { getSkills, type Skill } from '@/services/skills';
 import { getEducation, type Education } from '@/services/education';
 import { getTraining, type Training } from '@/services/training';
 import { mapDraftToResumePayload } from '@/features/resumes/utils/sectionMapping';
-import type { Resume, CreateResumeDto } from '@/services/resumes';
+import type { Resume, CreateResumeDto, UpdateResumeDto } from '@/services/resumes';
 import type { ResumeBuilderDraft, ResumeBuilderStageId } from '@/features/resumes/components/build-resume/types';
 
 interface UseResumeBuilderProps {
@@ -78,7 +78,7 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
 
   const saveDraft = async () => {
     if (resume?.id) {
-      const payload = mapDraftToResumePayload(draft, 'update');
+      const payload = mapDraftToResumePayload(draft, 'update') as UpdateResumeDto;
       const updated = await updateResume({ id: resume.id, data: payload }).unwrap();
       onSaved?.(updated);
       return updated;

@@ -7,17 +7,21 @@ describe('MatchComparison', () => {
   const matchedKeywords: MatchedKeyword[] = [
     {
       canonicalId: 'react',
+      score: 0.9,
       isPriority: true,
       provenance: [
-        { source: 'skills', detail: 'React' },
+        { source: 'Skill' as const, detail: 'React' },
       ],
+      category: 'skills',
     },
     {
       canonicalId: 'typescript',
+      score: 0.8,
       isPriority: false,
       provenance: [
-        { source: 'skills', detail: 'TypeScript' },
+        { source: 'Skill' as const, detail: 'TypeScript' },
       ],
+      category: 'skills',
     },
   ];
 
@@ -25,11 +29,13 @@ describe('MatchComparison', () => {
     {
       canonicalId: 'node',
       isPriority: true,
+      category: 'skills',
       gapType: 'direct_missing',
     },
     {
       canonicalId: 'python',
       isPriority: false,
+      category: 'skills',
       gapType: 'direct_missing',
     },
   ];
@@ -38,6 +44,7 @@ describe('MatchComparison', () => {
     {
       canonicalId: 'docker',
       isPriority: false,
+      category: 'skills',
       gapType: 'phrase_gap',
     },
   ];
@@ -46,6 +53,7 @@ describe('MatchComparison', () => {
     {
       canonicalId: 'aws',
       isPriority: false,
+      category: 'skills',
       gapType: 'implied_recommendation',
     },
   ];

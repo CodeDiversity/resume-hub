@@ -238,6 +238,7 @@ describe('BuildResumeWorkflow Job Context', () => {
         jobId: 'job-existing', // Resume already has a different job
         selectedBullets: [],
         sections: [],
+        isPublic: false,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };

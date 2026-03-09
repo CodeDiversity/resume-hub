@@ -53,6 +53,8 @@ describe("ResumePDF", () => {
       {
         id: "b1",
         text: "Developed features",
+        strength: 3,
+        tags: [],
         sectionId: "s1",
         userId: "1",
         createdAt: "",
