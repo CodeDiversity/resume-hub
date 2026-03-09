@@ -7,7 +7,6 @@ import {
   IconButton,
   Chip,
   Button,
-  Badge,
   type ChipProps,
 } from "@mui/material";
 import {
@@ -147,27 +146,7 @@ function ApplicationCard({
   };
 
   return (
-    <Badge
-      badgeContent={interviewCount}
-      color="primary"
-      overlap="circular"
-      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-      sx={{
-        display: "flex",
-        width: "100%",
-        "& .MuiBadge-badge": {
-          cursor: hasInterviews ? "pointer" : "default",
-        },
-      }}
-      onClick={(e: React.MouseEvent) => {
-        if (hasInterviews) {
-          e.stopPropagation();
-          onAddInterview(application.id);
-        }
-      }}
-      invisible={!hasInterviews}
-    >
-      <Card
+    <Card
         ref={setNodeRef}
         style={style}
         {...attributes}
@@ -248,9 +227,29 @@ function ApplicationCard({
               Add Interview
             </Button>
           )}
+          {hasInterviews && (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                mt: 1,
+                cursor: "pointer",
+                color: "primary.main",
+                "&:hover": { textDecoration: "underline" },
+              }}
+              onClick={(e: React.MouseEvent) => {
+                e.stopPropagation();
+                onAddInterview(application.id);
+              }}
+            >
+              <EventIcon fontSize="small" sx={{ mr: 0.5 }} />
+              <Typography variant="caption" color="primary">
+                {interviewCount} interview{interviewCount !== 1 ? "s" : ""}
+              </Typography>
+            </Box>
+          )}
         </CardContent>
       </Card>
-    </Badge>
   );
 }
 
