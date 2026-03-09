@@ -325,6 +325,7 @@ export function ApplicationKanban({
   const [localApplications, setLocalApplications] = useState<Application[] | null>(null);
   const [interviewModalOpen, setInterviewModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -420,7 +421,9 @@ export function ApplicationKanban({
             onEdit={onEdit}
             onUpdateStage={onUpdateStage}
             onAddInterview={(appId: string) => {
+              const app = currentApps.find((a) => a.id === appId) || null;
               setSelectedAppId(appId);
+              setSelectedApplication(app);
               setInterviewModalOpen(true);
             }}
           />
@@ -445,6 +448,8 @@ export function ApplicationKanban({
         onClose={() => setInterviewModalOpen(false)}
         applicationId={selectedAppId || ""}
         applicationStage="INTERVIEW"
+        applicationJobTitle={selectedApplication?.job.title}
+        applicationCompany={selectedApplication?.job.company}
       />
     </DndContext>
   );
