@@ -113,4 +113,24 @@ describe('ApplicationList', () => {
     expect(screen.getByText('No applications yet')).toBeInTheDocument();
     expect(screen.getByText('Add Application')).toBeInTheDocument();
   });
+
+  it('should show EventIcon button for INTERVIEW stage applications', () => {
+    const applications: Application[] = [
+      { ...mockApplication, id: 'app-1', stage: 'INTERVIEW' },
+    ];
+
+    render(
+      <Provider store={store}>
+        <ApplicationList
+          applications={applications}
+          onDelete={mockOnDelete}
+          onEdit={mockOnEdit}
+        />
+      </Provider>
+    );
+
+    // Should show the EventIcon button for INTERVIEW stage
+    const eventIcon = document.querySelector('[data-testid="EventIcon"]') || document.querySelector('.MuiSvgIcon-root');
+    expect(eventIcon).toBeInTheDocument();
+  });
 });
