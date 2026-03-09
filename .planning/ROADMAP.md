@@ -117,6 +117,12 @@ Plans:
 
 ---
 
+## Backlog / Future Improvements
+
+- **Stats Refinement** — Response rate shows "0%" when no applications exist. Consider showing "-" or hiding the card when empty. Add note: "Add your first application to start tracking" when totalCount is 0.
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
