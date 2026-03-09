@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.4
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-09T18:49:15.671Z"
+last_updated: "2026-03-09T19:39:22.252Z"
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 75
+  total_plans: 6
+  completed_plans: 4
+  percent: 89
 ---
 
 # Project State: Resume Hub
@@ -19,23 +19,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-09)
 
 **Core value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current focus:** Phase 65 - Database & Backend Foundation
+**Current focus:** Phase 66 - Frontend API & Interview Form
 
 ## Current Position
 
-**Phase**: 65 of 4 (Database & Backend Foundation)
-**Plan**: 03 of 04 (completed)
+**Phase**: 66 of 4 (Frontend API & Interview Form)
+**Plan**: 01 of 02 (completed)
 **Status**: Ready for next plan
-**Last activity**: 2026-03-09 — Completed plan 65-03 (INTM-05 interviewerEmail gap closure)
+**Last activity**: 2026-03-09 — Completed plan 66-01 (Interview API layer with RTK Query)
 
-**Progress:** [████████░░] 75%
+**Progress:** [█████████░] 89%
 
 ## Phase Summary
 
 | Phase | Goal | Status |
 |-------|------|--------|
-| 65 | Database & Backend Foundation | In progress |
-| 66 | Frontend API & Interview Form | Not started |
+| 65 | Database & Backend Foundation | Completed |
+| 66 | Frontend API & Interview Form | In progress |
 | 67 | Application Detail Integration | Not started |
 | 68 | Stats Dashboard | Not started |
 
@@ -55,6 +55,7 @@ None yet.
 ---
 
 *Last updated: 2026-03-09*
+- [66-01 complete]: Interview API layer with RTK Query - types, interviewsApi, store integration
 - [65-03 complete]: interviewerEmail field added to Interview model, DTOs, and service
 - [65-02 complete]: InterviewsController with nested routes, module wired, cascade delete
 - [65-01 complete]: Interview model, DTOs, service implemented
