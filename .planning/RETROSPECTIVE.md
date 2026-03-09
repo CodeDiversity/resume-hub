@@ -86,6 +86,46 @@
 
 ---
 
+## Milestone: v3.3 — Applications Refresh
+
+**Shipped:** 2026-03-09
+**Phases:** 4 | **Plans:** 5 | **Tasks:** ~50 commits
+
+### What Was Built
+- Fixed Kanban drag-drop with @dnd-kit useDroppable hooks on columns
+- List view with proper column order and sorting by date
+- Search and filter bar with job title/company search and stage dropdown
+- Stats dashboard with 4 metric cards (total, response rate, interviews, offers)
+- Quick action buttons (advance/go back) revealed on card hover
+- Empty state components with CTA for both Kanban and List views
+- Stage-colored columns and card indicators for visual distinction
+
+### What Worked
+- Single-plan phases (62, 63, 64) enabled rapid execution
+- Phase 61 UAT gap closure (drag ghost + delete modal) fixed remaining issues
+- Audit before completion caught checkbox documentation gap (APP-07-10)
+
+### What Was Inefficient
+- APP-07 through APP-10 checkboxes not updated in REQUIREMENTS.md after verification
+- Minor Nyquist validation gaps for phases 61, 62, 64 (VALIDATION.md files missing)
+
+### Patterns Established
+- FilterBar component pattern: search + filter controls with horizontal layout
+- Stats card pattern: Card with left border color, icon, title, value
+- Hover action pattern: opacity 0 → opacity 1 with transition
+
+### Key Lessons
+1. Update REQUIREMENTS.md checkboxes immediately after verification
+2. Run Nyquist validation as part of phase completion, not after
+3. Audit before milestone completion catches documentation gaps
+
+### Cost Observations
+- Model mix: Sonnet for execution, Opus for planning
+- Sessions: ~4
+- Notable: Fast completion in 1 day
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution

@@ -1,5 +1,14 @@
 # Milestones
 
+## v3.3 Applications Refresh (Shipped: 2026-03-09)
+
+**Phases completed:** 4 phases, 5 plans, 5 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v3.2 Documentation (Shipped: 2026-03-08)
 
 **Phases completed:** 3 phases, 7 plans, 0 tasks

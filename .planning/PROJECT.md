@@ -10,28 +10,21 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Current State
 
-**Last shipped:** v3.2 Documentation — 2026-03-08
+**Last shipped:** v3.3 Applications Refresh — 2026-03-09
 
-## Current Milestone: v3.3 Applications Refresh
+## Current Milestone: v3.4 (Planning)
 
-**Goal:** Fix broken Kanban drag-and-drop and refresh the Applications UX/UI with search, stats, and quick actions.
-
-**Target features:**
-- Fix drag-and-drop in Kanban view (add droppable containers)
-- Add stats overview (total apps, response rate, interviews, offers)
-- Add search and filter bar
-- Add quick stage-change buttons on cards
-- Improve visual hierarchy with stage icons and colors
-- Add empty state with CTA
+**Status:** Ready for next milestone
 
 ### Validated (Shipped)
 
+- ✓ APP-01 through APP-22 — v3.3 Applications Refresh
 - ✓ DOCS-01 through DOCS-07 — v3.2 Documentation
 - ✓ ANLY-01 through RELY-02 — v3.1 Analysis Convergence
 
 ### Active Requirements
 
-Run `/gsd:plan-phase 61` to start planning.
+- [ ] (To be defined in next milestone)
 
 ### Out of Scope
 
@@ -43,4 +36,4 @@ Run `/gsd:plan-phase 61` to start planning.
 
 ---
 
-*Last updated: 2026-03-08 after v3.3 milestone started*
+*Last updated: 2026-03-09 after v3.3 milestone shipped*
