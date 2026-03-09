@@ -172,7 +172,7 @@ function ApplicationCard({
         style={style}
         {...attributes}
         {...listeners}
-        sx={{ mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 }, display: "flex" }}
+        sx={{ width: "100%", mb: 1, cursor: "grab", "&:hover": { boxShadow: 3 }, display: "flex" }}
         onClick={onEdit}
       >
         <StageIndicator stage={application.stage} />
