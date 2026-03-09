@@ -151,7 +151,7 @@ function ApplicationCard({
       badgeContent={interviewCount}
       color="primary"
       overlap="circular"
-      anchorOrigin={{ vertical: "top", horizontal: "right" }}
+      anchorOrigin={{ vertical: "top", horizontal: "left" }}
       sx={{
         display: "flex",
         width: "100%",
