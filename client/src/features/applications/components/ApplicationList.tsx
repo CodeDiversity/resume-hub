@@ -30,14 +30,14 @@ interface ApplicationListProps {
 }
 
 interface InterviewCountCellProps {
-  applicationId: string;
+  application: Application;
   onClick: () => void;
 }
 
-function InterviewCountCell({ applicationId, onClick }: InterviewCountCellProps) {
+function InterviewCountCell({ application, onClick }: InterviewCountCellProps) {
   const { data: interviews = [] } = useGetInterviewsByApplicationQuery(
-    applicationId,
-    { skip: !applicationId }
+    application.id,
+    { skip: !application.id }
   );
 
   const interviewCount = interviews.length;
@@ -88,6 +88,7 @@ export function ApplicationList({
 }: ApplicationListProps) {
   const [interviewModalOpen, setInterviewModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
 
   // Sort applications by appliedDate descending (newest first)
   const sortedApplications = [...applications].sort(
@@ -154,9 +155,10 @@ export function ApplicationList({
                   <>
                     {application.stage === "INTERVIEW" && (
                       <InterviewCountCell
-                        applicationId={application.id}
+                        application={application}
                         onClick={() => {
                           setSelectedAppId(application.id);
+                          setSelectedApplication(application);
                           setInterviewModalOpen(true);
                         }}
                       />
@@ -185,6 +187,8 @@ export function ApplicationList({
         onClose={() => setInterviewModalOpen(false)}
         applicationId={selectedAppId || ""}
         applicationStage="INTERVIEW"
+        applicationJobTitle={selectedApplication?.job.title}
+        applicationCompany={selectedApplication?.job.company}
       />
     </>
   );
