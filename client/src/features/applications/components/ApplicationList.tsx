@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -11,14 +11,13 @@ import {
   type ChipProps,
   IconButton,
   Typography,
-  Button,
-} from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
-import EventIcon from '@mui/icons-material/Event';
-import { InterviewModal } from '@/features/interviews/components/InterviewModal';
-import { EmptyState } from '@/features/applications/components/EmptyState';
-import type { Application } from '@/services/applications';
+} from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import EventIcon from "@mui/icons-material/Event";
+import { InterviewModal } from "@/features/interviews/components/InterviewModal";
+import { EmptyState } from "@/features/applications/components/EmptyState";
+import type { Application } from "@/services/applications";
 
 interface ApplicationListProps {
   applications: Application[];
@@ -29,28 +28,34 @@ interface ApplicationListProps {
 
 const getStageColor = (stage: string) => {
   switch (stage) {
-    case 'APPLIED':
-      return 'info';
-    case 'INTERVIEW':
-      return 'warning';
-    case 'OFFER':
-      return 'success';
-    case 'REJECTED':
-      return 'error';
-    case 'GHOSTED':
-      return 'default';
+    case "APPLIED":
+      return "info";
+    case "INTERVIEW":
+      return "warning";
+    case "OFFER":
+      return "success";
+    case "REJECTED":
+      return "error";
+    case "GHOSTED":
+      return "default";
     default:
-      return 'default';
+      return "default";
   }
 };
 
-export function ApplicationList({ applications, onDelete, onEdit, onAdd }: ApplicationListProps) {
+export function ApplicationList({
+  applications,
+  onDelete,
+  onEdit,
+  onAdd,
+}: ApplicationListProps) {
   const [interviewModalOpen, setInterviewModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
 
   // Sort applications by appliedDate descending (newest first)
   const sortedApplications = [...applications].sort(
-    (a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime()
+    (a, b) =>
+      new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime(),
   );
 
   if (sortedApplications.length === 0) {
@@ -65,77 +70,87 @@ export function ApplicationList({ applications, onDelete, onEdit, onAdd }: Appli
   }
 
   return (
-    <TableContainer component={Paper}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>Title</TableCell>
-            <TableCell>Company</TableCell>
-            <TableCell>Stage</TableCell>
-            <TableCell>Applied Date</TableCell>
-            <TableCell>Notes</TableCell>
-            <TableCell align="right">Actions</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {sortedApplications.map((application) => (
-            <TableRow key={application.id} hover>
-              <TableCell>{application.job.title}</TableCell>
-              <TableCell>{application.job.company}</TableCell>
-              <TableCell>
-                <Chip
-                  label={application.stage}
-                  color={getStageColor(application.stage) as ChipProps['color']}
-                  size="small"
-                />
-              </TableCell>
-              <TableCell>
-                {new Date(application.appliedDate).toLocaleDateString()}
-              </TableCell>
-              <TableCell>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    maxWidth: 200,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {application.notes || '-'}
-                </Typography>
-              </TableCell>
-              <TableCell align="right">
-                <>
-                  {application.stage === 'INTERVIEW' && (
+    <>
+      <TableContainer component={Paper}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>Title</TableCell>
+              <TableCell>Company</TableCell>
+              <TableCell>Stage</TableCell>
+              <TableCell>Applied Date</TableCell>
+              <TableCell>Notes</TableCell>
+              <TableCell align="right">Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {sortedApplications.map((application) => (
+              <TableRow key={application.id} hover>
+                <TableCell>{application.job.title}</TableCell>
+                <TableCell>{application.job.company}</TableCell>
+                <TableCell>
+                  <Chip
+                    label={application.stage}
+                    color={
+                      getStageColor(application.stage) as ChipProps["color"]
+                    }
+                    size="small"
+                  />
+                </TableCell>
+                <TableCell>
+                  {new Date(application.appliedDate).toLocaleDateString()}
+                </TableCell>
+                <TableCell>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      maxWidth: 200,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {application.notes || "-"}
+                  </Typography>
+                </TableCell>
+                <TableCell align="right">
+                  <>
+                    {application.stage === "INTERVIEW" && (
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          setSelectedAppId(application.id);
+                          setInterviewModalOpen(true);
+                        }}
+                      >
+                        <EventIcon />
+                      </IconButton>
+                    )}
                     <IconButton
                       size="small"
-                      onClick={() => {
-                        setSelectedAppId(application.id);
-                        setInterviewModalOpen(true);
-                      }}
+                      onClick={() => onEdit(application)}
                     >
-                      <EventIcon />
+                      <EditIcon />
                     </IconButton>
-                  )}
-                  <IconButton size="small" onClick={() => onEdit(application)}>
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton size="small" onClick={() => onDelete(application.id)}>
-                    <DeleteIcon />
-                  </IconButton>
-                </>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-    <InterviewModal
-      open={interviewModalOpen}
-      onClose={() => setInterviewModalOpen(false)}
-      applicationId={selectedAppId || ''}
-      applicationStage="INTERVIEW"
-    />
+                    <IconButton
+                      size="small"
+                      onClick={() => onDelete(application.id)}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <InterviewModal
+        open={interviewModalOpen}
+        onClose={() => setInterviewModalOpen(false)}
+        applicationId={selectedAppId || ""}
+        applicationStage="INTERVIEW"
+      />
+    </>
   );
 }

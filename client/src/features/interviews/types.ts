@@ -1,12 +1,15 @@
-// Interview type enum - matches server InterviewType enum
-export enum InterviewType {
-  PHONE = 'PHONE',
-  VIDEO = 'VIDEO',
-  ONSITE = 'ONSITE',
-  TECHNICAL = 'TECHNICAL',
-  BEHAVIORAL = 'BEHAVIORAL',
-  PANEL = 'PANEL',
-}
+// Interview type - matches server InterviewType enum
+// Using const object instead of enum due to erasableSyntaxOnly TypeScript config
+export const InterviewType = {
+  PHONE: 'PHONE',
+  VIDEO: 'VIDEO',
+  ONSITE: 'ONSITE',
+  TECHNICAL: 'TECHNICAL',
+  BEHAVIORAL: 'BEHAVIORAL',
+  PANEL: 'PANEL',
+} as const;
+
+export type InterviewType = typeof InterviewType[keyof typeof InterviewType];
 
 // Interview outcome - PENDING maps to null on server
 export type InterviewOutcome = 'PENDING' | 'PASSED' | 'FAILED' | 'WITHDRAWN';
@@ -48,7 +51,7 @@ export interface UpdateInterviewDto {
 // Helper functions to map between frontend and server representation
 export const mapOutcomeFromServer = (outcome: string | null): InterviewOutcome => {
   // Server returns null for PENDING, map to 'PENDING'
-  return outcome ?? 'PENDING';
+  return (outcome ?? 'PENDING') as InterviewOutcome;
 };
 
 export const mapOutcomeToServer = (outcome: InterviewOutcome): string | undefined => {

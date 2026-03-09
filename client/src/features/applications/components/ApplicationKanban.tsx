@@ -6,6 +6,7 @@ import {
   Typography,
   IconButton,
   Chip,
+  Button,
   type ChipProps,
 } from "@mui/material";
 import {
@@ -181,7 +182,7 @@ function ApplicationCard({
           </Box>
           <IconButton
             size="small"
-            onClick={(e) => {
+            onClick={(e: React.MouseEvent) => {
               e.stopPropagation();
               onDelete();
             }}
@@ -204,7 +205,7 @@ function ApplicationCard({
           <Button
             size="small"
             startIcon={<EventIcon />}
-            onClick={(e) => {
+            onClick={(e: React.MouseEvent) => {
               e.stopPropagation();
               onAddInterview(application.id);
             }}
