@@ -10,8 +10,12 @@ describe('ApplicationsService', () => {
     create: jest.Mock;
     findMany: jest.Mock;
     findFirst: jest.Mock;
+    findUnique: jest.Mock;
     update: jest.Mock;
     delete: jest.Mock;
+  };
+  let mockPrismaInterview: {
+    updateMany: jest.Mock;
   };
 
   const mockJob = {
@@ -58,8 +62,13 @@ describe('ApplicationsService', () => {
       create: jest.fn(),
       findMany: jest.fn(),
       findFirst: jest.fn(),
+      findUnique: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+    };
+
+    mockPrismaInterview = {
+      updateMany: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -69,9 +78,14 @@ describe('ApplicationsService', () => {
           provide: PrismaService,
           useValue: {
             application: mockPrismaApplication,
+            interview: mockPrismaInterview,
             job: {
               findFirst: jest.fn().mockResolvedValue(mockJob), // Mock the job model
             },
+            $transaction: jest.fn((callback) => callback({
+              application: mockPrismaApplication,
+              interview: mockPrismaInterview,
+            })),
           },
         },
       ],
@@ -182,6 +196,7 @@ describe('ApplicationsService', () => {
     it('should update an application if it belongs to the user', async () => {
       const updatedApplication = { ...mockApplication, ...updateApplicationDto };
       mockPrismaApplication.findFirst.mockResolvedValue(mockApplication);
+      mockPrismaApplication.findUnique.mockResolvedValue(mockApplication);
       mockPrismaApplication.update.mockResolvedValue(updatedApplication);
 
       const result = await service.update('app-123', 'user-123', updateApplicationDto);
@@ -201,11 +216,16 @@ describe('ApplicationsService', () => {
   describe('remove', () => {
     it('should delete an application if it belongs to the user', async () => {
       mockPrismaApplication.findFirst.mockResolvedValue(mockApplication);
+      mockPrismaInterview.updateMany.mockResolvedValue({ count: 2 });
       mockPrismaApplication.delete.mockResolvedValue(mockApplication);
 
       const result = await service.remove('app-123', 'user-123');
 
       expect(result).toEqual(mockApplication);
+      expect(mockPrismaInterview.updateMany).toHaveBeenCalledWith({
+        where: { applicationId: 'app-123' },
+        data: { deletedAt: expect.any(Date) },
+      });
       expect(mockPrismaApplication.delete).toHaveBeenCalledWith({ where: { id: 'app-123' } });
     });
 
