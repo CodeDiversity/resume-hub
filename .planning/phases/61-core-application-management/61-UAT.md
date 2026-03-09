@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 61-core-application-management
 source: 61-01-SUMMARY.md
 started: 2026-03-08T16:25:00.000Z
-updated: 2026-03-08T16:30:00.000Z
+updated: 2026-03-08T16:35:00.000Z
 ---
 
 ## Current Test
@@ -55,9 +55,12 @@ skipped: 0
   reason: "User reported: When you drag a card to new column even though card stays in new column there is like a ghost shadow that goes back over to the old column where it came from"
   severity: minor
   test: 2
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "ApplicationCard sets opacity: 0.5 during drag (line 78), making it semi-visible as ghost. Change to opacity: 0 or use visibility: hidden."
+  artifacts:
+    - path: "client/src/features/applications/components/ApplicationKanban.tsx"
+      issue: "Card opacity 0.5 during drag creates ghost shadow effect"
+  missing:
+    - "Change opacity: isDragging ? 0.5 : 1 to opacity: isDragging ? 0 : 1"
   debug_session: ""
 
 - truth: "Delete confirmation uses custom modal that matches app design"
@@ -65,7 +68,12 @@ skipped: 0
   reason: "User reported: Technically, it works, but it the default pop up which feels generic. We shoud have a custom delete modal"
   severity: minor
   test: 6
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "ApplicationsPage.tsx uses window.confirm() (line 76-85). Need to replace with MUI Dialog component following ApplicationForm.tsx pattern."
+  artifacts:
+    - path: "client/src/pages/ApplicationsPage.tsx"
+      issue: "Uses window.confirm() for delete confirmation"
+  missing:
+    - "Create DeleteApplicationDialog component"
+    - "Add dialog state to ApplicationsPage"
+    - "Replace window.confirm with dialog"
   debug_session: ""

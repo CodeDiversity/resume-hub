@@ -32,20 +32,20 @@ Requirements for v3.3 Applications Refresh.
 
 ### Quick Actions
 
-- [ ] **APP-15**: User can quickly advance application to next stage from card
-- [ ] **APP-16**: User can quickly move application to previous stage from card
-- [ ] **APP-17**: Quick action buttons visible on card hover
+- [x] **APP-15**: User can quickly advance application to next stage from card
+- [x] **APP-16**: User can quickly move application to previous stage from card
+- [x] **APP-17**: Quick action buttons visible on card hover
 
 ### Empty States
 
-- [ ] **APP-18**: Empty Kanban shows helpful message with CTA to add first application
-- [ ] **APP-19**: Empty list shows helpful message with CTA
+- [x] **APP-18**: Empty Kanban shows helpful message with CTA to add first application
+- [x] **APP-19**: Empty list shows helpful message with CTA
 
 ### Visual Improvements
 
-- [ ] **APP-20**: Each Kanban stage column shows count of applications
-- [ ] **APP-21**: Stage columns have distinct colors
-- [ ] **APP-22**: Application cards show visual indicator of current stage
+- [x] **APP-20**: Each Kanban stage column shows count of applications
+- [x] **APP-21**: Stage columns have distinct colors
+- [x] **APP-22**: Application cards show visual indicator of current stage
 
 ## v2 Requirements
 
@@ -87,14 +87,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | APP-12 | Phase 63 | Complete |
 | APP-13 | Phase 63 | Complete |
 | APP-14 | Phase 63 | Complete |
-| APP-15 | Phase 64 | Pending |
-| APP-16 | Phase 64 | Pending |
-| APP-17 | Phase 64 | Pending |
-| APP-18 | Phase 64 | Pending |
-| APP-19 | Phase 64 | Pending |
-| APP-20 | Phase 64 | Pending |
-| APP-21 | Phase 64 | Pending |
-| APP-22 | Phase 64 | Pending |
+| APP-15 | Phase 64 | Complete |
+| APP-16 | Phase 64 | Complete |
+| APP-17 | Phase 64 | Complete |
+| APP-18 | Phase 64 | Complete |
+| APP-19 | Phase 64 | Complete |
+| APP-20 | Phase 64 | Complete |
+| APP-21 | Phase 64 | Complete |
+| APP-22 | Phase 64 | Complete |
 
 **Coverage:**
 - v1 requirements: 22 total

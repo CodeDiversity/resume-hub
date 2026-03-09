@@ -1,8 +1,6 @@
 import { Box, Typography, Chip, IconButton, Card, CardContent } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import StarIcon from '@mui/icons-material/Star';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
 import WorkIcon from '@mui/icons-material/Work';
 import type { Bullet } from '@/services/bullets';
 
@@ -13,8 +11,6 @@ interface BulletCardProps {
 }
 
 export default function BulletCard({ bullet, onEdit, onDelete }: BulletCardProps) {
-  const strength = bullet.strength || 3;
-
   return (
     <Card
       sx={{
@@ -41,19 +37,6 @@ export default function BulletCard({ bullet, onEdit, onDelete }: BulletCardProps
               <DeleteIcon fontSize="small" />
             </IconButton>
           </Box>
-        </Box>
-
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-          {[1, 2, 3, 4, 5].map((star) => (
-            star <= strength ? (
-              <StarIcon key={star} sx={{ color: 'warning.main', fontSize: 18 }} />
-            ) : (
-              <StarBorderIcon key={star} sx={{ color: 'grey.400', fontSize: 18 }} />
-            )
-          ))}
-          <Typography variant="caption" color="text.secondary">
-            {strength}/5
-          </Typography>
         </Box>
 
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
