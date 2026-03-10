@@ -1,6 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import type { Resume, CreateResumeDto, UpdateResumeDto } from '@/services/resumes';
 import { baseQuery } from '@/services/rtk';
+import { applicationsApi } from '@/features/applications/applicationsApi';
 
 export const resumesApi = createApi({
   reducerPath: 'resumesApi',
@@ -48,6 +49,10 @@ export const resumesApi = createApi({
         method: 'DELETE',
       }),
       invalidatesTags: ['Resume'],
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        await queryFulfilled;
+        dispatch(applicationsApi.util.invalidateTags(['Application']));
+      },
     }),
   }),
 });
