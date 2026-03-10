@@ -9,7 +9,7 @@ export const InterviewTypes = {
   PANEL: 'PANEL',
 } as const;
 
-export type InterviewType = typeof InterviewType[keyof typeof InterviewType];
+export type InterviewType = typeof InterviewTypes[keyof typeof InterviewTypes];
 
 // Interview outcome - PENDING maps to null on server
 export type InterviewOutcome = 'PENDING' | 'PASSED' | 'FAILED' | 'WITHDRAWN';

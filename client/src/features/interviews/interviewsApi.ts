@@ -10,6 +10,19 @@ export const interviewsApi = createApi({
   baseQuery,
   tagTypes: ['Interview'],
   endpoints: (builder) => ({
+    // Get all interviews for stats dashboard
+    getInterviews: builder.query<Interview[], void>({
+      query: () => '/interviews',
+      providesTags: ['Interview'],
+      // Transform: map null outcome to 'PENDING'
+      transformResponse: (response: Interview[]) => {
+        return response.map((interview) => ({
+          ...interview,
+          outcome: interview.outcome ?? 'PENDING',
+        }));
+      },
+    }),
+
     // Get all interviews for a specific application
     getInterviewsByApplication: builder.query<Interview[], string>({
       query: (applicationId) => `/applications/${applicationId}/interviews`,
@@ -70,6 +83,7 @@ export const interviewsApi = createApi({
 });
 
 export const {
+  useGetInterviewsQuery,
   useGetInterviewsByApplicationQuery,
   useCreateInterviewMutation,
   useUpdateInterviewMutation,
