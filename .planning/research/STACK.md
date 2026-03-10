@@ -1,12 +1,14 @@
-# Stack Research: Interview Tracking (v3.4)
+# Stack Research: Dashboard Improvements & Resume Management (v3.5)
 
-**Domain:** Interview Tracking with Multiple Rounds
-**Researched:** 2026-03-09
+**Domain:** Dashboard with Metrics/Charts + Resume CRUD
+**Researched:** 2026-03-10
 **Confidence:** HIGH
 
 ## Recommendation Summary
 
-The existing stack is sufficient for interview tracking with one small addition. The key need is date/time picking for scheduling interviews, which requires adding MUI X Date Pickers and dayjs. All other functionality (state management, API handling, form validation) is already covered by existing tools.
+No new stack additions are required. The existing technology stack already contains all necessary libraries:
+- **Dashboard Charts:** MUI X Charts 8.27.0 is already installed (unused)
+- **Resume CRUD:** resumesApi.ts with full RTK Query integration exists
 
 ## Current Stack Status
 
@@ -14,270 +16,191 @@ The existing stack is sufficient for interview tracking with one small addition.
 |------------|------------------|--------|
 | React | 19.2.0 | Current |
 | MUI | 7.3.8 | Current |
+| MUI X Charts | 8.27.0 | INSTALLED but not utilized |
+| MUI X Date Pickers | 8.27.2 | Installed |
 | Redux Toolkit | 2.11.2 | Current |
-| React Query | 5.90.21 | Current |
-| NestJS | 11.1.14 | Current |
-| Prisma | 6.19.2 | Current |
-| Zod | 4.3.6 | Current |
+| RTK Query | built-in | Current |
+| React Router | 7.13.0 | Current |
+| dayjs | 1.11.19 | Current |
+| @dnd-kit | 10.0.0 | Installed |
+| @react-pdf/renderer | 4.3.2 | Installed |
 
 ## Required Changes
 
-### 1. Date/Time Picker for Interview Scheduling
+**None.** All needed technologies are already in the stack.
 
-**Need:** Select date and time for interview scheduling
+### 1. Dashboard Charts - Already Available
 
-**Solution:** Add MUI X Date Pickers with dayjs adapter:
+MUI X Charts is already installed but not yet utilized. It provides all chart types needed:
 
-```bash
-cd client
-npm install @mui/x-date-pickers@^8.27.0 dayjs@^1.11.13
-```
+| Chart Type | Use Case | Available |
+|------------|----------|-----------|
+| PieChart | Stage distribution (applications by status) | YES |
+| BarChart | Metrics comparison (e.g., weekly applications) | YES |
+| LineChart | Trends over time | YES |
 
-MUI X Date Pickers 8.x pairs with MUI 7.x and provides:
-- `DateTimePicker` for combined date + time selection
-- `DatePicker` for date-only selection
-- Built-in dayjs adapter
+**Why MUI X Charts:**
+- Already installed (v8.27.0)
+- Matches existing MUI theming automatically
+- Native React 19 support
+- No additional dependencies needed
 
-### 2. Prisma Schema Update
+### 2. Resume CRUD - Already Complete
 
-Add new `InterviewRound` model and enums to `schema.prisma`:
+The backend API and RTK Query integration already exist in `resumesApi.ts`:
 
-```prisma
-model InterviewRound {
-  id              String           @id @default(cuid())
-  applicationId   String
-  application     Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  roundNumber     Int
-  interviewerName String?
-  interviewerEmail String?
-  type            InterviewType
-  scheduledAt     DateTime
-  notes           String?          @db.Text
-  outcome         InterviewOutcome @default(PENDING)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+| API Endpoint | Hook | Status |
+|--------------|------|--------|
+| GET /resumes | useGetResumesQuery | Ready |
+| GET /resumes/:id | useGetResumeQuery | Ready |
+| POST /resumes | useCreateResumeMutation | Ready |
+| PUT /resumes/:id | useUpdateResumeMutation | Ready |
+| DELETE /resumes/:id | useDeleteResumeMutation | Ready |
+| PATCH /resumes/:id/public | useTogglePublicVisibilityMutation | Ready |
 
-  @@index([applicationId])
-}
-
-enum InterviewType {
-  PHONE
-  VIDEO
-  ONSITE
-}
-
-enum InterviewOutcome {
-  PENDING
-  PASSED
-  FAILED
-  WITHDRAWN
-}
-```
-
-Add relation to Application model:
-```prisma
-model Application {
-  // ... existing fields
-  interviewRounds InterviewRound[]
-}
-```
-
-Then run:
-```bash
-cd server
-npx prisma generate
-npx prisma db push
-```
+**Existing MUI components to use:**
+- Card, Grid, Table - for resume list display
+- Dialog, Drawer - for edit/create forms
+- IconButton, Button - for actions
+- Typography - for content
 
 ## Recommended Stack
 
-### Core Technologies (No Changes)
+### Core Technologies (No Changes Needed)
 
 | Technology | Version | Purpose | Why |
 |------------|---------|---------|-----|
 | React | 19.2.0 | UI Framework | Already current |
-| MUI | 7.3.8 | Component Library | Already current |
-| Redux Toolkit | 2.11.2 | Client state | Already handles applications |
-| React Query | 5.90.21 | Server state | Already handles API caching |
-| NestJS | 11.1.14 | Backend | Already handles CRUD |
-| Prisma | 6.19.2 | Database ORM | Already in use |
-| Zod | 4.3.6 | Validation | Already handles DTOs |
+| MUI | 7.3.8 | Component Library | Already in use |
+| MUI X Charts | 8.27.0 | Dashboard visualizations | Already installed |
+| Redux Toolkit | 2.11.2 | Client state | Already handles all state |
+| RTK Query | built-in | Server state/caching | Already handles API |
 
-### New Libraries Required
-
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| @mui/x-date-pickers | ^8.27.0 | Date/time selection | Interview scheduling UI |
-| dayjs | ^1.11.13 | Date manipulation | Required adapter for MUI Date Pickers |
-
-### Already Available (No New Install)
+### Libraries Already Available
 
 | Library | Purpose | Status |
 |---------|---------|--------|
-| @mui/icons-material | Icons for interview types | Already installed |
-| @mui/material | Form inputs, cards, dialogs | Already installed |
-| @mui/system | Theming | Already installed |
+| @mui/x-charts | Charts for dashboard | INSTALLED |
+| @mui/material | Cards, Grid, Dialog, Forms | Already in use |
+| @mui/icons-material | Icons for actions | Already in use |
+| resumesApi.ts | Resume CRUD hooks | Already implemented |
 
 ## Installation
 
-```bash
-# Client - Date/Time handling
-cd client
-npm install @mui/x-date-pickers@^8.27.0 dayjs@^1.11.13
+**No new packages needed.** All required dependencies are already in package.json.
 
-# Server - Database update
-cd ../server
-npx prisma generate
-npx prisma db push
+To start using charts, import directly:
+```typescript
+import { PieChart, BarChart, LineChart } from '@mui/x-charts';
 ```
 
 ## Integration Points
 
-### Frontend Architecture
+### Adding Charts to Dashboard
 
-1. **Interview Rounds API** - Create `interviewRoundsApi.ts` using RTK Query pattern:
-   - `getInterviews` - GET /applications/:id/interviews
-   - `createInterview` - POST /applications/:id/interviews
-   - `updateInterview` - PATCH /interviews/:id
-   - `deleteInterview` - DELETE /interviews/:id
+```typescript
+// Example: Adding a PieChart for application stages
+import { PieChart } from '@mui/x-charts/PieChart';
+import { Box, Paper, Typography } from '@mui/material';
 
-2. **Interview Form Component** - Use MUI components:
-   - `Dialog` + `DialogTitle` + `DialogContent` for modal form
-   - `TextField` for interviewer name/email
-   - `Select` for interview type (PHONE, VIDEO, ONSITE)
-   - `DateTimePicker` for scheduledAt
-   - `TextField` multiline for notes
-   - `Select` for outcome (PENDING, PASSED, FAILED)
+// Data preparation from applications
+const stageData = applications.reduce((acc, app) => {
+  acc[app.stage] = (acc[app.stage] || 0) + 1;
+  return acc;
+}, {} as Record<string, number>);
 
-3. **Interview List Component** - Display rounds:
-   - `List` + `ListItem` for round display
-   - `Chip` for outcome status
-   - Icon for interview type
-   - Sort by scheduledAt descending
+// Convert to MUI X Charts format
+const pieData = Object.entries(stageData).map(([key, value], index) => ({
+  id: index,
+  value,
+  label: key,
+}));
 
-### Backend Architecture
+// Component usage
+<Paper sx={{ p: 2 }}>
+  <Typography variant="h6">Applications by Stage</Typography>
+  <PieChart
+    series={[{ data: pieData }]}
+    width={400}
+    height={200}
+  />
+</Paper>
+```
 
-1. **Interview Module** - New NestJS module:
-   - `interview-rounds.controller.ts`
-   - `interview-rounds.service.ts`
-   - `dto/create-interview-round.dto.ts`
-   - `dto/update-interview-round.dto.ts`
+### Resume CRUD on Dashboard
 
-2. **Validation** - Use existing Zod:
-   - Create Zod schemas matching Prisma enums
-   - Validate in DTOs with class-validator
+```typescript
+// Use existing hooks from resumesApi.ts
+import {
+  useGetResumesQuery,
+  useDeleteResumeMutation,
+  useUpdateResumeMutation,
+  useTogglePublicVisibilityMutation,
+} from '@/features/resumes/resumesApi';
 
-3. **Relations** - Already handled:
-   - Application -> InterviewRound cascade delete works with existing relation
+function ResumeDashboard() {
+  const { data: resumes = [], isLoading } = useGetResumesQuery();
+  const [deleteResume] = useDeleteResumeMutation();
+  const [updateResume] = useUpdateResumeMutation();
+
+  // Render resume cards/table using MUI components
+}
+```
+
+### Current Dashboard Pattern to Extend
+
+Existing pattern in `ApplicationStats.tsx` and `InterviewStats.tsx`:
+
+```typescript
+// Metric cards - already working
+<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 2 }}>
+  <Card><CardContent>...</CardContent></Card>
+</Box>
+
+// Add charts alongside:
+<Box sx={{ display: 'flex', gap: 2 }}>
+  <Paper sx={{ p: 2 }}>{/* Metric cards */}</Paper>
+  <Paper sx={{ p: 2 }}>{/* PieChart */}</Paper>
+</Box>
+```
 
 ## Alternatives Considered
 
 | Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|-------------------------|
-| MUI Date Pickers | react-datepicker | If MUI removed from stack |
-| dayjs | date-fns | date-fns is larger (70KB vs 2KB) but more functional |
-| dayjs | luxon | If complex timezone handling needed |
-| MUI TextField | Rich text editor | Only if notes need formatting |
+|-------------|-------------|------------------------|
+| MUI X Charts | Chart.js | If MUI removed from stack |
+| MUI X Charts | Recharts | If more animation control needed |
+| Existing MUI | react-table | Only if complex table features needed |
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| react-datetime | Unmaintained, React 19 incompatible | MUI X Date Pickers |
-| @mui/x-lab-date-pickers | Deprecated package | @mui/x-date-pickers |
-| TipTap / Slate.js | Overkill for interview notes | MUI TextField multiline |
-| FullCalendar | Heavy (~300KB), over-featured | MUI Date Pickers |
-| Any new state library | Redux + React Query sufficient | Existing tools |
-| react-big-calendar | Complex, not needed for simple tracking | MUI Date Pickers |
+| Chart.js | Redundant - MUI X Charts already installed | MUI X Charts |
+| Recharts | Redundant - MUI X Charts already installed | MUI X Charts |
+| react-chartjs-2 | Redundant - MUI X Charts already installed | MUI X Charts |
+| react-table | MUI DataGrid or manual Grid sufficient | MUI Grid + Card |
+| @tanstack/react-query | Already using RTK Query | RTK Query (existing) |
+| Any new charting library | Unnecessary dependency bloat | MUI X Charts |
 
 ## Version Compatibility
 
 | Package | Compatible With | Notes |
 |---------|-----------------|-------|
-| @mui/x-date-pickers@^8.27.0 | @mui/material@^7.3.8 | Version 8 = MUI 7 compatible |
-| dayjs@^1.11.13 | @mui/x-date-pickers@^8 | Adapter built-in |
-| @mui/material@7.3.8 | React 19.2.0 | Full React 19 support |
-| Prisma 6.19.2 | PostgreSQL/Supabase | Already configured |
-
-## Implementation Pattern
-
-### DateTimePicker in Dialog Form
-
-```typescript
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import dayjs from 'dayjs';
-
-function InterviewFormDialog({ open, onClose, applicationId }) {
-  const [formData, setFormData] = useState({
-    roundNumber: 1,
-    interviewerName: '',
-    interviewerEmail: '',
-    type: 'VIDEO',
-    scheduledAt: dayjs(),
-    notes: '',
-    outcome: 'PENDING',
-  });
-
-  return (
-    <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Dialog open={open} onClose={onClose}>
-        <DialogTitle>Schedule Interview</DialogTitle>
-        <DialogContent>
-          <TextField
-            label="Interviewer Name"
-            value={formData.interviewerName}
-            onChange={(e) => setFormData({...formData, interviewerName: e.target.value})}
-            fullWidth
-            margin="normal"
-          />
-          <FormControl fullWidth margin="normal">
-            <InputLabel>Type</InputLabel>
-            <Select
-              value={formData.type}
-              label="Type"
-              onChange={(e) => setFormData({...formData, type: e.target.value})}
-            >
-              <MenuItem value="PHONE">Phone</MenuItem>
-              <MenuItem value="VIDEO">Video</MenuItem>
-              <MenuItem value="ONSITE">On-site</MenuItem>
-            </Select>
-          </FormControl>
-          <DateTimePicker
-            label="Scheduled At"
-            value={formData.scheduledAt}
-            onChange={(value) => setFormData({...formData, scheduledAt: value})}
-            slotProps={{ textField: { fullWidth: true, margin: 'normal' } }}
-          />
-          <TextField
-            label="Notes"
-            value={formData.notes}
-            onChange={(e) => setFormData({...formData, notes: e.target.value})}
-            multiline
-            rows={3}
-            fullWidth
-            margin="normal"
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="contained" onClick={handleSubmit}>Save</Button>
-        </DialogActions>
-      </Dialog>
-    </LocalizationProvider>
-  );
-}
-```
+| @mui/x-charts@8.27.0 | @mui/material@^7.3.8 | Version 8 = MUI 7 compatible |
+| @mui/x-charts@8.27.0 | React 19.2.0 | Full React 19 support |
+| Redux Toolkit 2.11.2 | React 19 | Tested and working |
+| resumesApi.ts | Redux store | Already integrated |
 
 ## Sources
 
-- @mui/x-date-pickers official docs — Date/Time picker integration
-- dayjs documentation — Date manipulation
-- Prisma Schema — Existing data model
-- Current package.json — Verified versions
+- client/package.json — verified existing dependencies
+- client/src/features/resumes/resumesApi.ts — verified existing CRUD API
+- client/src/features/applications/components/ApplicationStats.tsx — verified existing metric card pattern
+- client/src/pages/StatsPage.tsx — verified current dashboard structure
+- MUI X Charts official documentation — verified chart types available
 
 ---
 
-*Stack research for: Interview Tracking v3.4*
-*Researched: 2026-03-09*
+*Stack research for: Resume Hub v3.5 Dashboard Improvements & Resume Management*
+*Researched: 2026-03-10*

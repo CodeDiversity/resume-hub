@@ -1,158 +1,148 @@
 # Project Research Summary
 
-**Project:** Resume Hub - Interview Tracking (v3.4)
-**Domain:** Job Application Interview Round Tracking
-**Researched:** 2026-03-09
+**Project:** Resume Hub v3.5 — Dashboard Improvements & Resume Management
+**Domain:** Job Seeker SaaS — Dashboard with Metrics/Charts + Resume CRUD
+**Researched:** 2026-03-10
 **Confidence:** HIGH
 
 ## Executive Summary
 
-This research addresses adding interview tracking capability to an existing job application tracker. The product is an ATS (Applicant Tracking System) for individual job seekers, and interview tracking represents the natural next step after application management. The recommended approach uses a separate Interview model with one-to-many relationship to Application, adds MUI X Date Pickers for scheduling UI, and implements nested REST API routes under applications. The most critical risks are data modeling mistakes (embedding interviews in Application instead of separate table) and missing cascade delete behavior that leaves orphaned records. These pitfalls are well-documented and avoidable with proper schema design.
+This research addresses the v3.5 milestone for Resume Hub: building a comprehensive dashboard that displays application/interview metrics while adding full resume CRUD capabilities to the existing dashboard. The good news is that **no new stack additions are required** — MUI X Charts 8.27.0 is already installed but unused, and the resumesApi.ts already has complete RTK Query integration for all CRUD operations.
 
-The core implementation involves adding a Prisma model for Interview rounds, creating NestJS CRUD endpoints, building React components for the timeline view and forms, and integrating with existing application stages. All technologies are already in use except MUI X Date Pickers. The feature set is clearly scoped: track multiple rounds with types, outcomes, and notes in v3.4; defer calendar sync, reminders, and CRM features to future milestones.
+The recommended approach is client-side aggregation for metrics (avoiding new backend endpoints) while extending the existing Dashboard.tsx with edit/delete capabilities for resumes. Key risks center on UX pitfalls: misleading response rate definitions, deleting resumes without warning about linked applications, and stale dashboard data after mutations. These can be mitigated through careful spec definition and proper RTK Query tag invalidation. Phase structure should lead with metrics components (low complexity, high user value), followed by resume management UI, then polish.
 
 ## Key Findings
 
 ### Recommended Stack
 
-The existing stack is sufficient with one small addition. MUI X Date Pickers and dayjs are required for interview scheduling date/time selection.
+**No changes needed.** All required technologies already exist in the codebase.
 
-**Core technologies (no changes):**
-- React 19.2.0 — UI framework, already current
-- MUI 7.3.8 — Component library, already current
-- Redux Toolkit 2.11.2 — Client state, already handles applications
-- React Query 5.90.21 — Server state, already handles API caching
-- NestJS 11.1.14 — Backend, already handles CRUD
-- Prisma 6.19.2 — Database ORM, already in use
-- Zod 4.3.6 — Validation, already handles DTOs
+| Technology | Purpose | Status |
+|------------|---------|--------|
+| MUI X Charts 8.27.0 | Dashboard visualizations (PieChart, BarChart, LineChart) | INSTALLED but unused |
+| Redux Toolkit 2.11.2 | Client state management | Current |
+| RTK Query | Server state/caching | Already handles all API |
+| resumesApi.ts | Resume CRUD hooks | Already implemented |
+| @mui/material | Cards, Grid, Dialog, Forms | Already in use |
 
-**New libraries required:**
-- @mui/x-date-pickers ^8.27.0 — Date/time selection for scheduling
-- dayjs ^1.11.13 — Required adapter for MUI Date Pickers
+The existing `ApplicationStats.tsx` and `InterviewStats.tsx` components provide patterns to follow for metric card implementations.
 
 ### Expected Features
 
 **Must have (table stakes):**
-- Multiple rounds per application — Users expect to track 2-5 interview rounds
-- Interview type/category — PHONE, VIDEO, ONSITE, TECHNICAL, BEHAVIORAL, PANEL
-- Interviewer contact info — Name required, email optional
-- Scheduled date/time — Date picker with time for interview scheduling
-- Interview notes — Plain text sufficient, no rich text needed
-- Round outcome — PENDING, PASSED, FAILED, WITHDRAWN
-- Timeline view — Chronological list on application detail
-- CRUD operations — Add, edit, delete rounds
+- Application overview widget — summary counts by stage (Applied, Interview, Offer, Rejected, Ghosted)
+- Quick stats bar — total applications, response rate %, interview rate %
+- Recent activity feed — last 10 updated items with timestamps
+- Upcoming interviews widget — next 3 scheduled interviews
+- Resume list on dashboard — show user's resumes with create new button
+- Edit resume from dashboard — navigate to builder with resume data
+- Delete resume — remove with confirmation dialog
 
-**Should have (competitive):**
-- Interview-to-offer conversion stats — Key metric extending existing dashboard
-- Interview count per application — Quick view on Kanban/list
-- Round-over-round progression — Visual indicator of advancing
+**Should have (competitive differentiators):**
+- Funnel visualization — bar or funnel chart showing stage distribution
+- Resume-application pairing — track which resume used for each application
+- Public resume view tracking — log and display view counts on public links
+- Time-in-stage metrics — average days per stage
 
 **Defer (v2+):**
-- Calendar integration (Google/Outlook) — OAuth complexity, not essential
-- Email reminders — Notification system, defer to future milestone
-- Interview prep suggestions — Tips based on interview type
-- Interviewer contact management — Reusable database, too HR-focused
+- Response rate trends — chart over time
+- Resume comparison tool — side-by-side metrics
+- AI actionable recommendations
+- Job alerts/notifications
 
 ### Architecture Approach
 
-The recommended architecture uses nested resource routing where interviews exist under applications in the API hierarchy. A separate Interview model with one-to-many relationship to Application allows unlimited rounds without schema changes.
+The architecture uses **client-side aggregation** over server-side endpoints. Compute metrics from cached RTK Query responses using a custom `useDashboardMetrics` hook with `useMemo` for efficiency. Extend existing Dashboard.tsx rather than creating new pages.
 
 **Major components:**
-1. Interview model (Prisma) — Stores round data with foreign key to Application
-2. InterviewsService (NestJS) — CRUD operations with ownership validation
-3. InterviewsController (NestJS) — REST endpoints at /applications/:id/interviews
-4. interviewsApi (RTK Query) — Frontend API definitions
-5. InterviewList + InterviewForm (React) — UI components for display and editing
-6. Application Detail integration — Shows interview timeline when viewing application
+1. **MetricsSummary** — displays top-level metric cards (applications, interviews, rates)
+2. **ApplicationMetrics** — stage breakdown using MUI X Charts (PieChart/BarChart)
+3. **DeleteConfirmDialog** — reusable confirmation modal for resume deletion
+4. **useDashboardMetrics** — hook for computing metrics from API data
 
 ### Critical Pitfalls
 
-1. **Embedding interview data in Application instead of separate model** — This clutters the Application table with nullable fields and makes multi-round tracking impossible. Use separate Interview model with foreign key.
+1. **Misleading Response Rate Metrics** — Define clear metric semantics (explicit "respondedAt" vs stage-based inference). Show time-bounded metrics (last 30 days). Display both explicit responses and active status separately.
 
-2. **Forgetting cascade delete** — Deleting an Application leaves orphaned Interview records. Define `onDelete: Cascade` in Prisma relation.
+2. **Delete Resume Without Cascade Warning** — Before delete, query applications using this resume. Show warning modal about linked applications. Consider soft delete (isDeleted flag) instead of hard delete.
 
-3. **Not tracking round numbers properly** — Interviews need explicit roundNumber field (1, 2, 3...) for chronological understanding. Auto-increment based on existing rounds.
+3. **Stale Dashboard Data After Mutations** — Ensure dashboard queries use the same tag types as mutations. Explicitly invalidate relevant tags after create/update/delete.
 
-4. **Breaking application stage transitions** — Interview outcome (passed/failed) must sync with Application stage. When all interviews fail, auto-update to REJECTED.
+4. **Empty State Confusion** — New users see empty dashboard with no context. Include CTAs: "Add your first application to see response rates." Show placeholder metrics with guidance.
 
-5. **Not handling date consistency** — Interview scheduled date should update Application last contact timestamp for accurate stats.
+5. **Resume Edit Without Preserving Draft State** — Implement auto-save to localStorage every 30 seconds. Show unsaved changes warning when navigating away.
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 1: Database & Backend Foundation
-**Rationale:** Data model must be correct before any UI work. Interview model and service layer establish the foundation.
-**Delivers:** Prisma Interview model with enums, InterviewsService with CRUD, InterviewsController with nested routes
-**Addresses:** Interview model, API CRUD endpoints, round numbering, outcome tracking
-**Avoids:** Pitfall 1 (embedding in Application), Pitfall 2 (cascade delete)
+### Phase 1: Dashboard Metrics
+**Rationale:** Lowest complexity, highest immediate user value. No new API endpoints needed.
+**Delivers:** MetricsSummary component, ApplicationMetrics with MUI X Charts, quick stats bar
+**Addresses:** FEATURES.md table stakes (application overview, quick stats, recent activity, upcoming interviews)
+**Avoids:** Empty state confusion (include empty states in design)
 
-### Phase 2: Frontend API & Form
-**Rationale:** Backend must exist before frontend can consume it. Forms need API endpoints.
-**Delivers:** interviewsApi (RTK Query slice), InterviewForm component with DateTimePicker
-**Addresses:** InterviewForm, Add interview flow, CRUD UI
-**Uses:** MUI X Date Pickers, dayjs for date handling
+### Phase 2: Resume Management UI
+**Rationale:** Extends existing dashboard, uses existing resumesApi endpoints
+**Delivers:** Edit/delete buttons on resume list, DeleteConfirmDialog, resume navigation to builder
+**Addresses:** FEATURES.md (edit resume, delete resume, resume list on dashboard)
+**Avoids:** Delete cascade warning pitfall (query linked apps before delete)
 
-### Phase 3: Application Detail Integration
-**Rationale:** Interviews are meaningless without connecting to applications. Timeline display completes the feature.
-**Delivers:** InterviewList component, ApplicationDetail integration, outcome badges
-**Addresses:** Timeline view, Interview count, Stage integration
-**Avoids:** Pitfall 4 (stage transitions), Pitfall 5 (date consistency)
-
-### Phase 4: Stats & Polish (v3.4.x)
-**Rationale:** Stats add value but aren't blocking for core functionality.
-**Delivers:** Interview-to-offer conversion in dashboard, interview count on cards
-**Addresses:** Differentiator features
+### Phase 3: Polish & Advanced Features
+**Rationale:** Enhancements after core is stable
+**Delivers:** Funnel visualization, resume-application pairing, public view tracking, time-in-stage metrics
+**Implements:** Architecture patterns (client-side aggregation, optimistic updates)
+**Avoids:** Metrics anxiety pitfall (pair negative metrics with actionable suggestions)
 
 ### Phase Ordering Rationale
 
-- Phase 1 comes first because schema mistakes cascade into everything else. The data model is the most critical and least reversible decision.
-- Phase 2 follows because forms depend on API endpoints existing.
-- Phase 3 integrates with existing application views, requiring understanding of current UI patterns.
-- Phase 4 is optional enhancement that builds on stable core functionality.
+- Phase 1 first: Dependencies established (applications, interviews already exist), metrics computation is straightforward client-side aggregation
+- Phase 2 second: Resume CRUD already has backend support, only needs UI wiring
+- Phase 3 last: Depends on phases 1-2 data (resume-application pairing needs both systems working)
+- Avoiding pitfalls: Each phase addresses specific pitfalls identified in research
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 3 (Integration):** Need to examine existing ApplicationDetail component structure for proper integration points
+- **Phase 3:** Resume-application pairing — requires database schema change (adding resumeId to Application or join table). May need research on migration strategy.
 
 Phases with standard patterns (skip research-phase):
-- **Phase 1 (Backend):** Standard NestJS CRUD patterns, well-documented
-- **Phase 2 (Forms):** Standard MUI + RTK Query patterns, existing in codebase
+- **Phase 1:** Standard dashboard aggregation patterns, well-documented
+- **Phase 2:** Standard CRUD patterns, existing codebase patterns apply
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Uses existing stack with one well-understood addition (MUI Date Pickers) |
-| Features | HIGH | Based on ATS industry patterns (Greenhouse, Lever, Huntr) |
-| Architecture | HIGH | Standard nested resource routing, proven patterns |
-| Pitfalls | HIGH | Based on common relational modeling mistakes, well-documented |
+| Stack | HIGH | Verified existing dependencies in package.json; all APIs exist |
+| Features | HIGH | Based on competitor analysis (Huntr.dev, Teal) and domain knowledge |
+| Architecture | HIGH | Existing codebase patterns verified; RTK Query integration confirmed |
+| Pitfalls | MEDIUM | Web search unavailable, based on established engineering patterns |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Stage auto-advance logic:** Business rules for when interview outcomes should update Application stage need clarification during planning. Current research provides general pattern but specific rules depend on product decisions.
-- **Interview type enum:** Research suggests fixed set (PHONE, VIDEO, etc.) but product may need customization. Validate during requirements.
+- **Resume-application pairing schema:** Research didn't specify exact Prisma approach — whether to add resumeId directly to Application or use a join table. Recommend validation during Phase 3 planning.
+- **Public resume view tracking:** New table (ResumeView) suggested but not verified against existing schema. Check for conflicts during implementation planning.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- Greenhouse product analysis — ATS industry leader feature patterns
-- Lever product analysis — ATS industry leader feature patterns
-- Huntr.dev product analysis — Job seeker focused competitor
-- Prisma Documentation — Relation mode & cascading deletes
-- NestJS Documentation — Module pattern & controllers
-- MUI X Date Pickers official docs — Date/Time picker integration
+- client/package.json — verified existing dependencies
+- client/src/features/resumes/resumesApi.ts — verified existing CRUD API hooks
+- client/src/features/applications/components/ApplicationStats.tsx — verified existing metric card pattern
+- client/src/pages/StatsPage.tsx — verified current dashboard structure
 
 ### Secondary (MEDIUM confidence)
-- v3.3 Applications Refresh research — Existing feature context
-- General ATS best practices — Domain knowledge
+- Huntr.dev product analysis — job seeker focused competitor
+- Teal product analysis — resume + application management
+- RTK Query documentation — cache invalidation patterns
+- General ATS best practices — domain knowledge
 
 ### Tertiary (LOW confidence)
-- None identified
+- Dashboard UX patterns — standard SaaS conventions (needs validation with user testing)
 
 ---
-*Research completed: 2026-03-09*
+*Research completed: 2026-03-10*
 *Ready for roadmap: yes*

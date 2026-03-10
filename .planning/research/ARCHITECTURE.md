@@ -1,388 +1,417 @@
-# Architecture Research: Interview Tracking Integration
+# Architecture Research: Dashboard Improvements & Resume Management
 
-**Domain:** Job Application Interview Tracking (nested under Applications)
-**Researched:** 2026-03-09
+**Domain:** Resume Hub SaaS - Dashboard Enhancement and Resume CRUD
+**Researched:** 2026-03-10
 **Confidence:** HIGH
 
-## Current Architecture Overview
+## Existing Architecture Overview
+
+The Resume Hub uses a monorepo structure:
+- **Client:** React + TypeScript + Redux Toolkit (RTK Query)
+- **Server:** NestJS + Prisma + PostgreSQL
+- **Shared:** TypeScript types
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │                         Frontend (React)                            │
 ├─────────────────────────────────────────────────────────────────────┤
-│  ┌──────────────────┐  ┌──────────────────┐                      │
-│  │ ApplicationsPage │  │ ApplicationDetail │ (modal or page)   │
-│  │  (Kanban/List)   │  │  - Job info       │                    │
-│  └────────┬─────────┘  │  - InterviewList │  ← NEW             │
-│           │             └────────┬─────────┘                    │
-│  ┌────────▼─────────────────────▼─────────┐                      │
-│  │         applicationsApi (RTK Query)     │                      │
-│  └────────────────┬───────────────────────┘                      │
-└──────────────────┼────────────────────────────────────────────────┘
-                   │
-┌──────────────────▼────────────────────────────────────────────────┐
+│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐ │
+│  │   Dashboard.tsx  │  │   StatsPage.tsx │  │  BuildResumePage │ │
+│  └────────┬─────────┘  └────────┬─────────┘  └────────┬─────────┘ │
+│           │                     │                      │            │
+│  ┌────────▼─────────────────────▼──────────────────────▼─────────┐ │
+│  │              Redux Store (RTK Query)                          │ │
+│  ├──────────────┬──────────────┬───────────────┬────────────────┤ │
+│  │ resumesApi   │applicationsApi│ interviewsApi │    ...         │ │
+│  └──────────────┴──────────────┴───────────────┴────────────────┘ │
+└─────────────────────────────────────────────────────────────────────┘
+                              │
+┌─────────────────────────────▼─────────────────────────────────────┐
 │                    Backend (NestJS)                                │
 ├─────────────────────────────────────────────────────────────────────┤
-│  ┌──────────────────┐  ┌──────────────────┐                      │
-│  │ ApplicationsCtrl │  │  InterviewsCtrl   │  ← NEW              │
-│  └────────┬─────────┘  └────────┬─────────┘                      │
-│           │                     │                                 │
-│  ┌────────▼─────────┐  ┌────────▼─────────┐                      │
-│  │ ApplicationsSvc  │  │  InterviewsSvc   │  ← NEW              │
-│  └────────┬─────────┘  └────────┬─────────┘                      │
-│           │                     │                                 │
-├───────────┼─────────────────────┼─────────────────────────────────┤
-│           │         Prisma       │                                 │
-│  ┌────────▼─────────┐  ┌────────▼─────────┐                      │
-│  │  Application    │  │    Interview     │  ← NEW MODEL        │
-│  │  (existing)     │──│    (new entity)  │                     │
-│  └─────────────────┘  └──────────────────┘                      │
+│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐ │
+│  │ ResumesController│  │ApplicationsCtrl │  │InterviewsCtrl   │ │
+│  │ (existing CRUD)  │  │   (existing)     │  │   (existing)    │ │
+│  └────────┬─────────┘  └────────┬─────────┘  └────────┬─────────┘ │
+│           │                      │                      │            │
+├───────────┼──────────────────────┼──────────────────────┼───────────┤
+│           │              Prisma   │                      │            │
+│  ┌────────▼─────────┐  ┌────────▼─────────┐  ┌────────▼─────────┐ │
+│  │     Resume       │  │   Application     │  │    Interview     │ │
+│  │   (existing)    │  │   (existing)      │  │    (existing)    │ │
+│  └──────────────────┘  └────────────────────┘  └───────────────────┘ │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-### Current Application Model (Existing)
+---
 
-From `schema.prisma`:
-- `Application` entity with one-to-one relationship to `Job`
-- 5-stage pipeline: APPLIED, INTERVIEW, OFFER, REJECTED, GHOSTED
-- REST API with JWT auth via NestJS controllers
-- RTK Query for client-side data fetching
+## Current State Analysis
+
+### Existing Pages
+
+| Page | Route | Purpose | Key Hooks |
+|------|-------|---------|-----------|
+| Dashboard | `/dashboard` | List resumes, toggle visibility | useGetResumesQuery, useTogglePublicVisibilityMutation |
+| Stats | `/stats` | Show application/interview stats | useGetApplicationsQuery, useGetInterviewsQuery |
+| Build Resume | `/resumes/build` | Create/edit resume | useCreateResumeMutation, useGetResumeQuery |
+
+### Existing API Hooks
+
+From `client/src/features/resumes/resumesApi.ts`:
+- `useGetResumesQuery()` - List all user resumes
+- `useGetResumeQuery(id)` - Get single resume
+- `useCreateResumeMutation()` - Create resume
+- `useUpdateResumeMutation()` - Update resume
+- `useTogglePublicVisibilityMutation()` - Toggle public/private
+- `useDeleteResumeMutation()` - Delete resume (already exists!)
+
+From `client/src/features/applications/applicationsApi.ts`:
+- `useGetApplicationsQuery(stage?)` - List applications with optional filter
+
+From `client/src/features/interviews/interviewsApi.ts`:
+- `useGetInterviewsQuery()` - List all interviews
+- `useGetInterviewsByApplicationQuery(applicationId)` - List by app
 
 ---
 
-## Recommended Architecture for Interview Tracking
+## Recommended Architecture for New Features
 
-### Data Model: Interview Entity (NEW)
+### 1. Dashboard Metrics Enhancement
 
-Add to `schema.prisma`:
+**Design Decision:** Client-side aggregation over server-side endpoints
 
-```prisma
-model Interview {
-  id              String         @id @default(cuid())
-  applicationId   String
-  application     Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  roundNumber     Int            // 1, 2, 3... for ordering
-  interviewType   InterviewType
-  interviewerName String?
-  interviewerEmail String?
-  scheduledAt     DateTime?
-  durationMinutes Int?
-  notes           String?        @db.Text
-  outcome         InterviewOutcome?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+**Rationale:**
+- Existing queries already fetch all needed data (applications, interviews)
+- Metrics are simple counts/percentages - no complex aggregation
+- Avoids creating new backend endpoints for MVP
+- RTK Query caching handles re-renders efficiently
 
-  @@index([applicationId])
-}
-
-enum InterviewType {
-  PHONE
-  VIDEO
-  ONSITE
-  TECHNICAL
-  BEHAVIORAL
-  PANEL
-}
-
-enum InterviewOutcome {
-  PENDING
-  PASSED
-  FAILED
-  NO_SHOW
-}
+**Component Structure:**
+```
+client/src/features/dashboard/
+├── components/
+│   ├── MetricsSummary.tsx      # Summary cards (apps, interviews, rate)
+│   ├── ApplicationMetrics.tsx  # Application breakdown by stage
+│   └── InterviewMetrics.tsx     # Interview outcomes breakdown
+└── hooks/
+    └── useDashboardMetrics.ts  # Compute metrics from API data
 ```
 
-**Relationship:** One Application has Many Interviews (one-to-many)
+**Data Flow:**
+```
+Dashboard Page Mounts
+    ↓
+useGetApplicationsQuery() (cached)
+useGetInterviewsQuery() (cached)
+    ↓
+useDashboardMetrics() computes:
+  - totalApplications
+  - applicationsThisMonth
+  - totalInterviews
+  - interviewsThisMonth
+  - offerRate (interviews with outcome=PASSED / total with outcome)
+    ↓
+MetricsSummary renders
+```
 
-### Component Responsibilities
+### 2. Resume Management (Edit/Delete on Dashboard)
 
-| Component | Responsibility | Implementation |
-|-----------|----------------|----------------|
-| `Interview` model | Stores interview round data | New Prisma model |
-| `InterviewsService` | CRUD + business logic | New NestJS service |
-| `InterviewsController` | REST endpoints | New NestJS controller |
-| `interviewsApi` | RTK Query definitions | New Redux API slice |
-| `InterviewList` | Display interviews per application | New React component |
-| `InterviewForm` | Add/edit interview | New React component |
+**Design Decision:** Extend existing Dashboard with inline actions
+
+**Rationale:**
+- Delete endpoint already exists (`DELETE /resumes/:id`)
+- Update endpoint exists (`PUT /resumes/:id`)
+- Resume builder already handles editing via query param (`?id=xxx`)
+- Keep UX consistent - no need for separate page
+
+**Component Structure:**
+```
+Existing files to modify:
+- Dashboard.tsx - Add edit/delete buttons to resume list
+- Create new: DeleteConfirmDialog.tsx (reusable)
+```
+
+**Actions:**
+| Action | API Call | Behavior |
+|--------|----------|----------|
+| Delete | DELETE /resumes/:id | Confirm dialog → invalidate cache → refresh list |
+| Edit | Navigate | /resumes/build?id=${resume.id} (existing) |
 
 ---
 
-## Recommended Project Structure
+## Integration Points
 
-### Backend (NestJS)
+### Point 1: Dashboard.tsx Enhancement
 
-```
-server/src/
-├── applications/           # EXISTING - no changes needed
-│   ├── applications.controller.ts
-│   ├── applications.service.ts
-│   └── dto/
-├── interviews/             # NEW FOLDER
-│   ├── interviews.module.ts
-│   ├── interviews.controller.ts
-│   ├── interviews.service.ts
-│   ├── dto/
-│   │   ├── create-interview.dto.ts
-│   │   └── update-interview.dto.ts
-│   └── __tests__/
-│       └── interviews.service.spec.ts
-└── prisma/
-    └── schema.prisma       # MODIFIED - add Interview model
+**Current:** Shows resume list with public toggle
+**Add:** Metrics summary cards above resume list
+
+```typescript
+// Dashboard.tsx additions
+import { useGetApplicationsQuery } from '@/features/applications/applicationsApi';
+import { useGetInterviewsQuery } from '@/features/interviews/interviewsApi';
+import { MetricsSummary } from '@/features/dashboard/components/MetricsSummary';
+
+// In component:
+const { data: applications = [] } = useGetApplicationsQuery();
+const { data: interviews = [] } = useGetInterviewsQuery();
+
+// Pass to MetricsSummary
+<MetricsSummary applications={applications} interviews={interviews} />
 ```
 
-### Frontend (React)
+### Point 2: Resume List Enhancement
+
+**Current:** ListItem with Switch for visibility
+**Add:** IconButtons for edit/delete
+
+```typescript
+// Existing resume list map - add actions
+<ListItem
+  secondaryAction={
+    <Stack direction="row" spacing={1}>
+      <IconButton onClick={() => navigate(`/resumes/build?id=${resume.id}`)}>
+        <EditIcon />
+      </IconButton>
+      <IconButton onClick={() => handleDeleteClick(resume.id)}>
+        <DeleteIcon />
+      </IconButton>
+      {/* existing switch */}
+    </Stack>
+  }
+>
+```
+
+### Point 3: Store Integration
+
+**No changes needed.** All required hooks already in store:
+
+From `client/src/app/store.ts`:
+```typescript
+reducer: {
+  // ... existing
+  [resumesApi.reducerPath]: resumesApi.reducer,
+  [applicationsApi.reducerPath]: applicationsApi.reducer,
+  [interviewsApi.reducerPath]: interviewsApi.reducer,
+}
+// Middleware includes all three APIs
+```
+
+---
+
+## Component Boundaries
+
+### New Components
+
+| Component | Responsibility | Location |
+|-----------|----------------|----------|
+| `MetricsSummary` | Display top-level metrics cards | `features/dashboard/components/` |
+| `ApplicationMetrics` | Stage breakdown (bar/pie) | `features/dashboard/components/` |
+| `InterviewMetrics` | Outcome breakdown | `features/dashboard/components/` |
+| `DeleteConfirmDialog` | Reusable confirmation modal | `features/dashboard/components/` |
+| `useDashboardMetrics` | Hook for computing metrics | `features/dashboard/hooks/` |
+
+### Modified Components
+
+| Component | Changes |
+|-----------|---------|
+| `Dashboard.tsx` | Import metrics hooks, add to UI, add delete/edit buttons |
+| `NavigationModel.ts` | No changes (dashboard already in nav) |
+
+### Unchanged (Reuse Existing)
+
+| Component | Reason |
+|-----------|--------|
+| `resumesApi` | Already has all needed endpoints |
+| `applicationsApi` | Already fetches all app data |
+| `interviewsApi` | Already fetches all interview data |
+| `StatsPage` | Already has stats components (ApplicationStats, InterviewStats) - consider extracting those for reuse |
+
+---
+
+## Data Flow
+
+### Metrics Computation Flow
 
 ```
-client/src/
-├── features/
-│   ├── applications/       # EXISTING
-│   │   ├── components/
-│   │   │   ├── ApplicationKanban.tsx    # MODIFIED - add interview indicator
-│   │   │   ├── ApplicationList.tsx      # MODIFIED - add interview count
-│   │   │   └── ApplicationDetail.tsx   # NEW - modal/page for details
-│   │   └── ...
-│   └── interviews/        # NEW FOLDER
-│       ├── interviewsApi.ts     # RTK Query definitions
-│       ├── interviewsSlice.ts  # Local state if needed
-│       └── components/
-│           ├── InterviewList.tsx      # Display all rounds
-│           ├── InterviewCard.tsx      # Single interview display
-│           ├── InterviewForm.tsx      # Add/edit form
-│           └── InterviewOutcomeBadge.tsx
-├── services/
-│   └── interviews.ts      # NEW - TypeScript types (shared DTOs)
-└── ...
+1. User visits /dashboard
+2. Dashboard.tsx mounts
+3. RTK Query checks cache:
+   - If stale → fetch from API
+   - If fresh → use cached data
+4. useDashboardMetrics hook computes:
+   - totalApplications: applications.length
+   - byStage: applications.reduce((acc, app) => { acc[app.stage]++ })
+   - totalInterviews: interviews.length
+   - completedInterviews: interviews.filter(i => i.outcome !== 'PENDING').length
+   - passedInterviews: interviews.filter(i => i.outcome === 'PASSED').length
+   - offerRate: completed > 0 ? passed/completed : 0
+5. MetricsSummary renders cards
+6. User sees real-time metrics (cached + fresh)
+```
+
+### Resume Delete Flow
+
+```
+1. User clicks delete icon
+2. DeleteConfirmDialog opens with resume name
+3. User confirms deletion
+4. useDeleteResumeMutation called with resume.id
+5. RTK Query:
+   - Optimistic: removes from cache immediately
+   - API: DELETE /resumes/:id
+6. On success: invalidates 'Resume' tag
+7. useGetResumesQuery refetches → list updates
 ```
 
 ---
 
 ## Architectural Patterns
 
-### Pattern 1: Nested Resource Routing
+### Pattern 1: Client-Side Aggregation
 
-**What:** Interviews are nested under Applications in the API hierarchy.
+**What:** Compute metrics from cached API responses instead of new endpoints.
 
-**When to use:** When a resource fundamentally belongs to another (one-to-many).
+**When:** Simple counts/percentages that can be derived from existing data.
 
-**Routes:**
-```
-GET    /applications/:applicationId/interviews      # List all interviews for an app
-POST   /applications/:applicationId/interviews      # Create new interview for app
-GET    /applications/:applicationId/interviews/:id  # Get specific interview
-PATCH  /applications/:applicationId/interviews/:id  # Update interview
-DELETE /applications/:applicationId/interviews/:id  # Delete interview
-```
-
-**Trade-offs:**
-- PRO: Clear resource hierarchy, RESTful semantics
-- PRO: Easy to enforce application ownership (validate application belongs to user)
-- CON: Slightly more complex routing
-
-### Pattern 2: Cascade Delete
-
-**What:** Deleting an Application deletes all associated Interviews.
-
-**Implementation:** Prisma `@relation(fields: [applicationId], references: [id], onDelete: Cascade)`
-
-**Trade-offs:**
-- PRO: No orphaned interview records
-- PRO: Simple cleanup
-- CON: Accidental application deletion loses interview history (acceptable for MVP)
-
-### Pattern 3: Optimistic UI Updates with RTK Query
-
-**What:** Use RTK Query's caching with optimistic updates for smooth UX.
-
-**Implementation:**
+**Example:**
 ```typescript
-// In interviewsApi.ts
-updateInterview: builder.mutation({
-  query: ({ applicationId, id, data }) => ({
-    url: `/applications/${applicationId}/interviews/${id}`,
-    method: 'PATCH',
-    body: data,
-  }),
-  invalidatesTags: (_, __, { applicationId }) => [
-    { type: 'Interview', id: 'LIST' },
-    { type: 'Application', id: applicationId },
-  ],
+// Bad - create new endpoint
+GET /dashboard/metrics
+
+// Good - aggregate client-side
+const { data: applications } = useGetApplicationsQuery();
+const metrics = useMemo(() => ({
+  total: applications?.length || 0,
+  byStage: groupBy(applications, 'stage')
+}), [applications]);
+```
+
+### Pattern 2: Optimistic Updates with Cache Invalidation
+
+**What:** Use RTK Query's built-in invalidation for UI responsiveness.
+
+**When:** mutations that should update UI immediately.
+
+**Example:**
+```typescript
+deleteResume: builder.mutation({
+  query: (id) => ({ url: `/resumes/${id}`, method: 'DELETE' }),
+  invalidatesTags: ['Resume'],  // Refetches all resume queries
 }),
 ```
 
----
+### Pattern 3: Inline Actions
 
-## Data Flow
+**What:** Add edit/delete actions directly in list items.
 
-### Creating an Interview
-
-```
-[User fills InterviewForm]
-    ↓
-[InterviewForm onSubmit]
-    ↓
-[interviewsApi.createInterview mutation]
-    ↓
-[HTTP POST /applications/:id/interviews]
-    ↓
-[InterviewsController.create()]
-    ↓
-[InterviewsService.create() - validates app ownership]
-    ↓
-[Prisma Interview.create()]
-    ↓
-[Returns interview with application]
-    ↓
-[RTK Query cache invalidation]
-    ↓
-[ApplicationKanban refreshes if showing interview count]
-```
-
-### Fetching Interviews (with Application)
-
-```
-[User clicks application to view details]
-    ↓
-[ApplicationDetail loads interviews]
-    ↓
-[interviewsApi.getInterviewsByApplication query]
-    ↓
-[GET /applications/:id/interviews]
-    ↓
-[InterviewsService.findByApplication()]
-    ↓
-[Prisma Interview.findMany({ where: { applicationId } })]
-    ↓
-[InterviewList component renders]
-```
-
----
-
-## Key Data Flows
-
-1. **Application → Interviews:** When viewing an application, fetch its interviews. The Application query can optionally include interviews for efficiency.
-
-2. **Stage Auto-Update:** When an interview outcome is set to PASSED, consider auto-updating Application stage to INTERVIEW (if not already). This mirrors existing logic in ApplicationsService.
-
-3. **Round Numbering:** New interviews automatically get `roundNumber = max existing + 1`. Handle in service layer.
-
----
-
-## Integration Points
-
-### Existing Application Service
-
-The InterviewsService should validate application ownership:
-
-```typescript
-// In InterviewsService
-async findByApplication(applicationId: string, userId: string) {
-  // Verify application exists and belongs to user
-  const application = await this.prisma.application.findFirst({
-    where: { id: applicationId, userId },
-  });
-
-  if (!application) {
-    throw new NotFoundException('Application not found');
-  }
-
-  return this.prisma.interview.findMany({
-    where: { applicationId },
-    orderBy: { roundNumber: 'asc' },
-  });
-}
-```
-
-### Application Detail View
-
-The ApplicationDetail component (existing or new) should:
-1. Display application info (existing)
-2. Include InterviewList component (new)
-3. Show add interview button when stage is INTERVIEW or OFFER
+**When:** Simple CRUD that doesn't need a separate page.
 
 ---
 
 ## Suggested Build Order
 
-Based on dependencies:
+### Phase 1: Metrics Components
+1. Create `useDashboardMetrics` hook
+2. Create `MetricsSummary` component
+3. Add to Dashboard.tsx above resume list
+4. Style to match theme
 
-1. **Prisma Schema** — Add Interview model, run migration
-2. **InterviewsService** — Core CRUD with ownership validation
-3. **InterviewsController** — REST endpoints (nested routes)
-4. **interviewsApi (RTK)** — Add endpoints to frontend
-5. **InterviewForm Component** — Add/edit form UI
-6. **InterviewList Component** — Display interviews
-7. **Application Detail Integration** — Connect to existing app views
-8. **Application Stage Logic** — Auto-update stage on interview outcome
+### Phase 2: Resume Management UI
+1. Create `DeleteConfirmDialog` component
+2. Add delete button to resume list items
+3. Wire up `useDeleteResumeMutation()`
+4. Edit button navigates to `/resumes/build?id=${id}`
+
+### Phase 3: Polish
+1. Add loading states (spinners during mutation)
+2. Error handling (snackbar on failure)
+3. Empty states
+4. Unit tests
 
 ---
 
 ## Anti-Patterns
 
-### Anti-Pattern 1: Storing Interviews as JSON on Application
+### Anti-Pattern 1: Creating New API Endpoints for Dashboard
 
-**What people do:** Add `interviews Json` column to Application model instead of separate table.
+**What:** Create `GET /dashboard/metrics` that returns pre-computed stats.
 
 **Why it's wrong:**
-- Can't efficiently query "all interviews with outcome=PASSED"
-- No cascade delete, must manually manage cleanup
-- Loses relational integrity benefits
-- Harder to extend with additional interview fields
+- Duplicates data already available via existing endpoints
+- Requires new backend development
+- Harder to test (needs server)
 
-**Do this instead:** Use separate Interview model with foreign key (recommended).
+**Do this instead:** Client-side aggregation (recommended).
 
-### Anti-Pattern 2: Not Validating Application Ownership
+### Anti-Pattern 2: Storing Metrics in Redux State
 
-**What people do:** Accept applicationId from request without verifying user ownership.
+**What:** Create a `dashboardSlice` to store computed metrics.
 
-**Why it's wrong:** Users could access interviews for applications they don't own.
+**Why it's wrong:**
+- Metrics are derived from API data, not independent state
+- Creates sync/validation burden
+- RTK Query handles caching automatically
 
-**Do this instead:** Always verify application belongs to authenticated user in service layer.
+**Do this instead:** Compute metrics with useMemo in component or custom hook.
 
-### Anti-Pattern 3: Hardcoding Interview Round Numbers
+### Anti-Pattern 3: Creating Separate Page for Resume List
 
-**What people do:** Let users manually enter round number.
+**What:** Make a dedicated "My Resumes" page instead of enhancing Dashboard.
 
-**Why it's wrong:** Duplicates, gaps, confusion.
+**Why it's wrong:**
+- Dashboard already shows resumes
+- Creates navigation confusion
+- More components to maintain
 
-**Do this instead:** Auto-assign `roundNumber = max + 1`, allow reordering only if needed.
+**Do this instead:** Extend existing Dashboard (recommended).
+
+### Anti-Pattern 4: Hardcoding API Base URL
+
+**What:** Hardcode `http://localhost:3001` in new components.
+
+**Why it's wrong:** Breaks in production, inconsistent with rest of app.
+
+**Do this instead:** Use existing `baseQuery` from `@/services/rtk`.
 
 ---
 
 ## Scaling Considerations
 
-| Scale | Architecture Adjustments |
-|-------|--------------------------|
-| 0-1k users | Single NestJS instance fine. Prisma default queries adequate. |
-| 1k-100k users | Add database index on `Interview(applicationId, roundNumber)`. Consider caching interview counts on Application. |
-| 100k+ users | Shard by userId. Consider read replicas for listing interviews. |
+| Scale | Impact |
+|-------|--------|
+| 100 users | Client-side aggregation fine |
+| 10K users | Add pagination to resume list if >50 resumes |
+| 100K users | Consider server-side aggregation endpoint |
 
-### First Bottleneck: N+1 Queries
+### First Bottleneck: Large Resume Lists
 
-**Problem:** Fetching applications with interview counts causes N+1.
+**Problem:** User has 100+ resumes → list becomes slow.
 
-**Solution:** Use Prisma's `include` or compute counts in a single query:
-```typescript
-// Bad - N+1
-applications.forEach(app => fetchInterviews(app.id))
+**Solution:** Add pagination to `getResumes` query or virtualize list.
 
-// Good - single query
-prisma.application.findMany({
-  include: {
-    interviews: { select: { id: true } }  // Just count
-  }
-})
-```
+---
+
+## Existing Code References
+
+- Store setup: `client/src/app/store.ts`
+- RTK Query base: `client/src/services/rtk.ts`
+- Resumes API: `client/src/features/resumes/resumesApi.ts`
+- Applications API: `client/src/features/applications/applicationsApi.ts`
+- Interviews API: `client/src/features/interviews/interviewsApi.ts`
+- Dashboard page: `client/src/pages/Dashboard.tsx`
+- Stats page: `client/src/pages/StatsPage.tsx` (reuses same components)
+- Server resumes: `server/src/resumes/resumes.controller.ts`
 
 ---
 
 ## Sources
 
-- Prisma Documentation: Relation Mode & cascading deletes
-- NestJS Documentation: Module pattern & controllers
-- Redux Toolkit Query: Cache invalidation patterns
-- RESTful API Design: Nested resource routing conventions
+- Existing codebase analysis (HIGH confidence)
+- RTK Query documentation: caching patterns
+- Resume Hub v3.4 interview tracking architecture
 
 ---
 
-*Architecture research for: Interview Tracking v3.4*
-*Researched: 2026-03-09*
+*Architecture research for: Dashboard Improvements & Resume Management v3.5*
+*Researched: 2026-03-10*
