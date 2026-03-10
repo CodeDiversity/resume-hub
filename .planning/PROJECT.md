@@ -12,23 +12,23 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 **Last shipped:** v3.4 Interview Tracking — 2026-03-10
 
-## Current Milestone: v3.5 (Planning)
+## Current Milestone: v3.5 Dashboard Improvements & Resume Management
 
-**Status:** Ready for next milestone
+**Goal:** Enhance dashboard with useful metrics and add resume management capabilities
 
-### Validated (Shipped)
-
-- ✓ INTM-01 through INTM-09 — v3.4 Interview Tracking
-- ✓ INTCRUD-01 through INTCRUD-05 — v3.4 Interview Tracking
-- ✓ IND-01 — v3.4 Interview Tracking (indicators)
-- ✓ INSTATS-01 through INSTATS-03 — v3.4 Interview Tracking
-- ✓ APP-01 through APP-22 — v3.3 Applications Refresh
-- ✓ DOCS-01 through DOCS-07 — v3.2 Documentation
-- ✓ ANLY-01 through RELY-02 — v3.1 Analysis Convergence
+**Target features:**
+- Dashboard metrics: application overview, quick stats, activity feed, upcoming interviews
+- Resume management: edit/delete resumes from dashboard with linked application handling
 
 ### Active Requirements
 
-- [ ] (To be defined in next milestone)
+- [ ] DASH-01: User sees application overview with counts by stage
+- [ ] DASH-02: User sees quick stats (total applications, response rate, interview rate)
+- [ ] DASH-03: User sees recent activity feed
+- [ ] DASH-04: User sees upcoming interviews widget
+- [ ] RESM-01: User can edit resume from dashboard
+- [ ] RESM-02: User can delete resume from dashboard (with confirmation)
+- [ ] RESM-03: Delete checks for linked applications and nullifies resumeId
 
 ### Out of Scope
 
@@ -40,4 +40,16 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-*Last updated: 2026-03-10 after v3.4 milestone shipped*
+## Validated (Shipped)
+
+- ✓ INTM-01 through INTM-09 — v3.4 Interview Tracking
+- ✓ INTCRUD-01 through INTCRUD-05 — v3.4 Interview Tracking
+- ✓ IND-01 — v3.4 Interview Tracking (indicators)
+- ✓ INSTATS-01 through INSTATS-03 — v3.4 Interview Tracking
+- ✓ APP-01 through APP-22 — v3.3 Applications Refresh
+- ✓ DOCS-01 through DOCS-07 — v3.2 Documentation
+- ✓ ANLY-01 through RELY-02 — v3.1 Analysis Convergence
+
+---
+
+*Last updated: 2026-03-10 after v3.5 milestone started*
