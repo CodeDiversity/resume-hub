@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- ○ **v3.5 Dashboard Improvements & Resume Management** — Phases 69-70 (Planning)
+- ✅ **v3.5 Dashboard Improvements & Resume Management** — Phases 69-70 shipped 2026-03-10
 - ✅ **v3.4 Interview Tracking** — Phases 65-68 shipped 2026-03-10. See [.planning/milestones/v3.4-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.4-ROADMAP.md).
 - ✅ **v3.3 Applications Refresh** — Phases 61-64 shipped 2026-03-09. See [.planning/milestones/v3.3-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.3-ROADMAP.md).
 - ✅ **v3.2 Documentation** — Phases 58-60 shipped 2026-03-08. See [.planning/milestones/v3.2-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.2-ROADMAP.md).
@@ -11,9 +11,9 @@
 
 ## Current Status
 
-**Next milestone:** v3.5 (Planning)
+**Next milestone:** v3.5 shipped - All milestones complete
 
-**Next phase:** Phase 69
+**Next phase:** None
 
 ---
 
@@ -57,7 +57,10 @@
 4. User sees warning in confirmation dialog if any applications are linked to the resume being deleted
 5. After deletion, any applications that referenced the deleted resume have their resumeId set to null
 
-**Plans:** TBD
+**Plans:**
+
+1/1 plans complete
+- `70-01-PLAN.md` — Prisma relation, RTK invalidation, Dashboard UI overhaul
 
 ---
 
@@ -66,7 +69,7 @@
 | Phase | Plans Authored | Status | Completed |
 |-------|----------------|--------|-----------|
 | 69 | 2/2 | Complete    | 2026-03-10 |
-| 70 | 0/1 | Not started | - |
+| 70 | 1/1 | Complete    | 2026-03-10 |
 
 ---
 
