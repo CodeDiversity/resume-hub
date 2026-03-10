@@ -129,7 +129,7 @@ const mockJobs = [
 ];
 
 // Mock delete function that can be called
-let deleteResumeMock: ReturnType<typeof vi.fn>;
+const deleteResumeMock: ReturnType<typeof vi.fn> = vi.fn(() => Promise.resolve());
 
 // Mocks
 const mockNavigate = vi.fn();
@@ -150,7 +150,6 @@ vi.mock('@/app/hooks', () => ({
   ),
 }));
 
-deleteResumeMock = vi.fn(() => Promise.resolve());
 vi.mock('@/features/resumes/resumesApi', () => ({
   useGetResumesQuery: vi.fn(() => ({
     data: mockResumes,
