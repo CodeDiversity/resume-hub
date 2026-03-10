@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- **v3.4 Interview Tracking** — Phases 65-68 (shipped 2026-03-10)
+- ✅ **v3.4 Interview Tracking** — Phases 65-68 shipped 2026-03-10. See [.planning/milestones/v3.4-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.4-ROADMAP.md).
 - ✅ **v3.3 Applications Refresh** — Phases 61-64 shipped 2026-03-09. See [.planning/milestones/v3.3-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.3-ROADMAP.md).
 - ✅ **v3.2 Documentation** — Phases 58-60 shipped 2026-03-08. See [.planning/milestones/v3.2-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.2-ROADMAP.md).
 - ✅ **v3.1 Analysis Convergence & Upgrade** — Phases 53-57 shipped 2026-03-08. See [.planning/milestones/v3.1-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.1-ROADMAP.md).
@@ -10,14 +10,20 @@
 
 ## Current Status
 
-**Shipped: v3.4 Interview Tracking** — Phases 65-68 (completed 2026-03-10)
+**Next milestone:** v3.5 (Planning)
 
-- [x] Phase 65: Database & Backend Foundation — 3/3 plans complete (completed 2026-03-09)
-- [x] Phase 66: Frontend API & Interview Form — 3/3 plans complete (completed 2026-03-09)
-- [x] Phase 67: Application Detail Integration — 1/1 plan complete (completed 2026-03-09)
-- [x] Phase 68: Stats Dashboard — 1/1 plan complete (completed 2026-03-10)
+**Ready for next milestone:** Define requirements for v3.5
 
 ---
+
+## Next Milestone: v3.5 (Planning)
+
+**Next phase:** Phase 69
+
+---
+
+<details>
+<summary>Phase Details (v3.4 shipped - see milestones/v3.4-ROADMAP.md)</summary>
 
 ## Phase Details
 
@@ -119,5 +125,9 @@
 
 ---
 
+</details>
+
+---
+
 *Roadmap created: 2026-03-09*
-*Plans created: 2026-03-09*
+*Last updated: 2026-03-10 after v3.4 shipped*

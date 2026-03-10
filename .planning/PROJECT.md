@@ -10,14 +10,18 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Current State
 
-**Last shipped:** v3.3 Applications Refresh — 2026-03-09
+**Last shipped:** v3.4 Interview Tracking — 2026-03-10
 
-## Current Milestone: v3.4 (Planning)
+## Current Milestone: v3.5 (Planning)
 
 **Status:** Ready for next milestone
 
 ### Validated (Shipped)
 
+- ✓ INTM-01 through INTM-09 — v3.4 Interview Tracking
+- ✓ INTCRUD-01 through INTCRUD-05 — v3.4 Interview Tracking
+- ✓ IND-01 — v3.4 Interview Tracking (indicators)
+- ✓ INSTATS-01 through INSTATS-03 — v3.4 Interview Tracking
 - ✓ APP-01 through APP-22 — v3.3 Applications Refresh
 - ✓ DOCS-01 through DOCS-07 — v3.2 Documentation
 - ✓ ANLY-01 through RELY-02 — v3.1 Analysis Convergence
@@ -36,4 +40,4 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ---
 
-*Last updated: 2026-03-09 after v3.3 milestone shipped*
+*Last updated: 2026-03-10 after v3.4 milestone shipped*
