@@ -16,9 +16,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Resume Management
 
-- [ ] **RESM-01**: User can edit resume from dashboard
-- [ ] **RESM-02**: User can delete resume from dashboard (with confirmation)
-- [ ] **RESM-03**: Delete checks for linked applications and nullifies resumeId on them
+- [x] **RESM-01**: User can edit resume from dashboard
+- [x] **RESM-02**: User can delete resume from dashboard (with confirmation)
+- [x] **RESM-03**: Delete checks for linked applications and nullifies resumeId on them
 
 ## v2 Requirements
 
@@ -53,9 +53,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-02 | Phase 69 | Complete |
 | DASH-03 | Phase 69 | Complete |
 | DASH-04 | Phase 69 | Complete |
-| RESM-01 | Phase 70 | Pending |
-| RESM-02 | Phase 70 | Pending |
-| RESM-03 | Phase 70 | Pending |
+| RESM-01 | Phase 70 | Complete |
+| RESM-02 | Phase 70 | Complete |
+| RESM-03 | Phase 70 | Complete |
 
 **Coverage:**
 - v1 requirements: 7 total
