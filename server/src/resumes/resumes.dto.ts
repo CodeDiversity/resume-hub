@@ -3,25 +3,10 @@ import { Type } from 'class-transformer';
 import {
   ALLOWED_TEMPLATE_IDS,
   ALLOWED_FONT_FAMILIES,
-  DEFAULT_TEMPLATE_CONFIG,
 } from '@shared/resume-template-config';
 
 // Hex color regex pattern
 const HEX_COLOR_REGEX = /^#(?:[0-9A-Fa-f]{6})$/;
-
-export class ResumeTemplateConfigDto {
-  @IsEnum(ALLOWED_TEMPLATE_IDS)
-  @IsOptional()
-  templateId?: string;
-
-  @Matches(HEX_COLOR_REGEX, { message: 'themeColor must be a valid hex color (#RRGGBB)' })
-  @IsOptional()
-  themeColor?: string;
-
-  @IsEnum(ALLOWED_FONT_FAMILIES)
-  @IsOptional()
-  fontFamily?: string;
-}
 
 export class ResumeSectionDto {
   @IsString()
@@ -64,10 +49,17 @@ export class CreateResumeDto {
   sections?: ResumeSectionDto[];
 
   // Template configuration (optional for backward compatibility)
-  @ValidateNested()
-  @Type(() => ResumeTemplateConfigDto)
+  @IsEnum(ALLOWED_TEMPLATE_IDS)
   @IsOptional()
-  templateConfig?: ResumeTemplateConfigDto;
+  templateId?: string;
+
+  @Matches(HEX_COLOR_REGEX, { message: 'themeColor must be a valid hex color (#RRGGBB)' })
+  @IsOptional()
+  themeColor?: string;
+
+  @IsEnum(ALLOWED_FONT_FAMILIES)
+  @IsOptional()
+  fontFamily?: string;
 }
 
 export class UpdateResumeDto {
@@ -100,10 +92,17 @@ export class UpdateResumeDto {
   publicSlug?: string | null;
 
   // Template configuration (optional for backward compatibility)
-  @ValidateNested()
-  @Type(() => ResumeTemplateConfigDto)
+  @IsEnum(ALLOWED_TEMPLATE_IDS)
   @IsOptional()
-  templateConfig?: ResumeTemplateConfigDto;
+  templateId?: string;
+
+  @Matches(HEX_COLOR_REGEX, { message: 'themeColor must be a valid hex color (#RRGGBB)' })
+  @IsOptional()
+  themeColor?: string;
+
+  @IsEnum(ALLOWED_FONT_FAMILIES)
+  @IsOptional()
+  fontFamily?: string;
 }
 
 export class TogglePublicVisibilityDto {
