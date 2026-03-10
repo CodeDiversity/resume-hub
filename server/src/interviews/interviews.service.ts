@@ -165,9 +165,16 @@ export class InterviewsService {
       },
       select: {
         id: true,
+        applicationId: true,
+        roundNumber: true,
         type: true,
-        outcome: true,
+        interviewer: true,
+        interviewerEmail: true,
         scheduledDate: true,
+        outcome: true,
+        notes: true,
+        createdAt: true,
+        updatedAt: true,
       },
       orderBy: {
         scheduledDate: 'desc',
