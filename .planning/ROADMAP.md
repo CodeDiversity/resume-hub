@@ -65,7 +65,7 @@
 
 | Phase | Plans Authored | Status | Completed |
 |-------|----------------|--------|-----------|
-| 69 | 2/2 | In progress | 1/2 |
+| 69 | 2/2 | Complete | 2/2 |
 | 70 | 0/1 | Not started | - |
 
 ---
