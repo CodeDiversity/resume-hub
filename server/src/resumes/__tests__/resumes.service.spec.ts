@@ -39,6 +39,9 @@ describe('ResumesService', () => {
     jobId: 'job-123',
     isPublic: false,
     publicSlug: null,
+    templateId: 'classic',
+    themeColor: '#333333',
+    fontFamily: 'Roboto',
     job: mockJob,
     selectedBullets: ['bullet-1', 'bullet-2'],
     sections: [
@@ -107,6 +110,9 @@ describe('ResumesService', () => {
             { title: 'Experience', bulletIds: ['bullet-1'] },
             { title: 'Skills', bulletIds: ['bullet-2'] },
           ],
+          templateId: 'classic',
+          themeColor: '#333333',
+          fontFamily: 'Roboto',
         },
         include: { job: true },
       });
@@ -126,6 +132,9 @@ describe('ResumesService', () => {
           jobId: null,
           selectedBullets: [],
           sections: [],
+          templateId: 'classic',
+          themeColor: '#333333',
+          fontFamily: 'Roboto',
         },
         include: { job: true },
       });
@@ -138,6 +147,27 @@ describe('ResumesService', () => {
 
       expect(result.job).toBeDefined();
       expect(result.job.company).toBe('Tech Corp');
+    });
+
+    it('should create resume with custom template config', async () => {
+      const customResume = {
+        ...mockResume,
+        templateId: 'modern',
+        themeColor: '#FF5733',
+        fontFamily: 'Open Sans',
+      };
+      mockPrismaResume.create.mockResolvedValue(customResume);
+
+      const result = await service.create('user-123', {
+        name: 'Custom Resume',
+        templateId: 'modern',
+        themeColor: '#FF5733',
+        fontFamily: 'Open Sans',
+      });
+
+      expect(result.templateId).toBe('modern');
+      expect(result.themeColor).toBe('#FF5733');
+      expect(result.fontFamily).toBe('Open Sans');
     });
   });
 
@@ -162,6 +192,22 @@ describe('ResumesService', () => {
       const result = await service.findAll('user-123');
 
       expect(result).toEqual([]);
+    });
+
+    it('should normalize invalid persisted styling to defaults', async () => {
+      const invalidResume = {
+        ...mockResume,
+        templateId: 'invalid-template',
+        themeColor: 'not-a-color',
+        fontFamily: 'InvalidFont',
+      };
+      mockPrismaResume.findMany.mockResolvedValue([invalidResume]);
+
+      const result = await service.findAll('user-123');
+
+      expect(result[0].templateId).toBe('classic');
+      expect(result[0].themeColor).toBe('#333333');
+      expect(result[0].fontFamily).toBe('Roboto');
     });
   });
 
@@ -193,6 +239,22 @@ describe('ResumesService', () => {
 
       expect(result).toBeNull();
     });
+
+    it('should normalize invalid persisted styling to defaults', async () => {
+      const invalidResume = {
+        ...mockResume,
+        templateId: 'bogus',
+        themeColor: '#ZZZZZZ',
+        fontFamily: 'UnknownFont',
+      };
+      mockPrismaResume.findFirst.mockResolvedValue(invalidResume);
+
+      const result = await service.findOne('resume-123', 'user-123');
+
+      expect(result?.templateId).toBe('classic');
+      expect(result?.themeColor).toBe('#333333');
+      expect(result?.fontFamily).toBe('Roboto');
+    });
   });
 
   describe('update', () => {
@@ -221,6 +283,32 @@ describe('ResumesService', () => {
       expect(call.where).toEqual({ id: 'resume-123', userId: 'user-123' });
       expect(call.data.name).toBe('New Name');
       expect(call.data.selectedBullets).toEqual(['bullet-1']);
+    });
+
+    it('should update template config when provided', async () => {
+      const updatedResume = {
+        ...mockResume,
+        templateId: 'modern',
+        themeColor: '#FF5733',
+        fontFamily: 'Open Sans',
+      };
+      mockPrismaResume.update.mockResolvedValue(updatedResume);
+
+      const result = await service.update('resume-123', 'user-123', {
+        isPublic: false,
+        templateId: 'modern',
+        themeColor: '#FF5733',
+        fontFamily: 'Open Sans',
+      });
+
+      expect(result.templateId).toBe('modern');
+      expect(result.themeColor).toBe('#FF5733');
+      expect(result.fontFamily).toBe('Open Sans');
+
+      const call = mockPrismaResume.update.mock.calls[0][0];
+      expect(call.data.templateId).toBe('modern');
+      expect(call.data.themeColor).toBe('#FF5733');
+      expect(call.data.fontFamily).toBe('Open Sans');
     });
   });
 

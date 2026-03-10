@@ -14,7 +14,7 @@ export const ResumeSectionSchema = z.object({
 }).strict();
 
 // Template configuration schemas
-export const TemplateConfigSchema = z.object({
+export const ResumeTemplateConfigSchema = z.object({
   templateId: z.enum(ALLOWED_TEMPLATE_IDS),
   themeColor: z.string().refine(isValidHexColor, { message: 'Invalid hex color format' }),
   fontFamily: z.enum(ALLOWED_FONT_FAMILIES),
@@ -31,10 +31,17 @@ export const CreateResumeSchema = z.object({
   fontFamily: z.enum(ALLOWED_FONT_FAMILIES).optional(),
 }).strict();
 
-export const UpdateResumeSchema = CreateResumeSchema.partial().extend({
+// Rebuild UpdateResumeSchema from scratch to avoid strict() + partial() + extend() issues
+export const UpdateResumeSchema = z.object({
+  name: z.string().min(1).max(200).optional(),
   jobId: z.string().max(255).nullable().optional(),
+  selectedBullets: z.array(z.string()).max(100).optional(),
+  sections: z.array(ResumeSectionSchema).max(50).optional(),
   isPublic: z.boolean().default(false),
   publicSlug: z.string().optional().nullable(),
+  templateId: z.enum(ALLOWED_TEMPLATE_IDS).optional(),
+  themeColor: z.string().refine(isValidHexColor, { message: 'Invalid hex color format' }).optional(),
+  fontFamily: z.enum(ALLOWED_FONT_FAMILIES).optional(),
 }).strict();
 
 export const TogglePublicVisibilitySchema = z.object({
@@ -60,7 +67,7 @@ export const ResumeSchema = CreateResumeSchema.extend({
 }).strict();
 
 export type ResumeSection = z.infer<typeof ResumeSectionSchema>;
-export type TemplateConfig = z.infer<typeof TemplateConfigSchema>;
+export type ResumeTemplateConfig = z.infer<typeof ResumeTemplateConfigSchema>;
 export type CreateResumeDto = z.infer<typeof CreateResumeSchema>;
 export type UpdateResumeDto = z.infer<typeof UpdateResumeSchema>;
 export type TogglePublicVisibilityDto = z.infer<typeof TogglePublicVisibilitySchema>;

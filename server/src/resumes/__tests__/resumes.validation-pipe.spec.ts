@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
-import { CreateResumeDto, ResumeSectionDto } from '../resumes.dto';
+import { CreateResumeDto, UpdateResumeDto, ResumeSectionDto } from '../resumes.dto';
 
 describe('Resumes DTO validation', () => {
   describe('CreateResumeDto', () => {
@@ -32,6 +32,76 @@ describe('Resumes DTO validation', () => {
       const errors = await validate(dto);
       expect(errors.length).toBeGreaterThan(0);
       expect(errors[0].property).toBe('name');
+    });
+
+    it('should accept valid template config', async () => {
+      const dto = plainToInstance(CreateResumeDto, {
+        name: 'test',
+        templateId: 'modern',
+        themeColor: '#FF5733',
+        fontFamily: 'Open Sans',
+      });
+
+      const errors = await validate(dto);
+      expect(errors).toHaveLength(0);
+    });
+
+    it('should reject invalid templateId', async () => {
+      const dto = plainToInstance(CreateResumeDto, {
+        name: 'test',
+        templateId: 'invalid-template',
+      });
+
+      const errors = await validate(dto);
+      expect(errors.length).toBeGreaterThan(0);
+      expect(errors[0].property).toBe('templateId');
+    });
+
+    it('should reject invalid themeColor format', async () => {
+      const dto = plainToInstance(CreateResumeDto, {
+        name: 'test',
+        themeColor: 'not-a-color',
+      });
+
+      const errors = await validate(dto);
+      expect(errors.length).toBeGreaterThan(0);
+      expect(errors[0].property).toBe('themeColor');
+    });
+
+    it('should reject invalid fontFamily', async () => {
+      const dto = plainToInstance(CreateResumeDto, {
+        name: 'test',
+        fontFamily: 'InvalidFont',
+      });
+
+      const errors = await validate(dto);
+      expect(errors.length).toBeGreaterThan(0);
+      expect(errors[0].property).toBe('fontFamily');
+    });
+  });
+
+  describe('UpdateResumeDto', () => {
+    it('should accept valid template config', async () => {
+      const dto = plainToInstance(UpdateResumeDto, {
+        isPublic: false,
+        templateId: 'minimal',
+        themeColor: '#ABCDEF',
+        fontFamily: 'Lato',
+      });
+
+      const errors = await validate(dto);
+      expect(errors).toHaveLength(0);
+    });
+
+    it('should reject invalid themeColor format', async () => {
+      const dto = plainToInstance(UpdateResumeDto, {
+        isPublic: false,
+        themeColor: '#GGG',
+      });
+
+      const errors = await validate(dto);
+      expect(errors.length).toBeGreaterThan(0);
+      expect(errors[0].property).toBe('themeColor');
     });
   });
 

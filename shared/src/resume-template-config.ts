@@ -52,13 +52,15 @@ export function normalizeTemplateConfig(config: {
   themeColor: string;
   fontFamily: FontFamily;
 } {
+  const normalizedThemeColor = isValidHexColor(config.themeColor ?? '')
+    ? config.themeColor as string
+    : DEFAULT_TEMPLATE_CONFIG.themeColor;
+
   return {
     templateId: isValidTemplateId(config.templateId ?? '')
       ? config.templateId as TemplateId
       : DEFAULT_TEMPLATE_CONFIG.templateId,
-    themeColor: isValidHexColor(config.themeColor ?? '')
-      ? config.themeColor
-      : DEFAULT_TEMPLATE_CONFIG.themeColor,
+    themeColor: normalizedThemeColor,
     fontFamily: isValidFontFamily(config.fontFamily ?? '')
       ? config.fontFamily as FontFamily
       : DEFAULT_TEMPLATE_CONFIG.fontFamily,
