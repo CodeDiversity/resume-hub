@@ -15,7 +15,7 @@
 - [x] Phase 65: Database & Backend Foundation — 3/3 plans complete (completed 2026-03-09)
 - [x] Phase 66: Frontend API & Interview Form — 3/3 plans complete (completed 2026-03-09)
 - [x] Phase 67: Application Detail Integration — 1/1 plan complete (completed 2026-03-09)
-- [ ] Phase 68: Stats Dashboard — Not started
+- [ ] Phase 68: Stats Dashboard — 1 plan created
 
 ---
 
@@ -102,7 +102,9 @@
 2. User sees interview-to-offer conversion rate (passed / total completed) as percentage
 3. User sees breakdown by outcome showing counts for pending, passed, failed, withdrawn
 
-**Plans:** TBD
+**Plans:**
+1/1 plans created
+- [ ] 68-01-PLAN.md — Interview stats dashboard with /stats page (wave 1)
 
 ---
 
@@ -113,7 +115,7 @@
 | 65. Database & Backend | 3/3 | Complete | 2026-03-09 |
 | 66. Frontend API & Form | 3/3 | Complete    | 2026-03-09 |
 | 67. App Detail Integration | 1/1 | Complete    | 2026-03-09 |
-| 68. Stats Dashboard | 0/1 | Not started | - |
+| 68. Stats Dashboard | 1/1 | Plans created | - |
 
 ---
 
