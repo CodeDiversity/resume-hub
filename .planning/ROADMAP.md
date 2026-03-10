@@ -1,53 +1,57 @@
 # Roadmap: Resume Hub
 
-## Milestones
+## Phases
 
-- ✅ **v3.5 Dashboard Improvements & Resume Management** — Phases 69-70 shipped 2026-03-10. See [.planning/milestones/v3.5-ROADMAP.md](./.planning/milestones/v3.5-ROADMAP.md).
-- ✅ **v3.4 Interview Tracking** — Phases 65-68 shipped 2026-03-10. See [.planning/milestones/v3.4-ROADMAP.md](./.planning/milestones/v3.4-ROADMAP.md).
-- ✅ **v3.3 Applications Refresh** — Phases 61-64 shipped 2026-03-09. See [.planning/milestones/v3.3-ROADMAP.md](./.planning/milestones/v3.3-ROADMAP.md).
-- ✅ **v3.2 Documentation** — Phases 58-60 shipped 2026-03-08. See [.planning/milestones/v3.2-ROADMAP.md](./.planning/milestones/v3.2-ROADMAP.md).
-- ✅ **v3.1 Analysis Convergence & Upgrade** — Phases 53-57 shipped 2026-03-08. See [.planning/milestones/v3.1-ROADMAP.md](./.planning/milestones/v3.1-ROADMAP.md).
-- ✅ **v3.0 Sharing, Intelligence & Technical Excellence** — Phases 46-50 shipped 2026-03-06. See [.planning/milestones/v3.0-ROADMAP.md](./.planning/milestones/v3.0-ROADMAP.md).
+- [ ] **Phase 71: Foundation & Data** - Update database schema and backend APIs for template configuration.
+- [ ] **Phase 72: Template Library** - Build the registry and three core template components (Classic, Modern, Minimal).
+- [ ] **Phase 73: Selection & Preview UI** - Implement the visual template gallery and real-time styling controls.
+- [ ] **Phase 74: Export & Public View Integration** - Finalize PDF generation and public sharing with selected styling.
 
-## Current Status
+## Progress
 
-**All milestones complete.** Project is fully shipped.
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 71. Foundation & Data | 0/1 | Not started | - |
+| 72. Template Library | 0/1 | Not started | - |
+| 73. Selection & Preview UI | 0/1 | Not started | - |
+| 74. Export & Public View Integration | 0/1 | Not started | - |
 
-**Next:** Start a new milestone when ready for new features.
+## Phase Details
 
----
+### Phase 71: Foundation & Data
+**Goal**: Update database schema and backend APIs for template configuration.
+**Depends on**: Nothing
+**Requirements**: TPL-01, TPL-02
+**Success Criteria** (what must be TRUE):
+  1. User's template selection, color, and font persist across sessions.
+  2. Backend correctly saves and retrieves TPL data on Resume fetch/update.
+**Plans**: TBD
 
-## Completed Phases (Archive)
+### Phase 72: Template Library
+**Goal**: Build the registry and three core template components (Classic, Modern, Minimal).
+**Depends on**: Phase 71
+**Requirements**: TPL-03, TPL-04, TPL-05, TPL-06, TPL-07
+**Success Criteria** (what must be TRUE):
+  1. System contains three distinct layouts (Classic, Modern, Minimal).
+  2. All three layouts adapt to primary theme color.
+  3. All three layouts render with user-selected font from the safe list.
+**Plans**: TBD
 
-<details>
-<summary>Phases 69-70 (v3.5) — SHIPPED 2026-03-10</summary>
+### Phase 73: Selection & Preview UI
+**Goal**: Implement the visual template gallery and real-time styling controls.
+**Depends on**: Phase 72
+**Requirements**: TPL-08, TPL-09, TPL-10, TPL-11
+**Success Criteria** (what must be TRUE):
+  1. User can select a template from a visual gallery.
+  2. User can pick a color and font from dedicated UI controls.
+  3. Resume preview reflects template/color/font changes in real-time.
+**Plans**: TBD
 
-- [x] Phase 69: Dashboard Metrics (2/2 plans) — completed 2026-03-10
-- [x] Phase 70: Resume Management (1/1 plan) — completed 2026-03-10
-
-</details>
-
-<details>
-<summary>Phases 65-68 (v3.4) — SHIPPED 2026-03-10</summary>
-
-- [x] Phase 65: Database & Backend Foundation (3/3 plans)
-- [x] Phase 66: Frontend API & Interview Form (3/3 plans)
-- [x] Phase 67: Application Detail Integration (1/1 plan)
-- [x] Phase 68: Stats Dashboard (1/1 plan)
-
-</details>
-
-<details>
-<summary>Phases 61-64 (v3.3) — SHIPPED 2026-03-09</summary>
-
-- [x] Phase 61: Core Application Management (2/2 plans)
-- [x] Phase 62: Search & Filter (1/1 plan)
-- [x] Phase 63: Stats Dashboard (1/1 plan)
-- [x] Phase 64: Quick Actions & Polish (1/1 plan)
-
-</details>
-
----
-
-*Roadmap archived: 2026-03-10*
-*Last updated: 2026-03-10 after v3.5 milestone completion*
+### Phase 74: Export & Public View Integration
+**Goal**: Finalize PDF generation and public sharing with selected styling.
+**Depends on**: Phase 72, Phase 73
+**Requirements**: TPL-12, TPL-13
+**Success Criteria** (what must be TRUE):
+  1. PDF generated on download matches the template, color, and font chosen by the user.
+  2. Public resume link displays the resume with the user's selected template and styles.
+**Plans**: TBD

@@ -44,25 +44,25 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TPL-01 | | Pending |
-| TPL-02 | | Pending |
-| TPL-03 | | Pending |
-| TPL-04 | | Pending |
-| TPL-05 | | Pending |
-| TPL-06 | | Pending |
-| TPL-07 | | Pending |
-| TPL-08 | | Pending |
-| TPL-09 | | Pending |
-| TPL-10 | | Pending |
-| TPL-11 | | Pending |
-| TPL-12 | | Pending |
-| TPL-13 | | Pending |
+| TPL-01 | Phase 71 | Pending |
+| TPL-02 | Phase 71 | Pending |
+| TPL-03 | Phase 72 | Pending |
+| TPL-04 | Phase 72 | Pending |
+| TPL-05 | Phase 72 | Pending |
+| TPL-06 | Phase 72 | Pending |
+| TPL-07 | Phase 72 | Pending |
+| TPL-08 | Phase 73 | Pending |
+| TPL-09 | Phase 73 | Pending |
+| TPL-10 | Phase 73 | Pending |
+| TPL-11 | Phase 73 | Pending |
+| TPL-12 | Phase 74 | Pending |
+| TPL-13 | Phase 74 | Pending |
 
 **Coverage:**
 - v1 requirements: 13 total
-- Mapped to phases: 0
-- Unmapped: 13 ⚠️
+- Mapped to phases: 13
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-10*
-*Last updated: 2026-03-10 after initial definition*
+*Last updated: 2026-03-10 after roadmap creation*
