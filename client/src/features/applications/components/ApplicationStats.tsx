@@ -4,6 +4,7 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import EventIcon from '@mui/icons-material/Event';
 import CelebrationIcon from '@mui/icons-material/Celebration';
 import type { Application } from '@/services/applications';
+import { calculateQuickStats } from '@/features/dashboard/hooks/useDashboardMetrics';
 
 interface ApplicationStatsProps {
   applications: Application[];
@@ -18,49 +19,31 @@ const STAGE_COLORS = {
 } as const;
 
 export function ApplicationStats({ applications }: ApplicationStatsProps) {
-  const totalCount = applications.length;
+  // Use shared calculation from dashboard metrics
+  const quickStats = calculateQuickStats(applications);
 
-  // Response rate: applications that ever received a response
-  // - If respondedAt is set, count as responded (tracks historical responses)
-  // - If respondedAt is NOT set, use stage-based check (backward compatibility)
-  // This ensures response rate never decreases: once responded, always counts
-  const respondedCount = applications.filter((a) => {
-    // Explicit historical tracking: if ever responded, always count
-    if (a.respondedAt) return true;
-    // Backward compatibility: if no respondedAt yet, use stage check
-    return a.stage !== 'REJECTED' && a.stage !== 'GHOSTED';
-  }).length;
-  const responseRate =
-    totalCount > 0 ? Math.round((respondedCount / totalCount) * 100) : 0;
-
-  const interviewCount = applications.filter(
-    (a) => a.stage === 'INTERVIEW'
-  ).length;
-
-  const offerCount = applications.filter((a) => a.stage === 'OFFER').length;
-
-  const stats = [
+  const statCards = [
     {
       title: 'Total Applications',
-      value: totalCount,
+      value: quickStats.totalApplications,
       icon: <WorkIcon />,
       color: '#2196f3',
     },
     {
       title: 'Response Rate',
-      value: `${responseRate}%`,
+      value: `${quickStats.responseRate}%`,
       icon: <TrendingUpIcon />,
       color: '#9c27b0',
     },
     {
       title: 'Interviews',
-      value: interviewCount,
+      value: quickStats.interviewRate > 0 ? Math.round((quickStats.interviewRate / 100) * quickStats.totalApplications) : 0,
       icon: <EventIcon />,
       color: STAGE_COLORS.INTERVIEW,
     },
     {
       title: 'Offers',
-      value: offerCount,
+      value: quickStats.offerCount,
       icon: <CelebrationIcon />,
       color: STAGE_COLORS.OFFER,
     },
@@ -75,7 +58,7 @@ export function ApplicationStats({ applications }: ApplicationStatsProps) {
         gap: 2,
       }}
     >
-      {stats.map((stat) => (
+      {statCards.map((stat) => (
         <Card
           key={stat.title}
           sx={{
