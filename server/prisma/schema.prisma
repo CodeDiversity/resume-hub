@@ -130,6 +130,9 @@ model Resume {
   sections        Json     @default("[]")
   isPublic        Boolean  @default(false)
   publicSlug      String?
+  templateId      String   @default("classic")
+  themeColor      String   @default("#333333")
+  fontFamily      String   @default("Roboto")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
