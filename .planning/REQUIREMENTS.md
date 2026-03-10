@@ -6,8 +6,8 @@
 ## v1 Requirements
 
 ### Foundation & Data
-- [ ] **TPL-01**: User's selected template ID, theme color, and font family are persisted in the database per resume.
-- [ ] **TPL-02**: Backend APIs support saving and retrieving the template configuration (ID, color, font).
+- [x] **TPL-01**: User's selected template ID, theme color, and font family are persisted in the database per resume.
+- [x] **TPL-02**: Backend APIs support saving and retrieving the template configuration (ID, color, font).
 
 ### Template Library
 - [ ] **TPL-03**: System provides a "Classic" ATS-friendly single-column template.
@@ -44,8 +44,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TPL-01 | Phase 71 | Pending |
-| TPL-02 | Phase 71 | Pending |
+| TPL-01 | Phase 71 | Complete |
+| TPL-02 | Phase 71 | Complete |
 | TPL-03 | Phase 72 | Pending |
 | TPL-04 | Phase 72 | Pending |
 | TPL-05 | Phase 72 | Pending |
