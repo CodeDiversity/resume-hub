@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- ✅ **v3.5 Dashboard Improvements & Resume Management** — Phases 69-70 (Planning)
+- ○ **v3.5 Dashboard Improvements & Resume Management** — Phases 69-70 (Planning)
 - ✅ **v3.4 Interview Tracking** — Phases 65-68 shipped 2026-03-10. See [.planning/milestones/v3.4-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.4-ROADMAP.md).
 - ✅ **v3.3 Applications Refresh** — Phases 61-64 shipped 2026-03-09. See [.planning/milestones/v3.3-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.3-ROADMAP.md).
 - ✅ **v3.2 Documentation** — Phases 58-60 shipped 2026-03-08. See [.planning/milestones/v3.2-ROADMAP.md](/Users/michaelrobert/Documents/GitHub/resume-hub/.planning/milestones/v3.2-ROADMAP.md).
@@ -34,7 +34,10 @@
 3. User sees recent activity feed displaying last 10 updated items (applications/interviews) with timestamps
 4. User sees upcoming interviews widget showing next 3 scheduled interviews sorted by date
 
-**Plans:** TBD
+**Plans:**
+
+- `69-01-PLAN.md` — Wave 0 shared dashboard hooks, types, and test scaffolding
+- `69-02-PLAN.md` — Wave 1 dashboard composition on `/dashboard` and metrics-first layout
 
 ---
 
@@ -60,10 +63,10 @@
 
 ## Progress Table
 
-| Phase | Plans Complete | Status | Completed |
+| Phase | Plans Authored | Status | Completed |
 |-------|----------------|--------|-----------|
-| 69. Dashboard Metrics | 0/1 | Not started | - |
-| 70. Resume Management | 0/1 | Not started | - |
+| 69 | 2/2 | In progress | 1/2 |
+| 70 | 0/1 | Not started | - |
 
 ---
 
