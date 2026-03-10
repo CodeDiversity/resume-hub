@@ -103,6 +103,7 @@ model Application {
   jobId        String
   job          Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
   resumeId     String?
+  resume       Resume?       @relation(fields: [resumeId], references: [id], onDelete: SetNull)
   stage        ApplicationStage @default(APPLIED)
   respondedAt  DateTime?
   notes        String?       @db.Text
@@ -131,6 +132,8 @@ model Resume {
   publicSlug      String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
+  applications    Application[]
 
   @@unique([publicSlug])
   @@index([userId])
