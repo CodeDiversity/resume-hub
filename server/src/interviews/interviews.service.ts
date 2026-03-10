@@ -145,4 +145,33 @@ export class InterviewsService {
       where: { applicationId },
     });
   }
+
+  async findAllForUser(userId: string) {
+    // Get all interviews for a user by joining with applications
+    // First get all application IDs for this user, then find interviews
+    const userApplications = await this.prisma.application.findMany({
+      where: {
+        userId,
+      },
+      select: { id: true },
+    });
+
+    const applicationIds = userApplications.map((app) => app.id);
+
+    return this.prisma.interview.findMany({
+      where: {
+        applicationId: { in: applicationIds },
+        deletedAt: null, // Exclude soft-deleted interviews
+      },
+      select: {
+        id: true,
+        type: true,
+        outcome: true,
+        scheduledDate: true,
+      },
+      orderBy: {
+        scheduledDate: 'desc',
+      },
+    });
+  }
 }

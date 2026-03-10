@@ -4,6 +4,18 @@ import { CreateInterviewDto } from './dto/create-interview.dto';
 import { UpdateInterviewDto } from './dto/update-interview.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
+// Global interviews controller for stats - returns all user interviews
+@Controller('interviews')
+@UseGuards(JwtAuthGuard)
+export class GlobalInterviewsController {
+  constructor(private readonly interviewsService: InterviewsService) {}
+
+  @Get()
+  findAll(@Request() req) {
+    return this.interviewsService.findAllForUser(req.user.id);
+  }
+}
+
 @Controller('applications/:applicationId/interviews')
 @UseGuards(JwtAuthGuard)
 export class InterviewsController {
