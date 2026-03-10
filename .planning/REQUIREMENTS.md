@@ -9,10 +9,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Dashboard Metrics
 
-- [ ] **DASH-01**: User sees application overview with counts by stage
-- [ ] **DASH-02**: User sees quick stats (total applications, response rate, interview rate)
-- [ ] **DASH-03**: User sees recent activity feed
-- [ ] **DASH-04**: User sees upcoming interviews widget
+- [x] **DASH-01**: User sees application overview with counts by stage
+- [x] **DASH-02**: User sees quick stats (total applications, response rate, interview rate)
+- [x] **DASH-03**: User sees recent activity feed
+- [x] **DASH-04**: User sees upcoming interviews widget
 
 ### Resume Management
 
@@ -49,10 +49,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DASH-01 | Phase 69 | Pending |
-| DASH-02 | Phase 69 | Pending |
-| DASH-03 | Phase 69 | Pending |
-| DASH-04 | Phase 69 | Pending |
+| DASH-01 | Phase 69 | Complete |
+| DASH-02 | Phase 69 | Complete |
+| DASH-03 | Phase 69 | Complete |
+| DASH-04 | Phase 69 | Complete |
 | RESM-01 | Phase 70 | Pending |
 | RESM-02 | Phase 70 | Pending |
 | RESM-03 | Phase 70 | Pending |

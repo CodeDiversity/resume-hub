@@ -36,7 +36,7 @@
 
 **Plans:**
 
-- `69-01-PLAN.md` — Wave 0 shared dashboard hooks, types, and test scaffolding
+2/2 plans complete
 - `69-02-PLAN.md` — Wave 1 dashboard composition on `/dashboard` and metrics-first layout
 
 ---
@@ -65,7 +65,7 @@
 
 | Phase | Plans Authored | Status | Completed |
 |-------|----------------|--------|-----------|
-| 69 | 2/2 | Complete | 2/2 |
+| 69 | 2/2 | Complete    | 2026-03-10 |
 | 70 | 0/1 | Not started | - |
 
 ---
