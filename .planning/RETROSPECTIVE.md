@@ -126,6 +126,44 @@
 
 ---
 
+## Milestone: v3.5 — Dashboard Improvements & Resume Management
+
+**Shipped:** 2026-03-10
+**Phases:** 2 | **Plans:** 3 | **Tasks:** ~20 commits
+
+### What Was Built
+- Dashboard metrics: Application overview with stage counts, quick stats (total, response rate, interview rate)
+- Recent activity feed: Merged application/interview timeline, last 10 items with timestamps
+- Upcoming interviews widget: Next 3 scheduled interviews sorted by date
+- Resume management: Edit/Delete buttons on dashboard with confirmation dialog
+- Resume deletion safety: Warning for linked applications, Prisma onDelete: SetNull, RTK cross-slice invalidation
+
+### What Worked
+- Phase 69 data layer hooks (useDashboardMetrics, useRecentActivity, useUpcomingInterviews) with 29 tests
+- Phase 70 cross-slice invalidation pattern for resume-application relations
+- Metrics-first dashboard layout: Quick stats, application overview, upcoming interviews, recent activity above resume management
+
+### What Was Inefficient
+- Phase 69 Nyquist validation incomplete (manual-only verification for Dashboard page test)
+- Wave 0 test files not created for all hook automated tests
+
+### Patterns Established
+- Pure function hooks with client-side aggregation (no new backend endpoints needed)
+- Cross-slice RTK Query invalidation pattern for related entity deletion
+- 1-second cooldown delete confirmation with linked apps warning
+
+### Key Lessons
+1. Component tests provide adequate coverage for dashboard composition
+2. Cross-slice invalidation ensures cache consistency across related features
+3. Prisma onDelete: SetNull handles database-level referential integrity
+
+### Cost Observations
+- Model mix: Sonnet for execution
+- Sessions: ~2
+- Notable: Fast completion in 1 day
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -135,17 +173,20 @@
 | v1.0 | ~25 | 6 | Initial MVP build with GSD workflow |
 | v2.0 | ~10 | 10 | Resume Builder Enhancement |
 | v2.1 | ~8 | 8 | Work History Integration with gap closure |
+| v3.3 | ~4 | 4 | Applications Refresh |
+| v3.5 | ~2 | 2 | Dashboard Improvements & Resume Management |
 
 ### Cumulative Quality
 
 | Milestone | Tests | Coverage | Zero-Dep Additions |
 |-----------|-------|----------|-------------------|
-| v1.0 | 266 | N/A | 0 |
-| v2.0 | 266+ | N/A | 0 |
-| v2.1 | 266+ | N/A | 0 |
+| v1.0 | 266+ | N/A | 0 |
+| v2.x | 266+ | N/A | 0 |
+| v3.x | 266+ | N/A | 0 |
 
 ### Top Lessons (Verified Across Milestones)
 
-1. Gap-closure phases (26-29) should be planned upfront or caught via pre-ship audit
+1. Gap-closure phases should be planned upfront or caught via pre-ship audit
 2. Single-plan phases enable faster execution
 3. Audit before milestone completion catches critical integration issues
+4. Component tests often suffice where page-level tests are manual-only

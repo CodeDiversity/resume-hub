@@ -1,5 +1,16 @@
 # Milestones
 
+## v3.5 Dashboard Improvements & Resume Management (Shipped: 2026-03-10)
+
+**Phases completed:** 2 phases, 3 plans
+
+**Key accomplishments:**
+- Dashboard metrics with stage counts, quick stats, recent activity feed, upcoming interviews
+- Resume management UI: Edit/Delete with confirmation dialog and linked applications warning
+- Cross-slice RTK invalidation for resume-application consistency
+
+---
+
 ## 3.4 Interview Tracking (Shipped: 2026-03-10)
 
 **Phases completed:** 4 phases, 8 plans, 0 tasks
