@@ -20,6 +20,7 @@ import EducationPage from '@/features/education/EducationPage';
 import TrainingPage from '@/features/training/TrainingPage';
 import ProfilePage from '@/pages/ProfilePage';
 import SettingsPage from '@/pages/SettingsPage';
+import StatsPage from '@/pages/StatsPage';
 import MainLayout from '@/layouts/MainLayout';
 import PublicLayout from '@/layouts/PublicLayout';
 import PublicResumeView from '@/features/resumes/components/PublicResumeView';
@@ -51,6 +52,7 @@ export const routes = [
       { path: '/onboarding', element: <OnboardingPage /> },
       { path: '/profile', element: <ProfilePage /> },
       { path: '/settings', element: <SettingsPage /> },
+      { path: '/stats', element: <StatsPage /> },
       { path: '/work-history', element: <WorkHistoryPage /> },
       { path: '/projects', element: <ProjectsPage /> },
       { path: '/skills', element: <SkillsPage /> },
