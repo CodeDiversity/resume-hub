@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.5
-milestone_name: milestone
-status: unknown
+milestone: v3.6
+milestone_name: Multiple Resume Templates
+status: defining_requirements
 last_updated: "2026-03-10T15:55:50.517Z"
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Resume Hub
@@ -19,22 +19,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-10)
 
 **Core value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current focus:** Phase 70 - Resume Management (Complete)
+**Current focus:** Defining requirements for Multiple Resume Templates
 
 ## Current Position
 
-**Phase**: 2 of 2 in v3.5 (70: Resume Management)
-**Plan Set**: 1 of 1 authored
-**Status**: Phase Complete
+**Phase**: Not started (defining requirements)
+**Plan Set**: —
+**Status**: Defining requirements
+**Last activity**: 2026-03-10 — Milestone v3.6 started
 
-**Progress:** [▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+**Progress:** [░░░░░░░░░░░░] 0%
 
 ## Phase Summary
 
-| Phase | Goal | Status |
-|-------|------|--------|
-| 69 | Dashboard Metrics | Complete |
-| 70 | Resume Management | Complete |
+(None yet)
 
 ## Accumulated Context
 
