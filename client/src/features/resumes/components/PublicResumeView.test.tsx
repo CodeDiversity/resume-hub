@@ -49,7 +49,7 @@ describe('PublicResumeView', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows a friendly 404 message when the resume does not exist', async () => {
+  it('shows a neutral unavailable message that does not leak status', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue({
       ok: false,
       status: 404,
@@ -58,7 +58,8 @@ describe('PublicResumeView', () => {
 
     renderPublicResumeRoute('missing-slug');
 
-    expect(await screen.findByText('Resume Not Found or Private')).toBeInTheDocument();
+    // Use neutral messaging that doesn't reveal 404 vs private
+    expect(await screen.findByText('This resume is unavailable')).toBeInTheDocument();
   });
 
   it('injects noindex robots tag for public resume pages', async () => {

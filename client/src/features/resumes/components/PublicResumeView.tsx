@@ -4,7 +4,6 @@ import {
   Button,
   CircularProgress,
   Paper,
-  Stack,
   Typography,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -24,6 +23,15 @@ import type { Training } from '@/services/training';
 import type { WorkHistoryWithBullets } from '@/services/workHistory';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
+/**
+ * Formats a name for use in filenames.
+ * Converts to lowercase and replaces spaces with hyphens.
+ * Example: "John Doe" -> "john-doe"
+ */
+function formatFilename(name: string): string {
+  return name.replace(/\s+/g, '-').toLowerCase();
+}
 
 interface PublicResumeUser {
   fullName?: string;
@@ -100,12 +108,9 @@ export default function PublicResumeView() {
           return;
         }
 
-        if (err instanceof Error && err.message === 'not_found') {
-          setError('Resume Not Found or Private');
-          return;
-        }
-
-        setError('Unable to load public resume');
+        // Use neutral messaging that doesn't leak status (404 vs private)
+        // This protects existence-privacy for private resumes
+        setError('This resume is unavailable');
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -124,7 +129,6 @@ export default function PublicResumeView() {
   const email = resume?.user?.email;
   const phone = resume?.user?.phone;
   const address = resume?.user?.address;
-  const hasContactDetails = Boolean(email || phone || address);
 
   // Get styling from resume
   const templateId = resume?.templateId || 'classic';
@@ -201,8 +205,21 @@ export default function PublicResumeView() {
       )}
 
       {!isLoading && error && (
-        <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto' }}>
-          <Typography variant="h5">{error}</Typography>
+        <Paper
+          sx={{
+            p: 6,
+            maxWidth: 600,
+            mx: 'auto',
+            textAlign: 'center',
+            bgcolor: 'grey.50',
+          }}
+        >
+          <Typography variant="h5" color="text.secondary" gutterBottom>
+            {error}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            The requested resume may have been removed or made private.
+          </Typography>
         </Paper>
       )}
 
@@ -215,10 +232,10 @@ export default function PublicResumeView() {
             boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
           }}
         >
-          <Box sx={{ p: 2, display: 'flex', justifyContent: 'flex-end' }}>
+          <Box sx={{ p: 1.5, display: 'flex', justifyContent: 'flex-end' }}>
             <PDFDownloadLink
               document={publicPdfDocument}
-              fileName={`${resume.name.replace(/\s+/g, '-').toLowerCase()}-public-resume.pdf`}
+              fileName={`${formatFilename(fullName)}-resume.pdf`}
               style={{ textDecoration: 'none' }}
             >
               {({ loading }) => (
