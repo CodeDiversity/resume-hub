@@ -14,12 +14,20 @@ import {
   reorderSections,
   setSectionVisibility,
   setDraft,
+  setTemplate,
+  setThemeColor,
+  setFontFamily,
+  setStyling,
+  resetStyling,
 } from '@/features/resumes/redux/builderSlice';
 import type {
   ResumeBuilderDraft,
   ResumeBuilderMetadata,
   ResumeBuilderStageId,
+  ResumeBuilderStyling,
   ResumeSectionNode,
+  TemplateId,
+  FontFamily,
 } from '@/features/resumes/components/build-resume/types';
 
 export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
@@ -52,6 +60,11 @@ export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
         dispatch(reorderSections({ from, to })),
       setSectionVisibility: (index: number, visible: boolean) =>
         dispatch(setSectionVisibility({ index, visible })),
+      setTemplate: (templateId: TemplateId) => dispatch(setTemplate(templateId)),
+      setThemeColor: (themeColor: string) => dispatch(setThemeColor(themeColor)),
+      setFontFamily: (fontFamily: FontFamily) => dispatch(setFontFamily(fontFamily)),
+      setStyling: (styling: ResumeBuilderStyling) => dispatch(setStyling(styling)),
+      resetStyling: () => dispatch(resetStyling()),
     };
   }, [dispatch]);
 

@@ -8,6 +8,13 @@ import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilder
 import builderReducer from '@/features/resumes/redux/builderSlice';
 import type { ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 
+// Define default config values locally for tests
+const DEFAULT_TEMPLATE_CONFIG = {
+  templateId: 'classic' as const,
+  themeColor: '#333333',
+  fontFamily: 'Roboto' as const,
+};
+
 const createStore = () => configureStore({
   reducer: {
     builder: builderReducer,
@@ -20,12 +27,19 @@ const wrapper = ({ children }: { children: React.ReactNode }) => {
 };
 
 describe('useResumeBuilderDraft', () => {
+  const defaultStyling = {
+    templateId: DEFAULT_TEMPLATE_CONFIG.templateId,
+    themeColor: DEFAULT_TEMPLATE_CONFIG.themeColor,
+    fontFamily: DEFAULT_TEMPLATE_CONFIG.fontFamily,
+  };
+
   it('keeps work history selections independent from global bullets', () => {
     const initialDraft: ResumeBuilderDraft = {
       currentStep: 'personal-info',
       metadata: { name: 'Draft', jobId: 'job-1' },
       selections: { bulletIds: ['b-1', 'b-2'], workHistoryBulletIds: ['wh-1'], skillIds: [], projectIds: [] },
       sections: [],
+      styling: defaultStyling,
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
@@ -44,6 +58,7 @@ describe('useResumeBuilderDraft', () => {
       metadata: { name: 'Draft', jobId: 'job-1' },
       selections: { bulletIds: ['b-1'], workHistoryBulletIds: ['wh-1', 'wh-2'], skillIds: [], projectIds: [] },
       sections: [],
+      styling: defaultStyling,
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
@@ -68,6 +83,7 @@ describe('useResumeBuilderDraft', () => {
       metadata: { name: 'Draft', jobId: 'job-2' },
       selections: { bulletIds: [], workHistoryBulletIds: [], skillIds: [], projectIds: [] },
       sections: initialSections,
+      styling: defaultStyling,
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });

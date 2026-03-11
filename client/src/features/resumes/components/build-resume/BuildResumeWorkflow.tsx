@@ -33,8 +33,53 @@ import {
 import type {
   ResumeBuilderDraft,
   ResumeBuilderStageId,
+  ResumeBuilderStyling,
   ResumeSectionNode,
+  TemplateId,
+  FontFamily,
 } from "@/features/resumes/components/build-resume/types";
+
+// Default styling constants - must match shared/src/resume-template-config.ts
+const DEFAULT_TEMPLATE_CONFIG = {
+  templateId: 'classic',
+  themeColor: '#333333',
+  fontFamily: 'Roboto',
+} as const;
+
+const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal'] as const;
+const ALLOWED_FONT_FAMILIES = ['Roboto', 'Open Sans', 'Lato', 'Arial'] as const;
+
+function isValidHexColor(color: string): boolean {
+  return /^#(?:[0-9A-Fa-f]{6})$/.test(color);
+}
+
+function isValidTemplateId(templateId: string): templateId is TemplateId {
+  return (ALLOWED_TEMPLATE_IDS as readonly string[]).includes(templateId);
+}
+
+function isValidFontFamily(fontFamily: string): fontFamily is FontFamily {
+  return (ALLOWED_FONT_FAMILIES as readonly string[]).includes(fontFamily);
+}
+
+function normalizeTemplateConfig(config: {
+  templateId?: string | null;
+  themeColor?: string | null;
+  fontFamily?: string | null;
+}): ResumeBuilderStyling {
+  const normalizedThemeColor = isValidHexColor(config.themeColor ?? '')
+    ? config.themeColor as string
+    : DEFAULT_TEMPLATE_CONFIG.themeColor;
+
+  return {
+    templateId: isValidTemplateId(config.templateId ?? '')
+      ? config.templateId as TemplateId
+      : DEFAULT_TEMPLATE_CONFIG.templateId,
+    themeColor: normalizedThemeColor,
+    fontFamily: isValidFontFamily(config.fontFamily ?? '')
+      ? config.fontFamily as FontFamily
+      : DEFAULT_TEMPLATE_CONFIG.fontFamily,
+  };
+}
 import WorkflowProgressRail from "@/features/resumes/components/build-resume/WorkflowProgressRail";
 import StepFooterActions from "@/features/resumes/components/build-resume/StepFooterActions";
 import PersonalInfoStep from "@/features/resumes/components/build-resume/steps/PersonalInfoStep";
@@ -213,20 +258,29 @@ const mergeProjectsIntoSections = (
 const toInitialDraft = (
   resume?: Resume,
   initialJobId?: string,
-): ResumeBuilderDraft => ({
-  currentStep: "personal-info",
-  metadata: {
-    name: resume?.name ?? "",
-    jobId: resume?.jobId ?? initialJobId,
-  },
-  selections: {
-    bulletIds: [...(resume?.selectedBullets ?? [])],
-    workHistoryBulletIds: toInitialWorkHistoryBulletIds(resume),
-    skillIds: toInitialSkillIds(resume),
-    projectIds: toInitialProjectIds(resume),
-  },
-  sections: toInitialSections(resume),
-});
+): ResumeBuilderDraft => {
+  const normalizedStyling = normalizeTemplateConfig({
+    templateId: resume?.templateId,
+    themeColor: resume?.themeColor,
+    fontFamily: resume?.fontFamily,
+  });
+
+  return {
+    currentStep: "personal-info",
+    metadata: {
+      name: resume?.name ?? "",
+      jobId: resume?.jobId ?? initialJobId,
+    },
+    selections: {
+      bulletIds: [...(resume?.selectedBullets ?? [])],
+      workHistoryBulletIds: toInitialWorkHistoryBulletIds(resume),
+      skillIds: toInitialSkillIds(resume),
+      projectIds: toInitialProjectIds(resume),
+    },
+    sections: toInitialSections(resume),
+    styling: normalizedStyling,
+  };
+};
 
 interface BuildResumeWorkflowProps {
   resume?: Resume;

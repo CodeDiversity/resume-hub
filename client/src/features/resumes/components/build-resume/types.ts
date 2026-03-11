@@ -1,3 +1,8 @@
+// Re-export types from shared config for type safety
+// These must match the values in shared/src/resume-template-config.ts
+export type TemplateId = 'classic' | 'modern' | 'minimal';
+export type FontFamily = 'Roboto' | 'Open Sans' | 'Lato' | 'Arial';
+
 export const RESUME_BUILDER_STAGES = [
   'personal-info',
   'experience',
@@ -29,11 +34,18 @@ export interface ResumeSectionNode {
   type?: string;
 }
 
+export interface ResumeBuilderStyling {
+  templateId: TemplateId;
+  themeColor: string;
+  fontFamily: FontFamily;
+}
+
 export interface ResumeBuilderDraft {
   currentStep: ResumeBuilderStageId;
   metadata: ResumeBuilderMetadata;
   selections: ResumeBuilderSelections;
   sections: ResumeSectionNode[];
+  styling: ResumeBuilderStyling;
 }
 
 export type ResumeBuilderAction =
@@ -48,4 +60,9 @@ export type ResumeBuilderAction =
   | { type: 'selections/set-projects'; payload: string[] }
   | { type: 'sections/set'; payload: ResumeSectionNode[] }
   | { type: 'sections/reorder'; payload: { from: number; to: number } }
-  | { type: 'sections/set-visibility'; payload: { index: number; visible: boolean } };
+  | { type: 'sections/set-visibility'; payload: { index: number; visible: boolean } }
+  | { type: 'styling/set-template'; payload: TemplateId }
+  | { type: 'styling/set-theme-color'; payload: string }
+  | { type: 'styling/set-font-family'; payload: FontFamily }
+  | { type: 'styling/set'; payload: ResumeBuilderStyling }
+  | { type: 'styling/reset' };
