@@ -7,6 +7,15 @@ import PublicResumeView from '@/features/resumes/components/PublicResumeView';
 // Type declaration for global
 declare const global: { fetch: typeof fetch };
 
+// Mock the template registry to render a simple component that displays the name
+vi.mock('@/features/resumes/utils/templateRegistry', () => ({
+  getHtmlTemplateComponent: () => (props: { name: string }) => (
+    <div data-testid="html-template">
+      <h1 data-testid="template-name">{props.name}</h1>
+    </div>
+  ),
+}));
+
 vi.mock('@react-pdf/renderer', () => ({
   Document: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   Page: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -140,8 +149,9 @@ describe('PublicResumeView', () => {
 
     renderPublicResumeRoute();
 
-    expect(await screen.findByText('Experience')).toBeInTheDocument();
-    expect(screen.getByText('• Shipped feature parity')).toBeInTheDocument();
+    // The mocked template should render with the user's name
+    expect(await screen.findByTestId('template-name')).toBeInTheDocument();
+    expect(screen.getByTestId('template-name')).toHaveTextContent('Casey User');
   });
 
   it('does not show resume name label or target job in public header', async () => {

@@ -9,7 +9,6 @@ import React from 'react';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { formatDate } from '@/utils/dateFormatter';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
-import type { Bullet } from '@/services/bullets';
 
 interface MinimalHtmlProps extends Omit<TemplateProps, 'stylingTokens'> {
   themeColor?: string;
@@ -41,7 +40,6 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
   projects = [],
   education = [],
   training = [],
-  themeColor = '#000000',
   fontFamily = 'Georgia',
 }) => {
   const styles = {
@@ -143,7 +141,7 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
                   </div>
                   {item.bullets && item.bullets.length > 0 && (
                     <ul style={{ marginTop: '12px', paddingLeft: '20px', marginBottom: 0 }}>
-                      {item.bullets.map((bullet: Bullet) => (
+                      {item.bullets.map((bullet) => (
                         <li key={bullet.id} style={styles.bullet}>
                           {bullet.text}
                         </li>
@@ -257,7 +255,7 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
           <section key={idx}>
             <h2 style={styles.sectionTitle}>{section.title}</h2>
             <ul style={{ paddingLeft: '20px', margin: 0 }}>
-              {bullets.map((bullet: Bullet) => (
+              {bullets.map((bullet: any) => (
                 <li key={bullet.id} style={styles.bullet}>
                   {bullet.text}
                 </li>

@@ -9,7 +9,6 @@ import React from 'react';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { formatDate } from '@/utils/dateFormatter';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
-import type { Bullet } from '@/services/bullets';
 
 interface ClassicHtmlProps extends Omit<TemplateProps, 'stylingTokens'> {
   themeColor?: string;
@@ -251,7 +250,7 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
           <section key={idx} style={{ marginBottom: '24px' }}>
             <h2 style={styles.sectionTitle}>{section.title}</h2>
             <ul style={{ paddingLeft: '20px', margin: 0 }}>
-              {bullets.map((bullet: Bullet) => (
+              {bullets.map((bullet: any) => (
                 <li key={bullet.id} style={styles.bullet}>
                   {bullet.text}
                 </li>

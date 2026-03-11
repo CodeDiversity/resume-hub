@@ -9,24 +9,11 @@ import React from 'react';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { formatDate } from '@/utils/dateFormatter';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
-import type { Bullet } from '@/services/bullets';
 
 interface ModernHtmlProps extends Omit<TemplateProps, 'stylingTokens'> {
   themeColor?: string;
   fontFamily?: string;
 }
-
-const groupSkillsByCategory = (skills: { name: string; category?: string }[]) => {
-  const grouped: Record<string, typeof skills> = {};
-  skills.forEach((skill) => {
-    const category = skill.category || 'Other';
-    if (!grouped[category]) {
-      grouped[category] = [];
-    }
-    grouped[category].push(skill);
-  });
-  return grouped;
-};
 
 export const ModernHtml: React.FC<ModernHtmlProps> = ({
   name,
@@ -141,7 +128,7 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
                     </div>
                   </div>
                   <ul style={{ marginTop: '8px', paddingLeft: '20px', marginBottom: 0 }}>
-                    {item.bullets?.map((bullet: Bullet) => (
+                    {item.bullets?.map((bullet) => (
                       <li key={bullet.id} style={styles.bullet}>
                         {bullet.text}
                       </li>
@@ -199,7 +186,6 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
 
         // Skills Section
         if (section.title === 'Skills') {
-          const groupedSkills = groupSkillsByCategory(skills);
           return (
             <section key={idx} style={{ padding: '0 32px', marginBottom: '24px' }}>
               <h2 style={styles.sectionTitle}>
@@ -317,7 +303,7 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
               {section.title}
             </h2>
             <ul style={{ paddingLeft: '20px', margin: 0 }}>
-              {bullets.map((bullet: Bullet) => (
+              {bullets.map((bullet: any) => (
                 <li key={bullet.id} style={styles.bullet}>
                   {bullet.text}
                 </li>
