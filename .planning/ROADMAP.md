@@ -13,7 +13,7 @@
 |-------|----------------|--------|-----------|
 | 71. Foundation & Data | 1/1 | Complete    | 2026-03-10 |
 | 72. Template Library | 2/2 | Complete    | 2026-03-11 |
-| 73. Selection & Preview UI | 3/3 | Complete   | 2026-03-11 |
+| 73. Selection & Preview UI | 3/3 | Complete    | 2026-03-11 |
 | 74. Export & Public View Integration | 0/1 | Not started | - |
 
 ## Phase Details
