@@ -24,6 +24,9 @@ describe('PublicResumesController', () => {
     userId: 'user-123',
     selectedBullets: ['b-1'],
     sections: [{ title: 'Experience', bulletIds: ['b-1'] }],
+    templateId: 'modern',
+    themeColor: '#2563eb',
+    fontFamily: 'Inter',
     createdAt: new Date('2025-01-01T00:00:00.000Z'),
     updatedAt: new Date('2025-01-02T00:00:00.000Z'),
     job: {
@@ -33,6 +36,7 @@ describe('PublicResumesController', () => {
     },
     user: {
       fullName: 'Jane Candidate',
+      email: 'jane@example.com',
     },
   };
 
@@ -86,6 +90,9 @@ describe('PublicResumesController', () => {
         userId: true,
         selectedBullets: true,
         sections: true,
+        templateId: true,
+        themeColor: true,
+        fontFamily: true,
         createdAt: true,
         updatedAt: true,
         job: {
@@ -98,6 +105,7 @@ describe('PublicResumesController', () => {
         user: {
           select: {
             fullName: true,
+            email: true,
           },
         },
       },
@@ -112,8 +120,7 @@ describe('PublicResumesController', () => {
         updatedAt: true,
       },
     });
-    expect(result.user).toEqual({ fullName: 'Jane Candidate' });
-    expect(result.user).not.toHaveProperty('email');
+    expect(result.user).toEqual({ fullName: 'Jane Candidate', email: 'jane@example.com' });
     expect(result.user).not.toHaveProperty('phone');
     expect(result.user).not.toHaveProperty('city');
     expect(result.user).not.toHaveProperty('state');

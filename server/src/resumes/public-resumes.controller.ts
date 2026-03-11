@@ -15,6 +15,9 @@ export class PublicResumesController {
         userId: true,
         selectedBullets: true,
         sections: true,
+        templateId: true,
+        themeColor: true,
+        fontFamily: true,
         createdAt: true,
         updatedAt: true,
         job: {
@@ -27,6 +30,7 @@ export class PublicResumesController {
         user: {
           select: {
             fullName: true,
+            email: true,
           },
         },
       },
