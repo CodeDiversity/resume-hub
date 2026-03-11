@@ -20,7 +20,7 @@
 - [ ] **TPL-08**: User can select a template style from a visual gallery in the Resume Builder.
 - [ ] **TPL-09**: User can select a primary theme color via a color picker or preset swatches.
 - [ ] **TPL-10**: User can select a font family via a dropdown of ATS-safe fonts.
-- [ ] **TPL-11**: User sees a live preview of their resume updating as they change templates/colors/fonts.
+- [x] **TPL-11**: User sees a live preview of their resume updating as they change templates/colors/fonts.
 
 ### Export & Viewing
 - [ ] **TPL-12**: User can download a PDF of their resume formatted with the selected template, color, and font.
@@ -54,7 +54,7 @@
 | TPL-08 | Phase 73 | Pending |
 | TPL-09 | Phase 73 | Pending |
 | TPL-10 | Phase 73 | Pending |
-| TPL-11 | Phase 73 | Pending |
+| TPL-11 | Phase 73 | Complete |
 | TPL-12 | Phase 74 | Pending |
 | TPL-13 | Phase 74 | Pending |
 
