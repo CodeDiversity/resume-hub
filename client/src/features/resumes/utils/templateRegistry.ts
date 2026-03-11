@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import type { FC } from 'react';
 import type { Bullet } from '@/services/bullets';
 import type { Job } from '@/services/jobs';
 import type { Project } from '@/services/projects';
@@ -10,6 +10,9 @@ import type { StylingTokens } from '@/features/resumes/utils/stylingTokens';
 import ClassicTemplate from '@/features/resumes/components/resume-pdf/templates/ClassicTemplate';
 import ModernTemplate from '@/features/resumes/components/resume-pdf/templates/ModernTemplate';
 import MinimalTemplate from '@/features/resumes/components/resume-pdf/templates/MinimalTemplate';
+import ClassicHtml from '@/features/resumes/components/templates/ClassicHtml';
+import ModernHtml from '@/features/resumes/components/templates/ModernHtml';
+import MinimalHtml from '@/features/resumes/components/templates/MinimalHtml';
 
 export interface TemplateProps {
   name: string;
@@ -58,16 +61,19 @@ export const templateDefinitions: TemplateDefinition[] = [
     id: 'classic',
     name: 'Classic',
     renderPdf: ClassicTemplate,
+    renderHtml: ClassicHtml,
   },
   {
     id: 'modern',
     name: 'Modern',
     renderPdf: ModernTemplate,
+    renderHtml: ModernHtml,
   },
   {
     id: 'minimal',
     name: 'Minimal',
     renderPdf: MinimalTemplate,
+    renderHtml: MinimalHtml,
   },
 ];
 
@@ -101,4 +107,21 @@ export function getHtmlTemplate(id?: string): FC<TemplateProps> | undefined {
  */
 export function getPdfTemplate(id?: string): FC<TemplateProps> {
   return getTemplate(id);
+}
+
+/**
+ * HTML Registry for quick access to HTML template components.
+ */
+export const htmlTemplateRegistry: Record<TemplateId, FC<TemplateProps>> = {
+  classic: ClassicHtml,
+  modern: ModernHtml,
+  minimal: MinimalHtml,
+};
+
+/**
+ * Retrieves an HTML template component by ID, falling back to 'classic' if not found.
+ */
+export function getHtmlTemplateComponent(id?: string): FC<TemplateProps> {
+  const templateId = (id as TemplateId) || 'classic';
+  return htmlTemplateRegistry[templateId] || htmlTemplateRegistry.classic;
 }
