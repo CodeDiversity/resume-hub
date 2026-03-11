@@ -403,10 +403,11 @@ export default function BuildResumeWorkflow({
   const previousJobIdRef = useRef<string | null | undefined>(null);
 
   // Track if styling is dirty for leave protection
-  const isStylingDirty =
+  const isStylingDirty = draft.styling ? (
     draft.styling.templateId !== savedStyling.templateId ||
     draft.styling.themeColor !== savedStyling.themeColor ||
-    draft.styling.fontFamily !== savedStyling.fontFamily;
+    draft.styling.fontFamily !== savedStyling.fontFamily
+  ) : false;
 
   // beforeunload warning for unsaved styling changes
   useEffect(() => {
@@ -851,7 +852,7 @@ export default function BuildResumeWorkflow({
               />
             )}
 
-            {draft.currentStep === "review-export" && (
+            {draft.currentStep === "review-export" && draft.styling && (
               <ReviewExportStep
                 selectedBulletCount={selectedBulletCount}
                 selectedJobCount={selectedJobCount}
@@ -908,9 +909,9 @@ export default function BuildResumeWorkflow({
         education={education}
         training={training}
         workHistory={workHistory}
-        templateId={draft.styling.templateId}
-        themeColor={draft.styling.themeColor}
-        fontFamily={draft.styling.fontFamily}
+        templateId={draft.styling?.templateId}
+        themeColor={draft.styling?.themeColor}
+        fontFamily={draft.styling?.fontFamily}
       />
       <BulletForm
         open={isCreateBulletDialogOpen}
