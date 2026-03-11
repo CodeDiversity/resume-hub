@@ -35,7 +35,8 @@
   1. System contains three distinct layouts (Classic, Modern, Minimal).
   2. All three layouts adapt to primary theme color.
   3. All three layouts render with user-selected font from the safe list.
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 72-01-PLAN.md — Build Template Registry and three core resume templates (Classic, Modern, Minimal).
 
 ### Phase 73: Selection & Preview UI
 **Goal**: Implement the visual template gallery and real-time styling controls.
