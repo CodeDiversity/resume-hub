@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 74
-current_plan: Not started
+current_phase: 75
+current_plan: 1
 status: planning
 last_updated: "2026-03-11T19:25:25.440Z"
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 4
   total_plans: 7
-  completed_plans: 6
-  percent: 86
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State: Resume Hub
@@ -23,10 +23,10 @@ progress:
 
 ## Current Position
 
-- **Current Phase:** 74
+- **Current Phase:** 75
 - **Current Plan:** Not started
 - **Status:** Ready to plan
-- **Progress:** [██████████] 86%
+- **Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -40,11 +40,13 @@ progress:
 - Separating data from presentation via a Component Registry pattern.
 - Using `react-pdf-tailwind` for styling within `@react-pdf/renderer`.
 - Storing template metadata (`templateId`, `themeColor`, `fontFamily`) directly on the `Resume` model.
+- Public API exposes email alongside fullName for contact display on public resumes.
+- Styling tokens calculate derived values (accent color, text contrast) from raw inputs.
+- Template registry supports future HTML templates via renderHtml field.
 
 ### Todos & Blockers
-- [ ] Install `react-pdf-tailwind` as a new dependency.
-- [ ] Add `templateId`, `themeColor`, `fontFamily` to Prisma schema.
+- None
 
 ## Session Continuity
-- **Last Action:** Completed Phase 73-03 — PDF preview integration.
-- **Next Step:** Proceed to next phase (74-01) for export & public view integration.
+- **Last Action:** Completed Phase 74-01 — Export & Public View Integration.
+- **Next Step:** Ready for next phase.
