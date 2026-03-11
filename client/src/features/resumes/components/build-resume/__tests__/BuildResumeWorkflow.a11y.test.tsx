@@ -111,6 +111,10 @@ vi.mock("@/features/resumes/components/ResumePreview", () => ({
   default: () => <div>ResumePreview</div>,
 }));
 
+vi.mock("@/features/resumes/components/build-resume/ResumePdfPreviewPane", () => ({
+  default: () => <div>ResumePdfPreviewPane</div>,
+}));
+
 vi.mock("@/features/resumes/components/build-resume/TailoringPanel", () => ({
   TailoringPanel: () => <div>TailoringPanel</div>,
 }));

@@ -88,7 +88,7 @@ import ProjectsStep from "@/features/resumes/components/build-resume/steps/Proje
 import SkillsStep from "@/features/resumes/components/build-resume/steps/SkillsStep";
 import EducationStep from "@/features/resumes/components/build-resume/steps/EducationStep";
 import ReviewExportStep from "@/features/resumes/components/build-resume/steps/ReviewExportStep";
-import ResumePreview from "@/features/resumes/components/ResumePreview";
+import ResumePdfPreviewPane from "@/features/resumes/components/build-resume/ResumePdfPreviewPane";
 import ResumePDF from "@/features/resumes/components/ResumePDF";
 import BulletForm from "@/features/bullets/components/BulletForm";
 import SkillEditModal from "@/features/skills/SkillEditModal";
@@ -897,9 +897,9 @@ export default function BuildResumeWorkflow({
         </Grid>
       </Grid>
 
-      <ResumePreview
-        open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
+      <ResumePdfPreviewPane
+        previewOpen={previewOpen}
+        onPreviewClose={() => setPreviewOpen(false)}
         name={draft.metadata.name || resume?.name || "Resume"}
         job={selectedJob}
         bullets={bullets}

@@ -56,6 +56,11 @@ vi.mock('@/features/resumes/components/ResumePreview', () => ({
   default: () => <div data-testid="resume-preview">ResumePreview</div>,
 }));
 
+vi.mock('@/features/resumes/components/build-resume/ResumePdfPreviewPane', () => ({
+  __esModule: true,
+  default: () => <div data-testid="resume-pdf-preview-pane">ResumePdfPreviewPane</div>,
+}));
+
 vi.mock('@/features/bullets/components/BulletForm', () => ({
   __esModule: true,
   default: () => <div data-testid="bullet-form">BulletForm</div>,
