@@ -1,11 +1,13 @@
 import { FC } from 'react';
 import type { Bullet } from '@/services/bullets';
 import type { Job } from '@/services/jobs';
-import type { Project } from '@/services/projects';
 import type { Skill } from '@/services/skills';
 import type { Education } from '@/services/education';
 import type { Training } from '@/services/training';
-import type { WorkHistory } from '@/services/workHistory';
+import type { WorkHistoryRenderItem, RenderSectionInput } from '@/features/resumes/utils/resumeRenderModel';
+import ClassicTemplate from '../components/resume-pdf/templates/ClassicTemplate';
+import ModernTemplate from '../components/resume-pdf/templates/ModernTemplate';
+import MinimalTemplate from '../components/resume-pdf/templates/MinimalTemplate';
 
 export interface TemplateProps {
   name: string;
@@ -13,30 +15,26 @@ export interface TemplateProps {
   phone?: string;
   address?: string;
   job?: Job;
-  bullets: Bullet[];
-  sections: Array<{ title: string; bulletIds: string[]; visible?: boolean }>;
-  projects?: Project[];
-  skills?: Skill[];
+  visibleSections: RenderSectionInput[];
+  sectionBullets: Map<string, Bullet[]>;
+  workHistory: WorkHistoryRenderItem[];
+  skills: Skill[];
+  projects: any[]; // Project[] but let's be flexible
   education?: Education[];
   training?: Training[];
-  workHistory?: WorkHistory[];
   themeColor?: string;
+  fontFamily?: string;
 }
 
 export type TemplateId = 'classic' | 'modern' | 'minimal';
 
 /**
- * Placeholder for template components until they are implemented.
- */
-const Placeholder: FC<TemplateProps> = () => null;
-
-/**
  * Maps template IDs to their respective React-PDF component implementations.
  */
 export const templateRegistry: Record<TemplateId, FC<TemplateProps>> = {
-  classic: Placeholder,
-  modern: Placeholder,
-  minimal: Placeholder,
+  classic: ClassicTemplate,
+  modern: ModernTemplate,
+  minimal: MinimalTemplate,
 };
 
 /**

@@ -1,33 +1,34 @@
 import { View, Text } from '@react-pdf/renderer';
-import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
 import { formatDate } from '@/utils/dateFormatter';
+import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import type { Education } from '@/services/education';
 
 interface EducationSectionProps {
+  tw: any;
+  themeColor?: string;
   education: Education[];
 }
 
-export default function EducationSection({ education }: EducationSectionProps) {
+export default function EducationSection({ tw, themeColor, education }: EducationSectionProps) {
   if (education.length === 0) return null;
 
   return (
-    <View style={pdfStyles.section}>
-      <Text style={pdfStyles.sectionTitle}>Education</Text>
+    <PDFSection tw={tw} themeColor={themeColor} title="Education">
       {education.map((edu) => (
-        <View key={edu.id} style={pdfStyles.educationItem}>
-          <View style={pdfStyles.educationHeader}>
-            <Text style={pdfStyles.educationSchool}>{edu.institution}</Text>
-            <Text style={pdfStyles.educationDate}>
+        <View key={edu.id} style={tw('mb-3')}>
+          <View style={tw('flex-row justify-between mb-1')}>
+            <Text style={tw('text-sm font-bold')}>{edu.institution}</Text>
+            <Text style={tw('text-xs italic text-gray-700')}>
               {formatDate(edu.startDate)} - {edu.endDate ? formatDate(edu.endDate) : 'Present'}
             </Text>
           </View>
-          <Text style={pdfStyles.educationDegree}>
+          <Text style={tw('text-xs text-gray-800')}>
             {edu.degree} in {edu.fieldOfStudy}
             {edu.gpa && ` | GPA: ${edu.gpa}`}
             {edu.honors && ` | ${edu.honors}`}
           </Text>
         </View>
       ))}
-    </View>
+    </PDFSection>
   );
 }

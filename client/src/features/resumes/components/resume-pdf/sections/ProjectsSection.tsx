@@ -1,42 +1,40 @@
 import { View, Text } from '@react-pdf/renderer';
-import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
 import { formatDate } from '@/utils/dateFormatter';
-import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
+import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
+import PDFBulletList from '@/features/resumes/components/resume-pdf/shared/PDFBulletList';
 import type { Project } from '@/services/projects';
 
 interface ProjectsSectionProps {
+  tw: any;
+  themeColor?: string;
   projects: Project[];
 }
 
-export default function ProjectsSection({ projects }: ProjectsSectionProps) {
+export default function ProjectsSection({ tw, themeColor, projects }: ProjectsSectionProps) {
   if (projects.length === 0) return null;
 
   return (
-    <View style={pdfStyles.section}>
-      <Text style={pdfStyles.sectionTitle}>Projects</Text>
+    <PDFSection tw={tw} themeColor={themeColor} title="Projects">
       {projects.map((project) => (
-        <View key={project.id} style={pdfStyles.projectItem}>
-          <View style={pdfStyles.projectHeader}>
-            <Text style={pdfStyles.projectName}>{project.name}</Text>
-            <Text style={pdfStyles.projectDate}>
+        <View key={project.id} style={tw('mb-4')}>
+          <View style={tw('flex-row justify-between mb-1')}>
+            <Text style={tw('text-sm font-bold')}>{project.name}</Text>
+            <Text style={tw('text-xs italic text-gray-700')}>
               {formatDate(project.startDate)} - {project.endDate ? formatDate(project.endDate) : 'Present'}
             </Text>
           </View>
           {project.description && (
-            <Text style={pdfStyles.projectDescription}>{project.description}</Text>
+            <Text style={tw('text-xs mb-1 text-gray-800')}>{project.description}</Text>
           )}
           {project.highlights && project.highlights.length > 0 && (
-            <>
-              {project.highlights.map((highlight, hIndex) => (
-                <View key={hIndex} style={pdfStyles.projectHighlight}>
-                  <Text style={pdfStyles.projectHighlightDot}>{RESUME_STYLES.BULLET_SYMBOL}</Text>
-                  <Text style={pdfStyles.projectHighlightText}>{highlight}</Text>
-                </View>
-              ))}
-            </>
+            <PDFBulletList 
+              tw={tw} 
+              themeColor={themeColor} 
+              items={project.highlights} 
+            />
           )}
         </View>
       ))}
-    </View>
+    </PDFSection>
   );
 }

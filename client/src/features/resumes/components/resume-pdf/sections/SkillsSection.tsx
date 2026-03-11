@@ -1,22 +1,25 @@
 import { View, Text } from '@react-pdf/renderer';
-import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
+import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import type { Skill } from '@/services/skills';
 
 interface SkillsSectionProps {
+  tw: any;
+  themeColor?: string;
   skills: Skill[];
 }
 
-export default function SkillsSection({ skills }: SkillsSectionProps) {
+export default function SkillsSection({ tw, themeColor, skills }: SkillsSectionProps) {
   if (skills.length === 0) return null;
 
   // Helper function to group skills by category
   const groupSkillsByCategory = (skills: Skill[]) => {
     const grouped: Record<string, Skill[]> = {};
     skills.forEach((skill) => {
-      if (!grouped[skill.category]) {
-        grouped[skill.category] = [];
+      const category = skill.category || 'Other';
+      if (!grouped[category]) {
+        grouped[category] = [];
       }
-      grouped[skill.category].push(skill);
+      grouped[category].push(skill);
     });
     return grouped;
   };
@@ -24,21 +27,20 @@ export default function SkillsSection({ skills }: SkillsSectionProps) {
   const groupedSkills = groupSkillsByCategory(skills);
 
   return (
-    <View style={pdfStyles.section}>
-      <Text style={pdfStyles.sectionTitle}>Skills</Text>
+    <PDFSection tw={tw} themeColor={themeColor} title="Skills">
       {Object.entries(groupedSkills).map(([category, categorySkills]) => (
-        <View key={category} style={pdfStyles.skillCategory}>
-          <Text>{category}: </Text>
-          <View style={pdfStyles.skillList}>
+        <View key={category} style={tw('flex-row mb-1')}>
+          <Text style={tw('text-xs font-bold w-32')}>{category}: </Text>
+          <View style={tw('flex-1 flex-row flex-wrap')}>
             {categorySkills.map((skill, skillIndex) => (
-              <Text key={skill.id} style={pdfStyles.skillItem}>
+              <Text key={skill.id} style={tw('text-xs text-gray-800')}>
                 {skill.name}
-                {skillIndex < categorySkills.length - 1 ? ',' : ''}
+                {skillIndex < categorySkills.length - 1 ? ', ' : ''}
               </Text>
             ))}
           </View>
         </View>
       ))}
-    </View>
+    </PDFSection>
   );
 }

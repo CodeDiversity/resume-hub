@@ -1,32 +1,33 @@
 import { View, Text } from '@react-pdf/renderer';
-import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
 import { formatDate } from '@/utils/dateFormatter';
+import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import type { Training } from '@/services/training';
 
 interface TrainingSectionProps {
+  tw: any;
+  themeColor?: string;
   training: Training[];
 }
 
-export default function TrainingSection({ training }: TrainingSectionProps) {
+export default function TrainingSection({ tw, themeColor, training }: TrainingSectionProps) {
   if (training.length === 0) return null;
 
   return (
-    <View style={pdfStyles.section}>
-      <Text style={pdfStyles.sectionTitle}>Training</Text>
+    <PDFSection tw={tw} themeColor={themeColor} title="Training">
       {training.map((t) => (
-        <View key={t.id} style={pdfStyles.trainingItem}>
-          <View style={pdfStyles.trainingHeader}>
-            <Text style={pdfStyles.trainingCourse}>{t.courseName}</Text>
-            <Text style={pdfStyles.trainingDate}>
+        <View key={t.id} style={tw('mb-3')}>
+          <View style={tw('flex-row justify-between mb-1')}>
+            <Text style={tw('text-sm font-bold')}>{t.courseName}</Text>
+            <Text style={tw('text-xs italic text-gray-700')}>
               {formatDate(t.startDate)} - {t.endDate ? formatDate(t.endDate) : 'Present'}
             </Text>
           </View>
-          <Text style={pdfStyles.trainingProvider}>
+          <Text style={tw('text-xs text-gray-800')}>
             {t.provider}
             {t.credential && ` | Credential: ${t.credential}`}
           </Text>
         </View>
       ))}
-    </View>
+    </PDFSection>
   );
 }
