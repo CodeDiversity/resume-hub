@@ -359,6 +359,13 @@ export default function BuildResumeWorkflow({
     message: string;
   } | null>(null);
 
+  // Track saved styling for dirty-state comparison
+  const savedStylingRef = useRef({
+    templateId: initialDraft.styling.templateId,
+    themeColor: initialDraft.styling.themeColor,
+    fontFamily: initialDraft.styling.fontFamily,
+  });
+
   const [createBullet] = useCreateBulletMutation();
   const [linkBulletToWorkHistory] = useLinkBulletToWorkHistoryMutation();
   const [createSkill] = useCreateSkillMutation();
@@ -394,6 +401,29 @@ export default function BuildResumeWorkflow({
 
   // Auto-check matching skills when job is selected
   const previousJobIdRef = useRef<string | null | undefined>(null);
+
+  // Track if styling is dirty for leave protection
+  const isStylingDirty =
+    draft.styling.templateId !== savedStylingRef.current.templateId ||
+    draft.styling.themeColor !== savedStylingRef.current.themeColor ||
+    draft.styling.fontFamily !== savedStylingRef.current.fontFamily;
+
+  // beforeunload warning for unsaved styling changes
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isStylingDirty) {
+        e.preventDefault();
+        e.returnValue = 'You have unsaved styling changes. Are you sure you want to leave?';
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [isStylingDirty]);
+
   useEffect(() => {
     const currentJobId = draft.metadata.jobId;
     const previousJobId = previousJobIdRef.current;
@@ -831,8 +861,24 @@ export default function BuildResumeWorkflow({
                   draft.sections.filter((section) => section.visible !== false)
                     .length
                 }
+                templateId={draft.styling.templateId}
+                themeColor={draft.styling.themeColor}
+                fontFamily={draft.styling.fontFamily}
+                savedStylingRef={savedStylingRef}
+                onTemplateChange={(templateId) => actions.setStyling({ ...draft.styling, templateId })}
+                onThemeColorChange={(themeColor) => actions.setStyling({ ...draft.styling, themeColor })}
+                onFontFamilyChange={(fontFamily) => actions.setStyling({ ...draft.styling, fontFamily })}
+                onResetStyling={() => actions.resetStyling()}
                 onPreview={() => setPreviewOpen(true)}
-                onSave={async () => { await saveDraft(); }}
+                onSave={async () => {
+                  // Update saved reference after save
+                  await saveDraft();
+                  savedStylingRef.current = {
+                    templateId: draft.styling.templateId,
+                    themeColor: draft.styling.themeColor,
+                    fontFamily: draft.styling.fontFamily,
+                  };
+                }}
                 onExport={exportResume}
               />
             )}
@@ -862,6 +908,9 @@ export default function BuildResumeWorkflow({
         education={education}
         training={training}
         workHistory={workHistory}
+        templateId={draft.styling.templateId}
+        themeColor={draft.styling.themeColor}
+        fontFamily={draft.styling.fontFamily}
       />
       <BulletForm
         open={isCreateBulletDialogOpen}
