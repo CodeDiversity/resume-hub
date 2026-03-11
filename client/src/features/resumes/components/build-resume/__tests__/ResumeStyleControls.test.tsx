@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import ResumeStyleControls from "@/features/resumes/components/build-resume/ResumeStyleControls";
-import type { FontFamily } from "@/features/resumes/components/build-resume/types";
 
 describe("ResumeStyleControls", () => {
   const mockOnThemeColorChange = vi.fn();

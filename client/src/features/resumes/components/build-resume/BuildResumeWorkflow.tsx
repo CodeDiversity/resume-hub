@@ -359,8 +359,8 @@ export default function BuildResumeWorkflow({
     message: string;
   } | null>(null);
 
-  // Track saved styling for dirty-state comparison
-  const savedStylingRef = useRef({
+  // Track saved styling for dirty-state comparison (use state to avoid render-time ref access)
+  const [savedStyling, setSavedStyling] = useState({
     templateId: initialDraft.styling.templateId,
     themeColor: initialDraft.styling.themeColor,
     fontFamily: initialDraft.styling.fontFamily,
@@ -404,9 +404,9 @@ export default function BuildResumeWorkflow({
 
   // Track if styling is dirty for leave protection
   const isStylingDirty =
-    draft.styling.templateId !== savedStylingRef.current.templateId ||
-    draft.styling.themeColor !== savedStylingRef.current.themeColor ||
-    draft.styling.fontFamily !== savedStylingRef.current.fontFamily;
+    draft.styling.templateId !== savedStyling.templateId ||
+    draft.styling.themeColor !== savedStyling.themeColor ||
+    draft.styling.fontFamily !== savedStyling.fontFamily;
 
   // beforeunload warning for unsaved styling changes
   useEffect(() => {
@@ -864,7 +864,7 @@ export default function BuildResumeWorkflow({
                 templateId={draft.styling.templateId}
                 themeColor={draft.styling.themeColor}
                 fontFamily={draft.styling.fontFamily}
-                savedStylingRef={savedStylingRef}
+                savedStylingRef={{ current: savedStyling }}
                 onTemplateChange={(templateId) => actions.setStyling({ ...draft.styling, templateId })}
                 onThemeColorChange={(themeColor) => actions.setStyling({ ...draft.styling, themeColor })}
                 onFontFamilyChange={(fontFamily) => actions.setStyling({ ...draft.styling, fontFamily })}
@@ -873,11 +873,11 @@ export default function BuildResumeWorkflow({
                 onSave={async () => {
                   // Update saved reference after save
                   await saveDraft();
-                  savedStylingRef.current = {
+                  setSavedStyling({
                     templateId: draft.styling.templateId,
                     themeColor: draft.styling.themeColor,
                     fontFamily: draft.styling.fontFamily,
-                  };
+                  });
                 }}
                 onExport={exportResume}
               />

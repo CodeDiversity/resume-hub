@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import TemplateGallery from "@/features/resumes/components/build-resume/TemplateGallery";
-import type { TemplateId } from "@/features/resumes/components/build-resume/types";
 
 describe("TemplateGallery", () => {
   const mockOnTemplateChange = vi.fn();
