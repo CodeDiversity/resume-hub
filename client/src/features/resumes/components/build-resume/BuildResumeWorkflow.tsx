@@ -674,6 +674,9 @@ export default function BuildResumeWorkflow({
         education={education}
         training={training}
         workHistory={workHistory}
+        templateId={draft.styling.templateId}
+        themeColor={draft.styling.themeColor}
+        fontFamily={draft.styling.fontFamily}
       />
     );
     const blob = await pdf(doc).toBlob();
