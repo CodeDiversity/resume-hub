@@ -1,14 +1,14 @@
 import React from 'react';
 import { Page, Document } from '@react-pdf/renderer';
-import type { TemplateProps } from '../../../../utils/templateRegistry';
-import { createTw } from '../utils/tailwind';
-import { PDFHeader } from '../shared/PDFHeader';
-import ExperienceSection from '../sections/ExperienceSection';
-import ProjectsSection from '../sections/ProjectsSection';
-import EducationSection from '../sections/EducationSection';
-import SkillsSection from '../sections/SkillsSection';
-import BulletSection from '../sections/BulletSection';
-import TrainingSection from '../sections/TrainingSection';
+import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
+import { createTw } from '@/features/resumes/components/resume-pdf/utils/tailwind';
+import { PDFHeader } from '@/features/resumes/components/resume-pdf/shared/PDFHeader';
+import ExperienceSection from '@/features/resumes/components/resume-pdf/sections/ExperienceSection';
+import ProjectsSection from '@/features/resumes/components/resume-pdf/sections/ProjectsSection';
+import EducationSection from '@/features/resumes/components/resume-pdf/sections/EducationSection';
+import SkillsSection from '@/features/resumes/components/resume-pdf/sections/SkillsSection';
+import BulletSection from '@/features/resumes/components/resume-pdf/sections/BulletSection';
+import TrainingSection from '@/features/resumes/components/resume-pdf/sections/TrainingSection';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
 
 export const MinimalTemplate: React.FC<TemplateProps> = ({ 
@@ -39,15 +39,16 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({
 
   return (
     <Document>
-      <Page size="A4" style={tw('p-12')}>
-        <PDFHeader 
-          tw={tw} 
-          themeColor={themeColor} 
-          name={name} 
-          email={email} 
-          phone={phone} 
-          location={address} 
+      <Page size="A4" style={[tw('p-12'), { fontFamily }]}>
+        <PDFHeader
+          tw={tw}
+          themeColor={themeColor}
+          name={name}
+          email={email}
+          phone={phone}
+          location={address}
           targetJob={job?.title}
+          company={job?.company}
         />
         
         {visibleSections.map((section, idx) => {

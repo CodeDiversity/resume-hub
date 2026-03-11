@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getTemplate, templateRegistry } from './templateRegistry';
+import { getTemplate, templateRegistry } from '@/features/resumes/utils/templateRegistry';
 
 describe('templateRegistry', () => {
   it('should return classic template by default when no ID is provided', () => {

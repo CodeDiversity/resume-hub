@@ -3,9 +3,10 @@ import { formatDate } from '@/utils/dateFormatter';
 import { WORK_HISTORY_TITLE, type WorkHistoryRenderItem } from '@/features/resumes/utils/resumeRenderModel';
 import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import PDFBulletList from '@/features/resumes/components/resume-pdf/shared/PDFBulletList';
+import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
 interface ExperienceSectionProps {
-  tw: any;
+  tw: TwFunction;
   themeColor?: string;
   workHistory: WorkHistoryRenderItem[];
 }

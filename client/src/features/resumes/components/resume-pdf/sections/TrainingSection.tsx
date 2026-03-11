@@ -2,9 +2,10 @@ import { View, Text } from '@react-pdf/renderer';
 import { formatDate } from '@/utils/dateFormatter';
 import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import type { Training } from '@/services/training';
+import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
 interface TrainingSectionProps {
-  tw: any;
+  tw: TwFunction;
   themeColor?: string;
   training: Training[];
 }

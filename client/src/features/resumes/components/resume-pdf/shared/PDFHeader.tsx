@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text } from '@react-pdf/renderer';
+import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
 interface PDFHeaderProps {
-  tw: any;
+  tw: TwFunction;
   themeColor?: string;
   name: string;
   email?: string;
@@ -11,18 +12,20 @@ interface PDFHeaderProps {
   website?: string;
   linkedIn?: string;
   targetJob?: string;
+  company?: string;
 }
 
-export const PDFHeader: React.FC<PDFHeaderProps> = ({ 
-  tw, 
-  themeColor, 
-  name, 
-  email, 
-  phone, 
-  location, 
-  website, 
+export const PDFHeader: React.FC<PDFHeaderProps> = ({
+  tw,
+  themeColor,
+  name,
+  email,
+  phone,
+  location,
+  website,
   linkedIn,
-  targetJob 
+  targetJob,
+  company
 }) => {
   const contactInfo = [email, phone, location, website, linkedIn].filter(Boolean);
 
@@ -33,7 +36,7 @@ export const PDFHeader: React.FC<PDFHeaderProps> = ({
       </Text>
       {targetJob && (
         <Text style={tw('text-lg font-semibold text-gray-700 mb-2')}>
-          {targetJob}
+          {targetJob}{company && ` at ${company}`}
         </Text>
       )}
       <View style={tw('flex-row flex-wrap gap-x-3 text-xs text-gray-600')}>

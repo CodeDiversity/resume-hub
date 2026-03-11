@@ -1,9 +1,10 @@
 import { View, Text } from '@react-pdf/renderer';
 import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import type { Skill } from '@/services/skills';
+import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
 interface SkillsSectionProps {
-  tw: any;
+  tw: TwFunction;
   themeColor?: string;
   skills: Skill[];
 }

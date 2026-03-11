@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text } from '@react-pdf/renderer';
+import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
 interface PDFSectionProps {
-  tw: any;
+  tw: TwFunction;
   themeColor?: string;
   title: string;
   children: React.ReactNode;

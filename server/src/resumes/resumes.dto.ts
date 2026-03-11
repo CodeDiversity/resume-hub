@@ -3,6 +3,8 @@ import { Type } from 'class-transformer';
 import {
   ALLOWED_TEMPLATE_IDS,
   ALLOWED_FONT_FAMILIES,
+  TemplateId,
+  FontFamily,
 } from '@shared/resume-template-config';
 
 // Hex color regex pattern
@@ -51,7 +53,7 @@ export class CreateResumeDto {
   // Template configuration (optional for backward compatibility)
   @IsEnum(ALLOWED_TEMPLATE_IDS)
   @IsOptional()
-  templateId?: string;
+  templateId?: TemplateId;
 
   @Matches(HEX_COLOR_REGEX, { message: 'themeColor must be a valid hex color (#RRGGBB)' })
   @IsOptional()
@@ -59,7 +61,7 @@ export class CreateResumeDto {
 
   @IsEnum(ALLOWED_FONT_FAMILIES)
   @IsOptional()
-  fontFamily?: string;
+  fontFamily?: FontFamily;
 }
 
 export class UpdateResumeDto {
@@ -94,7 +96,7 @@ export class UpdateResumeDto {
   // Template configuration (optional for backward compatibility)
   @IsEnum(ALLOWED_TEMPLATE_IDS)
   @IsOptional()
-  templateId?: string;
+  templateId?: TemplateId;
 
   @Matches(HEX_COLOR_REGEX, { message: 'themeColor must be a valid hex color (#RRGGBB)' })
   @IsOptional()
@@ -102,7 +104,7 @@ export class UpdateResumeDto {
 
   @IsEnum(ALLOWED_FONT_FAMILIES)
   @IsOptional()
-  fontFamily?: string;
+  fontFamily?: FontFamily;
 }
 
 export class TogglePublicVisibilityDto {

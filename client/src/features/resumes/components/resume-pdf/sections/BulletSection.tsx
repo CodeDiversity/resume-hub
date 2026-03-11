@@ -1,9 +1,10 @@
 import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import PDFBulletList from '@/features/resumes/components/resume-pdf/shared/PDFBulletList';
 import type { Bullet } from '@/services/bullets';
+import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
 interface BulletSectionProps {
-  tw: any;
+  tw: TwFunction;
   themeColor?: string;
   title: string;
   bullets: Bullet[];

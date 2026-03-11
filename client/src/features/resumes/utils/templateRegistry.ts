@@ -1,13 +1,14 @@
 import { FC } from 'react';
 import type { Bullet } from '@/services/bullets';
 import type { Job } from '@/services/jobs';
+import type { Project } from '@/services/projects';
 import type { Skill } from '@/services/skills';
 import type { Education } from '@/services/education';
 import type { Training } from '@/services/training';
 import type { WorkHistoryRenderItem, RenderSectionInput } from '@/features/resumes/utils/resumeRenderModel';
-import ClassicTemplate from '../components/resume-pdf/templates/ClassicTemplate';
-import ModernTemplate from '../components/resume-pdf/templates/ModernTemplate';
-import MinimalTemplate from '../components/resume-pdf/templates/MinimalTemplate';
+import ClassicTemplate from '@/features/resumes/components/resume-pdf/templates/ClassicTemplate';
+import ModernTemplate from '@/features/resumes/components/resume-pdf/templates/ModernTemplate';
+import MinimalTemplate from '@/features/resumes/components/resume-pdf/templates/MinimalTemplate';
 
 export interface TemplateProps {
   name: string;
@@ -19,7 +20,7 @@ export interface TemplateProps {
   sectionBullets: Map<string, Bullet[]>;
   workHistory: WorkHistoryRenderItem[];
   skills: Skill[];
-  projects: any[]; // Project[] but let's be flexible
+  projects: Project[];
   education?: Education[];
   training?: Training[];
   themeColor?: string;

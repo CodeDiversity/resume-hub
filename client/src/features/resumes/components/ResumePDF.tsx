@@ -7,7 +7,7 @@ import type { Education } from '@/services/education';
 import type { Training } from '@/services/training';
 import type { WorkHistory } from '@/services/workHistory';
 import { buildResumeRenderModel } from '@/features/resumes/utils/resumeRenderModel';
-import { getTemplate } from '@/features/resumes/utils/templateRegistry';
+import { templateRegistry, type TemplateId } from '@/features/resumes/utils/templateRegistry';
 
 interface ResumePDFProps {
   name: string;
@@ -28,18 +28,18 @@ interface ResumePDFProps {
 }
 
 export default function ResumePDF(props: ResumePDFProps) {
-  const { 
-    name, 
-    email, 
-    phone, 
-    address, 
-    job, 
-    bullets, 
-    sections, 
-    projects = [], 
-    skills = [], 
-    education = [], 
-    training = [], 
+  const {
+    name,
+    email,
+    phone,
+    address,
+    job,
+    bullets,
+    sections,
+    projects = [],
+    skills = [],
+    education = [],
+    training = [],
     workHistory = [],
     templateId,
     themeColor,
@@ -47,7 +47,9 @@ export default function ResumePDF(props: ResumePDFProps) {
   } = props;
 
   const renderModel = buildResumeRenderModel({ sections, bullets, workHistory, skills, projects });
-  const Template = getTemplate(templateId);
+
+  const templateIdNormalized = (templateId as TemplateId) || 'classic';
+  const Template = templateRegistry[templateIdNormalized] || templateRegistry.classic;
 
   return (
     <Template 

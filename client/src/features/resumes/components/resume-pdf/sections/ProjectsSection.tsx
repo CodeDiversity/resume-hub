@@ -3,9 +3,10 @@ import { formatDate } from '@/utils/dateFormatter';
 import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import PDFBulletList from '@/features/resumes/components/resume-pdf/shared/PDFBulletList';
 import type { Project } from '@/services/projects';
+import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
 interface ProjectsSectionProps {
-  tw: any;
+  tw: TwFunction;
   themeColor?: string;
   projects: Project[];
 }

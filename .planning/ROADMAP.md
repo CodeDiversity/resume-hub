@@ -12,8 +12,8 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 71. Foundation & Data | 1/1 | Complete    | 2026-03-10 |
-| 72. Template Library | 0/1 | Not started | - |
-| 73. Selection & Preview UI | 0/1 | Not started | - |
+| 72. Template Library | 0/2 | Not started | - |
+| 73. Selection & Preview UI | 0/2 | Not started | - |
 | 74. Export & Public View Integration | 0/1 | Not started | - |
 
 ## Phase Details
@@ -35,8 +35,9 @@
   1. System contains three distinct layouts (Classic, Modern, Minimal).
   2. All three layouts adapt to primary theme color.
   3. All three layouts render with user-selected font from the safe list.
-**Plans**: 1 plan
+**Plans**: 2 plans
 - [ ] 72-01-PLAN.md — Build Template Registry and three core resume templates (Classic, Modern, Minimal).
+- [ ] 72-02-PLAN.md — Add shared template helpers, styling prop flow, and template coverage hardening.
 
 ### Phase 73: Selection & Preview UI
 **Goal**: Implement the visual template gallery and real-time styling controls.
@@ -46,7 +47,9 @@
   1. User can select a template from a visual gallery.
   2. User can pick a color and font from dedicated UI controls.
   3. Resume preview reflects template/color/font changes in real-time.
-**Plans**: TBD
+**Plans**: 2 plans
+- [ ] 73-01-PLAN.md — Establish styling state, persistence/export parity, and PDF font support for live preview.
+- [ ] 73-02-PLAN.md — Build the template gallery, style controls, PDF-backed preview, and unsaved-change protections.
 
 ### Phase 74: Export & Public View Integration
 **Goal**: Finalize PDF generation and public sharing with selected styling.
