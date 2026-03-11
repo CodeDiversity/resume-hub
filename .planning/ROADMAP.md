@@ -14,7 +14,7 @@
 | 71. Foundation & Data | 1/1 | Complete    | 2026-03-10 |
 | 72. Template Library | 2/2 | Complete    | 2026-03-11 |
 | 73. Selection & Preview UI | 3/3 | Complete    | 2026-03-11 |
-| 74. Export & Public View Integration | 1/1 | Complete    | 2026-03-11 |
+| 74. Export & Public View Integration | 3/3 | Complete    | 2026-03-11 |
 
 ## Phase Details
 
@@ -58,4 +58,7 @@
 **Success Criteria** (what must be TRUE):
   1. PDF generated on download matches the template, color, and font chosen by the user.
   2. Public resume link displays the resume with the user's selected template and styles.
-**Plans**: TBD
+**Plans**: 3 plans - ALL COMPLETE
+- [x] 74-01-PLAN.md — Add template-specific PDF generation with styling support.
+- [x] 74-02-PLAN.md — Integrate styled HTML templates into PublicResumeView.
+- [x] 74-03-PLAN.md — Font standardization, error behavior, and polish.
