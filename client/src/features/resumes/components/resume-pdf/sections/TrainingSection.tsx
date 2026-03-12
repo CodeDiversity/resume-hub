@@ -8,6 +8,7 @@ interface TrainingSectionProps {
   tw: TwFunction;
   themeColor?: string;
   training: Training[];
+  bulletColor?: string;
 }
 
 export default function TrainingSection({ tw, themeColor, training }: TrainingSectionProps) {

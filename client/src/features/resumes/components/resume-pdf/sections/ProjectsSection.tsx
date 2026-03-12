@@ -9,10 +9,14 @@ interface ProjectsSectionProps {
   tw: TwFunction;
   themeColor?: string;
   projects: Project[];
+  bulletColor?: string;
 }
 
-export default function ProjectsSection({ tw, themeColor, projects }: ProjectsSectionProps) {
+export default function ProjectsSection({ tw, themeColor, projects, bulletColor }: ProjectsSectionProps) {
   if (projects.length === 0) return null;
+
+  // Use bulletColor if provided, otherwise fall back to themeColor
+  const effectiveBulletColor = bulletColor ?? themeColor;
 
   return (
     <PDFSection tw={tw} themeColor={themeColor} title="Projects">
@@ -28,10 +32,10 @@ export default function ProjectsSection({ tw, themeColor, projects }: ProjectsSe
             <Text style={tw('text-xs mb-1 text-gray-800')}>{project.description}</Text>
           )}
           {project.highlights && project.highlights.length > 0 && (
-            <PDFBulletList 
-              tw={tw} 
-              themeColor={themeColor} 
-              items={project.highlights} 
+            <PDFBulletList
+              tw={tw}
+              themeColor={effectiveBulletColor}
+              items={project.highlights}
             />
           )}
         </View>

@@ -9,10 +9,14 @@ interface ExperienceSectionProps {
   tw: TwFunction;
   themeColor?: string;
   workHistory: WorkHistoryRenderItem[];
+  bulletColor?: string;
 }
 
-export default function ExperienceSection({ tw, themeColor, workHistory }: ExperienceSectionProps) {
+export default function ExperienceSection({ tw, themeColor, workHistory, bulletColor }: ExperienceSectionProps) {
   if (workHistory.length === 0) return null;
+
+  // Use bulletColor if provided, otherwise fall back to themeColor
+  const effectiveBulletColor = bulletColor ?? themeColor;
 
   return (
     <PDFSection tw={tw} themeColor={themeColor} title={WORK_HISTORY_TITLE}>
@@ -29,10 +33,10 @@ export default function ExperienceSection({ tw, themeColor, workHistory }: Exper
           {job.location && (
             <Text style={tw('text-xs mb-1 text-gray-600 italic')}>{job.location}</Text>
           )}
-          <PDFBulletList 
-            tw={tw} 
-            themeColor={themeColor} 
-            items={(job.bullets ?? []).map(b => b.text)} 
+          <PDFBulletList
+            tw={tw}
+            themeColor={effectiveBulletColor}
+            items={(job.bullets ?? []).map(b => b.text)}
           />
         </View>
       ))}
