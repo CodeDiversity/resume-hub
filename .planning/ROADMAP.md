@@ -12,7 +12,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 71. Foundation & Data | 1/1 | Complete    | 2026-03-10 |
-| 72. Template Library | 2/3 | In Progress  | 2026-03-11 |
+| 72. Template Library | 3/3 | Complete    | 2026-03-12 |
 | 73. Selection & Preview UI | 3/3 | Complete    | 2026-03-11 |
 | 74. Export & Public View Integration | 3/3 | Complete    | 2026-03-11 |
 
@@ -38,7 +38,7 @@
 **Plans**: 3 plans
 - [x] 72-01-PLAN.md — Build Template Registry and three core resume templates (Classic, Modern, Minimal).
 - [x] 72-02-PLAN.md — Add shared template helpers, styling prop flow, and template coverage hardening.
-- [ ] 72-03-PLAN.md — Implement distinct visual designs for each template (gap closure).
+- [x] 72-03-PLAN.md — Implement distinct visual designs for each template (gap closure).
 
 ### Phase 73: Selection & Preview UI
 **Goal**: Implement the visual template gallery and real-time styling controls.
