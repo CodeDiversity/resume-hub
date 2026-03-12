@@ -1,0 +1,65 @@
+# Requirements: Resume Hub
+
+**Defined:** 2026-03-12
+**Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
+
+## v1 Requirements
+
+### Profile Presentation
+
+- [ ] **PROF-01**: User can view profile information in clearly labeled sections instead of a flat text list.
+- [ ] **PROF-02**: User can scan primary identity, contact, location, and professional link details with stronger visual hierarchy.
+- [ ] **PROF-03**: User can distinguish filled profile content from missing profile content through explicit empty-state or incomplete-state cues.
+
+### Profile Editing
+
+- [ ] **EDIT-01**: User can edit profile information in grouped sections that match the read-only information architecture.
+- [ ] **EDIT-02**: User can edit profile fields comfortably on mobile-width screens without cramped multi-column layouts.
+- [ ] **EDIT-03**: User can identify the primary and secondary actions in edit mode through clearer save and cancel affordances.
+
+### Feedback and Safety
+
+- [ ] **SAFE-01**: User sees clear in-page feedback for saving and saved profile state while existing global snackbar confirmation remains intact.
+- [ ] **SAFE-02**: User keeps existing validation behavior for LinkedIn and portfolio URLs within the refreshed form layout.
+- [ ] **SAFE-03**: User keeps existing unsaved-change protection for canceling edits, leaving the page, and browser unload during the refresh.
+
+## v2 Requirements
+
+### Future Profile Enhancements
+
+- **PROF-04**: User can upload an avatar or profile image.
+- **PROF-05**: User can manage a richer profile completion system with persistent scoring or prompts.
+- **SET-01**: User can experience the same UX refresh across the full account/settings surface.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| New profile data fields | v3.7 is focused on presentation and UX clarity, not schema expansion |
+| Autosave or draft persistence | Adds workflow complexity beyond a visual refresh milestone |
+| Multi-step profile wizard | Conflicts with the goal of improving the existing single-page flow |
+| Full account/settings redesign | Too broad for this milestone; defer to a later milestone |
+| Avatar uploads or media customization | Requires new storage, UI, and backend work outside current scope |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| PROF-01 | TBD | Pending |
+| PROF-02 | TBD | Pending |
+| PROF-03 | TBD | Pending |
+| EDIT-01 | TBD | Pending |
+| EDIT-02 | TBD | Pending |
+| EDIT-03 | TBD | Pending |
+| SAFE-01 | TBD | Pending |
+| SAFE-02 | TBD | Pending |
+| SAFE-03 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 9 total
+- Mapped to phases: 0
+- Unmapped: 9 ⚠️
+
+---
+*Requirements defined: 2026-03-12*
+*Last updated: 2026-03-12 after v3.7 requirements draft*
