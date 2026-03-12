@@ -1,36 +1,37 @@
-# Research Summary: Multiple Resume Templates
+# Research Summary: v3.7 Profile UX Refresh
 
-**Date:** 2026-03-10
-**Milestone:** v3.6 Multiple Resume Templates
+**Date:** 2026-03-12
+**Milestone:** v3.7 Profile UX Refresh
 
 ## The Core Strategy
-Adding multiple resume templates requires separating the data (ResumeData) from the presentation (Templates) using a Component Registry pattern. We must balance visual aesthetics with ATS readability, relying on `react-pdf-tailwind` to bridge standard styling practices into `@react-pdf/renderer`'s constrained environment. 
+Refresh the existing profile page inside the current React 19 + MUI 7 stack by improving visual hierarchy, section grouping, responsive layout, and action clarity while preserving the working fetch/save, validation, and unsaved-change protection already covered by tests.
 
 ## Key Findings
 
-### 1. Technology Additions
-- **`react-pdf-tailwind` (^2.3.0):** Crucial addition to allow styling PDF templates using Tailwind utility classes, drastically reducing the friction of styling within `@react-pdf/renderer`.
-- **Database Extension:** A new `templateId` (String) field is needed on the `Resume` model in Prisma to persist user selections.
+### 1. Stack additions
+- **No new core dependencies recommended:** The milestone fits the existing React, MUI, service, and test stack.
+- **Lean on current theme + MUI primitives:** Use the semantic theme, responsive `sx`, `Divider`, `Chip` only where helpful, and existing feedback components instead of adding a parallel styling system or form library.
 
-### 2. Architecture & Integration
-- **Component Registry:** Create a central `templateRegistry.ts` mapping `templateId`s to specific React components (e.g., `ClassicTemplate`, `ModernTemplate`, `MinimalTemplate`).
-- **Integration Points:**
-  - Backend `create/update Resume` endpoints must handle `templateId`.
-  - Frontend Resume Builder needs a Template Selection UI (using MUI Cards/ImageLists for previews).
-  - The `ExportPDFButton` and `PublicResumeView` must dynamically render the component from the registry based on the stored `templateId`.
+### 2. Feature table stakes
+- Clear read-only profile sections for identity, contact, location, and professional links.
+- Edit mode grouped with the same information architecture as read-only mode.
+- Mobile-safe layout, especially for the current `City` / `State` row and action area.
+- Stronger primary/secondary action hierarchy for `Edit`, `Save`, and `Cancel`.
+- Clearer incomplete-profile cues and save/status feedback without inventing new backend concepts.
 
-### 3. Feature Scope
-- **Table Stakes:** 3+ distinct templates, live preview, PDF export, and persistence of selection.
-- **Differentiators (Optional):** Theme color customization and font family selection (from a safe list).
-- **Out of Scope / Anti-Features:** Full WYSIWYG drag-and-drop editors or custom font uploads (too complex, breaks PDFs and ATS parsers).
+### 3. Architecture and integration
+- Keep [`ProfilePage.tsx`](/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/pages/ProfilePage.tsx) as the page-level controller for loading, saving, validation, dirty tracking, and navigation guards.
+- If the page is split, only extract thin presentational components for header, sections, summary, and form layout.
+- Preserve existing service contracts, snackbar usage, URL normalization behavior, and discard-protection logic.
 
-### 4. Critical Risks & Pitfalls
-- **ATS Parsing Failures:** Complex graphic layouts (multi-column, icons) often fail ATS systems. All templates must prioritize a clean text flow.
-- **Bundle Bloat:** PDF libraries and multiple template components are heavy. Use dynamic imports if the template count grows beyond ~5.
-- **Rendering Engine Constraints:** Remember that `@react-pdf/renderer` does NOT support standard CSS Flexbox/Grid fully. Design templates specifically for its primitives (`View`, `Text`, `Page`).
+### 4. Watch out for
+- A polish pass that hides `Edit`, `Save`, or `Cancel` behind subtler styling.
+- Section grouping that looks organized in a mock but becomes harder to scan in real use.
+- Desktop-first layouts that break narrow screens.
+- Accessibility regressions from custom styling that weakens contrast, focus states, or heading structure.
+- Read-only improvements that do not carry through to edit mode, creating a mismatched experience.
 
 ## Recommended Build Order
-1. **Phase 1 (Foundation):** Update Prisma schema (`templateId`), backend endpoints, and install `react-pdf-tailwind`.
-2. **Phase 2 (Templates):** Build the `templateRegistry` and 3 core template components (Classic, Modern, Minimal).
-3. **Phase 3 (UI & Integration):** Build the Template Selection UI in the Resume Builder.
-4. **Phase 4 (Export & Public):** Sync the `ExportPDFButton` and Public View to use the selected template.
+1. Refresh layout and hierarchy for the read-only experience using stable section structure.
+2. Apply the same structure to edit mode with clearer action placement and feedback.
+3. Harden mobile behavior, accessibility, and regression coverage.
