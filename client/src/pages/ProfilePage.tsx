@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -17,7 +18,9 @@ import {
   Typography,
 } from '@mui/material';
 import {
+  CheckCircle as SavedIcon,
   Edit as EditIcon,
+  ErrorOutline as UnsavedIcon,
 } from '@mui/icons-material';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
@@ -178,12 +181,19 @@ export default function ProfilePage() {
   const [formErrors, setFormErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<TouchedFields>({});
   const [saveSuccessMessage, setSaveSuccessMessage] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
   const bypassNextBlockedNavigation = useRef(false);
 
   const initialFormState = useMemo(() => (profile ? toFormState(profile) : emptyFormState), [profile]);
   const isDirty = editMode && JSON.stringify(formState) !== JSON.stringify(initialFormState);
+
+  useEffect(() => {
+    if (isDirty && saveStatus === 'saved') {
+      setSaveStatus('idle');
+    }
+  }, [isDirty, saveStatus]);
 
   const loadProfile = async () => {
     try {
@@ -290,6 +300,7 @@ export default function ProfilePage() {
 
   const handleFieldChange = (field: ProfileFormField, value: string) => {
     setSaveSuccessMessage(null);
+    setSaveStatus('idle');
     setFormState((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -374,10 +385,12 @@ export default function ProfilePage() {
 
     try {
       setSaving(true);
+      setSaveStatus('saving');
       const updated = await updateProfile(payload);
       setProfile(updated);
       setFormState(toFormState(updated));
       setEditMode(false);
+      setSaveStatus('saved');
       setSaveSuccessMessage('Profile saved successfully');
       dispatch(
         showSnackbar({
@@ -385,7 +398,12 @@ export default function ProfilePage() {
           severity: 'success',
         }),
       );
+      
+      setTimeout(() => {
+        setSaveStatus((prev) => (prev === 'saved' ? 'idle' : prev));
+      }, 3000);
     } catch (err) {
+      setSaveStatus('idle');
       const message = err instanceof Error ? err.message : 'Failed to update profile';
       dispatch(
         showSnackbar({
@@ -451,6 +469,34 @@ export default function ProfilePage() {
                     ? "Manage your personal and professional information" 
                     : "Edit your personal and professional details"}
                 </Typography>
+
+                {/* Status Indicator */}
+                <Box sx={{ minHeight: 24, mt: 1.5 }}>
+                  {saveStatus === 'saving' && (
+                    <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'primary.main' }}>
+                      <CircularProgress size={14} color="inherit" thickness={6} />
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Saving profile...
+                      </Typography>
+                    </Stack>
+                  )}
+                  {saveStatus === 'saved' && (
+                    <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'success.main' }}>
+                      <SavedIcon sx={{ fontSize: 16 }} />
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Changes saved
+                      </Typography>
+                    </Stack>
+                  )}
+                  {saveStatus === 'idle' && isDirty && (
+                    <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'warning.main' }}>
+                      <UnsavedIcon sx={{ fontSize: 16 }} />
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Unsaved changes
+                      </Typography>
+                    </Stack>
+                  )}
+                </Box>
               </Box>
               {!editMode ? (
                 <Button 
@@ -575,7 +621,7 @@ export default function ProfilePage() {
                 </Grid>
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 2, borderTop: 1, borderColor: 'divider' }}>
-                  <Button variant="outlined" onClick={handleCancel} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3 }}>
+                  <Button variant="outlined" onClick={handleCancel} disabled={saving} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3 }}>
                     Cancel
                   </Button>
                   <Button variant="contained" onClick={handleSave} disabled={saving} sx={{ borderRadius: 2, px: 4, textTransform: 'none', fontWeight: 600 }}>

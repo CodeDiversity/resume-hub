@@ -299,4 +299,56 @@ describe('ProfilePage', () => {
     expect(screen.queryByRole('dialog', { name: 'Discard unsaved profile changes?' })).not.toBeInTheDocument();
     expect(window.location.hash).toBe('#details');
   });
+
+  it('shows section headers in edit mode', async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
+
+    expect(screen.getByText('Identity')).toBeInTheDocument();
+    expect(screen.getByText('Location')).toBeInTheDocument();
+    expect(screen.getByText('Professional Links')).toBeInTheDocument();
+  });
+
+  it('shows "Unsaved changes" hint when a field is typed in', async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
+
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+
+    const nameInput = screen.getByLabelText('Full Name');
+    await user.type(nameInput, '!');
+
+    expect(await screen.findByText('Unsaved changes')).toBeInTheDocument();
+  });
+
+  it('shows status transitions (Saving -> Saved) during the save process', async () => {
+    const user = userEvent.setup();
+
+    let resolveUpdate: (value: unknown) => void;
+    const updatePromise = new Promise((resolve) => {
+      resolveUpdate = resolve;
+    });
+    updateProfileMock.mockReturnValue(updatePromise);
+
+    renderProfilePage();
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
+
+    await user.type(screen.getByLabelText('Full Name'), ' New');
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+    expect(await screen.findByText('Saving profile...')).toBeInTheDocument();
+
+    resolveUpdate!({ ...baseProfile, fullName: 'Taylor Person New' });
+
+    expect(await screen.findByText('Changes saved')).toBeInTheDocument();
+    expect(screen.queryByText('Saving profile...')).not.toBeInTheDocument();
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+  });
 });
