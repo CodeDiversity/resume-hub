@@ -10,33 +10,53 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Grid,
   Skeleton,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
+import {
+  Edit as EditIcon,
+} from '@mui/icons-material';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import { getProfile, updateProfile, type Profile, type UpdateProfileDto } from '@/services/profile';
+import ProfileReadOnlyView from '@/pages/ProfileReadOnlyView';
 
 function SkeletonProfile() {
   return (
     <Box sx={{ p: 3 }}>
-      <Card sx={{ maxWidth: 760, mx: 'auto' }}>
+      <Card sx={{ maxWidth: 860, mx: 'auto' }}>
         <CardContent>
-          <Stack spacing={2}>
+          <Stack spacing={3}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Skeleton variant="text" width={150} height={40} />
               <Skeleton variant="rectangular" width={80} height={36} />
             </Box>
-            <Stack spacing={1.25}>
-              <Skeleton variant="text" width="60%" height={32} />
-              <Skeleton variant="text" width="40%" height={24} />
-              <Skeleton variant="text" width="50%" height={24} />
-              <Skeleton variant="text" width="45%" height={24} />
-              <Skeleton variant="text" width="70%" height={24} />
-              <Skeleton variant="text" width="65%" height={24} />
-            </Stack>
+            <Grid container spacing={4}>
+              <Grid size={{ xs: 12, md: 7 }}>
+                <Stack spacing={2}>
+                  <Skeleton variant="text" width="40%" height={32} />
+                  <Skeleton variant="rectangular" height={60} />
+                  <Skeleton variant="rectangular" height={60} />
+                  <Skeleton variant="rectangular" height={60} />
+                </Stack>
+              </Grid>
+              <Grid size={{ xs: 12, md: 5 }}>
+                <Stack spacing={3}>
+                  <Stack spacing={2}>
+                    <Skeleton variant="text" width="40%" height={32} />
+                    <Skeleton variant="rectangular" height={60} />
+                  </Stack>
+                  <Stack spacing={2}>
+                    <Skeleton variant="text" width="40%" height={32} />
+                    <Skeleton variant="rectangular" height={60} />
+                    <Skeleton variant="rectangular" height={60} />
+                  </Stack>
+                </Stack>
+              </Grid>
+            </Grid>
           </Stack>
         </CardContent>
       </Card>
@@ -384,7 +404,7 @@ export default function ProfilePage() {
 
   if (error) {
     return (
-      <Box sx={{ p: 3, maxWidth: 760, mx: 'auto' }}>
+      <Box sx={{ p: 3, maxWidth: 860, mx: 'auto' }}>
         <Alert
           severity="error"
           action={
@@ -401,7 +421,7 @@ export default function ProfilePage() {
 
   if (!profile) {
     return (
-      <Box sx={{ p: 3, maxWidth: 760, mx: 'auto' }}>
+      <Box sx={{ p: 3, maxWidth: 860, mx: 'auto' }}>
         <Alert
           severity="info"
           action={
@@ -418,45 +438,58 @@ export default function ProfilePage() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Card sx={{ maxWidth: 760, mx: 'auto' }}>
-        <CardContent>
-          <Stack spacing={2}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="h4" component="h1">
-                Profile
-              </Typography>
+      <Card sx={{ maxWidth: 860, mx: 'auto' }}>
+        <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+          <Stack spacing={5}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <Box>
+                <Typography variant="h4" component="h1" sx={{ fontWeight: 800, letterSpacing: -0.5, color: 'text.primary' }}>
+                  Profile
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  {!editMode 
+                    ? "Manage your personal and professional information" 
+                    : "Edit your personal and professional details"}
+                </Typography>
+              </Box>
               {!editMode ? (
-                <Button variant="contained" onClick={handleStartEditing}>
-                  Edit
+                <Button 
+                  variant="contained" 
+                  startIcon={<EditIcon />} 
+                  onClick={handleStartEditing} 
+                  sx={{ 
+                    borderRadius: 2, 
+                    px: 3,
+                    py: 1,
+                    boxShadow: 2,
+                    textTransform: 'none',
+                    fontWeight: 600
+                  }}
+                >
+                  Edit Profile
                 </Button>
               ) : null}
             </Box>
 
-            {saveSuccessMessage ? <Alert severity="success">{saveSuccessMessage}</Alert> : null}
+            {saveSuccessMessage ? <Alert severity="success" sx={{ mb: 1 }}>{saveSuccessMessage}</Alert> : null}
 
             {!editMode ? (
-              <Stack spacing={1.25}>
-                <Typography variant="h6">{formState.fullName || 'No name set'}</Typography>
-                <Typography color="text.secondary">{formState.email}</Typography>
-                <Typography>{formState.phone || 'No phone set'}</Typography>
-                <Typography>
-                  {[formState.city, formState.state].filter(Boolean).join(', ') || 'No location set'}
-                </Typography>
-                <Typography>{formState.linkedInUrl || 'No LinkedIn URL set'}</Typography>
-                <Typography>{formState.portfolioUrl || 'No portfolio URL set'}</Typography>
-              </Stack>
+              <ProfileReadOnlyView profile={profile} />
             ) : (
-              <Stack spacing={2}>
+              <Stack spacing={3}>
+
                 <TextField
                   label="Full Name"
+                  placeholder="e.g. John Doe"
                   value={formState.fullName}
                   onChange={(event) => handleFieldChange('fullName', event.target.value)}
                   onBlur={() => handleFieldBlur('fullName')}
                   fullWidth
                 />
-                <TextField label="Email" value={formState.email} fullWidth disabled />
+                <TextField label="Email" value={formState.email} fullWidth disabled helperText="Email cannot be changed" />
                 <TextField
                   label="Phone"
+                  placeholder="e.g. +1 555-0123"
                   value={formState.phone}
                   onChange={(event) => handleFieldChange('phone', event.target.value)}
                   onBlur={() => handleFieldBlur('phone')}
@@ -465,6 +498,7 @@ export default function ProfilePage() {
                 <Stack direction="row" spacing={2}>
                   <TextField
                     label="City"
+                    placeholder="e.g. San Francisco"
                     value={formState.city}
                     onChange={(event) => handleFieldChange('city', event.target.value)}
                     onBlur={() => handleFieldBlur('city')}
@@ -472,14 +506,16 @@ export default function ProfilePage() {
                   />
                   <TextField
                     label="State"
+                    placeholder="e.g. CA"
                     value={formState.state}
                     onChange={(event) => handleFieldChange('state', event.target.value)}
                     onBlur={() => handleFieldBlur('state')}
-                    sx={{ width: 140 }}
+                    sx={{ width: 160 }}
                   />
                 </Stack>
                 <TextField
                   label="LinkedIn URL"
+                  placeholder="https://linkedin.com/in/username"
                   value={formState.linkedInUrl}
                   onChange={(event) => handleFieldChange('linkedInUrl', event.target.value)}
                   onBlur={() => handleFieldBlur('linkedInUrl')}
@@ -489,6 +525,7 @@ export default function ProfilePage() {
                 />
                 <TextField
                   label="Portfolio URL"
+                  placeholder="https://yourportfolio.com"
                   value={formState.portfolioUrl}
                   onChange={(event) => handleFieldChange('portfolioUrl', event.target.value)}
                   onBlur={() => handleFieldBlur('portfolioUrl')}
@@ -497,12 +534,12 @@ export default function ProfilePage() {
                   fullWidth
                 />
 
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, pt: 1 }}>
-                  <Button variant="outlined" onClick={handleCancel}>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 2 }}>
+                  <Button variant="outlined" onClick={handleCancel} sx={{ borderRadius: 2 }}>
                     Cancel
                   </Button>
-                  <Button variant="contained" onClick={handleSave} disabled={saving}>
-                    {saving ? 'Saving...' : 'Save'}
+                  <Button variant="contained" onClick={handleSave} disabled={saving} sx={{ borderRadius: 2, px: 4 }}>
+                    {saving ? 'Saving...' : 'Save Changes'}
                   </Button>
                 </Box>
               </Stack>
@@ -522,16 +559,18 @@ export default function ProfilePage() {
             You have unsaved profile edits. Discard them and exit edit mode?
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ p: 2.5, pt: 1.5 }}>
           <Button
             onClick={() => {
               setPendingNavigation(null);
               setDiscardDialogOpen(false);
             }}
+            variant="outlined"
+            sx={{ borderRadius: 2 }}
           >
             Keep editing
           </Button>
-          <Button color="error" onClick={handleDiscardChanges}>
+          <Button color="error" variant="contained" onClick={handleDiscardChanges} sx={{ borderRadius: 2 }}>
             Discard
           </Button>
         </DialogActions>

@@ -14,7 +14,7 @@
 
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|------------------|
-| 75 | Profile Information Architecture | Redesign the read-only profile experience with clearer sections, hierarchy, and incomplete-state presentation. | PROF-01, PROF-02, PROF-03 | 4 |
+| 75 | Profile Information Architecture | Redesign the read-only profile experience with clearer sections, hierarchy, and incomplete-state presentation. | PROF-01, PROF-02, PROF-03 | 4 | [COMPLETED] |
 | 76 | Edit Flow and Feedback Polish | Refresh the edit experience, action clarity, save feedback, validation visibility, and unsaved-change safety without changing data semantics. | EDIT-01, EDIT-03, SAFE-01, SAFE-02, SAFE-03 | 5 |
 | 77 | Responsive and Accessibility Hardening | Ensure the refreshed profile experience remains comfortable and reliable on mobile and preserves accessible interaction patterns. | EDIT-02 | 4 |
 
@@ -34,7 +34,7 @@
 4. The refreshed view feels visually polished without introducing new profile fields or backend dependencies.
 
 **Plans:**
-- [ ] 75-01-PLAN.md — Refactor and redesign the profile read-only experience for improved information architecture.
+- [x] 75-01-PLAN.md — Refactor and redesign the profile read-only experience for improved information architecture.
 
 ### Phase 76: Edit Flow and Feedback Polish
 **Goal:** Bring the edit experience up to the same quality level as the refreshed read-only view while preserving all existing safety behavior.
