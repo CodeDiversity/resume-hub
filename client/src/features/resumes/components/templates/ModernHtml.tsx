@@ -36,17 +36,20 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
       fontFamily: fontFamily,
       color: '#1f2937',
       lineHeight: 1.6,
+      backgroundColor: '#ffffff',
     },
     header: {
-      backgroundColor: themeColor,
+      background: `linear-gradient(135deg, ${themeColor} 0%, ${themeColor}CC 100%)`,
       color: 'white',
-      padding: '32px',
-      marginBottom: '24px',
+      padding: '28px 32px',
+      marginBottom: '28px',
+      borderRadius: '0 0 24px 24px',
     },
     name: {
       fontSize: '32px',
       fontWeight: 700,
       marginBottom: '8px',
+      letterSpacing: '-0.03em',
     },
     contact: {
       fontSize: '14px',
@@ -57,13 +60,15 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
       fontWeight: 500,
     },
     sectionTitle: {
-      fontSize: '18px',
+      fontSize: '16px',
       fontWeight: 700,
       color: themeColor,
       marginBottom: '16px',
       display: 'flex',
       alignItems: 'center',
       gap: '8px',
+      textTransform: 'uppercase' as const,
+      letterSpacing: '0.12em',
     },
     jobEntry: {
       marginBottom: '20px',
@@ -85,8 +90,10 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
 
   return (
     <div style={styles.container} className="p-0 max-w-4xl mx-auto">
-      {/* Header with theme color background */}
       <header style={styles.header}>
+        <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.24em', opacity: 0.75, marginBottom: '10px' }}>
+          Resume Snapshot
+        </div>
         <h1 style={styles.name}>{name}</h1>
         {job?.title && <div style={styles.jobTitle}>{job.title}</div>}
         <div style={{ ...styles.contact, marginTop: '12px' }}>
@@ -98,9 +105,7 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
         </div>
       </header>
 
-      {/* Sections */}
       {visibleSections.map((section, idx) => {
-        // Work History Section
         if (section.title === WORK_HISTORY_TITLE) {
           return (
             <section key={idx} style={{ padding: '0 32px', marginBottom: '24px' }}>
@@ -140,7 +145,6 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
           );
         }
 
-        // Projects Section
         if (section.title === 'Projects') {
           return (
             <section key={idx} style={{ padding: '0 32px', marginBottom: '24px' }}>
@@ -184,7 +188,6 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
           );
         }
 
-        // Skills Section
         if (section.title === 'Skills') {
           return (
             <section key={idx} style={{ padding: '0 32px', marginBottom: '24px' }}>
@@ -221,7 +224,6 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
           );
         }
 
-        // Education Section
         if (section.title === 'Education') {
           return (
             <section key={idx} style={{ padding: '0 32px', marginBottom: '24px' }}>
@@ -258,7 +260,6 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
           );
         }
 
-        // Training Section
         if (section.title === 'Training' || section.title === 'Certifications') {
           return (
             <section key={idx} style={{ padding: '0 32px', marginBottom: '24px' }}>
@@ -284,7 +285,6 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
           );
         }
 
-        // Generic Bullet Section
         const bullets = sectionBullets.get(section.title) ?? [];
         if (bullets.length === 0) return null;
 
@@ -303,7 +303,7 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
               {section.title}
             </h2>
             <ul style={{ paddingLeft: '20px', margin: 0 }}>
-              {bullets.map((bullet: any) => (
+              {bullets.map((bullet) => (
                 <li key={bullet.id} style={styles.bullet}>
                   {bullet.text}
                 </li>

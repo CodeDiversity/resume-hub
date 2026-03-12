@@ -81,8 +81,8 @@ describe("TemplateGallery", () => {
       />,
     );
 
-    expect(screen.getByText("Traditional professional layout")).toBeDefined();
-    expect(screen.getByText("Contemporary design with accent colors")).toBeDefined();
-    expect(screen.getByText("Clean and understated")).toBeDefined();
+    expect(screen.getByText("Balanced hierarchy with polished dividers")).toBeDefined();
+    expect(screen.getByText("Bold header cards and stronger color accents")).toBeDefined();
+    expect(screen.getByText("Quiet typography with airy spacing")).toBeDefined();
   });
 });

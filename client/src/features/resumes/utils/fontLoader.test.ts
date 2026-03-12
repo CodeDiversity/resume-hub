@@ -29,7 +29,7 @@ describe('fontLoader', () => {
     // Reset the DOM state - fonts not loaded
     vi.spyOn(document, 'getElementById').mockReturnValue(null);
     vi.spyOn(document, 'createElement').mockReturnValue(createMockLinkElement());
-    vi.spyOn(document.head, 'appendChild').mockImplementation(() => null as any);
+    vi.spyOn(document.head, 'appendChild').mockImplementation(() => document.createComment('font-loader-test'));
   });
 
   describe('FONT_FAMILIES', () => {

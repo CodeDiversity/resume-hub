@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Bullet } from '@/services/bullets';
 import type { Job } from '@/services/jobs';
 import type { Project } from '@/services/projects';

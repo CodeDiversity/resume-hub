@@ -181,7 +181,9 @@ export default function Dashboard() {
         jobId: deletedResumeData.jobId || undefined,
         selectedBullets: deletedResumeData.selectedBullets,
         sections: deletedResumeData.sections,
-        isPublic: deletedResumeData.isPublic,
+        templateId: deletedResumeData.templateId,
+        themeColor: deletedResumeData.themeColor,
+        fontFamily: deletedResumeData.fontFamily,
       }).unwrap();
       dispatch(showSnackbar({ message: 'Resume restored', severity: 'success' }));
       setDeletedResumeData(null);

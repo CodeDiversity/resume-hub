@@ -8,20 +8,19 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.6 Multiple Resume Templates
+## Current Milestone: TBD
 
-**Goal:** Allow users to export their resumes into different visual styles and templates.
-
-**Target features:**
-- Multiple resume visual templates
-- Template selection UI
-- PDF generation with selected template
+**Goal:** Run `/gsd:new-milestone` to define the next milestone.
 
 ## Current State
 
-**Last shipped:** v3.5 Dashboard Improvements & Resume Management — 2026-03-10
+**Last shipped:** v3.6 Multiple Resume Templates — 2026-03-12
 
 ## Validated (Shipped)
+
+### v3.6 Multiple Resume Templates
+
+- ✓ TPL-01 through TPL-13 — v3.6
 
 ### v3.5 Dashboard Improvements & Resume Management
 

@@ -51,28 +51,35 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
       margin: '0 auto',
     },
     header: {
-      textAlign: 'center' as const,
-      padding: '48px 24px 32px',
+      textAlign: 'left' as const,
+      padding: '40px 24px 28px',
       borderBottom: '1px solid #e5e5e5',
       marginBottom: '32px',
     },
     name: {
-      fontSize: '36px',
-      fontWeight: 400,
-      letterSpacing: '1px',
-      marginBottom: '12px',
+      fontSize: '34px',
+      fontWeight: 500,
+      letterSpacing: '0.02em',
+      marginBottom: '10px',
     },
     contact: {
       fontSize: '14px',
       color: '#666666',
     },
+    eyebrow: {
+      fontSize: '11px',
+      textTransform: 'uppercase' as const,
+      letterSpacing: '0.28em',
+      color: '#9ca3af',
+      marginBottom: '10px',
+    },
     sectionTitle: {
       fontSize: '13px',
-      fontWeight: 400,
+      fontWeight: 500,
       textTransform: 'uppercase' as const,
-      letterSpacing: '2px',
+      letterSpacing: '3px',
       color: '#666666',
-      marginBottom: '20px',
+      marginBottom: '18px',
       marginTop: '40px',
     },
     jobTitle: {
@@ -103,8 +110,8 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
 
   return (
     <div style={styles.container} className="p-8">
-      {/* Minimal Header - Centered */}
       <header style={styles.header}>
+        <div style={styles.eyebrow}>Selected Profile</div>
         <h1 style={styles.name}>{name}</h1>
         <div style={styles.contact}>
           {email && <span>{email}</span>}
@@ -121,9 +128,7 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
         )}
       </header>
 
-      {/* Sections */}
       {visibleSections.map((section, idx) => {
-        // Work History Section
         if (section.title === WORK_HISTORY_TITLE) {
           return (
             <section key={idx}>
@@ -154,7 +159,6 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
           );
         }
 
-        // Projects Section
         if (section.title === 'Projects') {
           return (
             <section key={idx}>
@@ -189,7 +193,6 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
           );
         }
 
-        // Skills Section
         if (section.title === 'Skills') {
           const groupedSkills = groupSkillsByCategory(skills);
           return (
@@ -208,7 +211,6 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
           );
         }
 
-        // Education Section
         if (section.title === 'Education') {
           return (
             <section key={idx}>
@@ -232,7 +234,6 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
           );
         }
 
-        // Training Section
         if (section.title === 'Training' || section.title === 'Certifications') {
           return (
             <section key={idx}>
@@ -247,7 +248,6 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
           );
         }
 
-        // Generic Bullet Section
         const bullets = sectionBullets.get(section.title) ?? [];
         if (bullets.length === 0) return null;
 
@@ -255,7 +255,7 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
           <section key={idx}>
             <h2 style={styles.sectionTitle}>{section.title}</h2>
             <ul style={{ paddingLeft: '20px', margin: 0 }}>
-              {bullets.map((bullet: any) => (
+              {bullets.map((bullet) => (
                 <li key={bullet.id} style={styles.bullet}>
                   {bullet.text}
                 </li>

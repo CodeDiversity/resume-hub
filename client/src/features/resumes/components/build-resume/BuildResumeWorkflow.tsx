@@ -13,7 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import BoltIcon from "@mui/icons-material/Bolt";
-import { pdf } from "@react-pdf/renderer";
+import { pdf, Document } from "@react-pdf/renderer";
 
 import {
   useCreateBulletMutation,
@@ -695,20 +695,22 @@ export default function BuildResumeWorkflow({
 
   const exportResume = async () => {
     const doc = (
-      <ResumePDF
-        name={draft.metadata.name || resume?.name || "Resume"}
-        job={selectedJob}
-        bullets={bullets}
-        sections={sortedSections}
-        projects={projects}
-        skills={skills}
-        education={education}
-        training={training}
-        workHistory={workHistory}
-        templateId={draft.styling.templateId}
-        themeColor={draft.styling.themeColor}
-        fontFamily={draft.styling.fontFamily}
-      />
+      <Document>
+        <ResumePDF
+          name={draft.metadata.name || resume?.name || "Resume"}
+          job={selectedJob}
+          bullets={bullets}
+          sections={sortedSections}
+          projects={projects}
+          skills={skills}
+          education={education}
+          training={training}
+          workHistory={workHistory}
+          templateId={draft.styling.templateId}
+          themeColor={draft.styling.themeColor}
+          fontFamily={draft.styling.fontFamily}
+        />
+      </Document>
     );
     const blob = await pdf(doc).toBlob();
     const link = document.createElement("a");

@@ -1,11 +1,12 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import ClassicHtml from '../ClassicHtml';
-import ModernHtml from '../ModernHtml';
-import MinimalHtml from '../MinimalHtml';
+import ClassicHtml from '@/features/resumes/components/templates/ClassicHtml';
+import ModernHtml from '@/features/resumes/components/templates/ModernHtml';
+import MinimalHtml from '@/features/resumes/components/templates/MinimalHtml';
+import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 
 describe('HTML Templates', () => {
-  const mockProps = {
+  const mockProps: TemplateProps = {
     name: 'John Doe',
     email: 'john@example.com',
     phone: '555-1234',
@@ -53,27 +54,27 @@ describe('HTML Templates', () => {
 
   describe('ClassicHtml', () => {
     it('renders name correctly', () => {
-      render(<ClassicHtml {...mockProps as any} />);
+      render(<ClassicHtml {...mockProps} />);
       expect(screen.getByText('John Doe')).toBeInTheDocument();
     });
 
     it('renders email correctly', () => {
-      render(<ClassicHtml {...mockProps as any} />);
+      render(<ClassicHtml {...mockProps} />);
       expect(screen.getByText('john@example.com')).toBeInTheDocument();
     });
 
     it('renders work history section', () => {
-      render(<ClassicHtml {...mockProps as any} />);
+      render(<ClassicHtml {...mockProps} />);
       expect(screen.getByText('Work History')).toBeInTheDocument();
     });
 
     it('renders company and title', () => {
-      render(<ClassicHtml {...mockProps as any} />);
+      render(<ClassicHtml {...mockProps} />);
       expect(screen.getByText('Acme Corp — Software Engineer')).toBeInTheDocument();
     });
 
     it('applies custom theme color', () => {
-      render(<ClassicHtml {...mockProps as any} themeColor="#ff0000" />);
+      render(<ClassicHtml {...mockProps} themeColor="#ff0000" />);
       const header = document.querySelector('header');
       expect(header).toHaveStyle({ borderBottom: '2px solid #ff0000' });
     });
@@ -81,45 +82,45 @@ describe('HTML Templates', () => {
 
   describe('ModernHtml', () => {
     it('renders name correctly', () => {
-      render(<ModernHtml {...mockProps as any} />);
+      render(<ModernHtml {...mockProps} />);
       expect(screen.getByText('John Doe')).toBeInTheDocument();
     });
 
     it('renders work history section', () => {
-      render(<ModernHtml {...mockProps as any} />);
+      render(<ModernHtml {...mockProps} />);
       expect(screen.getByText('Work History')).toBeInTheDocument();
     });
 
     it('renders skills with category styling', () => {
-      render(<ModernHtml {...mockProps as any} />);
+      render(<ModernHtml {...mockProps} />);
       expect(screen.getByText('React')).toBeInTheDocument();
     });
 
     it('applies theme color to header', () => {
-      render(<ModernHtml {...mockProps as any} themeColor="#10b981" />);
+      render(<ModernHtml {...mockProps} themeColor="#10b981" />);
       const header = document.querySelector('header');
-      expect(header).toHaveStyle({ backgroundColor: '#10b981' });
+      expect(header?.getAttribute('style')).toContain('rgb(16, 185, 129)');
     });
   });
 
   describe('MinimalHtml', () => {
     it('renders name correctly', () => {
-      render(<MinimalHtml {...mockProps as any} />);
+      render(<MinimalHtml {...mockProps} />);
       expect(screen.getByText('John Doe')).toBeInTheDocument();
     });
 
     it('renders work history section', () => {
-      render(<MinimalHtml {...mockProps as any} />);
+      render(<MinimalHtml {...mockProps} />);
       expect(screen.getByText('Work History')).toBeInTheDocument();
     });
 
     it('renders education section', () => {
-      render(<MinimalHtml {...mockProps as any} />);
+      render(<MinimalHtml {...mockProps} />);
       expect(screen.getByText('Education')).toBeInTheDocument();
     });
 
     it('applies custom font family', () => {
-      render(<MinimalHtml {...mockProps as any} fontFamily="Georgia" />);
+      render(<MinimalHtml {...mockProps} fontFamily="Georgia" />);
       // The container div should have the font family applied
       const container = document.querySelector('div[class="p-8"]');
       expect(container?.getAttribute('style')).toContain('Georgia');

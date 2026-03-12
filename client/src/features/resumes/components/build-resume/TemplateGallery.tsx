@@ -10,23 +10,23 @@ const TEMPLATES = [
   {
     id: 'classic' as TemplateId,
     name: 'Classic',
-    description: 'Traditional professional layout',
-    thumbnailColor: '#f5f5f5',
-    borderColor: '#333333',
+    description: 'Balanced hierarchy with polished dividers',
+    thumbnailColor: 'linear-gradient(135deg, #f9fafb 0%, #e5e7eb 100%)',
+    borderColor: '#334155',
   },
   {
     id: 'modern' as TemplateId,
     name: 'Modern',
-    description: 'Contemporary design with accent colors',
-    thumbnailColor: '#e3f2fd',
-    borderColor: '#1976d2',
+    description: 'Bold header cards and stronger color accents',
+    thumbnailColor: 'linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%)',
+    borderColor: '#2563eb',
   },
   {
     id: 'minimal' as TemplateId,
     name: 'Minimal',
-    description: 'Clean and understated',
-    thumbnailColor: '#fff3e0',
-    borderColor: '#e65100',
+    description: 'Quiet typography with airy spacing',
+    thumbnailColor: 'linear-gradient(135deg, #fefce8 0%, #fff7ed 100%)',
+    borderColor: '#9a3412',
   },
 ] as const;
 
@@ -52,10 +52,12 @@ export default function TemplateGallery({
                 minWidth: 100,
                 transition: 'all 0.2s ease',
                 border: isSelected ? '2px solid' : '1px solid',
-                borderColor: isSelected ? 'primary.main' : 'divider',
-                boxShadow: isSelected ? 2 : 0,
+                borderColor: isSelected ? template.borderColor : 'divider',
+                boxShadow: isSelected ? 4 : 0,
+                borderRadius: 2,
+                overflow: 'hidden',
                 '&:hover': {
-                  boxShadow: 3,
+                  boxShadow: 4,
                   transform: 'translateY(-2px)',
                 },
               }}
@@ -71,30 +73,32 @@ export default function TemplateGallery({
             >
               <Box
                 sx={{
-                  height: 60,
-                  bgcolor: template.thumbnailColor,
+                  height: 82,
+                  background: template.thumbnailColor,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderBottom: `3px solid ${template.borderColor}`,
+                  borderBottom: `1px solid ${template.borderColor}33`,
                 }}
               >
                 <Box
                   sx={{
-                    width: '60%',
-                    height: '70%',
+                    width: '68%',
+                    height: '72%',
                     bgcolor: 'white',
                     border: `1px solid ${template.borderColor}`,
-                    borderRadius: 0.5,
+                    borderRadius: 1,
                     display: 'flex',
                     flexDirection: 'column',
-                    p: 0.5,
-                    gap: 0.25,
+                    p: 0.75,
+                    gap: 0.4,
+                    boxShadow: '0 8px 18px rgba(15, 23, 42, 0.08)',
                   }}
                 >
-                  <Box sx={{ height: 4, bgcolor: template.borderColor, width: '40%' }} />
-                  <Box sx={{ height: 2, bgcolor: '#ddd', width: '80%' }} />
-                  <Box sx={{ height: 2, bgcolor: '#ddd', width: '60%' }} />
+                  <Box sx={{ height: 5, bgcolor: template.borderColor, width: template.id === 'minimal' ? '34%' : '46%', borderRadius: 999 }} />
+                  <Box sx={{ height: 2, bgcolor: '#cbd5e1', width: '82%', borderRadius: 999 }} />
+                  <Box sx={{ height: 2, bgcolor: '#e2e8f0', width: '100%', borderRadius: 999 }} />
+                  <Box sx={{ height: 2, bgcolor: '#e2e8f0', width: template.id === 'modern' ? '72%' : '64%', borderRadius: 999 }} />
                 </Box>
               </Box>
               <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
@@ -102,7 +106,7 @@ export default function TemplateGallery({
                   variant="body2"
                   sx={{
                     fontWeight: isSelected ? 700 : 500,
-                    color: isSelected ? 'primary.main' : 'text.primary',
+                    color: isSelected ? template.borderColor : 'text.primary',
                   }}
                 >
                   {template.name}

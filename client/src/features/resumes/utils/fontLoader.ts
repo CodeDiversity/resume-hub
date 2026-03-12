@@ -1,5 +1,13 @@
 import { Font } from '@react-pdf/renderer';
 
+type PdfFontStyle = 'normal' | 'italic';
+type PdfFontWeight = 'normal' | 'bold';
+type PdfFontSource = {
+  src: string;
+  fontWeight?: PdfFontWeight;
+  fontStyle?: PdfFontStyle;
+};
+
 /**
  * Font family definitions for the application.
  * These fonts are used for both web rendering and PDF generation.
@@ -58,59 +66,59 @@ function registerPdfFonts(): void {
   Font.register({
     family: 'Roboto',
     fonts: [
-      { src: `${robotoBase}/Roboto-Regular.ttf`, fontWeight: 'normal' as any },
-      { src: `${robotoBase}/Roboto-Bold.ttf`, fontWeight: 'bold' as any },
-      { src: `${robotoBase}/Roboto-Italic.ttf`, fontWeight: 'normal' as any, fontStyle: 'italic' as any },
-      { src: `${robotoBase}/Roboto-BoldItalic.ttf`, fontWeight: 'bold' as any, fontStyle: 'italic' as any },
-    ],
+      { src: `${robotoBase}/Roboto-Regular.ttf`, fontWeight: 'normal' },
+      { src: `${robotoBase}/Roboto-Bold.ttf`, fontWeight: 'bold' },
+      { src: `${robotoBase}/Roboto-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
+      { src: `${robotoBase}/Roboto-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
+    ] satisfies PdfFontSource[],
   });
 
   // Inter - Official rsms repository (v3.19)
   const interBase = 'https://raw.githubusercontent.com/rsms/inter/v3.19/docs/font-files';
   const interFonts = [
-    { src: `${interBase}/Inter-Regular.otf`, fontWeight: 'normal' as any },
-    { src: `${interBase}/Inter-Bold.otf`, fontWeight: 'bold' as any },
-  ];
+    { src: `${interBase}/Inter-Regular.otf`, fontWeight: 'normal' },
+    { src: `${interBase}/Inter-Bold.otf`, fontWeight: 'bold' },
+  ] satisfies PdfFontSource[];
   Font.register({ family: 'Inter', fonts: interFonts });
 
   // Open Sans - Official googlefonts repository
   const openSansBase = 'https://raw.githubusercontent.com/googlefonts/opensans/main/fonts/ttf';
   const openSansFonts = [
-    { src: `${openSansBase}/OpenSans-Regular.ttf`, fontWeight: 'normal' as any },
-    { src: `${openSansBase}/OpenSans-Bold.ttf`, fontWeight: 'bold' as any },
-    { src: `${openSansBase}/OpenSans-Italic.ttf`, fontWeight: 'normal' as any, fontStyle: 'italic' as any },
-    { src: `${openSansBase}/OpenSans-BoldItalic.ttf`, fontWeight: 'bold' as any, fontStyle: 'italic' as any },
-  ];
+    { src: `${openSansBase}/OpenSans-Regular.ttf`, fontWeight: 'normal' },
+    { src: `${openSansBase}/OpenSans-Bold.ttf`, fontWeight: 'bold' },
+    { src: `${openSansBase}/OpenSans-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
+    { src: `${openSansBase}/OpenSans-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
+  ] satisfies PdfFontSource[];
   Font.register({ family: 'Open Sans', fonts: openSansFonts });
   Font.register({ family: 'Open_Sans', fonts: openSansFonts }); // Compatibility with underscores
 
   // Lato - Official google/fonts repository
   const latoBase = 'https://raw.githubusercontent.com/google/fonts/main/ofl/lato';
   const latoFonts = [
-    { src: `${latoBase}/Lato-Regular.ttf`, fontWeight: 'normal' as any },
-    { src: `${latoBase}/Lato-Bold.ttf`, fontWeight: 'bold' as any },
-    { src: `${latoBase}/Lato-Italic.ttf`, fontWeight: 'normal' as any, fontStyle: 'italic' as any },
-    { src: `${latoBase}/Lato-BoldItalic.ttf`, fontWeight: 'bold' as any, fontStyle: 'italic' as any },
-  ];
+    { src: `${latoBase}/Lato-Regular.ttf`, fontWeight: 'normal' },
+    { src: `${latoBase}/Lato-Bold.ttf`, fontWeight: 'bold' },
+    { src: `${latoBase}/Lato-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
+    { src: `${latoBase}/Lato-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
+  ] satisfies PdfFontSource[];
   Font.register({ family: 'Lato', fonts: latoFonts });
 
   // Source Sans 3 - Official adobe-fonts repository
   const sourceSansBase = 'https://raw.githubusercontent.com/adobe-fonts/source-sans/release/OTF';
   const sourceSansFonts = [
-    { src: `${sourceSansBase}/SourceSans3-Regular.otf`, fontWeight: 'normal' as any },
-    { src: `${sourceSansBase}/SourceSans3-Bold.otf`, fontWeight: 'bold' as any },
-  ];
+    { src: `${sourceSansBase}/SourceSans3-Regular.otf`, fontWeight: 'normal' },
+    { src: `${sourceSansBase}/SourceSans3-Bold.otf`, fontWeight: 'bold' },
+  ] satisfies PdfFontSource[];
   Font.register({ family: 'Source Sans 3', fonts: sourceSansFonts });
   Font.register({ family: 'Source_Sans_3', fonts: sourceSansFonts }); // Compatibility with underscores
 
   // Lora - Official google/fonts repository
   const loraBase = 'https://raw.githubusercontent.com/google/fonts/main/ofl/lora';
   const loraFonts = [
-    { src: `${loraBase}/Lora-Regular.ttf`, fontWeight: 'normal' as any },
-    { src: `${loraBase}/Lora-Bold.ttf`, fontWeight: 'bold' as any },
-    { src: `${loraBase}/Lora-Italic.ttf`, fontWeight: 'normal' as any, fontStyle: 'italic' as any },
-    { src: `${loraBase}/Lora-BoldItalic.ttf`, fontWeight: 'bold' as any, fontStyle: 'italic' as any },
-  ];
+    { src: `${loraBase}/Lora-Regular.ttf`, fontWeight: 'normal' },
+    { src: `${loraBase}/Lora-Bold.ttf`, fontWeight: 'bold' },
+    { src: `${loraBase}/Lora-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
+    { src: `${loraBase}/Lora-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
+  ] satisfies PdfFontSource[];
   Font.register({ family: 'Lora', fonts: loraFonts });
 }
 

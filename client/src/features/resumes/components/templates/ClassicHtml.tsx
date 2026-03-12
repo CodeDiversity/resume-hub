@@ -48,31 +48,41 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
       fontFamily: fontFamily,
       color: '#1a1a1a',
       lineHeight: 1.5,
+      backgroundColor: '#ffffff',
     },
     header: {
       borderBottom: `2px solid ${themeColor}`,
-      paddingBottom: '16px',
-      marginBottom: '24px',
+      paddingBottom: '20px',
+      marginBottom: '28px',
+      textAlign: 'center' as const,
     },
     name: {
-      fontSize: '28px',
+      fontSize: '30px',
       fontWeight: 700,
       color: '#1a1a1a',
       marginBottom: '4px',
+      letterSpacing: '-0.02em',
     },
     contact: {
       fontSize: '14px',
       color: '#4a4a4a',
     },
+    metaLabel: {
+      fontSize: '11px',
+      textTransform: 'uppercase' as const,
+      letterSpacing: '0.24em',
+      color: '#6b7280',
+      marginBottom: '8px',
+    },
     sectionTitle: {
-      fontSize: '16px',
+      fontSize: '15px',
       fontWeight: 700,
       color: themeColor,
-      borderBottom: '1px solid #e5e5e5',
-      paddingBottom: '4px',
-      marginBottom: '12px',
+      borderBottom: `1px solid ${themeColor}`,
+      paddingBottom: '6px',
+      marginBottom: '14px',
       textTransform: 'uppercase' as const,
-      letterSpacing: '0.5px',
+      letterSpacing: '0.12em',
     },
     jobTitle: {
       fontSize: '15px',
@@ -96,8 +106,8 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
 
   return (
     <div style={styles.container} className="p-8 max-w-4xl mx-auto">
-      {/* Header */}
       <header style={styles.header}>
+        <div style={styles.metaLabel}>Resume</div>
         <h1 style={styles.name}>{name}</h1>
         <div style={styles.contact}>
           {email && <span>{email}</span>}
@@ -114,9 +124,7 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
         )}
       </header>
 
-      {/* Sections */}
       {visibleSections.map((section, idx) => {
-        // Work History Section
         if (section.title === WORK_HISTORY_TITLE) {
           return (
             <section key={idx} style={{ marginBottom: '24px' }}>
@@ -146,7 +154,6 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
           );
         }
 
-        // Projects Section
         if (section.title === 'Projects') {
           return (
             <section key={idx} style={{ marginBottom: '24px' }}>
@@ -181,7 +188,6 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
           );
         }
 
-        // Skills Section
         if (section.title === 'Skills') {
           const groupedSkills = groupSkillsByCategory(skills);
           return (
@@ -199,7 +205,6 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
           );
         }
 
-        // Education Section
         if (section.title === 'Education') {
           return (
             <section key={idx} style={{ marginBottom: '24px' }}>
@@ -227,7 +232,6 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
           );
         }
 
-        // Training Section
         if (section.title === 'Training' || section.title === 'Certifications') {
           return (
             <section key={idx} style={{ marginBottom: '24px' }}>
@@ -242,7 +246,6 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
           );
         }
 
-        // Generic Bullet Section
         const bullets = sectionBullets.get(section.title) ?? [];
         if (bullets.length === 0) return null;
 
@@ -250,7 +253,7 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
           <section key={idx} style={{ marginBottom: '24px' }}>
             <h2 style={styles.sectionTitle}>{section.title}</h2>
             <ul style={{ paddingLeft: '20px', margin: 0 }}>
-              {bullets.map((bullet: any) => (
+              {bullets.map((bullet) => (
                 <li key={bullet.id} style={styles.bullet}>
                   {bullet.text}
                 </li>

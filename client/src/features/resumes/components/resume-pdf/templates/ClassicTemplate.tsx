@@ -10,7 +10,6 @@ import BulletSection from '@/features/resumes/components/resume-pdf/sections/Bul
 import TrainingSection from '@/features/resumes/components/resume-pdf/sections/TrainingSection';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
 
-// ClassicTemplate uses traditional centered header styling
 const ClassicHeader: React.FC<{
   name: string;
   email?: string;
@@ -24,42 +23,26 @@ const ClassicHeader: React.FC<{
   const contactInfo = [email, phone, location].filter(Boolean);
 
   return (
-    <View style={tw('mb-6 items-center')}>
-      <Text style={[tw('text-2xl font-bold mb-1'), { color: themeColor }]}>
+    <View style={[tw('mb-6 items-center'), { borderBottomWidth: 1.5, borderBottomColor: themeColor, paddingBottom: 18 }]}>
+      <Text style={[tw('text-xs uppercase mb-2'), { color: '#6b7280', letterSpacing: 2.4 }]}>
+        Resume
+      </Text>
+      <Text style={[tw('text-2xl font-bold mb-1'), { color: '#111827' }]}>
         {name}
       </Text>
       {targetJob && (
-        <Text style={tw('text-base font-semibold text-gray-700 mb-2')}>
+        <Text style={[tw('text-base font-semibold mb-2'), { color: themeColor }]}>
           {targetJob}{company && ` at ${company}`}
         </Text>
       )}
-      <View style={tw('flex-row flex-wrap justify-center gap-x-2 text-xs text-gray-600')}>
+      <View style={tw('flex-row flex-wrap justify-center')}>
         {contactInfo.map((info, index) => (
           <React.Fragment key={index}>
-            <Text>{info}</Text>
-            {index < contactInfo.length - 1 && <Text style={tw('text-gray-400')}>•</Text>}
+            <Text style={tw('text-xs text-gray-600')}>{info}</Text>
+            {index < contactInfo.length - 1 && <Text style={tw('text-xs text-gray-400 mx-2')}>•</Text>}
           </React.Fragment>
         ))}
       </View>
-    </View>
-  );
-};
-
-// ClassicTemplate uses traditional section styling with theme color accent
-const ClassicSection: React.FC<{
-  title: string;
-  themeColor?: string;
-  tw: ReturnType<typeof createTw>;
-  children: React.ReactNode;
-}> = ({ title, themeColor, tw, children }) => {
-  return (
-    <View style={tw('mb-5')}>
-      <View style={[tw('border-b pb-1 mb-3'), { borderBottomColor: themeColor }]}>
-        <Text style={[tw('text-sm font-bold uppercase tracking-wider'), { color: themeColor }]}>
-          {title}
-        </Text>
-      </View>
-      <View>{children}</View>
     </View>
   );
 };
@@ -94,7 +77,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({
   const bulletColor = '#000000';
 
   return (
-    <Page size="A4" style={[tw('p-8'), { fontFamily }]}>
+    <Page size="A4" style={[tw('p-8'), { fontFamily, color: '#111827' }]}>
       <ClassicHeader
         name={name}
         email={email}
@@ -115,6 +98,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               workHistory={workHistory}
               bulletColor={bulletColor}
+              sectionVariant="classic"
             />
           );
         }
@@ -127,6 +111,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               projects={projects}
               bulletColor={bulletColor}
+              sectionVariant="classic"
             />
           );
         }
@@ -138,6 +123,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({
               tw={tw}
               themeColor={themeColor}
               education={education}
+              sectionVariant="classic"
             />
           );
         }
@@ -149,6 +135,7 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({
               tw={tw}
               themeColor={themeColor}
               skills={skills}
+              sectionVariant="classic"
             />
           );
         }
@@ -161,20 +148,21 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               training={training}
               bulletColor={bulletColor}
+              sectionVariant="classic"
             />
           );
         }
 
         const bullets = sectionBullets.get(section.title) ?? [];
         return (
-          <ClassicSection key={idx} title={section.title} themeColor={themeColor} tw={tw}>
-            <BulletSection
-              tw={tw}
-              themeColor={bulletColor}
-              title={section.title}
-              bullets={bullets}
-            />
-          </ClassicSection>
+          <BulletSection
+            key={idx}
+            tw={tw}
+            themeColor={bulletColor}
+            title={section.title}
+            bullets={bullets}
+            sectionVariant="classic"
+          />
         );
       })}
     </Page>

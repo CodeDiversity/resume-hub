@@ -1,6 +1,7 @@
 import { View, Text } from '@react-pdf/renderer';
 import { formatDate } from '@/utils/dateFormatter';
 import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
+import type { PDFSectionVariant } from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import type { Education } from '@/services/education';
 import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
@@ -8,13 +9,14 @@ interface EducationSectionProps {
   tw: TwFunction;
   themeColor?: string;
   education: Education[];
+  sectionVariant?: PDFSectionVariant;
 }
 
-export default function EducationSection({ tw, themeColor, education }: EducationSectionProps) {
+export default function EducationSection({ tw, themeColor, education, sectionVariant }: EducationSectionProps) {
   if (education.length === 0) return null;
 
   return (
-    <PDFSection tw={tw} themeColor={themeColor} title="Education">
+    <PDFSection tw={tw} themeColor={themeColor} title="Education" variant={sectionVariant}>
       {education.map((edu) => (
         <View key={edu.id} style={tw('mb-3')}>
           <View style={tw('flex-row justify-between mb-1')}>

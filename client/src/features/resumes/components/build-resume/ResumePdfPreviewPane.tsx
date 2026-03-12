@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Box, Paper, Typography, Drawer, IconButton, useMediaQuery, useTheme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { PDFViewer } from '@react-pdf/renderer';
+import { PDFViewer, Document } from '@react-pdf/renderer';
 import type { Job } from '@/services/jobs';
 import type { Bullet } from '@/services/bullets';
 import type { Project } from '@/services/projects';
@@ -77,20 +77,22 @@ export default function ResumePdfPreviewPane({
 
   // Create the PDF document
   const pdfDocument = (
-    <ResumePDF
-      name={name}
-      job={job}
-      bullets={bullets}
-      sections={sections}
-      projects={projects}
-      skills={skills}
-      education={education}
-      training={training}
-      workHistory={workHistory}
-      templateId={templateId}
-      themeColor={themeColor}
-      fontFamily={fontFamily}
-    />
+    <Document>
+      <ResumePDF
+        name={name}
+        job={job}
+        bullets={bullets}
+        sections={sections}
+        projects={projects}
+        skills={skills}
+        education={education}
+        training={training}
+        workHistory={workHistory}
+        templateId={templateId}
+        themeColor={themeColor}
+        fontFamily={fontFamily}
+      />
+    </Document>
   );
 
   // Desktop: inline preview pane

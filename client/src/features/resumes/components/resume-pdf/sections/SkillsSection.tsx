@@ -1,5 +1,6 @@
 import { View, Text } from '@react-pdf/renderer';
 import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
+import type { PDFSectionVariant } from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import type { Skill } from '@/services/skills';
 import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
@@ -7,9 +8,10 @@ interface SkillsSectionProps {
   tw: TwFunction;
   themeColor?: string;
   skills: Skill[];
+  sectionVariant?: PDFSectionVariant;
 }
 
-export default function SkillsSection({ tw, themeColor, skills }: SkillsSectionProps) {
+export default function SkillsSection({ tw, themeColor, skills, sectionVariant }: SkillsSectionProps) {
   if (skills.length === 0) return null;
 
   // Helper function to group skills by category
@@ -28,7 +30,7 @@ export default function SkillsSection({ tw, themeColor, skills }: SkillsSectionP
   const groupedSkills = groupSkillsByCategory(skills);
 
   return (
-    <PDFSection tw={tw} themeColor={themeColor} title="Skills">
+    <PDFSection tw={tw} themeColor={themeColor} title="Skills" variant={sectionVariant}>
       {Object.entries(groupedSkills).map(([category, categorySkills]) => (
         <View key={category} style={tw('flex-row mb-1')}>
           <Text style={tw('text-xs font-bold w-32')}>{category}: </Text>

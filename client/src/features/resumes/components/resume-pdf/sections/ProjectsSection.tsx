@@ -1,6 +1,7 @@
 import { View, Text } from '@react-pdf/renderer';
 import { formatDate } from '@/utils/dateFormatter';
 import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
+import type { PDFSectionVariant } from '@/features/resumes/components/resume-pdf/shared/PDFSection';
 import PDFBulletList from '@/features/resumes/components/resume-pdf/shared/PDFBulletList';
 import type { Project } from '@/services/projects';
 import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
@@ -10,16 +11,23 @@ interface ProjectsSectionProps {
   themeColor?: string;
   projects: Project[];
   bulletColor?: string;
+  sectionVariant?: PDFSectionVariant;
 }
 
-export default function ProjectsSection({ tw, themeColor, projects, bulletColor }: ProjectsSectionProps) {
+export default function ProjectsSection({
+  tw,
+  themeColor,
+  projects,
+  bulletColor,
+  sectionVariant,
+}: ProjectsSectionProps) {
   if (projects.length === 0) return null;
 
   // Use bulletColor if provided, otherwise fall back to themeColor
   const effectiveBulletColor = bulletColor ?? themeColor;
 
   return (
-    <PDFSection tw={tw} themeColor={themeColor} title="Projects">
+    <PDFSection tw={tw} themeColor={themeColor} title="Projects" variant={sectionVariant}>
       {projects.map((project) => (
         <View key={project.id} style={tw('mb-4')}>
           <View style={tw('flex-row justify-between mb-1')}>

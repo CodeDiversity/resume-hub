@@ -10,7 +10,6 @@ import BulletSection from '@/features/resumes/components/resume-pdf/sections/Bul
 import TrainingSection from '@/features/resumes/components/resume-pdf/sections/TrainingSection';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
 
-// MinimalTemplate uses clean left-aligned header with muted styling
 const MinimalHeader: React.FC<{
   name: string;
   email?: string;
@@ -23,42 +22,26 @@ const MinimalHeader: React.FC<{
   const contactInfo = [email, phone, location].filter(Boolean);
 
   return (
-    <View style={tw('mb-8')}>
-      <Text style={tw('text-xl font-semibold text-gray-900 mb-1')}>
+    <View style={[tw('mb-8'), { borderBottomWidth: 0.5, borderBottomColor: '#d1d5db', paddingBottom: 22 }]}>
+      <Text style={[tw('text-xs uppercase mb-2'), { color: '#9ca3af', letterSpacing: 2.6 }]}>
+        Selected Profile
+      </Text>
+      <Text style={tw('text-2xl font-semibold text-gray-900 mb-1')}>
         {name}
       </Text>
       {targetJob && (
-        <Text style={tw('text-sm text-gray-600 mb-2')}>
+        <Text style={tw('text-sm text-gray-600 mb-3')}>
           {targetJob}{company && ` at ${company}`}
         </Text>
       )}
-      <View style={tw('flex-row flex-wrap gap-x-2 text-xs text-gray-500')}>
+      <View style={tw('flex-row flex-wrap')}>
         {contactInfo.map((info, index) => (
           <React.Fragment key={index}>
-            <Text>{info}</Text>
-            {index < contactInfo.length - 1 && <Text style={tw('text-gray-300')}>•</Text>}
+            <Text style={tw('text-xs text-gray-500')}>{info}</Text>
+            {index < contactInfo.length - 1 && <Text style={tw('text-xs text-gray-300 mx-2')}>•</Text>}
           </React.Fragment>
         ))}
       </View>
-    </View>
-  );
-};
-
-// MinimalTemplate uses subtle section headers with minimal dividers
-const MinimalSection: React.FC<{
-  title: string;
-  tw: ReturnType<typeof createTw>;
-  children: React.ReactNode;
-}> = ({ title, tw, children }) => {
-  return (
-    <View style={tw('mb-6')}>
-      {/* Subtle section header - gray, smaller, uppercase */}
-      <Text style={tw('text-xs font-semibold uppercase tracking-widest text-gray-500 mb-3')}>
-        {title}
-      </Text>
-      {/* Very subtle divider - light gray */}
-      <View style={[tw('w-full mb-4'), { borderBottomWidth: 0.5, borderBottomColor: '#d1d5db' }]} />
-      <View>{children}</View>
     </View>
   );
 };
@@ -93,7 +76,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({
   const bulletColor = '#6b7280';
 
   return (
-    <Page size="A4" style={[tw('p-12 leading-relaxed'), { fontFamily }]}>
+    <Page size="A4" style={[tw('p-12 leading-relaxed'), { fontFamily, color: '#111827' }]}>
       <MinimalHeader
         name={name}
         email={email}
@@ -113,6 +96,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               workHistory={workHistory}
               bulletColor={bulletColor}
+              sectionVariant="minimal"
             />
           );
         }
@@ -125,6 +109,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               projects={projects}
               bulletColor={bulletColor}
+              sectionVariant="minimal"
             />
           );
         }
@@ -136,6 +121,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({
               tw={tw}
               themeColor={themeColor}
               education={education}
+              sectionVariant="minimal"
             />
           );
         }
@@ -147,6 +133,7 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({
               tw={tw}
               themeColor={themeColor}
               skills={skills}
+              sectionVariant="minimal"
             />
           );
         }
@@ -159,20 +146,21 @@ export const MinimalTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               training={training}
               bulletColor={bulletColor}
+              sectionVariant="minimal"
             />
           );
         }
 
         const bullets = sectionBullets.get(section.title) ?? [];
         return (
-          <MinimalSection key={idx} title={section.title} tw={tw}>
-            <BulletSection
-              tw={tw}
-              themeColor={bulletColor}
-              title={section.title}
-              bullets={bullets}
-            />
-          </MinimalSection>
+          <BulletSection
+            key={idx}
+            tw={tw}
+            themeColor={bulletColor}
+            title={section.title}
+            bullets={bullets}
+            sectionVariant="minimal"
+          />
         );
       })}
     </Page>

@@ -84,6 +84,11 @@ const mockDraft: ResumeBuilderDraft = {
       order: 2,
     },
   ],
+  styling: {
+    templateId: 'classic',
+    themeColor: '#333333',
+    fontFamily: 'Roboto',
+  },
 };
 
 const mockProfile: UserProfileData = {
@@ -162,6 +167,11 @@ const mockActions: ReturnType<typeof useResumeBuilderDraft>["actions"] = {
   setSections: vi.fn(),
   reorderSections: vi.fn(),
   setSectionVisibility: vi.fn(),
+  setTemplate: vi.fn(),
+  setThemeColor: vi.fn(),
+  setFontFamily: vi.fn(),
+  setStyling: vi.fn(),
+  resetStyling: vi.fn(),
 };
 
 describe("TailoringPanel Handoff Continuity", () => {

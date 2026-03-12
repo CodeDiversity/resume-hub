@@ -8,18 +8,22 @@ describe('useRecentActivity', () => {
   const baseApplications: ApplicationFixture[] = [
     {
       id: 'app-1',
+      userId: 'user-1',
       jobId: 'j1',
       job: { id: 'j1', company: 'Google', title: 'Software Engineer' },
       stage: 'APPLIED',
       appliedDate: '2024-01-15T10:00:00Z',
+      createdAt: '2024-01-15T10:00:00Z',
       updatedAt: '2024-01-15T10:00:00Z',
     },
     {
       id: 'app-2',
+      userId: 'user-1',
       jobId: 'j2',
       job: { id: 'j2', company: 'Meta', title: 'Frontend Dev' },
       stage: 'INTERVIEW',
       appliedDate: '2024-01-10T10:00:00Z',
+      createdAt: '2024-01-10T10:00:00Z',
       updatedAt: '2024-01-20T14:30:00Z',
     },
   ];
@@ -60,10 +64,12 @@ describe('useRecentActivity', () => {
       const apps: ApplicationFixture[] = [
         {
           id: 'app-1',
+          userId: 'user-1',
           jobId: 'j1',
           job: { id: 'j1', company: 'Co1', title: 'Title1' },
           stage: 'APPLIED',
           appliedDate: '2024-01-01T10:00:00Z',
+          createdAt: '2024-01-01T10:00:00Z',
           updatedAt: '2024-01-01T10:00:00Z',
         },
       ];
@@ -92,10 +98,12 @@ describe('useRecentActivity', () => {
     it('should limit to 10 items', () => {
       const manyApps: ApplicationFixture[] = Array.from({ length: 15 }, (_, i) => ({
         id: `app-${i}`,
+        userId: 'user-1',
         jobId: `j${i}`,
         job: { id: `j${i}`, company: `Company ${i}`, title: `Title ${i}` },
         stage: 'APPLIED' as const,
         appliedDate: `2024-01-${String(i + 1).padStart(2, '0')}T10:00:00Z`,
+        createdAt: `2024-01-${String(i + 1).padStart(2, '0')}T10:00:00Z`,
         updatedAt: `2024-01-${String(i + 1).padStart(2, '0')}T10:00:00Z`,
       }));
 

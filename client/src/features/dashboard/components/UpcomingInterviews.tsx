@@ -83,9 +83,9 @@ export function UpcomingInterviews({ upcomingInterviews, isLoading, onItemClick 
                         {interview.company}
                       </Typography>
                       <Chip
-                        label={interview.interviewType}
+                        label={interview.type}
                         size="small"
-                        color={INTERVIEW_TYPE_COLORS[interview.interviewType] || 'default'}
+                        color={INTERVIEW_TYPE_COLORS[interview.type] || 'default'}
                         sx={{ height: 20, fontSize: '0.7rem' }}
                       />
                     </Box>

@@ -10,7 +10,6 @@ import BulletSection from '@/features/resumes/components/resume-pdf/sections/Bul
 import TrainingSection from '@/features/resumes/components/resume-pdf/sections/TrainingSection';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
 
-// ModernTemplate uses contemporary left-aligned header with accent bar
 const ModernHeader: React.FC<{
   name: string;
   email?: string;
@@ -24,12 +23,24 @@ const ModernHeader: React.FC<{
   const contactInfo = [email, phone, location].filter(Boolean);
 
   return (
-    <View style={tw('mb-8')}>
+    <View
+      style={[
+        tw('mb-8'),
+        {
+          backgroundColor: `${themeColor}12`,
+          borderWidth: 1,
+          borderColor: `${themeColor}33`,
+          borderRadius: 12,
+          padding: 18,
+        },
+      ]}
+    >
       <View style={tw('flex-row items-start')}>
-        {/* Vertical accent bar */}
-        <View style={[tw('w-1 h-full mr-4'), { backgroundColor: themeColor, minHeight: 60 }]} />
         <View style={tw('flex-1')}>
-          <Text style={[tw('text-2xl font-bold mb-1'), { color: themeColor }]}>
+          <Text style={[tw('text-xs uppercase mb-2'), { color: themeColor, letterSpacing: 2.4 }]}>
+            Resume Snapshot
+          </Text>
+          <Text style={[tw('text-2xl font-bold mb-1'), { color: '#111827' }]}>
             {name}
           </Text>
           {targetJob && (
@@ -37,39 +48,26 @@ const ModernHeader: React.FC<{
               {targetJob}{company && ` at ${company}`}
             </Text>
           )}
-          <View style={tw('flex-row flex-wrap gap-x-3 text-xs text-gray-600')}>
-            {contactInfo.map((info, index) => (
-              <React.Fragment key={index}>
-                <Text>{info}</Text>
-                {index < contactInfo.length - 1 && <Text style={tw('text-gray-400')}>•</Text>}
-              </React.Fragment>
-            ))}
-          </View>
+        </View>
+        <View style={{ width: 120 }}>
+          {contactInfo.map((info, index) => (
+            <View
+              key={index}
+              style={{
+                backgroundColor: '#ffffff',
+                borderRadius: 999,
+                paddingVertical: 5,
+                paddingHorizontal: 10,
+                marginBottom: index < contactInfo.length - 1 ? 6 : 0,
+                borderWidth: 1,
+                borderColor: '#e5e7eb',
+              }}
+            >
+              <Text style={tw('text-xs text-gray-600')}>{info}</Text>
+            </View>
+          ))}
         </View>
       </View>
-    </View>
-  );
-};
-
-// ModernTemplate uses section headers with accent bars and horizontal dividers
-const ModernSection: React.FC<{
-  title: string;
-  themeColor?: string;
-  tw: ReturnType<typeof createTw>;
-  children: React.ReactNode;
-}> = ({ title, themeColor, tw, children }) => {
-  return (
-    <View style={tw('mb-7')}>
-      <View style={tw('flex-row items-center mb-2')}>
-        {/* Vertical accent bar */}
-        <View style={[tw('w-1 mr-2'), { backgroundColor: themeColor, minHeight: 16 }]} />
-        <Text style={[tw('text-sm font-bold uppercase tracking-wider'), { color: themeColor }]}>
-          {title}
-        </Text>
-      </View>
-      {/* Horizontal divider */}
-      <View style={[tw('w-full mb-4'), { borderBottomWidth: 1, borderBottomColor: themeColor }]} />
-      <View>{children}</View>
     </View>
   );
 };
@@ -104,7 +102,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({
   const bulletColor = themeColor;
 
   return (
-    <Page size="A4" style={[tw('p-10'), { fontFamily }]}>
+    <Page size="A4" style={[tw('p-10'), { fontFamily, color: '#111827' }]}>
       <ModernHeader
         name={name}
         email={email}
@@ -125,6 +123,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               workHistory={workHistory}
               bulletColor={bulletColor}
+              sectionVariant="modern"
             />
           );
         }
@@ -137,6 +136,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               projects={projects}
               bulletColor={bulletColor}
+              sectionVariant="modern"
             />
           );
         }
@@ -148,6 +148,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({
               tw={tw}
               themeColor={themeColor}
               education={education}
+              sectionVariant="modern"
             />
           );
         }
@@ -159,6 +160,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({
               tw={tw}
               themeColor={themeColor}
               skills={skills}
+              sectionVariant="modern"
             />
           );
         }
@@ -171,20 +173,21 @@ export const ModernTemplate: React.FC<TemplateProps> = ({
               themeColor={themeColor}
               training={training}
               bulletColor={bulletColor}
+              sectionVariant="modern"
             />
           );
         }
 
         const bullets = sectionBullets.get(section.title) ?? [];
         return (
-          <ModernSection key={idx} title={section.title} themeColor={themeColor} tw={tw}>
-            <BulletSection
-              tw={tw}
-              themeColor={bulletColor}
-              title={section.title}
-              bullets={bullets}
-            />
-          </ModernSection>
+          <BulletSection
+            key={idx}
+            tw={tw}
+            themeColor={bulletColor}
+            title={section.title}
+            bullets={bullets}
+            sectionVariant="modern"
+          />
         );
       })}
     </Page>

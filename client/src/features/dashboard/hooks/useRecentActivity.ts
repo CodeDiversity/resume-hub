@@ -86,6 +86,7 @@ function formatInterviewOutcome(
     return 'Pending';
   }
   const labels: Record<NonNullable<Interview['outcome']>, string> = {
+    PENDING: 'Pending',
     PASSED: 'Passed',
     FAILED: 'Failed',
     WITHDRAWN: 'Withdrawn',

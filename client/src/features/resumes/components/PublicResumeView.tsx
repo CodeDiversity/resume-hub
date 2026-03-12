@@ -103,7 +103,7 @@ export default function PublicResumeView() {
             fontFamily: data.fontFamily,
           });
         }
-      } catch (err) {
+      } catch {
         if (!isMounted) {
           return;
         }
