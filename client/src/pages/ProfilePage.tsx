@@ -476,69 +476,109 @@ export default function ProfilePage() {
             {!editMode ? (
               <ProfileReadOnlyView profile={profile} />
             ) : (
-              <Stack spacing={3}>
+              <Stack spacing={4}>
+                <Grid container spacing={6}>
+                  <Grid size={{ xs: 12, md: 7 }}>
+                    <Stack spacing={4}>
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}>
+                          Identity
+                        </Typography>
+                        <Stack spacing={3}>
+                          <TextField
+                            label="Full Name"
+                            placeholder="e.g. John Doe"
+                            value={formState.fullName}
+                            onChange={(event) => handleFieldChange('fullName', event.target.value)}
+                            onBlur={() => handleFieldBlur('fullName')}
+                            fullWidth
+                          />
+                          <TextField 
+                            label="Email Address" 
+                            value={formState.email} 
+                            fullWidth 
+                            disabled 
+                            helperText="Email cannot be changed" 
+                          />
+                          <TextField
+                            label="Phone Number"
+                            placeholder="e.g. +1 555-0123"
+                            value={formState.phone}
+                            onChange={(event) => handleFieldChange('phone', event.target.value)}
+                            onBlur={() => handleFieldBlur('phone')}
+                            fullWidth
+                          />
+                        </Stack>
+                      </Box>
+                    </Stack>
+                  </Grid>
 
-                <TextField
-                  label="Full Name"
-                  placeholder="e.g. John Doe"
-                  value={formState.fullName}
-                  onChange={(event) => handleFieldChange('fullName', event.target.value)}
-                  onBlur={() => handleFieldBlur('fullName')}
-                  fullWidth
-                />
-                <TextField label="Email" value={formState.email} fullWidth disabled helperText="Email cannot be changed" />
-                <TextField
-                  label="Phone"
-                  placeholder="e.g. +1 555-0123"
-                  value={formState.phone}
-                  onChange={(event) => handleFieldChange('phone', event.target.value)}
-                  onBlur={() => handleFieldBlur('phone')}
-                  fullWidth
-                />
-                <Stack direction="row" spacing={2}>
-                  <TextField
-                    label="City"
-                    placeholder="e.g. San Francisco"
-                    value={formState.city}
-                    onChange={(event) => handleFieldChange('city', event.target.value)}
-                    onBlur={() => handleFieldBlur('city')}
-                    fullWidth
-                  />
-                  <TextField
-                    label="State"
-                    placeholder="e.g. CA"
-                    value={formState.state}
-                    onChange={(event) => handleFieldChange('state', event.target.value)}
-                    onBlur={() => handleFieldBlur('state')}
-                    sx={{ width: 160 }}
-                  />
-                </Stack>
-                <TextField
-                  label="LinkedIn URL"
-                  placeholder="https://linkedin.com/in/username"
-                  value={formState.linkedInUrl}
-                  onChange={(event) => handleFieldChange('linkedInUrl', event.target.value)}
-                  onBlur={() => handleFieldBlur('linkedInUrl')}
-                  error={Boolean(touched.linkedInUrl && formErrors.linkedInUrl)}
-                  helperText={touched.linkedInUrl ? formErrors.linkedInUrl : ''}
-                  fullWidth
-                />
-                <TextField
-                  label="Portfolio URL"
-                  placeholder="https://yourportfolio.com"
-                  value={formState.portfolioUrl}
-                  onChange={(event) => handleFieldChange('portfolioUrl', event.target.value)}
-                  onBlur={() => handleFieldBlur('portfolioUrl')}
-                  error={Boolean(touched.portfolioUrl && formErrors.portfolioUrl)}
-                  helperText={touched.portfolioUrl ? formErrors.portfolioUrl : ''}
-                  fullWidth
-                />
+                  <Grid size={{ xs: 12, md: 5 }}>
+                    <Stack spacing={5}>
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}>
+                          Location
+                        </Typography>
+                        <Grid container spacing={2}>
+                          <Grid size={{ xs: 12, sm: 8 }}>
+                            <TextField
+                              label="City"
+                              placeholder="e.g. San Francisco"
+                              value={formState.city}
+                              onChange={(event) => handleFieldChange('city', event.target.value)}
+                              onBlur={() => handleFieldBlur('city')}
+                              fullWidth
+                            />
+                          </Grid>
+                          <Grid size={{ xs: 12, sm: 4 }}>
+                            <TextField
+                              label="State"
+                              placeholder="e.g. CA"
+                              value={formState.state}
+                              onChange={(event) => handleFieldChange('state', event.target.value)}
+                              onBlur={() => handleFieldBlur('state')}
+                              fullWidth
+                            />
+                          </Grid>
+                        </Grid>
+                      </Box>
 
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 2 }}>
-                  <Button variant="outlined" onClick={handleCancel} sx={{ borderRadius: 2 }}>
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}>
+                          Professional Links
+                        </Typography>
+                        <Stack spacing={3}>
+                          <TextField
+                            label="LinkedIn URL"
+                            placeholder="https://linkedin.com/in/username"
+                            value={formState.linkedInUrl}
+                            onChange={(event) => handleFieldChange('linkedInUrl', event.target.value)}
+                            onBlur={() => handleFieldBlur('linkedInUrl')}
+                            error={Boolean(touched.linkedInUrl && formErrors.linkedInUrl)}
+                            helperText={touched.linkedInUrl ? formErrors.linkedInUrl : ''}
+                            fullWidth
+                          />
+                          <TextField
+                            label="Portfolio URL"
+                            placeholder="https://yourportfolio.com"
+                            value={formState.portfolioUrl}
+                            onChange={(event) => handleFieldChange('portfolioUrl', event.target.value)}
+                            onBlur={() => handleFieldBlur('portfolioUrl')}
+                            error={Boolean(touched.portfolioUrl && formErrors.portfolioUrl)}
+                            helperText={touched.portfolioUrl ? formErrors.portfolioUrl : ''}
+                            fullWidth
+                          />
+                        </Stack>
+                      </Box>
+                    </Stack>
+                  </Grid>
+                </Grid>
+
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+                  <Button variant="outlined" onClick={handleCancel} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3 }}>
                     Cancel
                   </Button>
-                  <Button variant="contained" onClick={handleSave} disabled={saving} sx={{ borderRadius: 2, px: 4 }}>
+                  <Button variant="contained" onClick={handleSave} disabled={saving} sx={{ borderRadius: 2, px: 4, textTransform: 'none', fontWeight: 600 }}>
                     {saving ? 'Saving...' : 'Save Changes'}
                   </Button>
                 </Box>
