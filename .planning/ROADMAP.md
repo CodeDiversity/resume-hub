@@ -25,11 +25,16 @@
 
 **Requirements:** PROF-01, PROF-02, PROF-03
 
+**Plans:** 1 plan
+
 **Success criteria:**
 1. User sees profile information grouped into clearly labeled sections rather than a flat stack of values.
 2. User can quickly distinguish primary identity details from supporting contact, location, and professional link content.
 3. User can identify when profile information is missing through explicit incomplete or empty-state treatment.
 4. The refreshed view feels visually polished without introducing new profile fields or backend dependencies.
+
+**Plans:**
+- [ ] 75-01-PLAN.md — Refactor and redesign the profile read-only experience for improved information architecture.
 
 ### Phase 76: Edit Flow and Feedback Polish
 **Goal:** Bring the edit experience up to the same quality level as the refreshed read-only view while preserving all existing safety behavior.
