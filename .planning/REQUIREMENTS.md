@@ -45,21 +45,21 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PROF-01 | TBD | Pending |
-| PROF-02 | TBD | Pending |
-| PROF-03 | TBD | Pending |
-| EDIT-01 | TBD | Pending |
-| EDIT-02 | TBD | Pending |
-| EDIT-03 | TBD | Pending |
-| SAFE-01 | TBD | Pending |
-| SAFE-02 | TBD | Pending |
-| SAFE-03 | TBD | Pending |
+| PROF-01 | Phase 75 | Pending |
+| PROF-02 | Phase 75 | Pending |
+| PROF-03 | Phase 75 | Pending |
+| EDIT-01 | Phase 76 | Pending |
+| EDIT-02 | Phase 77 | Pending |
+| EDIT-03 | Phase 76 | Pending |
+| SAFE-01 | Phase 76 | Pending |
+| SAFE-02 | Phase 76 | Pending |
+| SAFE-03 | Phase 76 | Pending |
 
 **Coverage:**
 - v1 requirements: 9 total
-- Mapped to phases: 0
-- Unmapped: 9 ⚠️
+- Mapped to phases: 9
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-12*
-*Last updated: 2026-03-12 after v3.7 requirements draft*
+*Last updated: 2026-03-12 after v3.7 roadmap mapping*
