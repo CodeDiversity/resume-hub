@@ -8,13 +8,24 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: TBD
+## Current Milestone: v3.7 Profile UX Refresh
 
-**Goal:** Run `/gsd:new-milestone` to define the next milestone.
+**Goal:** Make the profile page feel more polished, visually coherent, and easier to scan and edit on desktop and mobile.
+
+**Target features:**
+- Refined profile page layout with stronger visual hierarchy and cleaner section structure
+- Better field grouping and responsive spacing for contact and personal details
+- More polished edit affordances and feedback that support the refreshed presentation
 
 ## Current State
 
 **Last shipped:** v3.6 Multiple Resume Templates — 2026-03-12
+
+## Active Requirements
+
+- [ ] User can view profile information in a layout that feels polished and easy to scan
+- [ ] User can edit profile details in sections that are grouped clearly and behave well on smaller screens
+- [ ] User gets clearer visual cues around primary actions, saved state, and incomplete profile content
 
 ## Validated (Shipped)
 
@@ -58,6 +69,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 Project has shipped 3 major releases (v3.3, v3.4, v3.5) in 2 days.
 Tech stack: React, RTK Query, Prisma, Express.
 All core application, interview, resume, and dashboard features are now complete.
+The dedicated profile page exists and supports read-only and edit modes, but its presentation is still function-first rather than intentionally designed.
 
 ---
 
@@ -69,7 +81,9 @@ All core application, interview, resume, and dashboard features are now complete
 | Job alerts/notifications | Out of scope |
 | Resume comparison tool | Low priority |
 | Custom stages | Keep 5 fixed stages for simplicity |
+| Broad account/settings redesign | This milestone is focused on the main profile page experience |
+| New profile schema fields | The goal is UX/UI polish, not expanding profile data |
 
 ---
 
-*Last updated: 2026-03-10 after v3.6 milestone started*
+*Last updated: 2026-03-12 after v3.7 milestone started*

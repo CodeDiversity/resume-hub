@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-milestone: TBD
-milestone_name: TBD
-current_phase: TBD
+milestone: v3.7
+milestone_name: Profile UX Refresh
+current_phase: Not started
 current_plan: Not started
-status: completed
-last_updated: "2026-03-12T15:00:00.000Z"
+status: defining_requirements
+last_updated: "2026-03-12T15:30:00.000Z"
 progress:
   total_phases: 0
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 100
+  percent: 0
 ---
 
 # Project State: Resume Hub
@@ -19,14 +19,14 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** None (Milestone Complete)
+- **Current Focus:** v3.7 Profile UX Refresh
 
 ## Current Position
 
-- **Current Phase:** None
+- **Current Phase:** Not started (defining requirements)
 - **Current Plan:** Not started
-- **Status:** Milestone v3.6 Complete
-- **Progress:** [██████████] 100%
+- **Status:** Defining requirements
+- **Progress:** [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
@@ -47,11 +47,11 @@ progress:
 - Neutral error messaging for unavailable resumes protects existence-privacy.
 
 ### Todos & Blockers
-- None
+- Define and approve v3.7 requirements for the profile page refresh milestone
 
 ## Session Continuity
-- **Last Action:** Archived Milestone v3.6.
-- **Next Step:** Run `/gsd:new-milestone` to start the next project phase.
+- **Last Action:** Started milestone v3.7 planning.
+- **Next Step:** Define requirements and create the roadmap for Profile UX Refresh.
 
 ## Quick Tasks Completed
 
