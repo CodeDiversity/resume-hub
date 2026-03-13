@@ -1,5 +1,18 @@
 # Milestones
 
+## v3.8 AI & Resume Enhancement (Shipped: 2026-03-13)
+
+**Phases completed:** 1 phase, 3 plans
+
+**Key accomplishments:**
+- AI bullet rewrite service with local Ollama integration
+- Trust-preserving prompt guard rails (anti-fabrication)
+- Authenticated POST /resumes/ai/bullet-rewrite endpoint
+- Client-side reversible draft state (bulletOverrides)
+- Compare view UI with accept/edit/revert in WorkHistorySelector
+
+---
+
 ## v3.7 Profile UX Refresh (Shipped: 2026-03-13)
 
 **Phases completed:** 3 phases, 4 plans, 6 tasks
