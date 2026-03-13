@@ -1,62 +1,66 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.6
-milestone_name: Multiple Resume Templates
-status: defining_requirements
-last_updated: "2026-03-10T15:55:50.517Z"
+milestone: v3.7
+milestone_name: Profile UX Refresh
+current_phase: 77
+current_plan: Not started
+status: completed
+last_updated: "2026-03-13T14:12:00.212Z"
 progress:
-  total_phases: 0
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 3
+  completed_phases: 3
+  total_plans: 4
+  completed_plans: 4
+  percent: 66
 ---
 
 # Project State: Resume Hub
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-10)
-
-**Core value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-**Current focus:** Defining requirements for Multiple Resume Templates
+- **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
+- **Current Focus:** Phase 77 Responsive and Accessibility Hardening
 
 ## Current Position
 
-**Phase**: Not started (defining requirements)
-**Plan Set**: —
-**Status**: Defining requirements
-**Last activity**: 2026-03-10 — Milestone v3.6 started
+- **Current Phase:** 77
+- **Current Plan:** Not started
+- **Status:** v3.7 milestone complete
+- **Progress:** [██████░░░░] 66%
 
-**Progress:** [░░░░░░░░░░░░] 0%
+## Performance Metrics
 
-## Phase Summary
-
-(None yet)
+- **Velocity:** 48 commits / 2 days
+- **Quality:** 100% requirements verified
+- **Last Milestone:** v3.6 Multiple Resume Templates (2026-03-12)
 
 ## Accumulated Context
 
-### Recent Decisions
+### Decisions
+- Separating data from presentation via a Component Registry pattern.
+- Using `react-pdf-tailwind` for styling within `@react-pdf/renderer`.
+- Storing template metadata (`templateId`, `themeColor`, `fontFamily`) directly on the `Resume` model.
+- Public API exposes email alongside fullName for contact display on public resumes.
+- Styling tokens calculate derived values (accent color, text contrast) from raw inputs.
+- Template registry supports future HTML templates via renderHtml field.
+- Unified font loading via loadFonts() for both web and PDF targets.
+- Neutral error messaging for unavailable resumes protects existence-privacy.
+- Refactored profile read-only view into a standalone `ProfileReadOnlyView` component.
+- Established a visual hierarchy for profile data using three distinct sections (Identity, Location, Links).
+- Implemented proactive "incomplete" state UI cues for missing primary profile fields.
+- Refreshed profile edit experience to match the read-only section structure.
+- Introduced in-page status indicators for unsaved, saving, and saved states.
+- Polished edit-mode action row with clear visual hierarchy and disabled-state handling.
 
-- v3.5: Client-side aggregation for metrics (no new backend endpoints)
-- v3.5: Use MUI X Charts already installed but unused
-- v3.5: Extend existing Dashboard.tsx rather than creating new pages
-- v3.5: Shared dashboard hooks for metrics, activity, and upcoming interviews (Phase 69-01 complete)
+### Todos & Blockers
+- Phase 76 completed; Phase 77 ready for discussion or planning
 
-### Blockers/Concerns
+## Session Continuity
+- **Last Action:** Completed Phase 76: Edit Flow and Feedback Polish.
+- **Next Step:** Run `/gsd-discuss-phase 77` or `/gsd-plan-phase 77`.
 
-None yet.
+## Quick Tasks Completed
 
-### Quick Tasks Completed
-
-| # | Description | Date | Commit | Directory |
-|---|-------------|------|--------|-----------|
-| 26 | Fix Kanban card width to fill full column space | 2026-03-09 | 86b700a1 | [26-fix-kanban-card-width-to-fill-full-colum](./quick/26-fix-kanban-card-width-to-fill-full-colum/) |
-| 25 | Fix InterviewType not defined error in InterviewCard.tsx | 2026-03-09 | 0ecda52b | [25-fix-interviewtype-not-defined-error-in-i](./quick/25-fix-interviewtype-not-defined-error-in-i/) |
-
----
-
-*Last updated: 2026-03-10*
-- [v3.5 complete]: All 2 phases with 3 plans executed (Dashboard Metrics + Resume Management)
-- [v3.5 roadmap created]: 2 phases derived from 7 requirements (DASH-01 through DASH-04, RESM-01 through RESM-03)
-- [v3.4 shipped]: Interview Tracking - interview CRUD, timeline view, count badges, stats dashboard
+| # | Date | Task | Status |
+| --- | --- | --- | --- |
+| 27 | 2026-03-12 | Fix resume PDF bullet alignment and refresh classic/modern/minimal templates | Completed |

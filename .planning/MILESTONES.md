@@ -1,5 +1,14 @@
 # Milestones
 
+## v3.7 Profile UX Refresh (Shipped: 2026-03-13)
+
+**Phases completed:** 3 phases, 4 plans, 6 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v3.5 Dashboard Improvements & Resume Management (Shipped: 2026-03-10)
 
 **Phases completed:** 2 phases, 3 plans

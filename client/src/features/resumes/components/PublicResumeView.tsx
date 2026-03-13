@@ -3,24 +3,16 @@ import {
   Box,
   Button,
   CircularProgress,
-  List,
-  ListItem,
-  ListItemText,
   Paper,
-  Stack,
   Typography,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
-import { PDFDownloadLink } from '@react-pdf/renderer';
+import { PDFDownloadLink, Document } from '@react-pdf/renderer';
 import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import ResumePDF from '@/features/resumes/components/ResumePDF';
-import {
-  buildResumeRenderModel,
-  WORK_HISTORY_TITLE,
-} from '@/features/resumes/utils/resumeRenderModel';
-import { formatDate } from '@/utils/dateFormatter';
-import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
+import { buildResumeRenderModel } from '@/features/resumes/utils/resumeRenderModel';
+import { getHtmlTemplateComponent } from '@/features/resumes/utils/templateRegistry';
 import type { Bullet } from '@/services/bullets';
 import type { ResumeSection } from '@/services/resumes';
 import type { Job } from '@/services/jobs';
@@ -31,6 +23,15 @@ import type { Training } from '@/services/training';
 import type { WorkHistoryWithBullets } from '@/services/workHistory';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
+/**
+ * Formats a name for use in filenames.
+ * Converts to lowercase and replaces spaces with hyphens.
+ * Example: "John Doe" -> "john-doe"
+ */
+function formatFilename(name: string): string {
+  return name.replace(/\s+/g, '-').toLowerCase();
+}
 
 interface PublicResumeUser {
   fullName?: string;
@@ -52,18 +53,10 @@ interface PublicResumeData {
   skills?: Skill[];
   education?: Education[];
   training?: Training[];
+  templateId?: string;
+  themeColor?: string;
+  fontFamily?: string;
 }
-
-const groupSkillsByCategory = (skills: Skill[]) => {
-  const grouped: Record<string, Skill[]> = {};
-  skills.forEach((skill) => {
-    if (!grouped[skill.category]) {
-      grouped[skill.category] = [];
-    }
-    grouped[skill.category].push(skill);
-  });
-  return grouped;
-};
 
 export default function PublicResumeView() {
   const { slug } = useParams<{ slug: string }>();
@@ -105,19 +98,19 @@ export default function PublicResumeView() {
             skills: Array.isArray(data.skills) ? data.skills : [],
             education: Array.isArray(data.education) ? data.education : [],
             training: Array.isArray(data.training) ? data.training : [],
+            templateId: data.templateId,
+            themeColor: data.themeColor,
+            fontFamily: data.fontFamily,
           });
         }
-      } catch (err) {
+      } catch {
         if (!isMounted) {
           return;
         }
 
-        if (err instanceof Error && err.message === 'not_found') {
-          setError('Resume Not Found or Private');
-          return;
-        }
-
-        setError('Unable to load public resume');
+        // Use neutral messaging that doesn't leak status (404 vs private)
+        // This protects existence-privacy for private resumes
+        setError('This resume is unavailable');
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -136,7 +129,11 @@ export default function PublicResumeView() {
   const email = resume?.user?.email;
   const phone = resume?.user?.phone;
   const address = resume?.user?.address;
-  const hasContactDetails = Boolean(email || phone || address);
+
+  // Get styling from resume
+  const templateId = resume?.templateId || 'classic';
+  const themeColor = resume?.themeColor || '#333333';
+  const fontFamily = resume?.fontFamily || 'Roboto';
 
   const renderModel = useMemo(
     () =>
@@ -156,21 +153,31 @@ export default function PublicResumeView() {
     ],
   );
 
+  // Get the HTML template component
+  const HtmlTemplate = getHtmlTemplateComponent(templateId);
+
   const publicPdfDocument = useMemo(
     () => (
-      <ResumePDF
-        name={fullName}
-        bullets={resume?.bullets ?? []}
-        sections={resume?.sections ?? []}
-        workHistory={resume?.workHistory ?? []}
-        projects={resume?.projects ?? []}
-        skills={resume?.skills ?? []}
-        education={resume?.education ?? []}
-        training={resume?.training ?? []}
-      />
+      <Document>
+        <ResumePDF
+          name={fullName}
+          email={email}
+          bullets={resume?.bullets ?? []}
+          sections={resume?.sections ?? []}
+          workHistory={resume?.workHistory ?? []}
+          projects={resume?.projects ?? []}
+          skills={resume?.skills ?? []}
+          education={resume?.education ?? []}
+          training={resume?.training ?? []}
+          templateId={templateId}
+          themeColor={themeColor}
+          fontFamily={fontFamily}
+        />
+      </Document>
     ),
     [
       fullName,
+      email,
       resume?.bullets,
       resume?.sections,
       resume?.workHistory,
@@ -178,6 +185,9 @@ export default function PublicResumeView() {
       resume?.skills,
       resume?.education,
       resume?.training,
+      templateId,
+      themeColor,
+      fontFamily,
     ],
   );
 
@@ -195,351 +205,75 @@ export default function PublicResumeView() {
       )}
 
       {!isLoading && error && (
-        <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto' }}>
-          <Typography variant="h5">{error}</Typography>
+        <Paper
+          sx={{
+            p: 6,
+            maxWidth: 600,
+            mx: 'auto',
+            textAlign: 'center',
+            bgcolor: 'grey.50',
+          }}
+        >
+          <Typography variant="h5" color="text.secondary" gutterBottom>
+            {error}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            The requested resume may have been removed or made private.
+          </Typography>
         </Paper>
       )}
 
       {!isLoading && !error && resume && (
         <Paper
           sx={{
-            p: `${RESUME_STYLES.SPACING.PAGE_PADDING}px`,
-            maxWidth: 800,
+            maxWidth: 900,
             mx: 'auto',
             bgcolor: 'white',
-            color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
-            fontFamily: RESUME_STYLES.FONT_FAMILY,
-            '& .MuiTypography-root': {
-              fontFamily: RESUME_STYLES.FONT_FAMILY,
-            },
+            boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
           }}
         >
-          <Stack spacing={2}>
-            <Box sx={{ textAlign: 'center', mb: `${RESUME_STYLES.SPACING.HEADER_MB}px` }}>
-              <Typography
-                variant="h4"
-                sx={{
-                  fontWeight: 700,
-                  fontSize: `${RESUME_STYLES.FONT_SIZES.NAME}px`,
-                  mb: 0.5,
-                  color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
-                }}
-              >
-                {fullName}
-              </Typography>
-            </Box>
-
-            {hasContactDetails && (
-              <Stack
-                spacing={0.5}
-                data-testid="public-contact-section"
-                aria-label="Public contact details"
-              >
-                {email && <Typography>{email}</Typography>}
-                {phone && <Typography>{phone}</Typography>}
-                {address && <Typography>{address}</Typography>}
-              </Stack>
-            )}
-
-            <Stack direction="row" justifyContent="flex-end" sx={{ mb: 1 }}>
-              <PDFDownloadLink
-                document={publicPdfDocument}
-                fileName={`${resume.name.replace(/\s+/g, '-').toLowerCase()}-public-resume.pdf`}
-                style={{ textDecoration: 'none' }}
-              >
-                {({ loading }) => (
-                  <Button
-                    component="span"
-                    variant="contained"
-                    size="small"
-                    startIcon={<DownloadIcon />}
-                    disabled={loading}
-                    sx={{
-                      textTransform: 'none',
-                      borderRadius: 2,
-                      px: 1.75,
-                    }}
-                  >
-                    {loading ? 'Preparing PDF...' : 'Download PDF'}
-                  </Button>
-                )}
-              </PDFDownloadLink>
-            </Stack>
-
-            {renderModel.visibleSections.map((section) => {
-              if (section.title === WORK_HISTORY_TITLE) {
-                return (
-                  <Box
-                    key={section.title}
-                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
-                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
-                        pb: 0.5,
-                        mb: 1,
-                      }}
-                    >
-                      {section.title}
-                    </Typography>
-                    {renderModel.workHistory.map((job) => (
-                      <Box key={job.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
-                        <Typography
-                          variant="subtitle1"
-                          sx={{
-                            fontWeight: 700,
-                            fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
-                          }}
-                        >
-                          {job.company} - {job.title}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            mb: 0.5,
-                            fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
-                            color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
-                          }}
-                        >
-                          {formatDate(job.startDate)} -{' '}
-                          {job.endDate ? formatDate(job.endDate) : 'Present'}
-                        </Typography>
-                        <List dense disablePadding>
-                          {job.bullets.map((bullet) => (
-                            <ListItem key={bullet.id} disablePadding sx={{ alignItems: 'flex-start' }}>
-                              <ListItemText
-                                primary={`• ${bullet.text}`}
-                                primaryTypographyProps={{
-                                  sx: { fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` },
-                                }}
-                              />
-                            </ListItem>
-                          ))}
-                        </List>
-                      </Box>
-                    ))}
-                  </Box>
-                );
-              }
-
-              if (section.title === 'Projects') {
-                return (
-                  <Box
-                    key={section.title}
-                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
-                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
-                        pb: 0.5,
-                        mb: 1,
-                      }}
-                    >
-                      Projects
-                    </Typography>
-                    {renderModel.projects.map((project) => (
-                      <Box key={project.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
-                        <Typography
-                          variant="subtitle1"
-                          sx={{
-                            fontWeight: 700,
-                            fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
-                          }}
-                        >
-                          {project.name}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            mb: 0.5,
-                            fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px`,
-                            color: RESUME_STYLES.COLORS.TEXT_SECONDARY,
-                          }}
-                        >
-                          {formatDate(project.startDate)} -{' '}
-                          {project.endDate ? formatDate(project.endDate) : 'Present'}
-                        </Typography>
-                        {project.description && (
-                          <Typography
-                            variant="body2"
-                            sx={{ mb: 0.5, fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
-                          >
-                            {project.description}
-                          </Typography>
-                        )}
-                        <List dense disablePadding>
-                          {(project.highlights ?? []).map((highlight, index) => (
-                            <ListItem key={`${project.id}-${index}`} disablePadding>
-                              <ListItemText
-                                primary={`• ${highlight}`}
-                                primaryTypographyProps={{
-                                  sx: { fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` },
-                                }}
-                              />
-                            </ListItem>
-                          ))}
-                        </List>
-                      </Box>
-                    ))}
-                  </Box>
-                );
-              }
-
-              if (section.title === 'Skills') {
-                const groupedSkills = groupSkillsByCategory(renderModel.skills);
-                return (
-                  <Box
-                    key={section.title}
-                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
-                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
-                        pb: 0.5,
-                        mb: 1,
-                      }}
-                    >
-                      Skills
-                    </Typography>
-                    {Object.entries(groupedSkills).map(([category, categorySkills]) => (
-                      <Typography
-                        key={category}
-                        variant="body2"
-                        sx={{ mb: 0.5, fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
-                      >
-                        <strong>{category}:</strong>{' '}
-                        {categorySkills.map((skill) => skill.name).join(', ')}
-                      </Typography>
-                    ))}
-                  </Box>
-                );
-              }
-
-              if (section.title === 'Education') {
-                return (
-                  <Box
-                    key={section.title}
-                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
-                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
-                        pb: 0.5,
-                        mb: 1,
-                      }}
-                    >
-                      Education
-                    </Typography>
-                    {(resume.education ?? []).map((entry) => (
-                      <Box key={entry.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
-                        <Typography
-                          variant="subtitle1"
-                          sx={{
-                            fontWeight: 700,
-                            fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
-                          }}
-                        >
-                          {entry.institution}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
-                        >
-                          {entry.degree} in {entry.fieldOfStudy}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                );
-              }
-
-              if (section.title === 'Training') {
-                return (
-                  <Box
-                    key={section.title}
-                    sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
-                  >
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
-                        borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
-                        pb: 0.5,
-                        mb: 1,
-                      }}
-                    >
-                      Training
-                    </Typography>
-                    {(resume.training ?? []).map((entry) => (
-                      <Box key={entry.id} sx={{ mb: `${RESUME_STYLES.SPACING.ITEM_MB}px` }}>
-                        <Typography
-                          variant="subtitle1"
-                          sx={{
-                            fontWeight: 700,
-                            fontSize: `${RESUME_STYLES.FONT_SIZES.SUBTITLE}px`,
-                          }}
-                        >
-                          {entry.courseName}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{ fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` }}
-                        >
-                          {entry.provider}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                );
-              }
-
-              const sectionBullets = renderModel.sectionBullets.get(section.title) ?? [];
-              return (
-                <Box
-                  key={section.title}
-                  sx={{ mb: `${RESUME_STYLES.SPACING.SECTION_MB}px` }}
+          <Box sx={{ p: 1.5, display: 'flex', justifyContent: 'flex-end' }}>
+            <PDFDownloadLink
+              document={publicPdfDocument}
+              fileName={`${formatFilename(fullName)}-resume.pdf`}
+              style={{ textDecoration: 'none' }}
+            >
+              {({ loading }) => (
+                <Button
+                  component="span"
+                  variant="contained"
+                  size="small"
+                  startIcon={<DownloadIcon />}
+                  disabled={loading}
+                  sx={{
+                    textTransform: 'none',
+                    borderRadius: 2,
+                    px: 1.75,
+                  }}
                 >
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      fontSize: `${RESUME_STYLES.FONT_SIZES.SECTION_TITLE}px`,
-                      borderBottom: `1px solid ${RESUME_STYLES.COLORS.BORDER}`,
-                      pb: 0.5,
-                      mb: 1,
-                    }}
-                  >
-                    {section.title}
-                  </Typography>
-                  <List dense disablePadding>
-                    {sectionBullets.map((bullet) => (
-                      <ListItem key={bullet.id} disablePadding>
-                        <ListItemText
-                          primary={`• ${bullet.text}`}
-                          primaryTypographyProps={{
-                            sx: { fontSize: `${RESUME_STYLES.FONT_SIZES.BODY}px` },
-                          }}
-                        />
-                      </ListItem>
-                    ))}
-                  </List>
-                </Box>
-              );
-            })}
-          </Stack>
+                  {loading ? 'Preparing PDF...' : 'Download PDF'}
+                </Button>
+              )}
+            </PDFDownloadLink>
+          </Box>
+
+          {/* Render resume content using the selected template */}
+          <HtmlTemplate
+            name={fullName}
+            email={email}
+            phone={phone}
+            address={address}
+            job={resume.job}
+            visibleSections={renderModel.visibleSections}
+            sectionBullets={renderModel.sectionBullets}
+            workHistory={renderModel.workHistory}
+            skills={renderModel.skills}
+            projects={renderModel.projects}
+            education={resume.education ?? []}
+            training={resume.training ?? []}
+            themeColor={themeColor}
+            fontFamily={fontFamily}
+          />
         </Paper>
       )}
     </Box>

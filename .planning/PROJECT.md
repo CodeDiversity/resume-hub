@@ -8,20 +8,40 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.6 Multiple Resume Templates
+## Current Milestone: v3.8 (TBD)
 
-**Goal:** Allow users to export their resumes into different visual styles and templates.
+**Goal:** To be defined.
 
 **Target features:**
-- Multiple resume visual templates
-- Template selection UI
-- PDF generation with selected template
+- Run `/gsd:new-milestone` to define next milestone
 
 ## Current State
 
-**Last shipped:** v3.5 Dashboard Improvements & Resume Management — 2026-03-10
+**Last shipped:** v3.7 Profile UX Refresh — 2026-03-13
+
+## Active Requirements
+
+- [ ] User can view profile information in a layout that feels polished and easy to scan
+- [ ] User can edit profile details in sections that are grouped clearly and behave well on smaller screens
+- [ ] User gets clearer visual cues around primary actions, saved state, and incomplete profile content
 
 ## Validated (Shipped)
+
+### v3.7 Profile UX Refresh
+
+- ✓ PROF-01: View profile in labeled sections — v3.7
+- ✓ PROF-02: Scan with visual hierarchy — v3.7
+- ✓ PROF-03: Empty-state cues — v3.7
+- ✓ EDIT-01: Edit in grouped sections — v3.7
+- ✓ EDIT-02: Mobile-width editing — v3.7
+- ✓ EDIT-03: Clear save/cancel affordances — v3.7
+- ✓ SAFE-01: In-page save feedback — v3.7
+- ✓ SAFE-02: URL validation preserved — v3.7
+- ✓ SAFE-03: Unsaved-change protection — v3.7
+
+### v3.6 Multiple Resume Templates
+
+- ✓ TPL-01 through TPL-13 — v3.6
 
 ### v3.5 Dashboard Improvements & Resume Management
 
@@ -59,6 +79,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 Project has shipped 3 major releases (v3.3, v3.4, v3.5) in 2 days.
 Tech stack: React, RTK Query, Prisma, Express.
 All core application, interview, resume, and dashboard features are now complete.
+The dedicated profile page exists and supports read-only and edit modes, but its presentation is still function-first rather than intentionally designed.
 
 ---
 
@@ -70,7 +91,9 @@ All core application, interview, resume, and dashboard features are now complete
 | Job alerts/notifications | Out of scope |
 | Resume comparison tool | Low priority |
 | Custom stages | Keep 5 fixed stages for simplicity |
+| Broad account/settings redesign | This milestone is focused on the main profile page experience |
+| New profile schema fields | The goal is UX/UI polish, not expanding profile data |
 
 ---
 
-*Last updated: 2026-03-10 after v3.6 milestone started*
+*Last updated: 2026-03-13 after v3.7 milestone shipped*

@@ -13,9 +13,21 @@ import reducer, {
   reorderSections,
   setSectionVisibility,
   setResume,
+  setTemplate,
+  setThemeColor,
+  setFontFamily,
+  setStyling,
+  resetStyling,
 } from '@/features/resumes/redux/builderSlice';
 import { type ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 import type { Resume } from '@/services/resumes';
+
+// Define default config values locally for tests
+const DEFAULT_TEMPLATE_CONFIG = {
+  templateId: 'classic' as const,
+  themeColor: '#333333',
+  fontFamily: 'Roboto' as const,
+};
 
 describe('builderSlice', () => {
   const initialState: ResumeBuilderDraft = {
@@ -31,6 +43,11 @@ describe('builderSlice', () => {
       projectIds: [],
     },
     sections: [],
+    styling: {
+      templateId: DEFAULT_TEMPLATE_CONFIG.templateId,
+      themeColor: DEFAULT_TEMPLATE_CONFIG.themeColor,
+      fontFamily: DEFAULT_TEMPLATE_CONFIG.fontFamily,
+    },
   };
 
   it('should handle initial state', () => {
@@ -135,5 +152,47 @@ describe('builderSlice', () => {
     expect(actual.selections.workHistoryBulletIds).toEqual(['b1']);
     expect(actual.selections.skillIds).toEqual(['s1']);
     expect(actual.selections.projectIds).toEqual(['p1']);
+  });
+
+  it('should handle setTemplate', () => {
+    const actual = reducer(initialState, setTemplate('modern'));
+    expect(actual.styling.templateId).toBe('modern');
+  });
+
+  it('should handle setThemeColor', () => {
+    const actual = reducer(initialState, setThemeColor('#FF5500'));
+    expect(actual.styling.themeColor).toBe('#FF5500');
+  });
+
+  it('should handle setFontFamily', () => {
+    const actual = reducer(initialState, setFontFamily('Open Sans'));
+    expect(actual.styling.fontFamily).toBe('Open Sans');
+  });
+
+  it('should handle setStyling', () => {
+    const newStyling = {
+      templateId: 'minimal' as const,
+      themeColor: '#000000',
+      fontFamily: 'Arial' as const,
+    };
+    const actual = reducer(initialState, setStyling(newStyling));
+    expect(actual.styling).toEqual(newStyling);
+  });
+
+  it('should handle resetStyling', () => {
+    const stateWithCustomStyling = {
+      ...initialState,
+      styling: {
+        templateId: 'modern' as const,
+        themeColor: '#FF0000',
+        fontFamily: 'Open Sans' as const,
+      },
+    };
+    const actual = reducer(stateWithCustomStyling, resetStyling());
+    expect(actual.styling).toEqual({
+      templateId: DEFAULT_TEMPLATE_CONFIG.templateId,
+      themeColor: DEFAULT_TEMPLATE_CONFIG.themeColor,
+      fontFamily: DEFAULT_TEMPLATE_CONFIG.fontFamily,
+    });
   });
 });

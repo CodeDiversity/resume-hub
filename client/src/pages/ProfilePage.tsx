@@ -5,38 +5,61 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Grid,
   Skeleton,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
+import {
+  CheckCircle as SavedIcon,
+  Edit as EditIcon,
+  ErrorOutline as UnsavedIcon,
+} from '@mui/icons-material';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import { getProfile, updateProfile, type Profile, type UpdateProfileDto } from '@/services/profile';
+import ProfileReadOnlyView from '@/pages/ProfileReadOnlyView';
 
 function SkeletonProfile() {
   return (
     <Box sx={{ p: 3 }}>
-      <Card sx={{ maxWidth: 760, mx: 'auto' }}>
+      <Card sx={{ maxWidth: 860, mx: 'auto' }}>
         <CardContent>
-          <Stack spacing={2}>
+          <Stack spacing={3}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Skeleton variant="text" width={150} height={40} />
               <Skeleton variant="rectangular" width={80} height={36} />
             </Box>
-            <Stack spacing={1.25}>
-              <Skeleton variant="text" width="60%" height={32} />
-              <Skeleton variant="text" width="40%" height={24} />
-              <Skeleton variant="text" width="50%" height={24} />
-              <Skeleton variant="text" width="45%" height={24} />
-              <Skeleton variant="text" width="70%" height={24} />
-              <Skeleton variant="text" width="65%" height={24} />
-            </Stack>
+            <Grid container spacing={4}>
+              <Grid size={{ xs: 12, md: 7 }}>
+                <Stack spacing={2}>
+                  <Skeleton variant="text" width="40%" height={32} />
+                  <Skeleton variant="rectangular" height={60} />
+                  <Skeleton variant="rectangular" height={60} />
+                  <Skeleton variant="rectangular" height={60} />
+                </Stack>
+              </Grid>
+              <Grid size={{ xs: 12, md: 5 }}>
+                <Stack spacing={3}>
+                  <Stack spacing={2}>
+                    <Skeleton variant="text" width="40%" height={32} />
+                    <Skeleton variant="rectangular" height={60} />
+                  </Stack>
+                  <Stack spacing={2}>
+                    <Skeleton variant="text" width="40%" height={32} />
+                    <Skeleton variant="rectangular" height={60} />
+                    <Skeleton variant="rectangular" height={60} />
+                  </Stack>
+                </Stack>
+              </Grid>
+            </Grid>
           </Stack>
         </CardContent>
       </Card>
@@ -158,12 +181,19 @@ export default function ProfilePage() {
   const [formErrors, setFormErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<TouchedFields>({});
   const [saveSuccessMessage, setSaveSuccessMessage] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
   const bypassNextBlockedNavigation = useRef(false);
 
   const initialFormState = useMemo(() => (profile ? toFormState(profile) : emptyFormState), [profile]);
   const isDirty = editMode && JSON.stringify(formState) !== JSON.stringify(initialFormState);
+
+  useEffect(() => {
+    if (isDirty && saveStatus === 'saved') {
+      setSaveStatus('idle');
+    }
+  }, [isDirty, saveStatus]);
 
   const loadProfile = async () => {
     try {
@@ -270,6 +300,7 @@ export default function ProfilePage() {
 
   const handleFieldChange = (field: ProfileFormField, value: string) => {
     setSaveSuccessMessage(null);
+    setSaveStatus('idle');
     setFormState((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -354,10 +385,12 @@ export default function ProfilePage() {
 
     try {
       setSaving(true);
+      setSaveStatus('saving');
       const updated = await updateProfile(payload);
       setProfile(updated);
       setFormState(toFormState(updated));
       setEditMode(false);
+      setSaveStatus('saved');
       setSaveSuccessMessage('Profile saved successfully');
       dispatch(
         showSnackbar({
@@ -365,7 +398,12 @@ export default function ProfilePage() {
           severity: 'success',
         }),
       );
+      
+      setTimeout(() => {
+        setSaveStatus((prev) => (prev === 'saved' ? 'idle' : prev));
+      }, 3000);
     } catch (err) {
+      setSaveStatus('idle');
       const message = err instanceof Error ? err.message : 'Failed to update profile';
       dispatch(
         showSnackbar({
@@ -384,7 +422,7 @@ export default function ProfilePage() {
 
   if (error) {
     return (
-      <Box sx={{ p: 3, maxWidth: 760, mx: 'auto' }}>
+      <Box sx={{ p: 3, maxWidth: 860, mx: 'auto' }}>
         <Alert
           severity="error"
           action={
@@ -401,7 +439,7 @@ export default function ProfilePage() {
 
   if (!profile) {
     return (
-      <Box sx={{ p: 3, maxWidth: 760, mx: 'auto' }}>
+      <Box sx={{ p: 3, maxWidth: 860, mx: 'auto' }}>
         <Alert
           severity="info"
           action={
@@ -418,91 +456,224 @@ export default function ProfilePage() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Card sx={{ maxWidth: 760, mx: 'auto' }}>
-        <CardContent>
-          <Stack spacing={2}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="h4" component="h1">
-                Profile
-              </Typography>
+      <Card sx={{ maxWidth: 860, mx: 'auto' }}>
+        <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+          <Stack spacing={5}>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'flex-start' }, gap: { xs: 2, sm: 0 } }}>
+              <Box>
+                <Typography variant="h4" component="h1" sx={{ fontWeight: 800, letterSpacing: -0.5, color: 'text.primary' }}>
+                  Profile
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  {!editMode
+                    ? "Manage your personal and professional information"
+                    : "Edit your personal and professional details"}
+                </Typography>
+
+                {/* Status Indicator */}
+                <Box sx={{ minHeight: 24, mt: 1.5 }}>
+                  {saveStatus === 'saving' && (
+                    <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'primary.main' }}>
+                      <CircularProgress size={14} color="inherit" thickness={6} aria-label="Saving profile" />
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Saving profile...
+                      </Typography>
+                    </Stack>
+                  )}
+                  {saveStatus === 'saved' && (
+                    <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'success.main' }}>
+                      <SavedIcon sx={{ fontSize: 16 }} />
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Changes saved
+                      </Typography>
+                    </Stack>
+                  )}
+                  {saveStatus === 'idle' && isDirty && (
+                    <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'warning.main' }}>
+                      <UnsavedIcon sx={{ fontSize: 16 }} />
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Unsaved changes
+                      </Typography>
+                    </Stack>
+                  )}
+                </Box>
+              </Box>
               {!editMode ? (
-                <Button variant="contained" onClick={handleStartEditing}>
-                  Edit
+                <Button
+                  variant="contained"
+                  startIcon={<EditIcon />}
+                  onClick={handleStartEditing}
+                  sx={{
+                    borderRadius: 2,
+                    px: 3,
+                    py: 1,
+                    boxShadow: 2,
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    alignSelf: { xs: 'stretch', sm: 'flex-start' },
+                    textAlign: 'center'
+                  }}
+                >
+                  Edit Profile
                 </Button>
               ) : null}
             </Box>
 
-            {saveSuccessMessage ? <Alert severity="success">{saveSuccessMessage}</Alert> : null}
+            {saveSuccessMessage ? <Alert severity="success" sx={{ mb: 1 }}>{saveSuccessMessage}</Alert> : null}
 
             {!editMode ? (
-              <Stack spacing={1.25}>
-                <Typography variant="h6">{formState.fullName || 'No name set'}</Typography>
-                <Typography color="text.secondary">{formState.email}</Typography>
-                <Typography>{formState.phone || 'No phone set'}</Typography>
-                <Typography>
-                  {[formState.city, formState.state].filter(Boolean).join(', ') || 'No location set'}
-                </Typography>
-                <Typography>{formState.linkedInUrl || 'No LinkedIn URL set'}</Typography>
-                <Typography>{formState.portfolioUrl || 'No portfolio URL set'}</Typography>
-              </Stack>
+              <ProfileReadOnlyView profile={profile} />
             ) : (
-              <Stack spacing={2}>
-                <TextField
-                  label="Full Name"
-                  value={formState.fullName}
-                  onChange={(event) => handleFieldChange('fullName', event.target.value)}
-                  onBlur={() => handleFieldBlur('fullName')}
-                  fullWidth
-                />
-                <TextField label="Email" value={formState.email} fullWidth disabled />
-                <TextField
-                  label="Phone"
-                  value={formState.phone}
-                  onChange={(event) => handleFieldChange('phone', event.target.value)}
-                  onBlur={() => handleFieldBlur('phone')}
-                  fullWidth
-                />
-                <Stack direction="row" spacing={2}>
-                  <TextField
-                    label="City"
-                    value={formState.city}
-                    onChange={(event) => handleFieldChange('city', event.target.value)}
-                    onBlur={() => handleFieldBlur('city')}
-                    fullWidth
-                  />
-                  <TextField
-                    label="State"
-                    value={formState.state}
-                    onChange={(event) => handleFieldChange('state', event.target.value)}
-                    onBlur={() => handleFieldBlur('state')}
-                    sx={{ width: 140 }}
-                  />
-                </Stack>
-                <TextField
-                  label="LinkedIn URL"
-                  value={formState.linkedInUrl}
-                  onChange={(event) => handleFieldChange('linkedInUrl', event.target.value)}
-                  onBlur={() => handleFieldBlur('linkedInUrl')}
-                  error={Boolean(touched.linkedInUrl && formErrors.linkedInUrl)}
-                  helperText={touched.linkedInUrl ? formErrors.linkedInUrl : ''}
-                  fullWidth
-                />
-                <TextField
-                  label="Portfolio URL"
-                  value={formState.portfolioUrl}
-                  onChange={(event) => handleFieldChange('portfolioUrl', event.target.value)}
-                  onBlur={() => handleFieldBlur('portfolioUrl')}
-                  error={Boolean(touched.portfolioUrl && formErrors.portfolioUrl)}
-                  helperText={touched.portfolioUrl ? formErrors.portfolioUrl : ''}
-                  fullWidth
-                />
+              <Stack spacing={4}>
+                <Grid container spacing={{ xs: 3, md: 6 }}>
+                  <Grid size={{ xs: 12, md: 7 }}>
+                    <Stack spacing={4}>
+                      <Box component="section">
+                        <Typography
+                          id="profile-identity-heading"
+                          variant="subtitle2"
+                          component="h2"
+                          sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}
+                        >
+                          Identity
+                        </Typography>
+                        <Stack spacing={3}>
+                          <TextField
+                            label="Full Name"
+                            placeholder="e.g. John Doe"
+                            value={formState.fullName}
+                            onChange={(event) => handleFieldChange('fullName', event.target.value)}
+                            onBlur={() => handleFieldBlur('fullName')}
+                            fullWidth
+                          />
+                          <TextField
+                            label="Email Address"
+                            placeholder="e.g. john@example.com"
+                            value={formState.email}
+                            fullWidth
+                            disabled
+                            helperText="Email cannot be changed"
+                          />
+                          <TextField
+                            label="Phone Number"
+                            placeholder="e.g. +1 555-0123"
+                            value={formState.phone}
+                            onChange={(event) => handleFieldChange('phone', event.target.value)}
+                            onBlur={() => handleFieldBlur('phone')}
+                            fullWidth
+                          />
+                        </Stack>
+                      </Box>
+                    </Stack>
+                  </Grid>
 
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, pt: 1 }}>
-                  <Button variant="outlined" onClick={handleCancel}>
+                  <Grid size={{ xs: 12, md: 5 }}>
+                    <Stack spacing={5}>
+                      <Box component="section">
+                        <Typography
+                          id="profile-location-heading"
+                          variant="subtitle2"
+                          component="h2"
+                          sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}
+                        >
+                          Location
+                        </Typography>
+                        <Grid container spacing={2}>
+                          <Grid size={{ xs: 12, sm: 8 }}>
+                            <TextField
+                              label="City"
+                              placeholder="e.g. San Francisco"
+                              value={formState.city}
+                              onChange={(event) => handleFieldChange('city', event.target.value)}
+                              onBlur={() => handleFieldBlur('city')}
+                              fullWidth
+                            />
+                          </Grid>
+                          <Grid size={{ xs: 12, sm: 4 }}>
+                            <TextField
+                              label="State"
+                              placeholder="e.g. CA"
+                              value={formState.state}
+                              onChange={(event) => handleFieldChange('state', event.target.value)}
+                              onBlur={() => handleFieldBlur('state')}
+                              fullWidth
+                            />
+                          </Grid>
+                        </Grid>
+                      </Box>
+
+                      <Box component="section">
+                        <Typography
+                          id="profile-links-heading"
+                          variant="subtitle2"
+                          component="h2"
+                          sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}
+                        >
+                          Professional Links
+                        </Typography>
+                        <Stack spacing={3}>
+                          <TextField
+                            label="LinkedIn URL"
+                            placeholder="https://linkedin.com/in/username"
+                            value={formState.linkedInUrl}
+                            onChange={(event) => handleFieldChange('linkedInUrl', event.target.value)}
+                            onBlur={() => handleFieldBlur('linkedInUrl')}
+                            error={Boolean(touched.linkedInUrl && formErrors.linkedInUrl)}
+                            helperText={touched.linkedInUrl ? formErrors.linkedInUrl : ''}
+                            fullWidth
+                          />
+                          <TextField
+                            label="Portfolio URL"
+                            placeholder="https://yourportfolio.com"
+                            value={formState.portfolioUrl}
+                            onChange={(event) => handleFieldChange('portfolioUrl', event.target.value)}
+                            onBlur={() => handleFieldBlur('portfolioUrl')}
+                            error={Boolean(touched.portfolioUrl && formErrors.portfolioUrl)}
+                            helperText={touched.portfolioUrl ? formErrors.portfolioUrl : ''}
+                            fullWidth
+                          />
+                        </Stack>
+                      </Box>
+                    </Stack>
+                  </Grid>
+                </Grid>
+
+                <Box sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: { xs: 1.5, sm: 2 },
+                  pt: 2,
+                  borderTop: 1,
+                  borderColor: 'divider',
+                  flexDirection: { xs: 'column-reverse', sm: 'row' }
+                }}>
+                  <Button
+                    variant="outlined"
+                    onClick={handleCancel}
+                    disabled={saving}
+                    sx={{
+                      borderRadius: 2,
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      px: 3,
+                      width: { xs: '100%', sm: 'auto' }
+                    }}
+                  >
                     Cancel
                   </Button>
-                  <Button variant="contained" onClick={handleSave} disabled={saving}>
-                    {saving ? 'Saving...' : 'Save'}
+                  <Button
+                    variant="contained"
+                    onClick={handleSave}
+                    disabled={saving}
+                    sx={{
+                      borderRadius: 2,
+                      px: { xs: 3, sm: 4 },
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      width: { xs: '100%', sm: 'auto' }
+                    }}
+                  >
+                    {saving ? 'Saving...' : 'Save Changes'}
                   </Button>
                 </Box>
               </Stack>
@@ -522,16 +693,18 @@ export default function ProfilePage() {
             You have unsaved profile edits. Discard them and exit edit mode?
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ p: 2.5, pt: 1.5 }}>
           <Button
             onClick={() => {
               setPendingNavigation(null);
               setDiscardDialogOpen(false);
             }}
+            variant="outlined"
+            sx={{ borderRadius: 2 }}
           >
             Keep editing
           </Button>
-          <Button color="error" onClick={handleDiscardChanges}>
+          <Button color="error" variant="contained" onClick={handleDiscardChanges} sx={{ borderRadius: 2 }}>
             Discard
           </Button>
         </DialogActions>

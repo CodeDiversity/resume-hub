@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Alert, AlertTitle, Box, Button, Stack, Typography, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
+import { Alert, AlertTitle, Box, Button, Stack, Typography, List, ListItem, ListItemIcon, ListItemText, Divider } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
+import TemplateGallery from '@/features/resumes/components/build-resume/TemplateGallery';
+import ResumeStyleControls from '@/features/resumes/components/build-resume/ResumeStyleControls';
+import type { TemplateId, FontFamily } from '@/features/resumes/components/build-resume/types';
 
 interface ReviewExportStepProps {
   selectedBulletCount: number;
@@ -11,6 +14,16 @@ interface ReviewExportStepProps {
   selectedSkillCount: number;
   selectedProjectCount: number;
   visibleSectionCount: number;
+  // Styling props
+  templateId: TemplateId;
+  themeColor: string;
+  fontFamily: FontFamily;
+  savedStylingRef: React.MutableRefObject<{ templateId: string; themeColor: string; fontFamily: string }>;
+  onTemplateChange: (templateId: TemplateId) => void;
+  onThemeColorChange: (color: string) => void;
+  onFontFamilyChange: (fontFamily: FontFamily) => void;
+  onResetStyling: () => void;
+  // Preview and export
   onPreview: () => void;
   onSave: () => Promise<void>;
   onExport: () => Promise<void>;
@@ -31,6 +44,14 @@ export default function ReviewExportStep({
   selectedSkillCount,
   selectedProjectCount,
   visibleSectionCount,
+  templateId,
+  themeColor,
+  fontFamily,
+  savedStylingRef,
+  onTemplateChange,
+  onThemeColorChange,
+  onFontFamilyChange,
+  onResetStyling,
   onPreview,
   onSave,
   onExport,
@@ -42,6 +63,12 @@ export default function ReviewExportStep({
   const [lastAction, setLastAction] = useState<'save' | 'export' | null>(null);
 
   const controlsBusy = saveStatus === 'saving' || exporting;
+
+  // Track dirty state by comparing current styling to saved reference
+  const isDirty =
+    templateId !== savedStylingRef.current.templateId ||
+    themeColor !== savedStylingRef.current.themeColor ||
+    fontFamily !== savedStylingRef.current.fontFamily;
   const busyHintId = 'review-export-actions-busy-hint';
   const hasEvidence = selectedBulletCount > 0;
 
@@ -102,7 +129,36 @@ export default function ReviewExportStep({
         Review & Export
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Confirm section visibility and selected evidence before exporting.
+        Customize your template, preview, and export your final resume.
+      </Typography>
+
+      {/* Template Gallery */}
+      <Box sx={{ mb: 3 }}>
+        <TemplateGallery
+          selectedTemplateId={templateId}
+          onTemplateChange={onTemplateChange}
+        />
+      </Box>
+
+      <Divider sx={{ my: 2 }} />
+
+      {/* Style Controls */}
+      <Box sx={{ mb: 3 }}>
+        <ResumeStyleControls
+          themeColor={themeColor}
+          fontFamily={fontFamily}
+          onThemeColorChange={onThemeColorChange}
+          onFontFamilyChange={onFontFamilyChange}
+          onReset={onResetStyling}
+          isDirty={isDirty}
+        />
+      </Box>
+
+      <Divider sx={{ my: 2 }} />
+
+      {/* Evidence Summary */}
+      <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
+        Selected Evidence
       </Typography>
 
       {saveStatus === 'exported' ? (

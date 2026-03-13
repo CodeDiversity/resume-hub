@@ -96,4 +96,68 @@ describe('Resume DTO validation', () => {
     });
     expect(errors.length).toBeGreaterThan(0);
   });
+
+  describe('template config validation', () => {
+    it('accepts valid template config on create', () => {
+      const payload = {
+        name: 'Resume',
+        templateId: 'modern',
+        themeColor: '#FF5733',
+        fontFamily: 'Open Sans',
+      };
+
+      const errors = validatePayload(CreateResumeSchema, payload);
+      expect(errors).toHaveLength(0);
+    });
+
+    it('rejects invalid templateId', () => {
+      const payload = {
+        name: 'Resume',
+        templateId: 'invalid-template',
+      };
+
+      const errors = validatePayload(CreateResumeSchema, payload);
+      expect(errors.length).toBeGreaterThan(0);
+    });
+
+    it('rejects invalid themeColor format', () => {
+      const payload = {
+        name: 'Resume',
+        themeColor: 'not-a-color',
+      };
+
+      const errors = validatePayload(CreateResumeSchema, payload);
+      expect(errors.length).toBeGreaterThan(0);
+    });
+
+    it('rejects invalid fontFamily', () => {
+      const payload = {
+        name: 'Resume',
+        fontFamily: 'InvalidFont',
+      };
+
+      const errors = validatePayload(CreateResumeSchema, payload);
+      expect(errors.length).toBeGreaterThan(0);
+    });
+
+    it('accepts all valid template IDs', () => {
+      for (const templateId of ['classic', 'modern', 'minimal']) {
+        const errors = validatePayload(CreateResumeSchema, {
+          name: 'Resume',
+          templateId,
+        });
+        expect(errors).toHaveLength(0);
+      }
+    });
+
+    it('accepts all valid font families', () => {
+      for (const fontFamily of ['Roboto', 'Open Sans', 'Lato', 'Arial']) {
+        const errors = validatePayload(CreateResumeSchema, {
+          name: 'Resume',
+          fontFamily,
+        });
+        expect(errors).toHaveLength(0);
+      }
+    });
+  });
 });

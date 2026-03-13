@@ -16,6 +16,9 @@ const mockResume: Resume = {
   selectedBullets: [],
   sections: [],
   isPublic: false,
+  templateId: 'classic',
+  themeColor: '#333333',
+  fontFamily: 'Roboto',
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
 };
@@ -26,6 +29,9 @@ const mockResume2: Resume = {
   selectedBullets: [],
   sections: [],
   isPublic: false,
+  templateId: 'modern',
+  themeColor: '#333333',
+  fontFamily: 'Roboto',
   createdAt: '2024-01-02T00:00:00Z',
   updatedAt: '2024-01-02T00:00:00Z',
 };

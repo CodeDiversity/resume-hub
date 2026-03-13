@@ -1,14 +1,9 @@
-import { StyleSheet, Font } from '@react-pdf/renderer';
+import { StyleSheet } from '@react-pdf/renderer';
 import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
+import { registerFonts } from '@/features/resumes/utils/fontLoader';
 
-// Register fonts
-Font.register({
-  family: RESUME_STYLES.FONT_FAMILY,
-  fonts: [
-    { src: 'https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Mu4mxP.ttf', fontWeight: 'normal' },
-    { src: 'https://fonts.gstatic.com/s/roboto/v30/KFOlCnqEu92Fr1MmWUlfBBc9.ttf', fontWeight: 'bold' },
-  ],
-});
+// Register fonts once
+registerFonts();
 
 export const pdfStyles = StyleSheet.create({
   page: {

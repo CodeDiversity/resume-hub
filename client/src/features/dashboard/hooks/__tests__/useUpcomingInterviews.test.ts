@@ -11,26 +11,32 @@ describe('useUpcomingInterviews', () => {
   const baseApplications: ApplicationFixture[] = [
     {
       id: 'app-1',
+      userId: 'user-1',
       jobId: 'j1',
       job: { id: 'j1', company: 'Google', title: 'Software Engineer' },
       stage: 'INTERVIEW',
       appliedDate: '2024-01-15T10:00:00Z',
+      createdAt: '2024-01-15T10:00:00Z',
       updatedAt: '2024-01-15T10:00:00Z',
     },
     {
       id: 'app-2',
+      userId: 'user-1',
       jobId: 'j2',
       job: { id: 'j2', company: 'Meta', title: 'Frontend Dev' },
       stage: 'INTERVIEW',
       appliedDate: '2024-01-10T10:00:00Z',
+      createdAt: '2024-01-10T10:00:00Z',
       updatedAt: '2024-01-10T10:00:00Z',
     },
     {
       id: 'app-3',
+      userId: 'user-1',
       jobId: 'j3',
       job: { id: 'j3', company: 'Amazon', title: 'Backend Engineer' },
       stage: 'INTERVIEW',
       appliedDate: '2024-01-05T10:00:00Z',
+      createdAt: '2024-01-05T10:00:00Z',
       updatedAt: '2024-01-05T10:00:00Z',
     },
   ];
@@ -98,10 +104,12 @@ describe('useUpcomingInterviews', () => {
     it('should limit to 3 interviews', () => {
       const manyApps: ApplicationFixture[] = Array.from({ length: 10 }, (_, i) => ({
         id: `app-${i}`,
+        userId: 'user-1',
         jobId: `j${i}`,
         job: { id: `j${i}`, company: `Company ${i}`, title: `Title ${i}` },
         stage: 'INTERVIEW' as const,
         appliedDate: '2024-01-01T10:00:00Z',
+        createdAt: '2024-01-01T10:00:00Z',
         updatedAt: '2024-01-01T10:00:00Z',
       }));
 

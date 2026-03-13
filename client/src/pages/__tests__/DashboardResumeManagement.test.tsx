@@ -16,6 +16,9 @@ interface MockResume {
   } | null;
   selectedBullets: string[];
   sections: Array<{ title: string; bulletIds: string[] }>;
+  templateId: string;
+  themeColor: string;
+  fontFamily: string;
   isPublic: boolean;
   publicSlug?: string | null;
   createdAt: string;
@@ -56,6 +59,9 @@ const mockResumes: MockResume[] = [
       { title: 'Experience', bulletIds: ['bullet-1'] },
       { title: 'Skills', bulletIds: ['bullet-2'] },
     ],
+    templateId: 'classic',
+    themeColor: '#333333',
+    fontFamily: 'Roboto',
     isPublic: false,
     createdAt: '2024-01-15T00:00:00.000Z',
     updatedAt: '2024-01-20T00:00:00.000Z',
@@ -129,14 +135,14 @@ const mockJobs = [
 ];
 
 // Mock delete function that can be called
-let deleteResumeMock: ReturnType<typeof vi.fn>;
+const deleteResumeMock: ReturnType<typeof vi.fn> = vi.fn(() => Promise.resolve());
 
 // Mocks
 const mockNavigate = vi.fn();
 const mockDispatch = vi.fn();
 
 vi.mock('react-router-dom', async (importOriginal) => {
-  const actual = await importOriginal();
+  const actual = await importOriginal<typeof import('react-router-dom')>();
   return {
     ...actual,
     useNavigate: () => mockNavigate,
@@ -150,7 +156,6 @@ vi.mock('@/app/hooks', () => ({
   ),
 }));
 
-deleteResumeMock = vi.fn(() => Promise.resolve());
 vi.mock('@/features/resumes/resumesApi', () => ({
   useGetResumesQuery: vi.fn(() => ({
     data: mockResumes,

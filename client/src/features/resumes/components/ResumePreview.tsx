@@ -21,6 +21,7 @@ import type { WorkHistoryWithBullets } from '@/services/workHistory';
 import { formatDate } from '@/utils/dateFormatter';
 import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
 import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
+import type { TemplateId, FontFamily } from '@/features/resumes/components/build-resume/types';
 
 interface ResumePreviewProps {
   open: boolean;
@@ -34,6 +35,9 @@ interface ResumePreviewProps {
   education?: Education[];
   training?: Training[];
   workHistory?: WorkHistoryWithBullets[];
+  templateId?: TemplateId;
+  themeColor?: string;
+  fontFamily?: FontFamily;
 }
 
 export default function ResumePreview({

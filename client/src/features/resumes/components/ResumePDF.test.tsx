@@ -9,23 +9,32 @@ interface MockPdfElementProps {
   style?: CSSProperties;
 }
 
+// Helper to flatten style arrays (React-PDF uses arrays for style props)
+const flattenStyle = (style: CSSProperties | CSSProperties[] | undefined): CSSProperties => {
+  if (!style) return {};
+  if (Array.isArray(style)) {
+    return Object.assign({}, ...style);
+  }
+  return style;
+};
+
 // Mock react-pdf to avoid rendering issues in JSDOM
 vi.mock("@react-pdf/renderer", () => ({
   Document: ({ children }: MockPdfElementProps) => (
     <div data-testid="pdf-document">{children}</div>
   ),
   Page: ({ children, style }: MockPdfElementProps) => (
-    <div data-testid="pdf-page" style={style}>
+    <div data-testid="pdf-page" style={flattenStyle(style)}>
       {children}
     </div>
   ),
   View: ({ children, style }: MockPdfElementProps) => (
-    <div data-testid="pdf-view" style={style}>
+    <div data-testid="pdf-view" style={flattenStyle(style)}>
       {children}
     </div>
   ),
   Text: ({ children, style }: MockPdfElementProps) => (
-    <div data-testid="pdf-text" style={style}>
+    <div data-testid="pdf-text" style={flattenStyle(style)}>
       {children}
     </div>
   ),

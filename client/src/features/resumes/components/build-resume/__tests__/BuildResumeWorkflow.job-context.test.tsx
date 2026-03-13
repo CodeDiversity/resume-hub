@@ -56,6 +56,11 @@ vi.mock('@/features/resumes/components/ResumePreview', () => ({
   default: () => <div data-testid="resume-preview">ResumePreview</div>,
 }));
 
+vi.mock('@/features/resumes/components/build-resume/ResumePdfPreviewPane', () => ({
+  __esModule: true,
+  default: () => <div data-testid="resume-pdf-preview-pane">ResumePdfPreviewPane</div>,
+}));
+
 vi.mock('@/features/bullets/components/BulletForm', () => ({
   __esModule: true,
   default: () => <div data-testid="bullet-form">BulletForm</div>,
@@ -147,6 +152,11 @@ vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
         projectIds: [],
       },
       sections: [],
+      styling: {
+        templateId: 'classic',
+        themeColor: '#333333',
+        fontFamily: 'Roboto',
+      },
     },
     actions: {
       setStep: vi.fn(),
@@ -156,6 +166,11 @@ vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
       setSelectedProjectIds: vi.fn(),
       setSections: vi.fn(),
       previousStep: vi.fn(),
+      setTemplate: vi.fn(),
+      setThemeColor: vi.fn(),
+      setFontFamily: vi.fn(),
+      setStyling: vi.fn(),
+      resetStyling: vi.fn(),
     },
   }),
 }));
@@ -236,8 +251,11 @@ describe('BuildResumeWorkflow Job Context', () => {
         name: 'Existing Resume',
         userId: 'user-123',
         jobId: 'job-existing', // Resume already has a different job
-        selectedBullets: [],
-        sections: [],
+        selectedBullets: [] as string[],
+        sections: [] as Array<{ title: string; bulletIds: string[]; visible?: boolean }>,
+        templateId: 'classic' as const,
+        themeColor: '#333333',
+        fontFamily: 'Roboto' as const,
         isPublic: false,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

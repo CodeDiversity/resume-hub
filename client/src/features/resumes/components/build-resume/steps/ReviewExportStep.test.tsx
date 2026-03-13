@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import ReviewExportStep from "@/features/resumes/components/build-resume/steps/ReviewExportStep";
 import uiReducer from "@/features/ui/uiSlice";
+import type { TemplateId, FontFamily } from "@/features/resumes/components/build-resume/types";
 
 // Mock UI slice to capture snackbar calls
 const createMockStore = () =>
@@ -14,12 +15,30 @@ const createMockStore = () =>
   });
 
 describe("ReviewExportStep", () => {
+  const defaultStylingRef = {
+    current: {
+      templateId: 'classic' as TemplateId,
+      themeColor: '#333333',
+      fontFamily: 'Roboto' as FontFamily,
+    },
+  };
+
   const mockProps = {
     selectedBulletCount: 5,
     selectedJobCount: 2,
     selectedSkillCount: 3,
     selectedProjectCount: 1,
     visibleSectionCount: 3,
+    // Styling props
+    templateId: 'classic' as TemplateId,
+    themeColor: '#333333',
+    fontFamily: 'Roboto' as FontFamily,
+    savedStylingRef: defaultStylingRef,
+    onTemplateChange: vi.fn(),
+    onThemeColorChange: vi.fn(),
+    onFontFamilyChange: vi.fn(),
+    onResetStyling: vi.fn(),
+    // Actions
     onPreview: vi.fn(),
     onSave: vi.fn(),
     onExport: vi.fn(),

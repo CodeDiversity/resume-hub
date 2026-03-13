@@ -13,7 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import BoltIcon from "@mui/icons-material/Bolt";
-import { pdf } from "@react-pdf/renderer";
+import { pdf, Document } from "@react-pdf/renderer";
 
 import {
   useCreateBulletMutation,
@@ -33,8 +33,53 @@ import {
 import type {
   ResumeBuilderDraft,
   ResumeBuilderStageId,
+  ResumeBuilderStyling,
   ResumeSectionNode,
+  TemplateId,
+  FontFamily,
 } from "@/features/resumes/components/build-resume/types";
+
+// Default styling constants - must match shared/src/resume-template-config.ts
+const DEFAULT_TEMPLATE_CONFIG = {
+  templateId: 'classic',
+  themeColor: '#333333',
+  fontFamily: 'Roboto',
+} as const;
+
+const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal'] as const;
+const ALLOWED_FONT_FAMILIES = ['Roboto', 'Open Sans', 'Lato', 'Arial'] as const;
+
+function isValidHexColor(color: string): boolean {
+  return /^#(?:[0-9A-Fa-f]{6})$/.test(color);
+}
+
+function isValidTemplateId(templateId: string): templateId is TemplateId {
+  return (ALLOWED_TEMPLATE_IDS as readonly string[]).includes(templateId);
+}
+
+function isValidFontFamily(fontFamily: string): fontFamily is FontFamily {
+  return (ALLOWED_FONT_FAMILIES as readonly string[]).includes(fontFamily);
+}
+
+function normalizeTemplateConfig(config: {
+  templateId?: string | null;
+  themeColor?: string | null;
+  fontFamily?: string | null;
+}): ResumeBuilderStyling {
+  const normalizedThemeColor = isValidHexColor(config.themeColor ?? '')
+    ? config.themeColor as string
+    : DEFAULT_TEMPLATE_CONFIG.themeColor;
+
+  return {
+    templateId: isValidTemplateId(config.templateId ?? '')
+      ? config.templateId as TemplateId
+      : DEFAULT_TEMPLATE_CONFIG.templateId,
+    themeColor: normalizedThemeColor,
+    fontFamily: isValidFontFamily(config.fontFamily ?? '')
+      ? config.fontFamily as FontFamily
+      : DEFAULT_TEMPLATE_CONFIG.fontFamily,
+  };
+}
 import WorkflowProgressRail from "@/features/resumes/components/build-resume/WorkflowProgressRail";
 import StepFooterActions from "@/features/resumes/components/build-resume/StepFooterActions";
 import PersonalInfoStep from "@/features/resumes/components/build-resume/steps/PersonalInfoStep";
@@ -43,7 +88,7 @@ import ProjectsStep from "@/features/resumes/components/build-resume/steps/Proje
 import SkillsStep from "@/features/resumes/components/build-resume/steps/SkillsStep";
 import EducationStep from "@/features/resumes/components/build-resume/steps/EducationStep";
 import ReviewExportStep from "@/features/resumes/components/build-resume/steps/ReviewExportStep";
-import ResumePreview from "@/features/resumes/components/ResumePreview";
+import ResumePdfPreviewPane from "@/features/resumes/components/build-resume/ResumePdfPreviewPane";
 import ResumePDF from "@/features/resumes/components/ResumePDF";
 import BulletForm from "@/features/bullets/components/BulletForm";
 import SkillEditModal from "@/features/skills/SkillEditModal";
@@ -213,20 +258,29 @@ const mergeProjectsIntoSections = (
 const toInitialDraft = (
   resume?: Resume,
   initialJobId?: string,
-): ResumeBuilderDraft => ({
-  currentStep: "personal-info",
-  metadata: {
-    name: resume?.name ?? "",
-    jobId: resume?.jobId ?? initialJobId,
-  },
-  selections: {
-    bulletIds: [...(resume?.selectedBullets ?? [])],
-    workHistoryBulletIds: toInitialWorkHistoryBulletIds(resume),
-    skillIds: toInitialSkillIds(resume),
-    projectIds: toInitialProjectIds(resume),
-  },
-  sections: toInitialSections(resume),
-});
+): ResumeBuilderDraft => {
+  const normalizedStyling = normalizeTemplateConfig({
+    templateId: resume?.templateId,
+    themeColor: resume?.themeColor,
+    fontFamily: resume?.fontFamily,
+  });
+
+  return {
+    currentStep: "personal-info",
+    metadata: {
+      name: resume?.name ?? "",
+      jobId: resume?.jobId ?? initialJobId,
+    },
+    selections: {
+      bulletIds: [...(resume?.selectedBullets ?? [])],
+      workHistoryBulletIds: toInitialWorkHistoryBulletIds(resume),
+      skillIds: toInitialSkillIds(resume),
+      projectIds: toInitialProjectIds(resume),
+    },
+    sections: toInitialSections(resume),
+    styling: normalizedStyling,
+  };
+};
 
 interface BuildResumeWorkflowProps {
   resume?: Resume;
@@ -305,6 +359,13 @@ export default function BuildResumeWorkflow({
     message: string;
   } | null>(null);
 
+  // Track saved styling for dirty-state comparison (use state to avoid render-time ref access)
+  const [savedStyling, setSavedStyling] = useState({
+    templateId: initialDraft.styling.templateId,
+    themeColor: initialDraft.styling.themeColor,
+    fontFamily: initialDraft.styling.fontFamily,
+  });
+
   const [createBullet] = useCreateBulletMutation();
   const [linkBulletToWorkHistory] = useLinkBulletToWorkHistoryMutation();
   const [createSkill] = useCreateSkillMutation();
@@ -340,6 +401,30 @@ export default function BuildResumeWorkflow({
 
   // Auto-check matching skills when job is selected
   const previousJobIdRef = useRef<string | null | undefined>(null);
+
+  // Track if styling is dirty for leave protection
+  const isStylingDirty = draft.styling ? (
+    draft.styling.templateId !== savedStyling.templateId ||
+    draft.styling.themeColor !== savedStyling.themeColor ||
+    draft.styling.fontFamily !== savedStyling.fontFamily
+  ) : false;
+
+  // beforeunload warning for unsaved styling changes
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isStylingDirty) {
+        e.preventDefault();
+        e.returnValue = 'You have unsaved styling changes. Are you sure you want to leave?';
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [isStylingDirty]);
+
   useEffect(() => {
     const currentJobId = draft.metadata.jobId;
     const previousJobId = previousJobIdRef.current;
@@ -610,17 +695,22 @@ export default function BuildResumeWorkflow({
 
   const exportResume = async () => {
     const doc = (
-      <ResumePDF
-        name={draft.metadata.name || resume?.name || "Resume"}
-        job={selectedJob}
-        bullets={bullets}
-        sections={sortedSections}
-        projects={projects}
-        skills={skills}
-        education={education}
-        training={training}
-        workHistory={workHistory}
-      />
+      <Document>
+        <ResumePDF
+          name={draft.metadata.name || resume?.name || "Resume"}
+          job={selectedJob}
+          bullets={bullets}
+          sections={sortedSections}
+          projects={projects}
+          skills={skills}
+          education={education}
+          training={training}
+          workHistory={workHistory}
+          templateId={draft.styling.templateId}
+          themeColor={draft.styling.themeColor}
+          fontFamily={draft.styling.fontFamily}
+        />
+      </Document>
     );
     const blob = await pdf(doc).toBlob();
     const link = document.createElement("a");
@@ -764,7 +854,7 @@ export default function BuildResumeWorkflow({
               />
             )}
 
-            {draft.currentStep === "review-export" && (
+            {draft.currentStep === "review-export" && draft.styling && (
               <ReviewExportStep
                 selectedBulletCount={selectedBulletCount}
                 selectedJobCount={selectedJobCount}
@@ -774,8 +864,24 @@ export default function BuildResumeWorkflow({
                   draft.sections.filter((section) => section.visible !== false)
                     .length
                 }
+                templateId={draft.styling.templateId}
+                themeColor={draft.styling.themeColor}
+                fontFamily={draft.styling.fontFamily}
+                savedStylingRef={{ current: savedStyling }}
+                onTemplateChange={(templateId) => actions.setStyling({ ...draft.styling, templateId })}
+                onThemeColorChange={(themeColor) => actions.setStyling({ ...draft.styling, themeColor })}
+                onFontFamilyChange={(fontFamily) => actions.setStyling({ ...draft.styling, fontFamily })}
+                onResetStyling={() => actions.resetStyling()}
                 onPreview={() => setPreviewOpen(true)}
-                onSave={async () => { await saveDraft(); }}
+                onSave={async () => {
+                  // Update saved reference after save
+                  await saveDraft();
+                  setSavedStyling({
+                    templateId: draft.styling.templateId,
+                    themeColor: draft.styling.themeColor,
+                    fontFamily: draft.styling.fontFamily,
+                  });
+                }}
                 onExport={exportResume}
               />
             )}
@@ -793,9 +899,9 @@ export default function BuildResumeWorkflow({
         </Grid>
       </Grid>
 
-      <ResumePreview
-        open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
+      <ResumePdfPreviewPane
+        previewOpen={previewOpen}
+        onPreviewClose={() => setPreviewOpen(false)}
         name={draft.metadata.name || resume?.name || "Resume"}
         job={selectedJob}
         bullets={bullets}
@@ -805,6 +911,9 @@ export default function BuildResumeWorkflow({
         education={education}
         training={training}
         workHistory={workHistory}
+        templateId={draft.styling?.templateId}
+        themeColor={draft.styling?.themeColor}
+        fontFamily={draft.styling?.fontFamily}
       />
       <BulletForm
         open={isCreateBulletDialogOpen}

@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import ReviewExportStep from "@/features/resumes/components/build-resume/steps/ReviewExportStep";
+import type { TemplateId, FontFamily } from "@/features/resumes/components/build-resume/types";
 
 const dispatchMock = vi.fn();
 
@@ -11,6 +12,14 @@ vi.mock("../../../../../app/hooks", () => ({
 }));
 
 describe("ReviewExportStep", () => {
+  const defaultSavedStyling = {
+    current: {
+      templateId: 'classic' as TemplateId,
+      themeColor: '#333333',
+      fontFamily: 'Roboto' as FontFamily,
+    },
+  };
+
   beforeEach(() => {
     dispatchMock.mockReset();
   });
@@ -32,6 +41,14 @@ describe("ReviewExportStep", () => {
         selectedSkillCount={0}
         selectedProjectCount={0}
         visibleSectionCount={3}
+        templateId="classic"
+        themeColor="#333333"
+        fontFamily="Roboto"
+        savedStylingRef={defaultSavedStyling}
+        onTemplateChange={vi.fn()}
+        onThemeColorChange={vi.fn()}
+        onFontFamilyChange={vi.fn()}
+        onResetStyling={vi.fn()}
         onPreview={vi.fn()}
         onSave={onSave}
         onExport={onExport}
@@ -59,6 +76,14 @@ describe("ReviewExportStep", () => {
         selectedSkillCount={0}
         selectedProjectCount={0}
         visibleSectionCount={2}
+        templateId="classic"
+        themeColor="#333333"
+        fontFamily="Roboto"
+        savedStylingRef={defaultSavedStyling}
+        onTemplateChange={vi.fn()}
+        onThemeColorChange={vi.fn()}
+        onFontFamilyChange={vi.fn()}
+        onResetStyling={vi.fn()}
         onPreview={vi.fn()}
         onSave={onSave}
         onExport={onExport}
@@ -89,6 +114,14 @@ describe("ReviewExportStep", () => {
         selectedSkillCount={0}
         selectedProjectCount={0}
         visibleSectionCount={2}
+        templateId="classic"
+        themeColor="#333333"
+        fontFamily="Roboto"
+        savedStylingRef={defaultSavedStyling}
+        onTemplateChange={vi.fn()}
+        onThemeColorChange={vi.fn()}
+        onFontFamilyChange={vi.fn()}
+        onResetStyling={vi.fn()}
         onPreview={vi.fn()}
         onSave={onSave}
         onExport={vi.fn()}

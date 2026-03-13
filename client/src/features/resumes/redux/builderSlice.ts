@@ -4,9 +4,17 @@ import {
   type ResumeBuilderDraft,
   type ResumeBuilderMetadata,
   type ResumeBuilderStageId,
+  type ResumeBuilderStyling,
   type ResumeSectionNode,
 } from '@/features/resumes/components/build-resume/types';
 import type { Resume, ResumeSection } from '@/services/resumes';
+
+// Default template configuration - must match shared/src/resume-template-config.ts
+const DEFAULT_STYLING: ResumeBuilderStyling = {
+  templateId: 'classic',
+  themeColor: '#333333',
+  fontFamily: 'Roboto',
+};
 
 const initialState: ResumeBuilderDraft = {
   currentStep: 'personal-info',
@@ -21,6 +29,7 @@ const initialState: ResumeBuilderDraft = {
     projectIds: [],
   },
   sections: [],
+  styling: DEFAULT_STYLING,
 };
 
 const builderSlice = createSlice({
@@ -104,6 +113,21 @@ const builderSlice = createSlice({
     setDraft: (_state, action: PayloadAction<ResumeBuilderDraft>) => {
       return { ...action.payload };
     },
+    setTemplate: (state, action: PayloadAction<ResumeBuilderStyling['templateId']>) => {
+      state.styling.templateId = action.payload;
+    },
+    setThemeColor: (state, action: PayloadAction<string>) => {
+      state.styling.themeColor = action.payload;
+    },
+    setFontFamily: (state, action: PayloadAction<ResumeBuilderStyling['fontFamily']>) => {
+      state.styling.fontFamily = action.payload;
+    },
+    setStyling: (state, action: PayloadAction<ResumeBuilderStyling>) => {
+      state.styling = action.payload;
+    },
+    resetStyling: (state) => {
+      state.styling = DEFAULT_STYLING;
+    },
     resetBuilder: () => initialState,
   },
 });
@@ -123,6 +147,11 @@ export const {
   setSectionVisibility,
   setResume,
   setDraft,
+  setTemplate,
+  setThemeColor,
+  setFontFamily,
+  setStyling,
+  resetStyling,
   resetBuilder,
 } = builderSlice.actions;
 

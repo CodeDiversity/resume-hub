@@ -137,8 +137,8 @@ describe('ProfilePage', () => {
     expect(await screen.findByText('Taylor Person')).toBeInTheDocument();
     expect(screen.getByText('person@example.com')).toBeInTheDocument();
     expect(screen.getByText('San Francisco, CA')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit Profile' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save Changes' })).not.toBeInTheDocument();
   });
 
   it('blocks save and shows field error for invalid LinkedIn URL', async () => {
@@ -146,13 +146,13 @@ describe('ProfilePage', () => {
     renderProfilePage();
 
     await screen.findByText('Taylor Person');
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
 
     const linkedInInput = screen.getByLabelText('LinkedIn URL');
     await user.clear(linkedInInput);
     await user.type(linkedInInput, 'not a url');
     await user.tab();
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
 
     expect(await screen.findByText('Enter a valid LinkedIn URL')).toBeInTheDocument();
     expect(updateProfileMock).not.toHaveBeenCalled();
@@ -169,13 +169,13 @@ describe('ProfilePage', () => {
 
     renderProfilePage();
     await screen.findByText('Taylor Person');
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
 
     await user.clear(screen.getByLabelText('LinkedIn URL'));
     await user.type(screen.getByLabelText('LinkedIn URL'), 'linkedin.com/in/new-handle');
     await user.clear(screen.getByLabelText('Portfolio URL'));
     await user.type(screen.getByLabelText('Portfolio URL'), 'example.dev');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
 
     await waitFor(() => {
       expect(updateProfileMock).toHaveBeenCalledWith(
@@ -206,13 +206,13 @@ describe('ProfilePage', () => {
 
     renderProfilePage();
     await screen.findByText('Taylor Person');
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
 
     await user.clear(screen.getByLabelText('City'));
     await user.type(screen.getByLabelText('City'), 'Los Angeles');
     await user.clear(screen.getByLabelText('State'));
     await user.type(screen.getByLabelText('State'), 'CA');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
 
     await waitFor(() => {
       expect(updateProfileMock).toHaveBeenCalledWith(
@@ -232,7 +232,7 @@ describe('ProfilePage', () => {
     renderProfilePage();
 
     await screen.findByText('Taylor Person');
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
     await user.clear(screen.getByLabelText('Full Name'));
     await user.type(screen.getByLabelText('Full Name'), 'Changed Name');
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -247,7 +247,7 @@ describe('ProfilePage', () => {
     renderProfilePageWithNavigation();
 
     await screen.findByText('Taylor Person');
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
     await user.clear(screen.getByLabelText('Full Name'));
     await user.type(screen.getByLabelText('Full Name'), 'Changed Name');
 
@@ -266,7 +266,7 @@ describe('ProfilePage', () => {
     renderProfilePageWithNavigation();
 
     await screen.findByText('Taylor Person');
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
     await user.clear(screen.getByLabelText('Full Name'));
     await user.type(screen.getByLabelText('Full Name'), 'Changed Name');
 
@@ -281,7 +281,7 @@ describe('ProfilePage', () => {
     );
 
     expect(screen.getByLabelText('Full Name')).toHaveValue('Changed Name');
-    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
     expect(screen.queryByText('Dashboard Page')).not.toBeInTheDocument();
   });
 
@@ -290,7 +290,7 @@ describe('ProfilePage', () => {
     renderProfilePageWithHashNavigation();
 
     await screen.findByText('Taylor Person');
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
     await user.clear(screen.getByLabelText('Full Name'));
     await user.type(screen.getByLabelText('Full Name'), 'Changed Name');
 
@@ -298,5 +298,58 @@ describe('ProfilePage', () => {
 
     expect(screen.queryByRole('dialog', { name: 'Discard unsaved profile changes?' })).not.toBeInTheDocument();
     expect(window.location.hash).toBe('#details');
+  });
+
+  it('shows section headers as semantic headings in edit mode', async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
+
+    // Section headers should be rendered as h2 elements for accessibility
+    expect(screen.getByRole('heading', { name: 'Identity', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Location', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Professional Links', level: 2 })).toBeInTheDocument();
+  });
+
+  it('shows "Unsaved changes" hint when a field is typed in', async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
+
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+
+    const nameInput = screen.getByLabelText('Full Name');
+    await user.type(nameInput, '!');
+
+    expect(await screen.findByText('Unsaved changes')).toBeInTheDocument();
+  });
+
+  it('shows status transitions (Saving -> Saved) during the save process', async () => {
+    const user = userEvent.setup();
+
+    let resolveUpdate: (value: unknown) => void;
+    const updatePromise = new Promise((resolve) => {
+      resolveUpdate = resolve;
+    });
+    updateProfileMock.mockReturnValue(updatePromise);
+
+    renderProfilePage();
+    await screen.findByText('Taylor Person');
+    await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
+
+    await user.type(screen.getByLabelText('Full Name'), ' New');
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+    expect(await screen.findByText('Saving profile...')).toBeInTheDocument();
+
+    resolveUpdate!({ ...baseProfile, fullName: 'Taylor Person New' });
+
+    expect(await screen.findByText('Changes saved')).toBeInTheDocument();
+    expect(screen.queryByText('Saving profile...')).not.toBeInTheDocument();
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
   });
 });

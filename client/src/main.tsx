@@ -7,6 +7,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { store } from '@/app/store'
 import App from '@/App.tsx'
 import { semanticTheme } from '@/theme'
+import { loadFonts } from '@/features/resumes/utils/fontLoader'
+
+// Load fonts for both web and PDF rendering
+loadFonts()
 
 const queryClient = new QueryClient()
 

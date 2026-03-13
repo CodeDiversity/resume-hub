@@ -35,12 +35,18 @@ export const mapDraftToResumePayload = (
     ...draft.selections.projectIds,
   ]);
 
+  // Include styling in the payload
+  const { templateId, themeColor, fontFamily } = draft.styling;
+
   if (mode === 'create') {
     return {
       name: draft.metadata.name,
       jobId: draft.metadata.jobId ?? undefined,
       selectedBullets,
       sections,
+      templateId,
+      themeColor,
+      fontFamily,
     } satisfies CreateResumeDto;
   }
 
@@ -50,5 +56,8 @@ export const mapDraftToResumePayload = (
     selectedBullets,
     sections,
     isPublic: false,
+    templateId,
+    themeColor,
+    fontFamily,
   } satisfies UpdateResumeDto;
 };

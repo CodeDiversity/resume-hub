@@ -59,6 +59,12 @@ describe('sectionMapping', () => {
   });
 
   describe('mapDraftToResumePayload', () => {
+    const defaultStyling = {
+      templateId: 'classic' as const,
+      themeColor: '#333333',
+      fontFamily: 'Roboto' as const,
+    };
+
     it('maps canonical draft to create dto shape including sections metadata', () => {
       const draft: ResumeBuilderDraft = {
         currentStep: 'experience',
@@ -73,6 +79,7 @@ describe('sectionMapping', () => {
           { title: 'Work History', bulletIds: ['wh-1'], visible: true, order: 0, type: 'work-history' },
           { title: 'Experience', bulletIds: ['b-1', 'b-2'], visible: true, order: 1, type: 'experience' },
         ],
+        styling: defaultStyling,
       };
 
       expect(mapDraftToResumePayload(draft, 'create')).toEqual({
@@ -83,6 +90,9 @@ describe('sectionMapping', () => {
           { title: 'Work History', bulletIds: ['wh-1'], visible: true, type: 'work-history' },
           { title: 'Experience', bulletIds: ['b-1', 'b-2'], visible: true, type: 'experience' },
         ],
+        templateId: 'classic',
+        themeColor: '#333333',
+        fontFamily: 'Roboto',
       });
     });
 
@@ -101,6 +111,7 @@ describe('sectionMapping', () => {
           { title: 'Work History', bulletIds: ['wh-1', 'wh-1'], visible: false, order: 0, type: 'work-history' },
           { title: 'Experience', bulletIds: ['b-1', 'b-1'], visible: true, order: 1, type: 'experience' },
         ],
+        styling: defaultStyling,
       };
 
       expect(mapDraftToResumePayload(draft, 'create')).toEqual({
@@ -112,6 +123,9 @@ describe('sectionMapping', () => {
           { title: 'Experience', bulletIds: ['b-1'], visible: true, type: 'experience' },
           { title: 'Skills', bulletIds: ['b-3'], visible: true, type: 'skills' },
         ],
+        templateId: 'classic',
+        themeColor: '#333333',
+        fontFamily: 'Roboto',
       });
     });
   });

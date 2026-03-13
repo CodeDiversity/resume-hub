@@ -1,40 +1,53 @@
 import { View, Text } from '@react-pdf/renderer';
-import { pdfStyles } from '@/features/resumes/components/resume-pdf/PDFTheme';
 import { formatDate } from '@/utils/dateFormatter';
-import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
 import { WORK_HISTORY_TITLE, type WorkHistoryRenderItem } from '@/features/resumes/utils/resumeRenderModel';
+import PDFSection from '@/features/resumes/components/resume-pdf/shared/PDFSection';
+import type { PDFSectionVariant } from '@/features/resumes/components/resume-pdf/shared/PDFSection';
+import PDFBulletList from '@/features/resumes/components/resume-pdf/shared/PDFBulletList';
+import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 
 interface ExperienceSectionProps {
+  tw: TwFunction;
+  themeColor?: string;
   workHistory: WorkHistoryRenderItem[];
+  bulletColor?: string;
+  sectionVariant?: PDFSectionVariant;
 }
 
-export default function ExperienceSection({ workHistory }: ExperienceSectionProps) {
+export default function ExperienceSection({
+  tw,
+  themeColor,
+  workHistory,
+  bulletColor,
+  sectionVariant,
+}: ExperienceSectionProps) {
   if (workHistory.length === 0) return null;
 
+  // Use bulletColor if provided, otherwise fall back to themeColor
+  const effectiveBulletColor = bulletColor ?? themeColor;
+
   return (
-    <View style={pdfStyles.section}>
-      <Text style={pdfStyles.sectionTitle}>{WORK_HISTORY_TITLE}</Text>
+    <PDFSection tw={tw} themeColor={themeColor} title={WORK_HISTORY_TITLE} variant={sectionVariant}>
       {workHistory.map((job) => (
-        <View key={job.id} style={pdfStyles.workHistoryItem}>
-          <View style={pdfStyles.workHistoryHeader}>
-            <Text style={pdfStyles.workHistoryTitle}>
+        <View key={job.id} style={tw('mb-4')}>
+          <View style={tw('flex-row justify-between mb-1')}>
+            <Text style={tw('text-sm font-bold')}>
               {job.company} - {job.title}
             </Text>
-            <Text style={pdfStyles.workHistoryDate}>
+            <Text style={tw('text-xs italic text-gray-700')}>
               {formatDate(job.startDate)} - {job.endDate ? formatDate(job.endDate) : 'Present'}
             </Text>
           </View>
           {job.location && (
-            <Text style={pdfStyles.workHistoryLocation}>{job.location}</Text>
+            <Text style={tw('text-xs mb-1 text-gray-600 italic')}>{job.location}</Text>
           )}
-          {(job.bullets ?? []).map((bullet) => (
-            <View key={bullet.id} style={pdfStyles.bullet}>
-              <Text style={pdfStyles.bulletDot}>{RESUME_STYLES.BULLET_SYMBOL}</Text>
-              <Text style={pdfStyles.bulletText}>{bullet.text}</Text>
-            </View>
-          ))}
+          <PDFBulletList
+            tw={tw}
+            themeColor={effectiveBulletColor}
+            items={(job.bullets ?? []).map(b => b.text)}
+          />
         </View>
       ))}
-    </View>
+    </PDFSection>
   );
 }

@@ -1,367 +1,200 @@
-# Pitfalls Research
+# Milestone v3.7 Pitfalls: Profile UX Refresh
 
-**Domain:** Dashboard Metrics & Resume Management for Job Seeker SaaS
-**Researched:** 2026-03-10
-**Confidence:** MEDIUM
+## Scope Reality
 
-*Note: Web search was unavailable during research. Findings are based on established software engineering patterns and domain knowledge for SaaS job application trackers.*
+This milestone is a refresh of an existing profile page, not a new profile feature. The current page already supports:
 
----
+- loading, error, and not-found states
+- read-only and edit modes
+- inline URL validation and normalization
+- save success and error feedback
+- unsaved-changes protection for cancel, in-app navigation, and browser unload
+- automated tests covering the current interaction contract
 
-## Critical Pitfalls
+That changes the risk profile. The biggest failure mode is not "missing functionality"; it is accidentally breaking behavior that already works while making the page look more polished.
 
-### Pitfall 1: Misleading Response Rate Metrics
+## Suggested Phase Ownership
 
-**What goes wrong:**
-Response rate displays a percentage that confuses users. For example, counting "ghosting" as non-response creates false hope, or treating rejected applications as if they never received a response misrepresents employer interest.
+Because no formal v3.7 phase breakdown was present in planning files, use these suggested phases when planning execution:
 
-**Why it happens:**
-The definition of "response" varies. Some users consider any non-rejection as a response, while others only count explicit replies. The metric doesn't account for time lag (recent applications haven't had time to receive responses).
+- **Phase 1: Layout and hierarchy refresh**  
+  Owns read-only presentation, section grouping, visual hierarchy, empty-state presentation, and desktop polish.
+- **Phase 2: Edit affordances and interaction safety**  
+  Owns edit mode UI, button hierarchy, validation visibility, save/cancel/discard flows, and feedback clarity.
+- **Phase 3: Responsive and accessibility hardening**  
+  Owns mobile layout behavior, keyboard/screen-reader support, focus management, semantic structure, and regression coverage for responsive states.
 
-**How to avoid:**
-- Define clear metric semantics: explicit "respondedAt" field vs stage-based inference
-- Show time-bounded metrics (e.g., "response rate in last 30 days")
-- Display both "explicit responses" and "active status" separately
-- The existing codebase already handles this correctly (see ApplicationStats.tsx lines 23-34)
+## Pitfalls
 
-**Warning signs:**
-- Users asking "what does this number mean?"
-- Metrics that fluctuate wildly with new data
-- Complaints about "stale" numbers
+### 1. Visual polish accidentally hides or weakens the primary action
 
-**Phase to address:**
-- Phase 1: Define metric semantics clearly in the spec before building dashboard components
+**What goes wrong:** A cleaner header or more minimal card layout makes `Edit`, `Save`, and `Cancel` less obvious than they are now. Users can still technically complete tasks, but the page feels less usable because the actions are harder to find or interpret.
 
----
+**Why this is a real risk here:** The current page is plain, but the action model is obvious. A refresh often introduces secondary icon buttons, floating affordances, subtle text links, or action placement changes that look refined on desktop mocks but reduce clarity in the real product.
 
-### Pitfall 2: Delete Resume Without Application Cascade Warning
+**Prevention:**
 
-**What goes wrong:**
-User deletes a resume that's being used by active job applications. Applications lose their associated resume data without warning, causing confusion when viewing application history.
+- Keep one unmistakable primary action per mode.
+- Preserve stable action placement between states where possible.
+- Do not replace text actions with icon-only controls for core editing behavior.
+- Validate the refreshed layout against the milestone requirement for clearer action cues, not just visual taste.
 
-**Why it happens:**
-Resume CRUD and Application CRUD are separate concerns. Deleting a resume doesn't automatically update or warn about linked applications. The database may have orphaned references or null resume IDs.
+**Phase owner:** Phase 1 for placement and hierarchy, Phase 2 for final interaction wording and emphasis.
 
-**How to avoid:**
-- Before delete: query applications using this resume
-- Show warning modal: "This resume is used by X applications. Deleting will remove it from those applications."
-- Offer option: either delete only the resume OR delete resume + update applications
-- Implement soft delete (isDeleted flag) instead of hard delete for resumes
+### 2. Section grouping improves aesthetics but makes the page harder to scan
 
-**Warning signs:**
-- Applications showing "resume not found" or broken resume links
-- Users confused about which resume was attached to which application
-- Null reference errors in console when viewing old applications
+**What goes wrong:** Contact, identity, location, and link fields get redistributed into more cards or decorative groupings that look organized in a static mock but increase eye travel and fragment related information.
 
-**Phase to address:**
-- Phase 1: Add delete confirmation with cascade check
-- Phase 1: Consider soft delete pattern for resume entities
+**Why this is a real risk here:** The current implementation is linear and simple. The milestone explicitly wants stronger hierarchy and grouping, which creates a temptation to over-segment a small amount of content.
 
----
+**Prevention:**
 
-### Pitfall 3: Stale Dashboard Data After Mutations
+- Group fields by user task, not by visual symmetry.
+- Keep read-only and edit grouping aligned so users do not have to remap the page mentally.
+- Use headings and spacing to create hierarchy before adding extra containers.
+- Treat "easier to scan" as a measurable outcome: fewer disconnected islands, clearer labels, and predictable order.
 
-**What goes wrong:**
-User creates/edits a resume or application, but the dashboard stats don't update immediately. User sees old numbers, loses confidence in the system.
+**Phase owner:** Phase 1.
 
-**Why it happens:**
-RTK Query cache invalidation may not trigger immediately, or the dashboard query uses a different cache key than the mutation. Race conditions between optimistic updates and background refetches.
+### 3. Responsive regressions from desktop-first grouping
 
-**How to avoid:**
-- Ensure dashboard queries use the same tag types as mutations
-- Explicitly invalidate relevant tags after create/update/delete
-- Consider using `refetchOnMountOrArgChange` for dashboard queries
-- Show optimistic updates for immediate feedback, then reconcile
+**What goes wrong:** The refreshed desktop layout looks polished, but mobile ends up with cramped two-column rows, uneven card spacing, clipped actions, or awkward stacking around the `City` and `State` fields.
 
-**Warning signs:**
-- Numbers don't change after user actions
-- Need to refresh page to see updates
-- Console shows cache-related warnings
+**Why this is a real risk here:** The current edit form already has a horizontal `City` + `State` row. A visual refresh usually adds more layout structure, which increases the chance of breakage at narrow widths.
 
-**Phase to address:**
-- Phase 1: Verify RTK Query tag invalidation covers dashboard components
+**Prevention:**
 
----
+- Design mobile layout first for every grouped section.
+- Collapse multi-column rows intentionally at small breakpoints instead of trusting default wrapping.
+- Test the full edit flow at narrow widths, including dirty state, validation, dialog open, and saving.
+- Avoid fixed widths that assume desktop space, especially for state/action areas.
 
-### Pitfall 4: Empty State Confusion
+**Phase owner:** Phase 1 for responsive layout decisions, Phase 3 for verification and hardening.
 
-**What goes wrong:**
-New user sees empty dashboard with no context. No metrics displayed, no guidance on what to do first. User doesn't understand what the dashboard shows or how to populate it.
+### 4. Accessibility loss during styling refresh
 
-**Why it happens:**
-Dashboard components assume existing data. No "first-time user" experience path. Empty states show generic "no data" messages without actionable guidance.
+**What goes wrong:** Typography, muted colors, denser cards, or custom affordances reduce contrast, heading clarity, focus visibility, or screen-reader comprehension even though the page looks "more polished."
 
-**How to avoid:**
-- Design empty states with CTAs: "Add your first application to see response rates"
-- Show placeholder metrics: "Start tracking to see your stats"
-- Include brief explanation of what each metric means
-- Link to relevant creation flows
+**Why this is a real risk here:** UI refreshes often trade obvious native semantics for visual control. The current implementation relies heavily on MUI defaults, which provide a safer baseline than custom-styled replacements.
 
-**Warning signs:**
-- High bounce rate on dashboard page
-- Users asking "how do I get started?"
-- Empty dashboard screenshots in user feedback
+**Prevention:**
 
-**Phase to address:**
-- Phase 1: Include empty state designs in dashboard phase
+- Preserve semantic heading structure and form labeling.
+- Do not suppress focus rings without a stronger replacement.
+- Validate color contrast for secondary text, placeholders, helper text, and disabled states.
+- Ensure success, error, and discard-warning states remain perceivable without color alone.
+- Prefer enhancing existing MUI semantics over replacing them with custom clickable containers.
 
----
+**Phase owner:** Phase 3.
 
-### Pitfall 5: Metrics That Cause Anxiety Without Actionable Insights
+### 5. Read-only refresh breaks edit-mode parity
 
-**What goes wrong:**
-Dashboard shows discouraging numbers (low response rate, many rejections) without providing next steps. Users feel bad but don't know what to do differently.
+**What goes wrong:** The refreshed read-only view shows more polished field treatment, empty-state copy, or section labels, but edit mode still uses an unstructured flat form. The result feels inconsistent and makes switching modes cognitively expensive.
 
-**Why it happens:**
-Focus on "vanity metrics" rather than actionable insights. No guidance on what actions improve outcomes. Metrics designed for product analytics, not user motivation.
+**Why this is a real risk here:** The milestone is about the profile page experience, not just the read-only snapshot. Refresh work often lands on the non-edit view first because it is easier to style.
 
-**How to avoid:**
-- Pair negative metrics with actionable suggestions
-- Example: Low response rate -> "Try tailoring your resume for each application"
-- Show trends over time (improvement narrative) rather than absolute numbers
-- Include comparative benchmarks (optional, with privacy controls)
-- Focus on "leading indicators" users can influence
+**Prevention:**
 
-**Warning signs:**
-- User complaints about feeling discouraged
-- Metrics showing decline without context
-- No clear correlation between user actions and metric changes
+- Treat read-only and edit mode as one system with the same grouping and information architecture.
+- Decide section structure once, then implement it in both modes.
+- Review mode transitions directly, not as separate screenshots.
 
-**Phase to address:**
-- Phase 2: Add insights/recommendations if metrics phase is selected
+**Phase owner:** Phase 1 establishes shared structure; Phase 2 ensures interaction parity.
 
----
+### 6. Existing safety behavior gets dropped during component restructuring
 
-### Pitfall 6: Resume Edit Without Preserving Draft State
+**What goes wrong:** Unsaved-change protection for cancel, route changes, hash behavior, or browser unload regresses because the component is split up or action handlers are rewritten around the new layout.
 
-**What goes wrong:**
-User starts editing a resume, navigates away (accidentally or intentionally), and loses all unsaved changes. No draft auto-save, no warning about unsaved changes.
+**Why this is a real risk here:** The current page contains meaningful interaction logic beyond visual rendering. A refresh that extracts sections, swaps containers, or introduces new buttons can easily bypass the existing dirty-state safeguards.
 
-**Why it happens:**
-Single-page app navigation doesn't preserve form state. Developers assume users will always save explicitly.
+**Prevention:**
 
-**How to avoid:**
-- Implement auto-save to localStorage every 30 seconds
-- Show "unsaved changes" warning when navigating away
-- Preserve draft state in URL or query params for shareable edit links
+- Treat unsaved-change protection as a non-negotiable contract of the page.
+- Refactor presentation separately from navigation/discard logic where possible.
+- Preserve current route-blocking behavior before introducing new action components.
+- Expand tests if action placement or component boundaries change.
 
-**Warning signs:**
-- User complaints about lost work
-- No warning on back button during edit
-- Browser refresh clears edit form
+**Phase owner:** Phase 2, with verification in Phase 3.
 
-**Phase to address:**
-- Phase 1: Add unsaved changes detection
+### 7. Validation and helper feedback become less visible
 
----
+**What goes wrong:** Inline URL validation, save success confirmation, or retry/error messaging becomes visually deemphasized, relocated, or hidden behind subtle styling that users can miss.
 
-## Technical Debt Patterns
+**Why this is a real risk here:** The current page already handles validation and status, but a refresh can unintentionally treat this feedback as visual clutter and reduce its prominence.
 
-| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|----------------|-----------------|
-| Hard delete resumes | Simpler DB schema | Lost historical context, broken application links | Only if implementing full audit log |
-| Cache without invalidation | Faster initial load | Stale data, user confusion | Never - always invalidate properly |
-| Client-side metric calculation | No API changes | Inconsistent calculations, performance issues at scale | Acceptable for MVP only |
-| Skip empty states | Faster to "done" | Confused new users, abandoned accounts | Never |
-| Single stat component reused | DRY code | Hard to customize per-metric behavior | Acceptable with prop flexibility |
-| Skip undo for delete | Faster implementation | Permanent data loss on mistakes | Never - soft delete minimum |
+**Prevention:**
 
----
+- Keep validation adjacent to the affected field.
+- Ensure save success is visible in-page even if a snackbar also fires.
+- Preserve clear retry actions for load and error states.
+- Review the hierarchy of informational, success, and error messaging in both light and dense layouts.
 
-## Integration Gotchas
+**Phase owner:** Phase 2.
 
-| Integration | Common Mistake | Correct Approach |
-|-------------|----------------|------------------|
-| RTK Query + Dashboard | Dashboard uses different query keys than mutations | Use consistent tag types, verify invalidation |
-| Resume + Applications | Deleting resume breaks application references | Check references before delete, use soft delete |
-| Stats + Real-time | Polling for stats causes excessive requests | Use SSE or polling with longer intervals for stats |
-| Cache + Optimistic Updates | Optimistic update shows wrong value before mutation completes | Verify optimistic response shape matches real response |
-| Dashboard + Resume List | Resume mutations don't refresh dashboard stats | Ensure tag invalidation covers both endpoints |
+### 8. Empty and incomplete profile states get polished away instead of clarified
 
----
+**What goes wrong:** Placeholder values such as `No name set`, `No phone set`, and `No location set` are replaced with visually minimal blanks or low-contrast placeholders, making incompleteness harder to notice and reducing motivation to finish the profile.
 
-## Performance Traps
+**Why this is a real risk here:** One of the milestone requirements is clearer cues around incomplete profile content. Refresh work often favors cleaner empty layouts that actually weaken these cues.
 
-| Trap | Symptoms | Prevention | When It Breaks |
-|------|----------|------------|----------------|
-| Recalculating stats on every render | Dashboard slow with many applications | Memoize calculations, use useMemo | At 500+ applications |
-| Fetching full data for stats | Unnecessary bandwidth, slow loads | Use aggregation endpoints or selective queries | At 1000+ records |
-| No pagination on resume list | Memory issues with many resumes | Implement virtual scrolling or pagination | At 50+ resumes |
-| Real-time stats polling | API rate limits, battery drain | Use 60-second intervals or on-demand refresh | With >10 concurrent users |
-| N+1 query for resume applications | Each resume triggers separate query | Use Prisma include or batch fetch | At 100+ resumes |
+**Prevention:**
 
----
+- Treat incomplete content as product communication, not filler text.
+- Make missing information visually distinct from populated information.
+- Pair missing-value presentation with clear edit affordances.
+- Avoid silent blanks for absent fields.
 
-## Security Mistakes
+**Phase owner:** Phase 1 for read-only presentation, Phase 2 for edit prompts and action cues.
 
-| Mistake | Risk | Prevention |
-|---------|------|------------|
-| Exposing other users' resume data via IDOR | Privacy breach, data leak | Verify ownership in backend for all resume endpoints |
-| Public resume links indexed by search engines | Unintended exposure | Add noindex meta, require authentication for link generation |
-| Storing PII in resume analytics | Compliance violations (GDPR/CCPA) | Anonymize metrics data, don't store personal details in logs |
-| Resume export allowing script injection | XSS attacks | Sanitize all exported content, use safe export formats |
-| Allowing resume access without auth check | Unauthorized data access | Verify session on every resume API call |
+### 9. New decorative elements create test brittleness or untested behavior gaps
 
----
+**What goes wrong:** The refresh introduces structural wrappers, icon buttons, conditional sections, or responsive variants that change the rendered output enough to invalidate existing tests while still leaving important new behavior untested.
 
-## UX Pitfalls
+**Why this is a real risk here:** The current test file covers the important flows. A UI refresh can cause maintainers to "fix tests until green" without checking whether the core contract is still covered.
 
-| Pitfall | User Impact | Better Approach |
-|---------|-------------|-----------------|
-| No undo for delete | Accidental deletion causes data loss | Implement soft delete with 30-day recovery window |
-| Resume list without search/sort | Hard to find specific resume among many | Add filter by date, name search, sort options |
-| Edit in place without save confirmation | Unsaved changes lost on navigation | Show unsaved changes warning, auto-save drafts |
-| No resume version history | Can't revert to previous version | Store version history, allow restore |
-| Dashboard metrics without time range | Can't see trends or recent performance | Add date range selector (last 7/30/90 days) |
-| Metrics that jump around | Confusing when numbers change unexpectedly | Use stable sorting, smooth transitions |
+**Prevention:**
 
----
+- Preserve role-based and label-based querying where possible.
+- Update tests to reflect intended behavior changes, not incidental DOM shape.
+- Add targeted tests for any new section headings, responsive action behavior, or accessibility-critical changes.
+- Do not delete route-guard, discard, validation, or retry assertions just because the markup moved.
 
-## "Looks Done But Isn't" Checklist
+**Phase owner:** Phase 3.
 
-- [ ] **Dashboard:** Has loading state — verify shows skeleton/spinner, not just blank space
-- [ ] **Dashboard:** Has error state — verify shows retry button, not just error message
-- [ ] **Dashboard:** Has empty state — verify shows guidance, not just "no data"
-- [ ] **Resume Delete:** Shows confirmation — verify warns about linked applications
-- [ ] **Resume Delete:** Invalidates cache — verify dashboard refetches after delete
-- [ ] **Resume Edit:** Optimistic update — verify UI updates immediately, not after API returns
-- [ ] **Metrics:** Recalculate on data change — verify stats update when applications change
-- [ ] **Public Resume:** Link works when logged out — verify unauthenticated access works
-- [ ] **Resume List:** Has empty state for new users — verify shows "create first resume"
-- [ ] **Unsaved Changes:** Warns on navigation — verify back button shows confirmation
+### 10. Refresh scope creeps into schema or feature expansion
 
----
+**What goes wrong:** The team starts adding new profile fields, profile completion scoring, avatar upload, or settings-level account changes because the page is already being redesigned.
 
-## Recovery Strategies
+**Why this is a real risk here:** Profile pages invite expansion, and a redesign can make adjacent product gaps feel more noticeable. But the milestone explicitly says the work is polish, not schema growth.
 
-| Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|-----------------|
-| Deleted resume with linked apps | HIGH | Implement database backup restore or soft-delete recovery |
-| Stale dashboard data | LOW | Force-refresh via query invalidation |
-| Wrong metric calculation | MEDIUM | Fix calculation logic, notify users of correction |
-| Lost unsaved resume changes | MEDIUM | Implement draft auto-save to localStorage |
-| Broken application links after resume delete | MEDIUM | Script to nullify or reassign resume references |
+**Prevention:**
 
----
+- Hold the current data model constant for v3.7.
+- Use visual cues and grouping to improve clarity before proposing new fields.
+- Reject changes that require backend, auth payload, or database contract changes unless they are essential to preserving existing behavior.
 
-## Pitfall-to-Phase Mapping
+**Phase owner:** Phase 1 during scope definition and Phase 2 during implementation review.
 
-How roadmap phases should address these pitfalls.
+## Non-Negotiable Regression Checklist
 
-| Pitfall | Prevention Phase | Verification |
-|---------|------------------|--------------|
-| Misleading Response Rate | Phase 1: Define metric semantics in spec | User testing asks "what does this mean?" |
-| Delete Resume Cascade | Phase 1: Add warning modal + soft delete | Test delete with linked applications |
-| Stale Dashboard Data | Phase 1: Verify RTK Query invalidation | Create resume, verify dashboard updates |
-| Empty State Confusion | Phase 1: Include empty states in design | New user walkthrough |
-| Metrics Anxiety | Phase 2: Add insights (optional) | User feedback on dashboard usefulness |
-| Unsaved Changes Lost | Phase 1: Add draft auto-save | Navigate away during edit, verify warning |
-| Performance at scale | Phase 1: Use memoization + pagination | Load test with 500+ records |
-| IDOR vulnerabilities | Phase 1: Backend ownership checks | Security audit on resume endpoints |
-| Resume list search/sort | Phase 1: Add filtering UI | Test with 20+ resumes |
+These should survive the refresh unchanged unless planning explicitly decides otherwise:
 
----
+- User can view profile info without entering edit mode.
+- User can enter edit mode from a clearly labeled action.
+- User can save valid changes and sees both inline and global success feedback.
+- Invalid LinkedIn and portfolio URLs remain blocked with field-level feedback.
+- Canceling dirty edits still prompts for discard confirmation.
+- In-app navigation with unsaved edits still prompts before leaving.
+- Same-path hash navigation is not blocked incorrectly.
+- Browser unload warning still appears when edits are dirty.
+- Loading, error, and not-found states remain recoverable and readable.
 
-## Sources
+## Most Likely Failure Pattern
 
-*Note: Web search was unavailable. Findings based on:*
+The most likely v3.7 mistake is a desktop-polished read-only redesign that looks better in screenshots but regresses one of three things in the real product:
 
-- Established patterns from RTK Query documentation on cache invalidation
-- Common SaaS dashboard anti-patterns from software engineering experience
-- Job seeker application tracker domain patterns
-- Resume management CRUD best practices
+- action clarity
+- mobile behavior
+- existing safety/accessibility guarantees
 
-*Confidence: MEDIUM — Core pitfalls are well-established patterns. Specific implementation details should be verified during phase execution.*
-
----
-
-# Previous Pitfalls Research: Interview Tracking (v3.4)
-
-*For reference, the following pitfalls were previously documented for the Interview Tracking feature (v3.4).*
-
-**Domain:** Adding Interview Tracking to Existing Job Application Tracker
-**Researched:** 2026-03-09
-**Confidence:** HIGH
-
-### Pitfall 1: Embedding Interview Data in Application Instead of Separate Model
-
-**What goes wrong:**
-Adding interview fields (interviewer, date, type, notes, outcome) directly to the Application model. When companies have multiple rounds (phone screen, technical, onsite), the Application table becomes cluttered with nullable fields.
-
-**Why it happens:**
-Developers take the path of least resistance. Adding columns to existing tables seems simpler than creating new models.
-
-**How to avoid:**
-Create a separate Interview model with a one-to-many relationship to Application.
-
-**Phase to address:**
-Requirements phase — define the data model before implementation starts.
-
----
-
-### Pitfall 2: Forgetting Cascade Delete for Interview Records
-
-**What goes wrong:**
-Deleting an Application leaves orphaned Interview records. This causes data inconsistency and potential foreign key errors.
-
-**Why it happens:**
-Prisma defaults vary. Developers often test delete flows with empty applications.
-
-**How to avoid:**
-Define `onDelete: Cascade` for the Interview-to-Application relationship.
-
-**Phase to address:**
-Implementation phase — database schema and integration tests.
-
----
-
-### Pitfall 3: Not Tracking Round Numbers Properly
-
-**What goes wrong:**
-Interviews are added without sequence context. Users cannot tell if an interview is round 1, round 2, or round 4.
-
-**Why it happens:**
-The rush to add features skips ordinal tracking.
-
-**How to avoid:**
-Add explicit `roundNumber` field and auto-increment based on existing rounds.
-
-**Phase to address:**
-Requirements phase — specify round tracking; Implementation phase — verify round auto-increment.
-
----
-
-### Pitfall 4: Breaking Application Stage Transitions with Interview Outcomes
-
-**What goes wrong:**
-Interview outcome (passed/failed) doesn't automatically update the Application stage. Creates inconsistent state.
-
-**Why it happens:**
-Interview and Application are separate concerns but have business logic dependencies.
-
-**How to avoid:**
-Define business rules and implement in service layer: when all interviews failed, auto-update to REJECTED.
-
-**Phase to address:**
-Implementation phase — business logic implementation and integration tests.
-
----
-
-### Pitfall 5: Not Handling Interview-to-Application Date Consistency
-
-**What goes wrong:**
-Interview scheduled date doesn't update application "last contact" or "respondedAt" fields.
-
-**Why it happens:**
-Interview scheduling is treated as standalone data.
-
-**How to avoid:**
-When creating/updating an interview, sync relevant timestamps to Application.
-
-**Phase to address:**
-Implementation phase — ensure interview operations update application timestamps.
-
----
-
-*Pitfalls research for: Dashboard Improvements & Resume Management (v3.5)*
-*Researched: 2026-03-10*
+Plan and review the milestone against those three axes first. The page already works; the refresh only succeeds if it still works after it looks better.
