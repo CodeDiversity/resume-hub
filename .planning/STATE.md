@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
 milestone: v3.9
-milestone_name: "Persistent AI Bullet Rewrites"
+milestone_name: "Global AI Bullet Rewrites"
 current_phase: 79
 current_plan: null
 status: roadmap_defined
-last_updated: "2026-03-13T17:45:00.000Z"
+last_updated: "2026-03-13T19:20:00.000Z"
 progress:
   total_phases: 3
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 2
+  completed_plans: 2
+  percent: 100
 ---
 
 # Project State: Resume Hub
@@ -19,14 +19,14 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 79 Accepted Rewrite Data Contract
+- **Current Focus:** Phase 79 Global Bullet Ownership Contract - COMPLETE
 
 ## Current Position
 
-- **Current Phase:** 79 - Accepted Rewrite Data Contract
+- **Current Phase:** 79 - Global Bullet Ownership Contract
 - **Current Plan:** —
-- **Status:** Roadmap defined; ready for phase discussion/planning
-- **Progress:** —
+- **Status:** COMPLETED
+- **Progress:** 100% completed tasks and verified.
 
 ## Performance Metrics
 
@@ -58,11 +58,11 @@ progress:
 - [Phase 78-03]: AI-04: Accept/edit/revert works through draft-only state (bulletOverrides)
 
 ### Todos & Blockers
-- v3.9 kickoff decision: persist only accepted AI bullet rewrites, not every generated suggestion
+- v3.9 revised decision: accepted AI rewrites update the canonical user-owned bullet everywhere it is used
 
 ## Session Continuity
-- **Last Action:** Defined roadmap for v3.9 Persistent AI Bullet Rewrites.
-- **Next Step:** Discuss or plan Phase 79 Accepted Rewrite Data Contract
+- **Last Action:** Revised roadmap scope for v3.9 Global AI Bullet Rewrites.
+- **Next Step:** Discuss or plan Phase 79 Global Bullet Ownership Contract
 
 ## Quick Tasks Completed
 

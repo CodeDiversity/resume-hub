@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useGetJobsQuery } from '@/features/jobs/jobsApi';
-import { useGetBulletsQuery } from '@/features/bullets/bulletsApi';
+import { useGetBulletsQuery, useUpdateBulletMutation } from '@/features/bullets/bulletsApi';
 import { useCreateResumeMutation, useUpdateResumeMutation } from '@/features/resumes/resumesApi';
 import { getWorkHistoryList, type WorkHistoryWithBullets } from '@/services/workHistory';
 import { getProjects, type Project } from '@/services/projects';
@@ -19,6 +19,7 @@ interface UseResumeBuilderProps {
     setStep: (step: ResumeBuilderStageId) => void;
     nextStep: () => void;
     previousStep: () => void;
+    removeBulletOverride: (bulletId: string) => void;
   };
   onSaved?: (resume: Resume) => void;
 }
@@ -35,6 +36,7 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
   const { data: jobs = [] } = useGetJobsQuery();
   const [createResume] = useCreateResumeMutation();
   const [updateResume] = useUpdateResumeMutation();
+  const [updateBullet] = useUpdateBulletMutation();
 
   const hasInitializedWorkHistoryDefaults = useRef(false);
 
@@ -90,6 +92,28 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
     return created;
   };
 
+  /**
+   * Orchestrates a global bullet save.
+   * Persists the rewritten text to the backend and clears the local draft override.
+   */
+  const saveBullet = async (bulletId: string, rewrittenText: string) => {
+    try {
+      await updateBullet({
+        id: bulletId,
+        data: {
+          text: rewrittenText,
+          isAiOptimized: true,
+        },
+      }).unwrap();
+
+      // Upon success, clear the local override so the UI reflects the new canonical state
+      actions.removeBulletOverride(bulletId);
+    } catch (error) {
+      console.error('Failed to save bullet globally:', error);
+      throw error;
+    }
+  };
+
   const handleNext = (currentStepId: ResumeBuilderStageId) => {
     setCompletedSteps((prev) => new Set(prev).add(currentStepId));
     actions.nextStep();
@@ -108,6 +132,7 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
     bullets,
     jobs,
     saveDraft,
+    saveBullet,
     handleNext,
   };
 };

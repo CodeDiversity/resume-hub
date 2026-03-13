@@ -18,6 +18,8 @@ export interface Bullet {
   userId: string;
   tags: BulletTag[];
   workHistories?: WorkHistorySummary[];
+  isAiOptimized?: boolean;
+  originalText?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -42,6 +44,7 @@ export interface UpdateBulletDto {
   text?: string;
   strength?: number;
   tags?: string[];
+  isAiOptimized?: boolean;
 }
 
 export interface CreateFromTemplateDto {

@@ -9,6 +9,7 @@ describe('resumeRenderModel AI overrides', () => {
     id: 'bullet-1',
     text: 'Original bullet text',
     strength: 3,
+    userId: 'user-1',
     tags: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -18,6 +19,7 @@ describe('resumeRenderModel AI overrides', () => {
     id: 'bullet-2',
     text: 'Another bullet',
     strength: 2,
+    userId: 'user-1',
     tags: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -26,10 +28,14 @@ describe('resumeRenderModel AI overrides', () => {
   const mockWorkHistory: WorkHistory[] = [
     {
       id: 'job-1',
+      userId: 'user-1',
       company: 'Test Company',
       title: 'Software Engineer',
       startDate: '2020-01',
+      endDate: '2021-01',
       bullets: [mockBullet1, mockBullet2],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     },
   ];
 

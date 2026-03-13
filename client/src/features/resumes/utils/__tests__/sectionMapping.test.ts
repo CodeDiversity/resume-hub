@@ -79,6 +79,7 @@ describe('sectionMapping', () => {
           { title: 'Work History', bulletIds: ['wh-1'], visible: true, order: 0, type: 'work-history' },
           { title: 'Experience', bulletIds: ['b-1', 'b-2'], visible: true, order: 1, type: 'experience' },
         ],
+        bulletOverrides: {},
         styling: defaultStyling,
       };
 
@@ -111,6 +112,7 @@ describe('sectionMapping', () => {
           { title: 'Work History', bulletIds: ['wh-1', 'wh-1'], visible: false, order: 0, type: 'work-history' },
           { title: 'Experience', bulletIds: ['b-1', 'b-1'], visible: true, order: 1, type: 'experience' },
         ],
+        bulletOverrides: {},
         styling: defaultStyling,
       };
 

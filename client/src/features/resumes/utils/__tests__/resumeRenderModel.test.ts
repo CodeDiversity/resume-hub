@@ -48,8 +48,8 @@ describe('buildResumeRenderModel', () => {
           createdAt: '',
           updatedAt: '',
           bullets: [
-            { id: 'wh-1', text: 'Reduced costs', strength: 5 },
-            { id: 'wh-2', text: 'Led migration', strength: 4 },
+            { id: 'wh-1', text: 'Reduced costs', strength: 5, userId: 'u1', tags: [], createdAt: '', updatedAt: '' },
+            { id: 'wh-2', text: 'Led migration', strength: 4, userId: 'u1', tags: [], createdAt: '', updatedAt: '' },
           ],
         },
         {
@@ -61,7 +61,7 @@ describe('buildResumeRenderModel', () => {
           userId: 'u1',
           createdAt: '',
           updatedAt: '',
-          bullets: [{ id: 'wh-1', text: 'Reduced costs', strength: 5 }],
+          bullets: [{ id: 'wh-1', text: 'Reduced costs', strength: 5, userId: 'u1', tags: [], createdAt: '', updatedAt: '' }],
         },
       ],
     });

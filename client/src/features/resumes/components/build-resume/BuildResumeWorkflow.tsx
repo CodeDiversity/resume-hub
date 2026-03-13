@@ -280,6 +280,7 @@ const toInitialDraft = (
     },
     sections: toInitialSections(resume),
     styling: normalizedStyling,
+    bulletOverrides: {},
   };
 };
 

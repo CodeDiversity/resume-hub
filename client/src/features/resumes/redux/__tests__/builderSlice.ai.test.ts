@@ -6,10 +6,10 @@ import builderReducer, {
   clearAllBulletOverrides,
   resetBuilder,
 } from '@/features/resumes/redux/builderSlice';
-import type { BulletOverride } from '@/features/resumes/components/build-resume/types';
+import type { BulletOverride, ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 
 describe('builderSlice bullet overrides', () => {
-  const initialState = {
+  const initialState: ResumeBuilderDraft = {
     currentStep: 'personal-info',
     metadata: { name: '', jobId: null },
     selections: {

@@ -8,14 +8,14 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.9 Persistent AI Bullet Rewrites
+## Current Milestone: v3.9 Global AI Bullet Rewrites
 
-**Goal:** Let users replace an existing resume bullet with an AI rewrite and persist the accepted replacement in the database.
+**Goal:** Let users accept an AI rewrite for a bullet and make that rewritten text become the canonical saved bullet everywhere they use it.
 
 **Target features:**
-- Replace a selected bullet in the builder instead of only holding the rewrite in local draft state
-- Persist accepted AI bullet rewrites to backend resume data so refresh and re-entry keep the new content
-- Keep trust-preserving review flow so users still explicitly accept or reject AI output before save
+- Accepting an AI rewrite updates the source bullet itself instead of only keeping a resume-local draft override
+- Persist the accepted rewrite to the database through the user's bullet library so other resumes using that bullet reflect the new text
+- Keep trust-preserving review flow so users still explicitly accept or reject AI output before any global save
 
 ## Current State
 
@@ -23,9 +23,9 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Active Requirements
 
-- [ ] User can trigger AI rewrite for an existing resume bullet and see it positioned as a replacement candidate for that bullet
-- [ ] User can accept an AI rewrite and have the replacement persisted to the resume data model and database
-- [ ] User keeps explicit control over AI changes through clear accept/reject behavior and reliable saved-state feedback
+- [ ] User can trigger AI rewrite for an existing bullet and understand that accepting it will update that bullet everywhere it is used
+- [ ] User can accept an AI rewrite and have the canonical bullet text persisted to the database for all of their resumes that reference it
+- [ ] User keeps explicit control over AI changes through clear accept/reject behavior and reliable saved-state feedback before a global update
 
 ## Validated (Shipped)
 
@@ -93,11 +93,12 @@ The dedicated profile page exists and supports read-only and edit modes, but its
 | Job alerts/notifications | Out of scope |
 | Resume comparison tool | Low priority |
 | Custom stages | Keep 5 fixed stages for simplicity |
-| Persisting every generated AI suggestion attempt | This milestone only stores accepted bullet replacements, not all transient model outputs |
-| Automatic AI overwrite without user confirmation | User trust requires explicit review and acceptance before changing saved content |
+| Persisting every generated AI suggestion attempt | This milestone only stores accepted rewrites, not all transient model outputs |
+| Automatic AI overwrite without user confirmation | User trust requires explicit review and acceptance before changing canonical bullet content |
+| Resume-specific AI overrides | This milestone now makes accepted rewrites global to the user's bullet instead of per-resume |
 | Broad resume-builder redesign | This milestone extends the existing AI rewrite flow rather than reworking the full builder UX |
-| Multi-bullet or section-wide AI rewrites | Keep scope on single-bullet replacement and persistence first |
+| Multi-bullet or section-wide AI rewrites | Keep scope on one accepted bullet rewrite at a time |
 
 ---
 
-*Last updated: 2026-03-13 after starting v3.9 milestone*
+*Last updated: 2026-03-13 after revising v3.9 milestone scope*

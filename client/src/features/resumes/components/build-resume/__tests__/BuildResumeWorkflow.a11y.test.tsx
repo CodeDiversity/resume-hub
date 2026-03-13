@@ -73,6 +73,7 @@ vi.mock("@/features/jobs/jobsApi", () => ({
 vi.mock("@/features/bullets/bulletsApi", () => ({
   useGetBulletsQuery: vi.fn(() => ({ data: [], isLoading: false })),
   useCreateBulletMutation: vi.fn(() => [vi.fn()]),
+  useUpdateBulletMutation: vi.fn(() => [vi.fn()]),
   useLinkBulletToWorkHistoryMutation: vi.fn(() => [vi.fn()]),
 }));
 

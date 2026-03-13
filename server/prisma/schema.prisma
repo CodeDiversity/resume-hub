@@ -45,15 +45,17 @@ model User {
 }
 
 model Bullet {
-  id        String   @id @default(cuid())
-  text      String
-  strength  Int      @default(3)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tags      BulletTag[]
+  id            String      @id @default(cuid())
+  text          String
+  originalText  String?
+  isAiOptimized Boolean     @default(false)
+  strength      Int         @default(3)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags          BulletTag[]
   workHistories WorkHistory[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   @@index([userId])
 }

@@ -14,7 +14,7 @@ export interface RenderSectionInput {
 }
 
 export type WorkHistoryRenderItem = Omit<WorkHistory, 'bullets'> & {
-  bullets: Array<{ id: string; text: string; strength: number }>;
+  bullets: Bullet[];
 };
 
 export interface ResumeRenderModel {
