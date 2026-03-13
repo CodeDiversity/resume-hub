@@ -46,7 +46,23 @@ export interface ResumeBuilderDraft {
   selections: ResumeBuilderSelections;
   sections: ResumeSectionNode[];
   styling: ResumeBuilderStyling;
+  bulletOverrides: BulletOverrideMap;
 }
+
+/**
+ * Represents a reversible AI rewrite of a single bullet.
+ * Stored in draft state only - does not mutate the bullet library.
+ */
+export interface BulletOverride {
+  bulletId: string;
+  originalText: string;
+  rewrittenText: string;
+  rationale: string;
+  source: 'ai-rewrite';
+  timestamp: number;
+}
+
+export type BulletOverrideMap = Record<string, BulletOverride>;
 
 export type ResumeBuilderAction =
   | { type: 'step/next' }
@@ -65,4 +81,8 @@ export type ResumeBuilderAction =
   | { type: 'styling/set-theme-color'; payload: string }
   | { type: 'styling/set-font-family'; payload: FontFamily }
   | { type: 'styling/set'; payload: ResumeBuilderStyling }
-  | { type: 'styling/reset' };
+  | { type: 'styling/reset' }
+  | { type: 'bullet-override/set'; payload: BulletOverride }
+  | { type: 'bullet-override/edit'; payload: { bulletId: string; rewrittenText: string } }
+  | { type: 'bullet-override/remove'; payload: string }
+  | { type: 'bullet-override/clear-all' };

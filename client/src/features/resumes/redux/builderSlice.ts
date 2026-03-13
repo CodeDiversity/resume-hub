@@ -6,6 +6,7 @@ import {
   type ResumeBuilderStageId,
   type ResumeBuilderStyling,
   type ResumeSectionNode,
+  type BulletOverride,
 } from '@/features/resumes/components/build-resume/types';
 import type { Resume, ResumeSection } from '@/services/resumes';
 
@@ -30,6 +31,7 @@ const initialState: ResumeBuilderDraft = {
   },
   sections: [],
   styling: DEFAULT_STYLING,
+  bulletOverrides: {},
 };
 
 const builderSlice = createSlice({
@@ -128,6 +130,25 @@ const builderSlice = createSlice({
     resetStyling: (state) => {
       state.styling = DEFAULT_STYLING;
     },
+    // Bullet override actions for reversible AI rewrites
+    setBulletOverride: (state, action: PayloadAction<BulletOverride>) => {
+      const { bulletId } = action.payload;
+      state.bulletOverrides[bulletId] = action.payload;
+    },
+    editBulletOverride: (state, action: PayloadAction<{ bulletId: string; rewrittenText: string }>) => {
+      const { bulletId, rewrittenText } = action.payload;
+      if (state.bulletOverrides[bulletId]) {
+        state.bulletOverrides[bulletId].rewrittenText = rewrittenText;
+        state.bulletOverrides[bulletId].timestamp = Date.now();
+      }
+    },
+    removeBulletOverride: (state, action: PayloadAction<string>) => {
+      const bulletId = action.payload;
+      delete state.bulletOverrides[bulletId];
+    },
+    clearAllBulletOverrides: (state) => {
+      state.bulletOverrides = {};
+    },
     resetBuilder: () => initialState,
   },
 });
@@ -152,6 +173,10 @@ export const {
   setFontFamily,
   setStyling,
   resetStyling,
+  setBulletOverride,
+  editBulletOverride,
+  removeBulletOverride,
+  clearAllBulletOverrides,
   resetBuilder,
 } = builderSlice.actions;
 
