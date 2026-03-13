@@ -1,46 +1,44 @@
 # Phase 78: AI-Powered Resume Writing Assistant - Research
 
 **Researched:** 2026-03-13
-**Domain:** Resume Builder, Local LLM Integration, Draft Safety
+**Domain:** Local LLM integration, resume builder draft architecture, guarded AI UX
 **Confidence:** HIGH
 
 ## Summary
-Phase 78 should add a builder-local AI writing assistant that rewrites one bullet at a time, shows a compare/edit/apply flow, and preserves trust by refusing to invent metrics or achievements. The existing codebase already has strong ingredients for this: authenticated NestJS APIs, shared Zod contracts, builder-local draft state, job-aware tailoring context, and suggestion-card UI patterns. The missing pieces are a local-model provider abstraction, a backend orchestration endpoint for guarded bullet rewrites, and a draft-local override model so accepted AI output changes the current resume draft without overwriting the bullet library.
+Phase 78 should add a tightly scoped, user-invoked AI rewrite flow for individual resume bullets inside the existing builder. The current codebase already has the right product anchor points for job-aware guidance, but it does not yet have any generative AI transport or any draft-local text override model. That second gap is the critical architectural constraint: the builder stores selected bullet IDs, not editable draft copies, so accepting an AI rewrite without mutating the source library requires a new draft override layer in the frontend render/save path.
 
-**Primary recommendation:** split the phase exactly along the roadmap waves:
-- Wave 1: shared AI contract + server provider abstraction for Ollama + prompt guardrails
-- Wave 2: authenticated backend rewrite endpoint that assembles bullet/job context and returns structured suggestions
-- Wave 3: builder-local UI and state for request, compare, edit, apply, and revert
+**Primary recommendation:** implement this phase in three waves:
+1. Establish a shared AI contract plus a local Ollama-backed server service with strict structured-output validation and anti-fabrication prompts.
+2. Add an authenticated resume-assistant API that accepts current draft context without requiring a saved resume record.
+3. Extend the builder draft model with bullet text overrides, compare/edit/accept/revert UI, and targeted tests around credibility and reversibility.
 
 <user_constraints>
 ## User Constraints (from CONTEXT.md)
 
 ### Locked Decisions
-- AI help lives inside the existing Resume Builder, not as a new standalone product area.
-- Suggestions are user-invoked, never auto-generated on open or on every edit.
+- AI help lives inside the existing Resume Builder flow, not as a separate product area.
+- Suggestions are always user-invoked.
 - Initial scope is one bullet at a time.
-- Target-job context should improve suggestions when present, but the feature must still work without a linked job.
-- Every suggestion must show original bullet and proposed rewrite side by side.
-- Proposed rewrites stay editable before acceptance.
-- Acceptance updates the current resume draft only, not the source bullet library.
-- Users must be able to restore the original bullet during the session.
-- The assistant must not invent metrics, scope, outcomes, or achievements.
-- Suggestions should include a short explanation of what improved.
-- Low-confidence cases should ask for more detail instead of forcing a rewrite.
+- Job context should improve suggestions when present, but must remain optional.
+- Users must compare original and rewrite directly.
+- Suggested rewrites stay editable before acceptance.
+- Accepting a suggestion updates the current resume draft, not the source bullet library.
+- Original content must remain easy to restore during the session.
+- The assistant must never invent metrics, scope, outcomes, or achievements.
+- Each suggestion must include a short explanation of what improved.
+- Low-confidence cases should ask for missing evidence instead of forcing a rewrite.
 
 ### Claude's Discretion
-- Exact affordance placement inside the builder.
-- Exact component layout for compare/edit/apply/revert.
-- Whether job-analysis screens expose a lightweight handoff into builder AI assist.
-- Copy distinction between general and job-tailored improvement.
+- Exact builder-local entry point and control styling.
+- Whether the job-analysis flow offers a handoff into the builder AI action.
+- Exact copy distinguishing general vs job-tailored rewrites.
 
 ### Deferred Ideas
-- Batch rewrites
-- Whole-section or whole-resume rewriting
-- Auto-generated suggestions
-- Multiple variants by default
-- Writing accepted text back to the bullet library automatically
-- Any fabricated achievements or inferred metrics
+- Batch rewrite flows.
+- Whole-section or whole-resume generation.
+- Auto-generation on open or on every change.
+- Multiple variants by default.
+- Automatic write-back into the bullet library.
 </user_constraints>
 
 <phase_requirements>
@@ -48,227 +46,168 @@ Phase 78 should add a builder-local AI writing assistant that rewrites one bulle
 
 | ID | Description | Why it matters |
 |----|-------------|----------------|
-| AI-01 | System provides a local-AI provider abstraction configured for Ollama development use. | Avoids direct UI-to-model coupling and keeps costs local in development. |
-| AI-02 | System exposes an authenticated bullet-rewrite API that returns structured output: rewritten text, rationale, confidence/status, and missing-detail guidance. | Gives the frontend a safe, explicit contract. |
-| AI-03 | Builder users can invoke AI help for a single bullet, compare original vs suggestion, edit the suggestion, apply it to the draft, and revert during the session. | Delivers the user-visible workflow promised by the phase. |
-| AI-04 | Job context is optional but supported; the same endpoint can produce general-strengthening or job-tailored rewrites. | Matches the phase boundary and existing builder/job flow. |
-| AI-05 | The system rejects fabricated or low-evidence rewrites by returning a “needs more detail” style response instead of a misleading suggestion. | Protects trust and resume accuracy. |
-| AI-06 | Automated coverage exists for provider behavior, API contracts, and builder apply/revert state handling. | Keeps the new AI path maintainable and safe. |
+| AI-01 | User can request a rewrite for one selected bullet from inside the builder. | Matches the phase boundary and user-invoked constraint. |
+| AI-02 | Server can call a configurable local Ollama model and return a validated structured result. | Avoids API cost and keeps transport predictable. |
+| AI-03 | Assistant responses preserve trust by either returning a grounded rewrite plus rationale or a missing-evidence response. | Enforces the non-fabrication rule. |
+| AI-04 | Accepting a rewrite updates only the in-progress builder draft and remains reversible during the session. | Required by context and blocked by the current ID-only draft model. |
+| AI-05 | The feature works for unsaved builder drafts and optionally uses target-job context when available. | Current builder can create resumes before persistence; route design must honor that. |
+| AI-06 | Automated tests cover contract validation, API behavior, reducer/render override behavior, and core UI interactions. | Needed for safe execution in a feature that crosses client/server boundaries. |
 </phase_requirements>
 
-## Existing Codebase Findings
+## Existing Code Signals
 
-### What already exists
+### Strong Reuse Candidates
 - `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
-  - Owns the main builder flow, passes `job`, `draft`, and draft actions into `TailoringPanel`, and already coordinates modal/panel interactions.
+  Owns builder state, dialogs, save behavior, job selection, and preview wiring.
 - `client/src/features/resumes/components/build-resume/TailoringPanel.tsx`
-  - Establishes the app's current builder-side suggestion/tailoring pattern and already works with optional job context.
-- `client/src/features/jobs/components/EnhancedSuggestionItem.tsx`
-  - Provides an established “suggestion card with rationale + CTA” visual language.
-- `client/src/features/resumes/hooks/useResumeBuilderDraft.ts`
-  - Centralizes draft mutations through Redux actions and is the right place to add AI-draft apply/revert actions.
-- `client/src/features/resumes/components/build-resume/types.ts`
-  - Defines the draft shape. It currently has only selected IDs and section metadata.
+  Already presents job-aware guidance inside a builder-local drawer.
+- `client/src/features/resumes/redux/builderSlice.ts`
+  Central reducer for draft state and the right place to add draft-local rewrite overrides/history.
 - `client/src/features/resumes/utils/resumeRenderModel.ts`
-  - Builds rendered resume content from selected bullet IDs.
+  Currently maps bullet IDs to rendered bullets; it will need override support to render accepted AI text.
+- `client/src/features/resumes/utils/sectionMapping.ts`
+  Controls what is persisted to the resume API; execution must decide whether overrides are excluded from persistence for now or sent as explicit draft-only metadata.
 - `server/src/analysis/job-analysis-orchestrator.service.ts`
-  - Already gathers job/profile context into a structured analysis pipeline and is a good reference for fetching profile/job inputs for AI prompting.
+  Shows the existing pattern for assembling job + profile context server-side.
 - `server/src/jobs/jobs.controller.ts`
-  - Shows the existing authenticated controller pattern for job-aware endpoints.
-- `shared/src/analysis.schema.ts`
-  - Demonstrates the project pattern of shared Zod schemas consumed by both client and server.
+  Already exposes authenticated job analysis, which makes job-aware prompting a familiar product pattern.
 
-### Architectural constraint that changes planning
-- The builder draft currently stores only bullet IDs, work-history bullet IDs, skill IDs, project IDs, section visibility/order, and styling.
-- Resume rendering currently resolves text from selected IDs, not from draft-local bullet content overrides.
-- That means the product requirement "apply to draft without mutating bullet library" is not supported today.
-- Phase 78 therefore needs explicit draft-local override state and render mapping updates in the frontend wave.
+### Planning-Critical Gap
+- The builder draft stores `bulletIds`, `skillIds`, and `projectIds`, but not editable text copies.
+- `buildResumeRenderModel()` resolves bullets directly from the library data set.
+- Accepting a rewrite into the draft without mutating the library is impossible until the draft gains an override layer such as `bulletOverrides: Record<string, DraftBulletOverride>`.
 
 ## Recommended Architecture
 
 ### 1. Shared AI contract
-Create a new shared schema module for request/response types used by both client and server. Keep the API response structured rather than returning free-form text blobs.
+Add a shared schema module, for example `shared/src/ai-resume-assistant.schema.ts`, that defines:
+- request payload for a single-bullet rewrite
+- optional job context
+- optional resume draft context
+- structured success response with `originalText`, `suggestedText`, `rationale[]`, `confidence`
+- structured refusal / missing-evidence response with `reason`, `missingDetails[]`
 
-Recommended response shape:
-- `status`: `ready` | `needs_more_detail` | `blocked`
-- `mode`: `general` | `job_tailored`
-- `originalText`
-- `suggestedText`
-- `rationale`: short list or array of improvement notes
-- `missingDetails`: prompts for evidence if confidence is too low
-- `warnings`: optional trust or fidelity warnings
+Use Zod so server and client share one strict response contract.
 
-This mirrors the repo's existing shared-schema pattern and makes contract testing straightforward.
+### 2. Local Ollama service boundary
+Create a dedicated server AI service that:
+- reads `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, and timeout config from environment
+- sends prompts through Node's built-in `fetch`
+- requests JSON-only output
+- validates model output against the shared schema before returning it
+- normalizes low-confidence or malformed output into a safe failure
 
-### 2. Server provider abstraction for Ollama
-Do not call Ollama directly from controllers. Add a provider layer that:
-- reads base URL and model from environment
-- uses `fetch` from the server runtime to call Ollama's HTTP API
-- maps raw model output into the shared structured schema
-- enforces timeout and model-error handling
+Keep the Ollama integration behind a small service boundary so later hosted models can swap in without rewriting the controller logic.
 
-Recommended env vars:
-- `OLLAMA_BASE_URL`
-- `OLLAMA_MODEL`
-- `OLLAMA_TIMEOUT_MS`
-- optional feature flag: `AI_RESUME_ASSISTANT_ENABLED`
+### 3. Resume-assistant API design
+Do not require a persisted resume ID for rewrite generation. The builder can operate before the first save, so the request should accept current draft context directly.
 
-Use server-side prompts with hard guardrails:
-- never fabricate numbers or claims
-- preserve user evidence
-- prefer ATS-friendly clarity
-- if source evidence is thin, ask for detail rather than guessing
-
-### 3. Backend orchestration endpoint
-Expose an authenticated endpoint dedicated to bullet rewriting. Prefer a builder-oriented path over piggybacking on jobs analysis.
-
-Recommended endpoint:
-- `POST /ai/resume/bullet-rewrite`
+Recommended route shape:
+- `POST /resumes/ai/bullet-rewrite`
 
 Request should include:
-- source bullet text
-- source identity metadata if needed for tracing
-- optional `jobId`
-- rewrite mode (`general` or `job_tailored`)
-- optional surrounding resume context if the planner decides it materially improves output
+- source bullet ID
+- original bullet text
+- optional resume name / current draft metadata
+- optional job ID or job summary
+- optional nearby selected bullets or section title only if needed for tone consistency
 
-Backend responsibilities:
-- verify job ownership if `jobId` is provided
-- assemble minimal context from user profile and selected job
-- call AI provider
-- normalize result into shared schema
-- refuse/return `needs_more_detail` when evidence is weak
+This keeps the phase aligned with draft-first behavior and avoids forcing premature persistence.
 
-### 4. Draft-local bullet override model
-This is the most important frontend design choice.
+### 4. Draft-local override model
+Add a draft-only state layer that stores accepted or edited rewrites without touching the bullet library. Minimum recommended shape:
 
-Recommended approach:
-- extend `ResumeBuilderDraft` with an `aiOverrides` map keyed by bullet ID
-- store:
-  - `originalText`
-  - `suggestedText`
-  - `appliedText`
-  - `source` metadata (`general` or `job_tailored`, maybe jobId)
-  - `lastUpdatedAt`
-- update resume rendering and preview helpers to prefer override text when present
-- keep source bullet-library records unchanged
+```ts
+interface DraftBulletOverride {
+  bulletId: string;
+  originalText: string;
+  rewrittenText: string;
+  rationale: string[];
+  source: 'ai';
+}
+```
 
-This satisfies the user constraint without forcing a new persistence model in the bullet library.
+Then:
+- reducer actions create/update/remove overrides
+- render model prefers override text when present
+- revert removes the override and falls back to library text
+- save behavior remains unchanged unless execution explicitly introduces persisted override support
 
-### 5. Builder-local UI flow
-Best fit is an action attached to selected-bullet surfaces inside the builder.
+### 5. UI pattern
+Best fit is a builder-local action on bullet rows in the Experience step and/or Tailoring Panel.
 
-Recommended interaction:
-1. User clicks `Improve with AI` on a bullet in the builder flow.
-2. Dialog or side sheet opens.
-3. User sees original bullet and either:
-   - a loading state while request runs, or
-   - an immediate `needs more detail` response if confidence is low.
-4. Returned suggestion shows:
-   - original
-   - proposed rewrite
-   - rationale
-   - editable suggestion field
-5. User can:
-   - apply to draft
-   - copy and tweak
-   - revert to original
-   - retry with or without job context
+Recommended flow:
+1. User clicks `Improve with AI`.
+2. Client opens compare modal or drawer.
+3. Backend returns either a rewrite or a missing-evidence response.
+4. User edits the rewrite inline if desired.
+5. `Accept` stores a draft override.
+6. `Revert` removes the override.
 
-`BuildResumeWorkflow.tsx` is the right coordinator because it already owns draft state, job context, and builder-local dialogs.
+Avoid auto-running on panel open and avoid hiding the original text.
 
-## Project-Fit Recommendations
+## Standard Stack
 
-### Shared files likely needed
-- `shared/src/ai-resume.schema.ts`
+| Layer | Recommendation | Notes |
+|------|----------------|-------|
+| Shared contracts | `zod` in `shared/src` | Already used across the repo. |
+| Server config | `@nestjs/config` | Already global in `AppModule`. |
+| LLM transport | native `fetch` from Node runtime | No extra HTTP client needed. |
+| Client transport | existing RTK Query or service-layer fetch pattern | Prefer RTK Query if caching/error states help the UI. |
+| State | existing Redux builder slice | Best place for draft-local overrides and revert history. |
+| UI | MUI dialog/drawer + existing builder patterns | Keeps the experience consistent with current builder modals. |
 
-### Server files likely needed
-- `server/src/ai/ai.module.ts`
-- `server/src/ai/ai.controller.ts`
-- `server/src/ai/ai.service.ts`
-- `server/src/ai/providers/ollama.provider.ts`
-- `server/src/ai/dto/rewrite-bullet.dto.ts`
-- `server/src/ai/__tests__/...`
-- `server/src/app.module.ts`
+## Common Pitfalls
 
-### Client files likely needed
-- `client/src/features/resumes/components/build-resume/AiBulletAssistDialog.tsx`
-- `client/src/features/resumes/redux/builderSlice.ts`
-- `client/src/features/resumes/components/build-resume/types.ts`
-- `client/src/features/resumes/utils/resumeRenderModel.ts`
-- `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
-- `client/src/features/resumes/components/BulletSelector.tsx`
-- `client/src/features/resumes/resumesApi.ts` or a new builder-local AI API slice
-- client tests around builder apply/revert and UI flow
+### Pitfall 1: Mutating the source bullet library
+If execution writes accepted AI text into the bullet library, it violates the locked decision and creates hard-to-reverse side effects.
 
-## Pitfalls To Avoid
+### Pitfall 2: Requiring a saved resume before rewrite
+The builder supports create-before-save flows. A route that requires a resume ID would block valid user paths.
 
-### Pitfall 1: Saving AI rewrites back into the bullet library
-This violates a locked decision and collapses the distinction between profile source data and draft output.
+### Pitfall 3: Letting the model return free-form text
+Unstructured output will create brittle parsing and weak safety. Require strict JSON and validate it.
 
-### Pitfall 2: Free-form AI responses without a schema
-The frontend needs structured states like `ready` and `needs_more_detail`. A plain text response will force brittle parsing.
+### Pitfall 4: Prompting with weak trust rails
+Without explicit refusal behavior, the model may invent metrics. The prompt must instruct the model to preserve claims and ask for missing evidence instead.
 
-### Pitfall 3: Hiding low-confidence output behind optimistic UI
-The phase explicitly prefers asking for more evidence over forcing a weak rewrite.
+### Pitfall 5: Forgetting render-path override support
+Reducer-only override storage is not enough. Preview/export rendering must also prefer override text or the accepted rewrite will appear lost.
 
-### Pitfall 4: Coupling rewrite UI to only job-linked resumes
-Job context should improve suggestions, not gate the feature.
+## Suggested Prompt Contract
 
-### Pitfall 5: Missing draft override plumbing
-Without override-aware render/model logic, “apply to draft” will either do nothing meaningful or mutate the underlying bullet record.
-
-## Delivery Strategy
-
-### Wave 1
-- Establish shared schema and server-side provider abstraction
-- Add prompt rules and provider tests
-- Keep this wave free of UI coupling
-
-### Wave 2
-- Add authenticated rewrite endpoint and orchestration
-- Gather job/profile context safely
-- Add contract and service tests
-
-### Wave 3
-- Add builder-local invoke/compare/edit/apply/revert UI
-- Extend draft state and preview logic with bullet overrides
-- Add integration tests for apply/revert and error states
+The system prompt should explicitly require:
+- preserve factual claims only
+- no invented metrics, team size, scope, or outcomes
+- prefer concise ATS-friendly language
+- explain what changed
+- if evidence is insufficient, return `needs_more_detail` with requested details instead of rewriting aggressively
 
 ## Validation Architecture
 
-### Test Frameworks
-| Area | Framework | Config | Quick Command |
-|------|-----------|--------|---------------|
-| Client | Vitest | `client/vitest.config.ts` | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/AiBulletAssistDialog.test.tsx src/features/resumes/utils/__tests__/resumeRenderModel.ai-overrides.test.ts --run` |
-| Server | Jest | `server/package.json` (`jest`) | `npm test --prefix server -- --runInBand ai` |
+### Test Framework
+| Property | Value |
+|----------|-------|
+| Framework | Vitest + Jest |
+| Config file | `client/vitest.config.ts`, `server/jest` defaults |
+| Quick run command | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/TailoringPanel.test.tsx --run` |
+| Full suite command | `npm run lint:ci && npm run test:ci` |
+| Estimated runtime | ~60 seconds |
 
 ### Phase Requirements -> Test Map
-| Requirement | Behavior | Test Type | Automated Command | File Exists? |
-|-------------|----------|-----------|-------------------|-------------|
-| AI-01 | Ollama provider handles success, timeout, and malformed output | unit | `npm test --prefix server -- --runInBand ollama.provider` | ❌ Wave 1 |
-| AI-02 | Rewrite endpoint validates request/response contract | integration | `npm test --prefix server -- --runInBand ai.controller` | ❌ Wave 2 |
-| AI-03 | Apply/revert updates builder draft without mutating source bullets | client integration | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/BuildResumeWorkflow.ai-assist.test.tsx --run` | ❌ Wave 3 |
-| AI-04 | Job-aware and general modes both work | server integration | `npm test --prefix server -- --runInBand ai.service` | ❌ Wave 2 |
-| AI-05 | Low-evidence response returns `needs_more_detail` instead of fabricated rewrite | unit/integration | `npm test --prefix server -- --runInBand ai.service ai.controller` | ❌ Wave 2 |
-| AI-06 | Render model prefers AI override text for draft preview/export | unit | `npm run test:run --prefix client -- src/features/resumes/utils/__tests__/resumeRenderModel.ai-overrides.test.ts --run` | ❌ Wave 3 |
-
-### Recommended Full Validation Commands
-- `npm run lint:ci`
-- `npm run test:ci`
+| Req ID | Behavior | Test Type | Automated Command | File Exists? |
+|--------|----------|-----------|-------------------|-------------|
+| AI-01 | Builder exposes a user-invoked rewrite affordance for one bullet | Component | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/BuildResumeWorkflow.test.tsx --run` | ✅ |
+| AI-02 | Ollama client/service validates and normalizes structured output | Unit | `cd server && npm test -- --runInBand --runTestsByPath src/ai/__tests__/ollama-resume-writer.service.spec.ts` | ❌ Wave 0 |
+| AI-03 | API returns rewrite or missing-evidence response without fabricated fields | Controller/service | `cd server && npm test -- --runInBand --runTestsByPath src/resumes/__tests__/resume-ai.controller.spec.ts src/resumes/__tests__/resume-ai.service.spec.ts` | ❌ Wave 0 |
+| AI-04 | Draft override acceptance and revert affect render output without mutating source bullets | Reducer/integration | `npm run test:run --prefix client -- src/features/resumes/redux/__tests__/builderSlice.ai.test.ts src/features/resumes/utils/__tests__/resumeRenderModel.ai.test.ts --run` | ❌ Wave 0 |
+| AI-05 | Unsaved draft flow can request rewrite with optional job context | Client integration | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/AiRewriteDialog.test.tsx --run` | ❌ Wave 0 |
 
 ## Sources
 
-### Primary
-- Local codebase:
-  - `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
-  - `client/src/features/resumes/components/build-resume/TailoringPanel.tsx`
-  - `client/src/features/resumes/hooks/useResumeBuilderDraft.ts`
-  - `client/src/features/resumes/components/build-resume/types.ts`
-  - `client/src/features/resumes/utils/resumeRenderModel.ts`
-  - `server/src/analysis/job-analysis-orchestrator.service.ts`
-  - `server/src/jobs/jobs.controller.ts`
-  - `shared/src/analysis.schema.ts`
+### Primary (HIGH confidence)
+- Local codebase architecture in `BuildResumeWorkflow`, `TailoringPanel`, `builderSlice`, `resumeRenderModel`, `sectionMapping`, and server jobs/analysis modules.
+- Existing repo stack choices: NestJS, ConfigModule, shared Zod contracts, RTK Query, Redux builder state.
 
 ## Metadata
 

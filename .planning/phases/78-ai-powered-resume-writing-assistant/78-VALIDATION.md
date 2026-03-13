@@ -2,7 +2,7 @@
 phase: 78
 slug: ai-powered-resume-writing-assistant
 status: draft
-nyquist_compliant: true
+nyquist_compliant: false
 wave_0_complete: false
 created: 2026-03-13
 ---
@@ -17,17 +17,17 @@ created: 2026-03-13
 
 | Property | Value |
 |----------|-------|
-| **Framework** | Vitest (client) + Jest (server) |
-| **Config file** | `client/vitest.config.ts`, `server/package.json` (`jest`) |
-| **Quick run command** | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/BuildResumeWorkflow.ai-assist.test.tsx src/features/resumes/utils/__tests__/resumeRenderModel.ai-overrides.test.ts --run && npm test --prefix server -- --runInBand ai` |
+| **Framework** | Vitest + Jest |
+| **Config file** | `client/vitest.config.ts`, `server/jest` defaults |
+| **Quick run command** | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/BuildResumeWorkflow.test.tsx --run` |
 | **Full suite command** | `npm run lint:ci && npm run test:ci` |
-| **Estimated runtime** | ~90 seconds |
+| **Estimated runtime** | ~60 seconds |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run the task-specific command from the map below, or the quick run command if multiple touched areas changed.
+- **After every task commit:** Run the task-specific targeted test command from the plans.
 - **After every plan wave:** Run `npm run lint:ci && npm run test:ci`
 - **Before `$gsd-verify-work`:** Full suite must be green
 - **Max feedback latency:** 90 seconds
@@ -38,15 +38,14 @@ created: 2026-03-13
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 78-01-01 | 01 | 1 | AI-01 | unit | `npm test --prefix server -- --runInBand ollama.provider` | ❌ W0 | ⬜ pending |
-| 78-01-02 | 01 | 1 | AI-01 | unit | `npm test --prefix server -- --runInBand ai.service` | ❌ W0 | ⬜ pending |
-| 78-01-03 | 01 | 1 | AI-06 | contract | `npm test --prefix server -- --runInBand ai.schema` | ❌ W0 | ⬜ pending |
-| 78-02-01 | 02 | 2 | AI-02 | integration | `npm test --prefix server -- --runInBand ai.controller` | ❌ W0 | ⬜ pending |
-| 78-02-02 | 02 | 2 | AI-04 | integration | `npm test --prefix server -- --runInBand ai.service` | ❌ W0 | ⬜ pending |
-| 78-02-03 | 02 | 2 | AI-05 | integration | `npm test --prefix server -- --runInBand ai.service ai.controller` | ❌ W0 | ⬜ pending |
-| 78-03-01 | 03 | 3 | AI-03 | client integration | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/BuildResumeWorkflow.ai-assist.test.tsx --run` | ❌ W0 | ⬜ pending |
-| 78-03-02 | 03 | 3 | AI-03 | client component | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/AiBulletAssistDialog.test.tsx --run` | ❌ W0 | ⬜ pending |
-| 78-03-03 | 03 | 3 | AI-06 | unit | `npm run test:run --prefix client -- src/features/resumes/utils/__tests__/resumeRenderModel.ai-overrides.test.ts --run` | ❌ W0 | ⬜ pending |
+| 78-01-01 | 78-01 | 1 | AI-02 | unit | `cd server && npm test -- --runInBand --runTestsByPath src/ai/__tests__/ollama-resume-writer.service.spec.ts` | ❌ W0 | ⬜ pending |
+| 78-01-02 | 78-01 | 1 | AI-02, AI-03 | unit | `cd server && npm test -- --runInBand --runTestsByPath src/ai/__tests__/resume-ai.prompt.spec.ts` | ❌ W0 | ⬜ pending |
+| 78-02-01 | 78-02 | 2 | AI-03, AI-05 | controller | `cd server && npm test -- --runInBand --runTestsByPath src/resumes/__tests__/resume-ai.controller.spec.ts` | ❌ W0 | ⬜ pending |
+| 78-02-02 | 78-02 | 2 | AI-02, AI-03 | service | `cd server && npm test -- --runInBand --runTestsByPath src/resumes/__tests__/resume-ai.service.spec.ts` | ❌ W0 | ⬜ pending |
+| 78-03-01 | 78-03 | 3 | AI-04 | reducer | `npm run test:run --prefix client -- src/features/resumes/redux/__tests__/builderSlice.ai.test.ts --run` | ❌ W0 | ⬜ pending |
+| 78-03-02 | 78-03 | 3 | AI-04 | integration | `npm run test:run --prefix client -- src/features/resumes/utils/__tests__/resumeRenderModel.ai.test.ts --run` | ❌ W0 | ⬜ pending |
+| 78-03-03 | 78-03 | 3 | AI-01, AI-04, AI-05 | component | `npm run test:run --prefix client -- src/features/resumes/components/build-resume/__tests__/AiRewriteDialog.test.tsx src/features/resumes/components/build-resume/__tests__/BuildResumeWorkflow.test.tsx --run` | ❌ W0 | ⬜ pending |
+| 78-03-04 | 78-03 | 3 | AI-06 | full | `npm run lint:ci && npm run test:ci` | ✅ | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -54,14 +53,13 @@ created: 2026-03-13
 
 ## Wave 0 Requirements
 
-- [ ] `server/src/ai/__tests__/ollama.provider.spec.ts` — provider success/error/timeout coverage
-- [ ] `server/src/ai/__tests__/ai.service.spec.ts` — prompt orchestration and `needs_more_detail` handling
-- [ ] `server/src/ai/__tests__/ai.controller.spec.ts` — authenticated contract coverage
-- [ ] `client/src/features/resumes/components/build-resume/__tests__/AiBulletAssistDialog.test.tsx` — compare/edit/apply/retry UI
-- [ ] `client/src/features/resumes/components/build-resume/__tests__/BuildResumeWorkflow.ai-assist.test.tsx` — draft apply/revert workflow
-- [ ] `client/src/features/resumes/utils/__tests__/resumeRenderModel.ai-overrides.test.ts` — preview/export uses override text
-
-*If none: "Existing infrastructure covers all phase requirements."*
+- [ ] `server/src/ai/__tests__/ollama-resume-writer.service.spec.ts` — service contract coverage for structured Ollama responses
+- [ ] `server/src/ai/__tests__/resume-ai.prompt.spec.ts` — prompt guard coverage for non-fabrication instructions
+- [ ] `server/src/resumes/__tests__/resume-ai.controller.spec.ts` — authenticated route and payload validation coverage
+- [ ] `server/src/resumes/__tests__/resume-ai.service.spec.ts` — request orchestration and error normalization coverage
+- [ ] `client/src/features/resumes/redux/__tests__/builderSlice.ai.test.ts` — draft override reducer behavior
+- [ ] `client/src/features/resumes/utils/__tests__/resumeRenderModel.ai.test.ts` — render-model override precedence and revert behavior
+- [ ] `client/src/features/resumes/components/build-resume/__tests__/AiRewriteDialog.test.tsx` — compare/edit/accept/revert UI flow
 
 ---
 
@@ -69,19 +67,19 @@ created: 2026-03-13
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| AI explanation text feels credible and ATS-friendly | AI-03 | Tone quality is subjective even with automated schema checks | Run the feature against 2-3 real bullets, compare rationale quality, and confirm wording stays conservative and professional. |
-| `needs_more_detail` responses avoid hallucinated metrics | AI-05 | Human review is needed to confirm claims were not invented | Try a vague bullet like `Helped improve team processes` and confirm the UI asks for stronger evidence instead of inventing impact. |
-| Builder affordance feels integrated rather than bolted on | AI-03 | Layout/interaction quality is UX-sensitive | Open builder with and without a linked job, invoke AI from a bullet, and confirm the flow remains understandable on desktop and mobile widths. |
+| Compare view clearly shows original vs rewrite before acceptance | AI-01 | UX clarity and copy quality are subjective | Open builder, request rewrite for one bullet, confirm both texts are visible and distinct before accepting |
+| Rationale feels credibility-preserving rather than hype-driven | AI-03 | Tone quality is hard to assert mechanically | Generate rewrite with and without job context and confirm rationale explains wording changes without inventing impact |
+| Revert action is discoverable during the same session | AI-04 | Interaction affordance is visual | Accept a rewrite, verify preview changes, then revert and confirm original text returns |
 
 ---
 
 ## Validation Sign-Off
 
-- [x] All tasks have `<automated>` verify or Wave 0 dependencies
-- [x] Sampling continuity: no 3 consecutive tasks without automated verify
-- [x] Wave 0 covers all MISSING references
-- [x] No watch-mode flags
-- [x] Feedback latency < 90s
-- [x] `nyquist_compliant: true` set in frontmatter
+- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
+- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
+- [ ] Wave 0 covers all missing references
+- [ ] No watch-mode flags
+- [ ] Feedback latency < 90s
+- [ ] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
