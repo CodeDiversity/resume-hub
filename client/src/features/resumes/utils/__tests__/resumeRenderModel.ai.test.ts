@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { buildResumeRenderModel } from '../resumeRenderModel';
+import { buildResumeRenderModel } from '@/features/resumes/utils/resumeRenderModel';
 import type { Bullet } from '@/services/bullets';
 import type { WorkHistory } from '@/services/workHistory';
-import type { BulletOverrideMap } from '../../components/build-resume/types';
+import type { BulletOverrideMap } from '@/features/resumes/components/build-resume/types';
 
 describe('resumeRenderModel AI overrides', () => {
   const mockBullet1: Bullet = {

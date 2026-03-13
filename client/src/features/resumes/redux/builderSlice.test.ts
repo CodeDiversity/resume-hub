@@ -48,6 +48,7 @@ describe('builderSlice', () => {
       themeColor: DEFAULT_TEMPLATE_CONFIG.themeColor,
       fontFamily: DEFAULT_TEMPLATE_CONFIG.fontFamily,
     },
+    bulletOverrides: {},
   };
 
   it('should handle initial state', () => {

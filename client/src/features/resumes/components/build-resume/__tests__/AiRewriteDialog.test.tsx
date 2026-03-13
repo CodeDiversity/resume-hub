@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { AiRewriteDialog } from '../AiRewriteDialog';
+import { AiRewriteDialog } from '@/features/resumes/components/build-resume/AiRewriteDialog';
 
 // Mock the resumeAi module
 vi.mock('@/services/resumeAi', () => ({

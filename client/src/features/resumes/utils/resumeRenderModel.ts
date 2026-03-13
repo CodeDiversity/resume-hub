@@ -2,7 +2,7 @@ import type { Bullet } from '@/services/bullets';
 import type { WorkHistory } from '@/services/workHistory';
 import type { Skill } from '@/services/skills';
 import type { Project } from '@/services/projects';
-import type { BulletOverrideMap } from '../components/build-resume/types';
+import type { BulletOverrideMap } from '@/features/resumes/components/build-resume/types';
 
 export const WORK_HISTORY_TITLE = 'Work History';
 

@@ -23,7 +23,7 @@ import {
   Replay as RevertIcon,
 } from '@mui/icons-material';
 import { rewriteBullet, type BulletRewriteResponse } from '@/services/resumeAi';
-import type { BulletOverride } from './types';
+import type { BulletOverride } from '@/features/resumes/components/build-resume/types';
 
 export interface AiRewriteDialogProps {
   open: boolean;
@@ -88,6 +88,15 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
     }
   }, [bulletId, originalText, jobId, jobContext]);
 
+  const handleClose = useCallback(() => {
+    setLoading(false);
+    setError(null);
+    setResponse(null);
+    setEditedText('');
+    setIsEditing(false);
+    onClose();
+  }, [onClose]);
+
   const handleAccept = useCallback(() => {
     if (!response || response.variant !== 'rewrite') return;
 
@@ -102,21 +111,12 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
 
     onAccept(override);
     handleClose();
-  }, [response, bulletId, originalText, editedText, onAccept]);
+  }, [response, bulletId, originalText, editedText, onAccept, handleClose]);
 
   const handleRevert = useCallback(() => {
     onRevert();
     handleClose();
-  }, [onRevert]);
-
-  const handleClose = useCallback(() => {
-    setLoading(false);
-    setError(null);
-    setResponse(null);
-    setEditedText('');
-    setIsEditing(false);
-    onClose();
-  }, [onClose]);
+  }, [onRevert, handleClose]);
 
   const handleEditToggle = useCallback(() => {
     setIsEditing((prev) => !prev);

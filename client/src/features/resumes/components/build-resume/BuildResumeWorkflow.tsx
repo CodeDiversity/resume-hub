@@ -38,7 +38,7 @@ import type {
   TemplateId,
   FontFamily,
 } from "@/features/resumes/components/build-resume/types";
-import { AiRewriteDialog } from "./AiRewriteDialog";
+import { AiRewriteDialog } from "@/features/resumes/components/build-resume/AiRewriteDialog";
 
 // Default styling constants - must match shared/src/resume-template-config.ts
 const DEFAULT_TEMPLATE_CONFIG = {

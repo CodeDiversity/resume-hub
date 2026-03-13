@@ -5,8 +5,8 @@ import builderReducer, {
   removeBulletOverride,
   clearAllBulletOverrides,
   resetBuilder,
-} from '../builderSlice';
-import type { BulletOverride } from '../../components/build-resume/types';
+} from '@/features/resumes/redux/builderSlice';
+import type { BulletOverride } from '@/features/resumes/components/build-resume/types';
 
 describe('builderSlice bullet overrides', () => {
   const initialState = {
