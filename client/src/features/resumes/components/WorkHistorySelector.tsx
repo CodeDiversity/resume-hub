@@ -10,16 +10,19 @@ import {
   List,
   ListItem,
   ListItemText,
+  ListItemSecondaryAction,
   Chip,
   Button,
   CircularProgress,
   IconButton,
+  Tooltip,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import WorkHistoryIcon from "@mui/icons-material/WorkHistory";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import {
   DndContext,
   closestCenter,
@@ -50,6 +53,7 @@ interface WorkHistorySelectorProps {
   highlightedBulletId?: string | null;
   expandedWorkHistoryId?: string | null;
   highlightDurationMs?: number;
+  onAiRewrite?: (bulletId: string, originalText: string) => void;
 }
 
 function formatDateRange(startDate: string, endDate: string | null): string {
@@ -90,6 +94,7 @@ interface SortableJobAccordionProps {
   isHidden?: boolean;
   hiddenHintId: string;
   onToggleVisibility: (e: React.MouseEvent) => void;
+  onAiRewrite?: (bulletId: string, originalText: string) => void;
 }
 
 function SortableJobAccordion({
@@ -107,6 +112,7 @@ function SortableJobAccordion({
   isHidden = false,
   hiddenHintId,
   onToggleVisibility,
+  onAiRewrite,
 }: SortableJobAccordionProps) {
   const {
     attributes,
@@ -312,6 +318,21 @@ function SortableJobAccordion({
                     primaryTypographyProps={{ component: "div" }}
                     sx={{ my: 0, pl: 0.5 }}
                   />
+                  {onAiRewrite && (
+                    <ListItemSecondaryAction>
+                      <Tooltip title="AI Rewrite">
+                        <IconButton
+                          edge="end"
+                          size="small"
+                          onClick={() => onAiRewrite(bullet.id, bullet.text)}
+                          aria-label="AI Rewrite"
+                          sx={{ mr: 1 }}
+                        >
+                          <AutoFixHighIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </ListItemSecondaryAction>
+                  )}
                 </ListItem>
               );
             })}
@@ -339,6 +360,7 @@ export default function WorkHistorySelector({
   highlightedBulletId = null,
   expandedWorkHistoryId = null,
   highlightDurationMs = 3000,
+  onAiRewrite,
 }: WorkHistorySelectorProps) {
   const [, setWorkHistory] = useState<WorkHistory[]>([]);
   const [orderedWorkHistory, setOrderedWorkHistory] = useState<WorkHistory[]>(
@@ -632,6 +654,7 @@ export default function WorkHistorySelector({
                     onToggleVisibility={(e) =>
                       handleToggleVisibility(job.id, e)
                     }
+                    onAiRewrite={onAiRewrite}
                   />
                 );
               })}

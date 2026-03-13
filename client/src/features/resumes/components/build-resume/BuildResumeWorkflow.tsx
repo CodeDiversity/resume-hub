@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
   Alert,
   Box,
@@ -38,6 +38,7 @@ import type {
   TemplateId,
   FontFamily,
 } from "@/features/resumes/components/build-resume/types";
+import { AiRewriteDialog } from "./AiRewriteDialog";
 
 // Default styling constants - must match shared/src/resume-template-config.ts
 const DEFAULT_TEMPLATE_CONFIG = {
@@ -359,6 +360,11 @@ export default function BuildResumeWorkflow({
     message: string;
   } | null>(null);
 
+  // AI Rewrite dialog state
+  const [aiRewriteDialogOpen, setAiRewriteDialogOpen] = useState(false);
+  const [aiRewriteBulletId, setAiRewriteBulletId] = useState<string | null>(null);
+  const [aiRewriteOriginalText, setAiRewriteOriginalText] = useState<string>('');
+
   // Track saved styling for dirty-state comparison (use state to avoid render-time ref access)
   const [savedStyling, setSavedStyling] = useState({
     templateId: initialDraft.styling.templateId,
@@ -582,6 +588,39 @@ export default function BuildResumeWorkflow({
       );
     }
   };
+
+  // AI Rewrite handlers
+  const handleOpenAiRewrite = useCallback((bulletId: string, originalText: string) => {
+    setAiRewriteBulletId(bulletId);
+    setAiRewriteOriginalText(originalText);
+    setAiRewriteDialogOpen(true);
+  }, []);
+
+  const handleCloseAiRewrite = useCallback(() => {
+    setAiRewriteDialogOpen(false);
+    setAiRewriteBulletId(null);
+    setAiRewriteOriginalText('');
+  }, []);
+
+  const handleAcceptAiRewrite = useCallback((override: import('./types').BulletOverride) => {
+    actions.setBulletOverride(override);
+    dispatch(
+      showSnackbar({
+        message: 'AI rewrite applied to draft.',
+        severity: 'success',
+      }),
+    );
+  }, [actions, dispatch]);
+
+  const handleRevertAiRewrite = useCallback((bulletId: string) => {
+    actions.removeBulletOverride(bulletId);
+    dispatch(
+      showSnackbar({
+        message: 'AI rewrite reverted.',
+        severity: 'info',
+      }),
+    );
+  }, [actions, dispatch]);
 
   const handleCreateBulletSubmit = async (
     data: CreateBulletDto | UpdateBulletDto,
@@ -822,6 +861,7 @@ export default function BuildResumeWorkflow({
                 onSelectionChange={actions.setWorkHistoryBulletIds}
                 highlightedBulletId={newlyCreatedBulletId}
                 expandedWorkHistoryId={primaryAssociatedWorkHistoryId}
+                onAiRewrite={handleOpenAiRewrite}
               />
             )}
 
@@ -967,6 +1007,17 @@ export default function BuildResumeWorkflow({
           </Button>
         </DialogActions>
       </Dialog>
+      {aiRewriteBulletId && (
+        <AiRewriteDialog
+          open={aiRewriteDialogOpen}
+          bulletId={aiRewriteBulletId}
+          originalText={aiRewriteOriginalText}
+          jobId={draft.metadata.jobId ?? undefined}
+          onClose={handleCloseAiRewrite}
+          onAccept={handleAcceptAiRewrite}
+          onRevert={() => handleRevertAiRewrite(aiRewriteBulletId)}
+        />
+      )}
     </Box>
   );
 }

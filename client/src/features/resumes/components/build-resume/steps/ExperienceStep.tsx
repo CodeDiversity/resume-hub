@@ -6,6 +6,7 @@ interface ExperienceStepProps {
   onSelectionChange: (ids: string[]) => void;
   highlightedBulletId?: string | null;
   expandedWorkHistoryId?: string | null;
+  onAiRewrite?: (bulletId: string, originalText: string) => void;
 }
 
 export default function ExperienceStep({
@@ -13,6 +14,7 @@ export default function ExperienceStep({
   onSelectionChange,
   highlightedBulletId,
   expandedWorkHistoryId,
+  onAiRewrite,
 }: ExperienceStepProps) {
   return (
     <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary })}>
@@ -35,6 +37,7 @@ export default function ExperienceStep({
         highlightedBulletId={highlightedBulletId}
         expandedWorkHistoryId={expandedWorkHistoryId}
         sectionVisible
+        onAiRewrite={onAiRewrite}
       />
     </Box>
   );
