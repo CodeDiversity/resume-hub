@@ -8,18 +8,16 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.7 Profile UX Refresh
+## Current Milestone: v3.8 (TBD)
 
-**Goal:** Make the profile page feel more polished, visually coherent, and easier to scan and edit on desktop and mobile.
+**Goal:** To be defined.
 
 **Target features:**
-- Refined profile page layout with stronger visual hierarchy and cleaner section structure
-- Better field grouping and responsive spacing for contact and personal details
-- More polished edit affordances and feedback that support the refreshed presentation
+- Run `/gsd:new-milestone` to define next milestone
 
 ## Current State
 
-**Last shipped:** v3.6 Multiple Resume Templates — 2026-03-12
+**Last shipped:** v3.7 Profile UX Refresh — 2026-03-13
 
 ## Active Requirements
 
@@ -28,6 +26,18 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - [ ] User gets clearer visual cues around primary actions, saved state, and incomplete profile content
 
 ## Validated (Shipped)
+
+### v3.7 Profile UX Refresh
+
+- ✓ PROF-01: View profile in labeled sections — v3.7
+- ✓ PROF-02: Scan with visual hierarchy — v3.7
+- ✓ PROF-03: Empty-state cues — v3.7
+- ✓ EDIT-01: Edit in grouped sections — v3.7
+- ✓ EDIT-02: Mobile-width editing — v3.7
+- ✓ EDIT-03: Clear save/cancel affordances — v3.7
+- ✓ SAFE-01: In-page save feedback — v3.7
+- ✓ SAFE-02: URL validation preserved — v3.7
+- ✓ SAFE-03: Unsaved-change protection — v3.7
 
 ### v3.6 Multiple Resume Templates
 
@@ -86,4 +96,4 @@ The dedicated profile page exists and supports read-only and edit modes, but its
 
 ---
 
-*Last updated: 2026-03-12 after v3.7 milestone started*
+*Last updated: 2026-03-13 after v3.7 milestone shipped*
