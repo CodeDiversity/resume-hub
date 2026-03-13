@@ -11,7 +11,7 @@ import type { Education } from '@/services/education';
 import type { Training } from '@/services/training';
 import type { WorkHistoryWithBullets } from '@/services/workHistory';
 import type { ResumeSection } from '@/services/resumes';
-import type { TemplateId, FontFamily } from '@/features/resumes/components/build-resume/types';
+import type { TemplateId, FontFamily, BulletOverrideMap } from '@/features/resumes/components/build-resume/types';
 import ResumePDF from '@/features/resumes/components/ResumePDF';
 
 interface ResumePdfPreviewPaneProps {
@@ -29,6 +29,8 @@ interface ResumePdfPreviewPaneProps {
   templateId: TemplateId;
   themeColor: string;
   fontFamily: FontFamily;
+  // Draft overrides
+  bulletOverrides?: BulletOverrideMap;
   // UI state
   previewOpen?: boolean;
   onPreviewOpen?: () => void;
@@ -48,6 +50,7 @@ export default function ResumePdfPreviewPane({
   templateId,
   themeColor,
   fontFamily,
+  bulletOverrides = {},
   previewOpen: controlledPreviewOpen,
   onPreviewOpen,
   onPreviewClose,
@@ -91,6 +94,7 @@ export default function ResumePdfPreviewPane({
         templateId={templateId}
         themeColor={themeColor}
         fontFamily={fontFamily}
+        bulletOverrides={bulletOverrides}
       />
     </Document>
   );

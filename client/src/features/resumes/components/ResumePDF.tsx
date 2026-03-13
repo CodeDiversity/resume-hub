@@ -7,6 +7,7 @@ import type { Training } from '@/services/training';
 import type { WorkHistory } from '@/services/workHistory';
 import { buildResumeRenderModel } from '@/features/resumes/utils/resumeRenderModel';
 import { templateRegistry, type TemplateId } from '@/features/resumes/utils/templateRegistry';
+import type { BulletOverrideMap } from '@/features/resumes/components/build-resume/types';
 
 interface ResumePDFProps {
   name: string;
@@ -24,6 +25,7 @@ interface ResumePDFProps {
   templateId?: string;
   themeColor?: string;
   fontFamily?: string;
+  bulletOverrides?: BulletOverrideMap;
 }
 
 export default function ResumePDF(props: ResumePDFProps) {
@@ -42,10 +44,11 @@ export default function ResumePDF(props: ResumePDFProps) {
     workHistory = [],
     templateId,
     themeColor,
-    fontFamily
+    fontFamily,
+    bulletOverrides = {},
   } = props;
 
-  const renderModel = buildResumeRenderModel({ sections, bullets, workHistory, skills, projects });
+  const renderModel = buildResumeRenderModel({ sections, bullets, workHistory, skills, projects, bulletOverrides });
 
   const templateIdNormalized = (templateId as TemplateId) || 'classic';
   const Template = templateRegistry[templateIdNormalized] || templateRegistry.classic;
