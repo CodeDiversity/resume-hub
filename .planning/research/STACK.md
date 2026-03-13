@@ -1,6 +1,6 @@
 # Stack Research
 
-**Domain:** Persisted accepted AI bullet rewrites in an existing resume builder
+**Domain:** Resume-builder AI rewrite persistence
 **Researched:** 2026-03-13
 **Confidence:** HIGH
 
@@ -10,79 +10,81 @@
 
 | Technology | Version | Purpose | Why Recommended |
 |------------|---------|---------|-----------------|
-| React | 19.2.0 | Builder UI state and accept/save workflow | Already owns the rewrite dialog and resume builder flow; no new UI framework is needed. |
-| Redux Toolkit | 2.11.2 | Ephemeral rewrite draft state before confirmation | Existing `builderSlice` already models reversible `bulletOverrides`, which remains the right place for pre-save AI state. |
-| NestJS + Prisma + PostgreSQL | NestJS 11.1.14 / Prisma 6.19.2 | Persist accepted replacements through authenticated resume and bullet mutations | Current server stack already supports validated updates and database writes; the milestone should extend these paths instead of adding a new persistence layer. |
+| React | 19.2.0 | Resume builder UI and accepted-rewrite review flow | Already powers the builder workflow; no framework change is needed to add persisted acceptance states. |
+| Redux Toolkit | 2.11.2 | Builder draft state and optimistic local acceptance state | Existing `builderSlice` already owns `bulletOverrides`, so it is the right place to bridge local accept/revert behavior with persisted resume data. |
+| NestJS + Express | 11.1.14 | Authenticated resume update and validation layer | Existing resume and AI endpoints already live here, so accepted rewrite persistence should extend the current resume API instead of introducing a new service boundary. |
+| Prisma + PostgreSQL | 6.19.2 | Resume-level persisted storage | Current resume persistence is already Prisma-backed; the main decision is schema shape, not database technology. |
 
 ### Supporting Libraries
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| RTK Query | bundled with RTK 2.11.2 | Resume and bullet mutation invalidation | Use to refresh resume/bullet data after accepted rewrite persistence so builder and dashboard stay consistent. |
-| Zod shared schemas | current workspace version | Contract safety for AI request/response | Keep using shared schema validation for generation responses; no new response contract is needed for persistence if acceptance stays separate. |
-| class-validator DTOs | 0.14.3 | Server-side validation for resume or bullet updates | Extend existing DTO-backed update paths if persistence needs new payload shape. |
+| `@prisma/client` | 6.19.2 | Persist a resume-local accepted rewrite payload | Use for storing accepted replacement data on `Resume` without mutating the shared `Bullet` library row. |
+| `class-validator` | 0.14.3 | Validate any extended resume DTO shape | Use if `UpdateResumeDto` gains a `bulletOverrides` or equivalent persisted field. |
+| RTK Query | 2.11.2 ecosystem | Cache invalidation for saved resume refresh | Use existing `updateResume` mutation flow to keep builder, list, and selected resume state consistent after acceptance is saved. |
 
 ### Development Tools
 
 | Tool | Purpose | Notes |
 |------|---------|-------|
-| Prisma schema + migrations | Data model changes when necessary | Prefer no schema migration if accepted rewrite can overwrite existing `Bullet.text`; only add schema if audit/history becomes a hard requirement later. |
-| Jest / Vitest | Regression coverage | Add tests around acceptance persistence, save/reload behavior, and invalidation rather than introducing new tooling. |
+| ESLint 9.39.1 | Guard DTO/client-shape changes | Existing CI already enforces this; no extra lint stack is needed. |
+| Vitest 4.0.18 + Jest 30.2.0 | Cover client acceptance/save flow and server persistence rules | Add targeted tests around accepted rewrite persistence, hydration, and non-mutation of source bullets. |
 
 ## Installation
 
 ```bash
 # Core
-# No new packages required for this milestone
+# No new packages recommended for this milestone.
 
 # Supporting
-# No new packages required for this milestone
+# Reuse existing React, RTK Query, NestJS, Prisma, and validation packages.
 
 # Dev dependencies
-# No new packages required for this milestone
+# No new dev dependencies required beyond current test/lint stack.
 ```
 
 ## Alternatives Considered
 
 | Recommended | Alternative | When to Use Alternative |
 |-------------|-------------|-------------------------|
-| Persist accepted rewrite through existing bullet/resume update paths | Add a dedicated AI rewrite history table now | Use a separate table only if product scope expands to audit trails, suggestion history, or multi-version restore across sessions. |
-| Keep `bulletOverrides` as client-only review state | Persist pending AI drafts in Redux persistence or database | Use persisted drafts only if users explicitly need to leave mid-review and resume unfinished AI comparisons later. |
-| Reuse current authenticated REST endpoints | Add websocket/event-driven sync | Consider only if concurrent multi-user editing or live collaboration becomes a requirement. |
+| Persist accepted rewrite on `Resume` as resume-local data | Overwrite `Bullet.text` globally | Only use global bullet mutation if the product explicitly wants the bullet library itself rewritten everywhere the bullet is reused. That is not the current milestone. |
+| Reuse `updateResume` flow | Add a dedicated `accept-ai-rewrite` endpoint | Use a dedicated endpoint only if acceptance needs audit logging, approval metrics, or different authorization rules than normal resume saves. |
+| Resume-local JSON structure for overrides | New relational table for accepted rewrites | Use a relational table only if the product later needs analytics/history across many rewrite events or multiple saved versions per bullet. |
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| New AI persistence store for every generated suggestion | Expands scope, creates cleanup problems, and conflicts with the accepted-only product decision | Persist only the accepted replacement through current resume/bullet data paths |
-| Separate frontend-only “saved AI bullet” cache | Risks divergence from database truth on refresh and across devices | Invalidate and refetch server-backed resume/bullet queries after save |
-| Schema changes for prompt/response logging in v3.9 | Adds compliance and retention concerns without user-facing value for this milestone | Keep generation transient and store only the accepted text change |
+| Mutating `Bullet.text` on accept | A bullet can be reused across resumes/work history contexts; global mutation would silently change source data outside the current resume. | Store the accepted replacement on the `Resume` record. |
+| Persisting every AI generation attempt | Storing all transient model output adds schema/API noise without matching the user decision for this milestone. | Persist only the accepted replacement. |
+| Adding a new queue/event system | This is synchronous user-driven persistence, not a background AI processing problem. | Keep persistence inside the existing request/response resume save flow. |
 
 ## Stack Patterns by Variant
 
-**If accepted rewrite replaces the canonical bullet text:**
-- Update the `Bullet` record and any resume payload that references that bullet
-- Because the app already treats bullet IDs as canonical content references across resumes and work history
+**If accepted rewrites only affect one resume:**
+- Use resume-local persisted override data
+- Because the current requirement is per-resume replacement, not global evidence editing
 
-**If accepted rewrite should affect only one resume instance:**
-- Store replacement text in resume-scoped JSON rather than mutating the shared bullet library
-- Because per-resume customization avoids changing the source library for other resumes, but this requires clearer data-model work and should be made explicit in requirements
+**If future milestones need reusable accepted rewrites in the bullet library:**
+- Add an explicit "save as library bullet" path later
+- Because library mutation and resume mutation have different ownership semantics and should not be merged prematurely
 
 ## Version Compatibility
 
 | Package A | Compatible With | Notes |
 |-----------|-----------------|-------|
-| `@reduxjs/toolkit@2.11.2` | React 19.2.0 | Existing RTK Query invalidation fits the persistence flow. |
-| `@prisma/client@6.19.2` | PostgreSQL current deployment | Existing JSON and relational writes are sufficient for accepted rewrite persistence. |
-| `@nestjs/common@11.1.14` | class-validator 0.14.3 | DTO validation remains the right guardrail for any persistence endpoint changes. |
+| `react@19.2.0` | `@reduxjs/toolkit@2.11.2` | Existing builder state flow already uses this combination successfully. |
+| `@nestjs/common@11.1.14` | `@prisma/client@6.19.2` | Current resume CRUD stack already uses this combination for persisted resume data. |
+| `class-validator@0.14.3` | NestJS DTO validation | Safe fit for extending resume update payloads. |
 
 ## Sources
 
-- Local codebase: `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx` — acceptance is currently local-only
-- Local codebase: `client/src/features/resumes/hooks/useResumeBuilder.ts` — existing save path persists resume updates
-- Local codebase: `client/src/features/resumes/utils/sectionMapping.ts` — current resume payload mapping seam
-- Local codebase: `server/src/resumes/resumes.service.ts` and `server/prisma/schema.prisma` — existing persistence model and update capability
+- `.planning/codebase/STACK.md` — current package and framework versions
+- `.planning/codebase/ARCHITECTURE.md` — current client/server persistence layers
+- `client/src/features/resumes/redux/builderSlice.ts` — existing local `bulletOverrides` state
+- `server/prisma/schema.prisma` — current `Resume` and `Bullet` storage model
+- `server/src/resumes/resumes.service.ts` — existing persisted resume update path
 
 ---
-*Stack research for: persisted accepted AI bullet rewrites*
+*Stack research for: Resume-builder AI rewrite persistence*
 *Researched: 2026-03-13*

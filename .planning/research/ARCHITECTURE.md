@@ -1,6 +1,6 @@
 # Architecture Research
 
-**Domain:** Persisted accepted AI bullet rewrites in an existing resume builder
+**Domain:** Resume-builder accepted AI bullet replacement persistence
 **Researched:** 2026-03-13
 **Confidence:** HIGH
 
@@ -10,16 +10,21 @@
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│                    React Resume Builder                     │
+│                     Builder UI Layer                        │
 ├─────────────────────────────────────────────────────────────┤
-│  AiRewriteDialog  BuildResumeWorkflow  Preview / PDF        │
-│         │                │                │                 │
-├─────────┴────────────────┴────────────────┴─────────────────┤
-│            Redux draft state + RTK Query mutations          │
+│  AiRewriteDialog  BuildResumeWorkflow  Preview / PDF       │
+│        │                 │                 │               │
+│        └────accept───────┴────hydrate──────┘               │
 ├─────────────────────────────────────────────────────────────┤
-│         NestJS resume / bullet controllers + services       │
+│                   Client State / API Layer                 │
 ├─────────────────────────────────────────────────────────────┤
-│            Prisma models: Resume JSON + Bullet rows         │
+│  builderSlice bulletOverrides   RTK Query updateResume     │
+│                 │                        │                 │
+├─────────────────────────────────────────────────────────────┤
+│                    Server Persistence Layer                │
+├─────────────────────────────────────────────────────────────┤
+│  Resume DTO / Controller  ResumesService  Prisma Resume    │
+│                                              record        │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -27,121 +32,139 @@
 
 | Component | Responsibility | Typical Implementation |
 |-----------|----------------|------------------------|
-| `AiRewriteDialog` | Generate, compare, edit, and confirm a candidate rewrite | Local component state plus callback to builder |
-| Builder draft state | Hold transient accepted-but-not-yet-saved override state | `builderSlice` `bulletOverrides` keyed by `bulletId` |
-| Resume save path | Persist durable changes and refresh cached resume state | `useResumeBuilder` + `mapDraftToResumePayload` + RTK Query mutation |
-| Server persistence layer | Validate and write accepted replacement into database-backed models | NestJS service using Prisma update queries |
+| `AiRewriteDialog` | Generate, compare, edit, and approve a rewrite candidate | Keep the explicit human-in-the-loop accept action as the only path to persistence |
+| Builder draft state | Hold current accepted replacement locally for immediate preview | Continue using `bulletOverrides`, but hydrate it from persisted resume data when loading |
+| Resume update API | Persist accepted replacements alongside existing resume structure | Extend current `updateResume` DTO/service instead of creating a parallel persistence route |
+| Resume render model | Apply saved replacements consistently in preview/PDF/export | Treat persisted accepted rewrite as a resume-local display override for the targeted bullet ID |
 
 ## Recommended Project Structure
 
 ```text
 client/src/features/resumes/
-├── components/build-resume/   # Dialog and builder orchestration
-├── hooks/                     # Save and draft lifecycle
-├── redux/                     # Ephemeral builder state
-└── utils/                     # Payload mapping and render-model helpers
+├── components/build-resume/      # Rewrite dialog and workflow entry points
+├── redux/                        # Draft state including bullet overrides
+├── hooks/                        # Resume builder save/load orchestration
+└── utils/                        # Render model and payload mapping
 
 server/src/resumes/
-├── *.controller.ts            # Authenticated persistence endpoints
-├── *.service.ts               # Resume write orchestration
-└── dto/                       # Validation contracts
+├── resumes.controller.ts         # Existing update endpoint
+├── resumes.dto.ts                # DTO extension for persisted accepted rewrites
+├── resumes.service.ts            # Validation and Prisma write logic
+└── __tests__/                    # Persistence and ownership tests
 
 server/prisma/
-└── schema.prisma             # Canonical persistence model
+└── schema.prisma                 # Resume-local persistence shape
 ```
 
 ### Structure Rationale
 
-- **Client resumes feature:** already owns rewrite dialog, builder draft state, preview, and save flow, so persistence changes should stay local to this feature area.
-- **Server resumes module:** already owns authenticated resume CRUD, making it the narrowest place to add accepted-rewrite persistence behavior if resume-scoped.
-- **Prisma schema:** only change it if product requirements force new persisted concepts beyond updating existing bullet/resume content.
+- **Client resumes feature:** The accepted rewrite path is a resume-builder concern and should stay colocated with existing builder save/load utilities.
+- **Server resumes module:** Persistence belongs with resume ownership and save semantics, not with the AI generation endpoint.
+- **Prisma resume schema:** The storage decision is about how `Resume` models user-approved customization, not how AI generates text.
 
 ## Architectural Patterns
 
-### Pattern 1: Transient-then-persisted state
+### Pattern 1: Resume-Local Override Persistence
 
-**What:** Keep generated AI content transient until the user accepts it, then move it through the normal save path.
-**When to use:** Any trust-sensitive AI edit flow.
-**Trade-offs:** Slightly more orchestration than immediate persistence, but much safer and clearer for users.
+**What:** Store accepted rewrite data on `Resume`, keyed by bullet ID or embedded in resume selection structure.
+**When to use:** When one resume can diverge from the shared bullet library.
+**Trade-offs:** Preserves isolation and trust, but requires hydration/mapping logic on load.
 
-### Pattern 2: Single source of truth after save
+**Example:**
+```typescript
+type PersistedBulletOverride = {
+  bulletId: string;
+  originalText: string;
+  rewrittenText: string;
+  source: 'ai-rewrite';
+};
+```
 
-**What:** After persistence, invalidate cached resume/bullet queries and rehydrate from server data instead of trusting local override state forever.
-**When to use:** Flows where preview state can diverge from durable data.
-**Trade-offs:** Requires careful invalidation timing, but prevents drift across refresh and navigation.
+### Pattern 2: Hydrate Persisted Data Into Existing Draft State
 
-### Pattern 3: Explicit model-boundary decision
+**What:** Convert saved resume-local replacement data into `builderSlice.bulletOverrides` when a resume opens.
+**When to use:** When preview/export code already understands the local draft shape.
+**Trade-offs:** Minimizes UI churn, but the persisted schema must stay compatible with the in-memory model.
 
-**What:** Decide early whether the accepted rewrite mutates the shared `Bullet` entity or a resume-scoped copy in `Resume.sections`.
-**When to use:** When the same logical content can appear in multiple resumes.
-**Trade-offs:** Shared bullet mutation is simpler but may affect more than one resume; resume-scoped persistence is safer for tailoring but requires more model work.
+**Example:**
+```typescript
+dispatch(setDraft({
+  ...draftFromResume,
+  bulletOverrides: mapPersistedOverridesToDraft(resume.bulletOverrides),
+}));
+```
+
+### Pattern 3: Reuse Resume Save Pipeline
+
+**What:** Persist accepted replacement data through `updateResume`.
+**When to use:** When the saved rewrite is part of the resume artifact itself.
+**Trade-offs:** Simpler ownership and invalidation, but the DTO/service must validate the new field carefully.
 
 ## Data Flow
 
 ### Request Flow
 
 ```text
-[User accepts AI rewrite]
+[User accepts rewrite]
     ↓
 [AiRewriteDialog onAccept]
     ↓
-[builderSlice bulletOverrides]
+[builderSlice bulletOverrides updated]
     ↓
-[Save draft / explicit persistence action]
+[save/update resume action]
     ↓
-[RTK Query mutation]
+[Resume DTO + ResumesService]
     ↓
-[NestJS service]
+[Prisma updates Resume]
     ↓
-[Prisma update]
+[Resume reload hydrates saved overrides]
     ↓
-[Invalidate + refetch resume/bullets]
+[Preview/PDF renders accepted replacement]
 ```
 
 ### State Management
 
 ```text
-[bulletOverrides draft state]
-    ↓ review/edit
-[accepted local rewrite]
+[Persisted Resume Data]
+    ↓ hydrate
+[builderSlice bulletOverrides]
+    ↓ subscribe
+[Preview / PDF / workflow panels]
     ↓ save
-[server-backed resume/bullet state]
-    ↓ refetch
-[builder rehydration / preview parity]
+[updateResume mutation]
 ```
 
 ### Key Data Flows
 
-1. **Accept-before-save:** User accepts a rewrite, builder stores it as an override, preview reflects it immediately.
-2. **Save-to-database:** Save action converts accepted state into canonical payload updates and writes them through existing API paths.
-3. **Reload parity:** Query invalidation reloads the persisted text so preview, PDF, and later sessions show the same bullet.
+1. **Accept and save:** User accepts a rewrite, builder state reflects it immediately, then the resume save pipeline persists it.
+2. **Reload and render:** Saved resume data is converted back into local draft override state so preview and PDF behave exactly as before, but durably.
 
 ## Scaling Considerations
 
 | Scale | Architecture Adjustments |
 |-------|--------------------------|
-| Current single-user builder flows | Current monolith is sufficient; focus on correctness and invalidation. |
-| More frequent AI usage | Add targeted rate limiting and retry feedback around AI generation, not new persistence architecture. |
-| Multi-device/session usage | Server truth and query invalidation become more important than richer local draft caching. |
+| 0-10k resumes | Resume-local JSON persistence is sufficient and low-friction |
+| 10k-100k resumes | Add stricter payload validation and targeted serialization helpers |
+| 100k+ resumes | Reevaluate JSON storage only if querying/reporting on accepted rewrites becomes a product requirement |
 
 ### Scaling Priorities
 
-1. **First bottleneck:** State divergence between local overrides and persisted data; fix with deterministic save/refetch flow.
-2. **Second bottleneck:** Ambiguous ownership of bullet text across multiple resumes; fix with a clear data-model rule.
+1. **First bottleneck:** Schema drift between persisted override shape and draft shape. Fix with explicit mappers and tests.
+2. **Second bottleneck:** Accidental global bullet mutation. Fix with ownership checks and resume-local storage boundaries.
 
 ## Anti-Patterns
 
-### Anti-Pattern 1: Permanent reliance on `bulletOverrides`
+### Anti-Pattern 1: Treating Accepted Rewrite as a Library Bullet Edit
 
-**What people do:** Treat local override state as both review state and persisted truth.
-**Why it's wrong:** Refresh or navigation loses the accepted rewrite, causing user-visible inconsistency.
-**Do this instead:** Use `bulletOverrides` only for review/draft state and promote accepted content into durable server-backed data.
+**What people do:** Update `Bullet.text` directly when the user accepts a rewrite.
+**Why it's wrong:** The same bullet can be shared elsewhere, so one resume-tailoring action mutates source evidence globally.
+**Do this instead:** Store accepted replacement data on `Resume`.
 
-### Anti-Pattern 2: Persisting AI output without deciding content ownership
+### Anti-Pattern 2: Mixing Draft-Only and Persisted Semantics
 
-**What people do:** Write accepted text somewhere convenient without clarifying whether the bullet is shared across resumes.
-**Why it's wrong:** Can silently overwrite other resumes or create hidden duplicate data paths.
-**Do this instead:** Make the ownership rule a first-phase requirement and reflect it in API/persistence tests.
+**What people do:** Keep the accepted rewrite only in Redux and assume the regular resume payload already captures it.
+**Why it's wrong:** The current resume payload only persists selected IDs and sections, so accepted text vanishes after reload.
+**Do this instead:** Add an explicit persisted field plus hydration mapping.
 
 ## Integration Points
 
@@ -149,26 +172,27 @@ server/prisma/
 
 | Service | Integration Pattern | Notes |
 |---------|---------------------|-------|
-| Local Ollama rewrite endpoint | Existing authenticated REST request | No new AI integration is needed for persistence. |
-| PostgreSQL via Prisma | Existing ORM writes | Reuse current resume/bullet writes rather than introducing another store. |
+| Ollama rewrite endpoint | Unchanged generation step before acceptance | This milestone should not alter model invocation semantics. |
+| PostgreSQL via Prisma | Persist accepted replacement data on `Resume` | The new persistence concern is local schema shape, not a new external dependency. |
 
 ### Internal Boundaries
 
 | Boundary | Communication | Notes |
 |----------|---------------|-------|
-| `AiRewriteDialog` ↔ `BuildResumeWorkflow` | Callback props | Acceptance should remain explicit here. |
-| Builder draft ↔ resume save hook | Shared draft object / mutation payload | Persistence must transform accepted overrides into canonical save payloads. |
-| Resume service ↔ Prisma models | Service method calls | Must encode the bullet ownership rule consistently. |
+| `AiRewriteDialog` ↔ `BuildResumeWorkflow` | Callback props | Accept/revert contract already exists and should remain the UI boundary. |
+| Builder state ↔ Resume API | RTK Query mutation payload | Requires explicit inclusion of persisted accepted rewrite data in the save payload. |
+| Resume API ↔ Prisma schema | DTO/service mapping | Must validate ownership and preserve backward compatibility for resumes without saved rewrites. |
 
 ## Sources
 
+- `.planning/codebase/ARCHITECTURE.md`
+- `.planning/codebase/INTEGRATIONS.md`
 - `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx`
 - `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
-- `client/src/features/resumes/hooks/useResumeBuilder.ts`
-- `client/src/features/resumes/utils/sectionMapping.ts`
+- `client/src/features/resumes/redux/builderSlice.ts`
 - `server/src/resumes/resumes.service.ts`
 - `server/prisma/schema.prisma`
 
 ---
-*Architecture research for: persisted accepted AI bullet rewrites*
+*Architecture research for: Resume-builder accepted AI bullet replacement persistence*
 *Researched: 2026-03-13*

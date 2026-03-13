@@ -1,65 +1,56 @@
 # Requirements: Resume Hub
 
-**Defined:** 2026-03-12
+**Defined:** 2026-03-13
 **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
 ## v1 Requirements
 
-### Profile Presentation
+### Accepted Rewrite Persistence
 
-- [x] **PROF-01**: User can view profile information in clearly labeled sections instead of a flat text list. — v3.7
-- [x] **PROF-02**: User can scan primary identity, contact, location, and professional link details with stronger visual hierarchy. — v3.7
-- [x] **PROF-03**: User can distinguish filled profile content from missing profile content through explicit empty-state or incomplete-state cues. — v3.7
+- [ ] **AI-07**: User can accept an AI rewrite for a selected resume bullet and save that accepted replacement on the current resume.
+- [ ] **AI-08**: User can reopen a saved resume and still see the accepted AI replacement applied to that bullet in the builder.
+- [ ] **AI-09**: User can see the accepted AI replacement reflected consistently in resume preview and export output after it is saved.
 
-### Profile Editing
+### Trust and Control
 
-- [x] **EDIT-01**: User can edit profile information in grouped sections that match the read-only information architecture. — v3.7
-- [x] **EDIT-02**: User can edit profile fields comfortably on mobile-width screens without cramped multi-column layouts. — v3.7
-- [x] **EDIT-03**: User can identify the primary and secondary actions in edit mode through clearer save and cancel affordances. — v3.7
-
-### Feedback and Safety
-
-- [x] **SAFE-01**: User sees clear in-page feedback for saving and saved profile state while existing global snackbar confirmation remains intact. — v3.7
-- [x] **SAFE-02**: User keeps existing validation behavior for LinkedIn and portfolio URLs within the refreshed form layout. — v3.7
-- [x] **SAFE-03**: User keeps existing unsaved-change protection for canceling edits, leaving the page, and browser unload during the refresh. — v3.7
+- [ ] **AI-10**: User can review and edit the AI rewrite before accepting the saved replacement.
+- [ ] **AI-11**: User can trust that accepting an AI rewrite changes only the current resume representation and does not overwrite the shared source bullet in their library.
+- [ ] **AI-12**: User gets clear feedback that the accepted AI rewrite has been persisted successfully instead of only applied to local draft state.
 
 ## v2 Requirements
 
-### Future Profile Enhancements
+### Future AI Rewrite Enhancements
 
-- **PROF-04**: User can upload an avatar or profile image.
-- **PROF-05**: User can manage a richer profile completion system with persistent scoring or prompts.
-- **SET-01**: User can experience the same UX refresh across the full account/settings surface.
+- **AI-13**: User can revert a previously persisted AI replacement back to the original bullet after saving.
+- **AI-14**: User can view prior accepted and rejected rewrite versions for a bullet.
+- **AI-15**: User can promote an accepted AI rewrite into the shared bullet library as a new reusable bullet.
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| New profile data fields | v3.7 is focused on presentation and UX clarity, not schema expansion |
-| Autosave or draft persistence | Adds workflow complexity beyond a visual refresh milestone |
-| Multi-step profile wizard | Conflicts with the goal of improving the existing single-page flow |
-| Full account/settings redesign | Too broad for this milestone; defer to a later milestone |
-| Avatar uploads or media customization | Requires new storage, UI, and backend work outside current scope |
+| Persist every generated AI suggestion attempt | This milestone only stores the rewrite the user explicitly accepts |
+| Automatically overwrite bullets without acceptance | Conflicts with the trust-preserving review model |
+| Mutate the shared `Bullet` record when a rewrite is accepted | The feature is resume-local persistence, not global bullet-library editing |
+| Batch rewrite and save multiple bullets at once | Increases workflow and validation complexity beyond the single-bullet persistence goal |
+| Rewrite history or audit timeline UI | Valuable later, but not required to validate persisted accepted replacements |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PROF-01 | Phase 75 | ✅ Complete |
-| PROF-02 | Phase 75 | ✅ Complete |
-| PROF-03 | Phase 75 | ✅ Complete |
-| EDIT-01 | Phase 76 | ✅ Complete |
-| EDIT-02 | Phase 77 | ✅ Complete |
-| EDIT-03 | Phase 76 | ✅ Complete |
-| SAFE-01 | Phase 76 | ✅ Complete |
-| SAFE-02 | Phase 76 | ✅ Complete |
-| SAFE-03 | Phase 76 | ✅ Complete |
+| AI-07 | Unmapped | Pending |
+| AI-08 | Unmapped | Pending |
+| AI-09 | Unmapped | Pending |
+| AI-10 | Unmapped | Pending |
+| AI-11 | Unmapped | Pending |
+| AI-12 | Unmapped | Pending |
 
 **Coverage:**
-- v1 requirements: 9 total
-- Mapped to phases: 9
-- Unmapped: 0 ✓
+- v1 requirements: 6 total
+- Mapped to phases: 0
+- Unmapped: 6 ⚠️
 
 ---
-*Requirements defined: 2026-03-12*
-*Last updated: 2026-03-12 after v3.7 roadmap mapping*
+*Requirements defined: 2026-03-13*
+*Last updated: 2026-03-13 after starting v3.9 milestone*
