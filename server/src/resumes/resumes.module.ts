@@ -6,9 +6,10 @@ import { ResumeAiController } from './resume-ai.controller';
 import { ResumeAiService } from './resume-ai.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { AiModule } from '../ai/ai.module';
+import { JobsModule } from '../jobs/jobs.module';
 
 @Module({
-  imports: [PrismaModule, AiModule],
+  imports: [PrismaModule, AiModule, JobsModule],
   providers: [ResumesService, ResumeAiService],
   controllers: [ResumesController, PublicResumesController, ResumeAiController],
   exports: [ResumesService],
