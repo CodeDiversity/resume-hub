@@ -193,6 +193,66 @@ describe('BulletsService', () => {
         where: { bulletId: 'bullet-123' },
       });
     });
+
+    it('should preserve originalText on first AI optimization', async () => {
+      const existingBullet = { ...mockBullet, originalText: null, isAiOptimized: false };
+      const updatedBullet = {
+        ...existingBullet,
+        text: 'AI Improved Bullet',
+        originalText: 'Test bullet',
+        isAiOptimized: true,
+      };
+
+      mockPrisma.bullet.findFirst.mockResolvedValue(existingBullet);
+      mockPrisma.bullet.update.mockResolvedValue(updatedBullet);
+
+      const result = await service.update('bullet-123', 'user-123', {
+        text: 'AI Improved Bullet',
+        isAiOptimized: true,
+      } as any);
+
+      expect(result.originalText).toBe('Test bullet');
+      expect(result.isAiOptimized).toBe(true);
+      expect(mockPrisma.bullet.update).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          text: 'AI Improved Bullet',
+          originalText: 'Test bullet',
+          isAiOptimized: true,
+        }),
+      }));
+    });
+
+    it('should NOT overwrite existing originalText on subsequent AI optimizations', async () => {
+      const existingBullet = {
+        ...mockBullet,
+        text: 'AI Improved Bullet V1',
+        originalText: 'Original Human Bullet',
+        isAiOptimized: true,
+      };
+      const updatedBullet = {
+        ...existingBullet,
+        text: 'AI Improved Bullet V2',
+        originalText: 'Original Human Bullet',
+        isAiOptimized: true,
+      };
+
+      mockPrisma.bullet.findFirst.mockResolvedValue(existingBullet);
+      mockPrisma.bullet.update.mockResolvedValue(updatedBullet);
+
+      const result = await service.update('bullet-123', 'user-123', {
+        text: 'AI Improved Bullet V2',
+        isAiOptimized: true,
+      } as any);
+
+      expect(result.originalText).toBe('Original Human Bullet');
+      expect(mockPrisma.bullet.update).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          text: 'AI Improved Bullet V2',
+          originalText: 'Original Human Bullet',
+          isAiOptimized: true,
+        }),
+      }));
+    });
   });
 
   describe('remove', () => {
