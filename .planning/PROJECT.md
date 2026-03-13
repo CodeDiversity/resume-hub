@@ -8,22 +8,24 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.8 (TBD)
+## Current Milestone: v3.9 Persistent AI Bullet Rewrites
 
-**Goal:** To be defined.
+**Goal:** Let users replace an existing resume bullet with an AI rewrite and persist the accepted replacement in the database.
 
 **Target features:**
-- Run `/gsd:new-milestone` to define next milestone
+- Replace a selected bullet in the builder instead of only holding the rewrite in local draft state
+- Persist accepted AI bullet rewrites to backend resume data so refresh and re-entry keep the new content
+- Keep trust-preserving review flow so users still explicitly accept or reject AI output before save
 
 ## Current State
 
-**Last shipped:** v3.7 Profile UX Refresh — 2026-03-13
+**Last shipped:** v3.8 AI & Resume Enhancement — 2026-03-13
 
 ## Active Requirements
 
-- [ ] User can view profile information in a layout that feels polished and easy to scan
-- [ ] User can edit profile details in sections that are grouped clearly and behave well on smaller screens
-- [ ] User gets clearer visual cues around primary actions, saved state, and incomplete profile content
+- [ ] User can trigger AI rewrite for an existing resume bullet and see it positioned as a replacement candidate for that bullet
+- [ ] User can accept an AI rewrite and have the replacement persisted to the resume data model and database
+- [ ] User keeps explicit control over AI changes through clear accept/reject behavior and reliable saved-state feedback
 
 ## Validated (Shipped)
 
@@ -91,9 +93,11 @@ The dedicated profile page exists and supports read-only and edit modes, but its
 | Job alerts/notifications | Out of scope |
 | Resume comparison tool | Low priority |
 | Custom stages | Keep 5 fixed stages for simplicity |
-| Broad account/settings redesign | This milestone is focused on the main profile page experience |
-| New profile schema fields | The goal is UX/UI polish, not expanding profile data |
+| Persisting every generated AI suggestion attempt | This milestone only stores accepted bullet replacements, not all transient model outputs |
+| Automatic AI overwrite without user confirmation | User trust requires explicit review and acceptance before changing saved content |
+| Broad resume-builder redesign | This milestone extends the existing AI rewrite flow rather than reworking the full builder UX |
+| Multi-bullet or section-wide AI rewrites | Keep scope on single-bullet replacement and persistence first |
 
 ---
 
-*Last updated: 2026-03-13 after v3.7 milestone shipped*
+*Last updated: 2026-03-13 after starting v3.9 milestone*

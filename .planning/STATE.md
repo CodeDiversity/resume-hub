@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.8
-milestone_name: "AI & Resume Enhancement"
+milestone: v3.9
+milestone_name: "Persistent AI Bullet Rewrites"
 current_phase: null
 current_plan: null
-status: completed
-last_updated: "2026-03-13T17:00:00.000Z"
+status: defining_requirements
+last_updated: "2026-03-13T17:30:00.000Z"
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Resume Hub
@@ -19,13 +19,13 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Ready for next milestone
+- **Current Focus:** Defining v3.9 milestone requirements
 
 ## Current Position
 
-- **Current Phase:** None (between milestones)
-- **Current Plan:** None
-- **Status:** Ready for next milestone
+- **Current Phase:** Not started (defining requirements)
+- **Current Plan:** —
+- **Status:** Defining requirements
 - **Progress:** —
 
 ## Performance Metrics
@@ -58,11 +58,11 @@ progress:
 - [Phase 78-03]: AI-04: Accept/edit/revert works through draft-only state (bulletOverrides)
 
 ### Todos & Blockers
-- Phase 78 complete - all 3 plans done (AI-01, AI-04, AI-05, AI-06 requirements satisfied)
+- v3.9 kickoff decision: persist only accepted AI bullet rewrites, not every generated suggestion
 
 ## Session Continuity
-- **Last Action:** Completed v3.8 AI & Resume Enhancement milestone.
-- **Next Step:** Ready for next milestone - run /gsd:new-milestone
+- **Last Action:** Started v3.9 Persistent AI Bullet Rewrites milestone.
+- **Next Step:** Define requirements and roadmap for persisted accepted AI bullet replacements
 
 ## Quick Tasks Completed
 
@@ -72,4 +72,3 @@ progress:
 | Phase 78 P01 | 2026-03-13 | AI Ollama service and API endpoint | Completed |
 | Phase 78 P02 | 2026-03-13 | Authenticated rewrite endpoint | Completed |
 | Phase 78 P03 | 2026-03-13 | Builder integration with reversible rewrites | Completed |
-
