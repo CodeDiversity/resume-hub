@@ -133,18 +133,23 @@ const builderSlice = createSlice({
     // Bullet override actions for reversible AI rewrites
     setBulletOverride: (state, action: PayloadAction<BulletOverride>) => {
       const { bulletId } = action.payload;
+      if (!state.bulletOverrides) {
+        state.bulletOverrides = {};
+      }
       state.bulletOverrides[bulletId] = action.payload;
     },
     editBulletOverride: (state, action: PayloadAction<{ bulletId: string; rewrittenText: string }>) => {
       const { bulletId, rewrittenText } = action.payload;
-      if (state.bulletOverrides[bulletId]) {
+      if (state.bulletOverrides?.[bulletId]) {
         state.bulletOverrides[bulletId].rewrittenText = rewrittenText;
         state.bulletOverrides[bulletId].timestamp = Date.now();
       }
     },
     removeBulletOverride: (state, action: PayloadAction<string>) => {
       const bulletId = action.payload;
-      delete state.bulletOverrides[bulletId];
+      if (state.bulletOverrides) {
+        delete state.bulletOverrides[bulletId];
+      }
     },
     clearAllBulletOverrides: (state) => {
       state.bulletOverrides = {};
