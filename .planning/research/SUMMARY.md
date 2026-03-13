@@ -1,127 +1,128 @@
 # Project Research Summary
 
 **Project:** Resume Hub
-**Domain:** Resume-builder accepted AI bullet replacement persistence
+**Domain:** Persisted accepted AI bullet rewrites for a resume builder
 **Researched:** 2026-03-13
 **Confidence:** HIGH
 
 ## Executive Summary
 
-This milestone is not a new AI generation feature. The app already generates and locally accepts one-bullet rewrites. The missing capability is durable persistence: once a user accepts a rewrite, that replacement should behave like part of the saved resume and survive refresh, reopen, preview, and export.
+This milestone is not a new AI generation problem. Resume Hub already ships single-bullet rewrite generation, compare/edit/accept UI, and builder-local override rendering. The new work is to turn an accepted rewrite into canonical saved resume data without breaking trust, resume isolation, or cross-surface consistency.
 
-The recommended approach is to persist accepted rewrite data on the `Resume` record, not by overwriting the shared `Bullet` row. That keeps source evidence reusable across resumes while allowing one resume to carry a tailored AI-assisted replacement. The main implementation risks are accidental global mutation, draft-only state that disappears after reload, and schema drift between saved data and the builder render model.
+The recommended approach is to keep AI generation ephemeral and preserve the existing accept/edit review boundary, then persist only accepted replacements through the current resume save pipeline. That means the critical architecture work is defining one stable resume-owned replacement representation, mapping builder draft state into it on save, and hydrating preview/export/reload from the same source of truth.
+
+The main risks are identity drift, accidental global bullet mutation, and partial-surface persistence where only one view reflects the saved rewrite. The roadmap should therefore start with data contract decisions, then add builder persistence UX, and finish with cross-surface parity and verification.
 
 ## Key Findings
 
 ### Recommended Stack
 
-No new infrastructure is needed. The existing React + Redux Toolkit + RTK Query + NestJS + Prisma stack is already sufficient for this feature. The work is primarily a data-shape and ownership problem inside the current resume save/load flow.
+No new packages are required for the scoped milestone. The existing React + Redux Toolkit + RTK Query + NestJS + Prisma stack already contains the correct persistence boundary.
 
 **Core technologies:**
-- React 19.2.0: builder UI and acceptance review flow
-- Redux Toolkit 2.11.2: local accepted replacement state via `bulletOverrides`
-- NestJS 11.1.14: authenticated resume update validation and orchestration
-- Prisma 6.19.2: durable resume-level storage
+- React 19.2.0: continue to host accept/review UI in the existing builder
+- Redux Toolkit 2.11.2: keep transient rewrite state local until explicit save
+- NestJS 11.1.14 + Prisma 6.19.2: persist accepted replacements through the current resume update flow
 
 ### Expected Features
 
-Users expect accepted rewrites to replace the targeted bullet in the current resume, survive reload, and remain explicitly user-approved before save. The differentiator is resume-local persistence: tailored output is durable without contaminating the shared bullet library.
+Users expect "rewrite this bullet" to behave like a targeted replacement, not a duplicate or a temporary preview that disappears later.
 
 **Must have (table stakes):**
-- Persist accepted replacement on the current resume only
-- Reload saved replacements back into builder/preview/export
-- Keep explicit compare/edit/accept before persistence
+- Replace the targeted bullet as the accepted saved version for that resume
+- Persist accepted rewrites across refresh, reopen, preview, and export
+- Preserve explicit accept/reject control and clear saved-state feedback
 
 **Should have (competitive):**
-- Preserve editable accept flow before save
-- Support later reversible saved replacements without changing the source bullet library
+- Resume-specific persistence so one tailored rewrite does not leak into other resumes
+- Editable accepted rewrite before save
 
 **Defer (v2+):**
-- Full rewrite history
-- Global bullet-library promotion
-- Multi-bullet batch acceptance
+- Saved suggestion history
+- Multiple saved rewrite variants per bullet
+- Library-wide promotion of accepted rewrites
 
 ### Architecture Approach
 
-Treat accepted rewrites as resume-local override data. Save them through the existing `updateResume` path, validate ownership on the server, and hydrate them back into the existing `bulletOverrides` draft shape when loading a resume. This reuses the current preview/PDF render pipeline instead of inventing a separate renderer.
+Keep candidate generation in `AiRewriteDialog` and `resume-ai.service`, but move canonical persistence through the existing resume create/update path. The major components are:
 
-**Major components:**
-1. Builder UI callbacks — collect explicit user acceptance
-2. Resume save/load mapping — translate between persisted override data and local draft state
-3. Resume persistence layer — validate and store accepted replacement data on `Resume`
+1. Builder accept/review UI: generates and stages accepted rewrites
+2. Draft-to-resume mapping layer: converts accepted overrides into persisted resume data
+3. Resume persistence + hydration/render layer: saves and reloads accepted replacements consistently across builder, preview, and export
 
 ### Critical Pitfalls
 
-1. **Global bullet mutation** — keep accepted rewrites on `Resume`, not `Bullet`
-2. **Draft-only acceptance** — add explicit persisted schema and hydration mapping
-3. **Unreviewed output persistence** — save only after explicit accept
-4. **Shape drift across renderer surfaces** — centralize mapper logic and render-path tests
+1. **Draft-persisted identity drift** — persist by stable `bulletId`, not array position
+2. **Silent AI overwrite** — keep generation ephemeral and save only after explicit user-controlled acceptance/save
+3. **Wrong ownership layer** — persist at the resume boundary, not by mutating shared bullet records
+4. **Partial surface persistence** — update hydration, preview, and export together using one canonical representation
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 79: Resume-Local Rewrite Persistence Foundation
-**Rationale:** The product risk is mostly in data ownership and save semantics, so storage shape and validation come first.
-**Delivers:** Resume schema/DTO/service support for accepted rewrite persistence.
-**Addresses:** Core persistence and ownership requirements.
-**Avoids:** Global bullet mutation and disappearing post-refresh rewrites.
+### Phase 79: Accepted Rewrite Data Contract
+**Rationale:** Persistence semantics and ownership decisions must be fixed before UI or save behavior can be reliable.
+**Delivers:** Canonical persisted replacement model, DTO/payload updates, and save/load contract
+**Addresses:** Stable source bullet identity and resume-owned persistence
+**Avoids:** Draft-persisted identity drift and wrong ownership layer
 
-### Phase 80: Builder Save, Hydration, and Render Parity
-**Rationale:** Once persistence exists, the builder must round-trip it cleanly through load, preview, export, and user feedback.
-**Delivers:** Builder integration, saved-state messaging, hydration mapping, and parity verification across surfaces.
-**Uses:** Existing builder slice, resume save flow, and render model.
-**Implements:** End-to-end durable accepted rewrite behavior.
+### Phase 80: Builder Persistence UX
+**Rationale:** Once the contract exists, the builder can translate accepted rewrites into saved resume data with clear user feedback.
+**Delivers:** Save path integration, messaging updates, and persisted accept/reject behavior
+**Uses:** Existing builder slice, resume mutations, and snackbar patterns
+**Implements:** Draft-to-persistence mapping and trust-preserving UX
+
+### Phase 81: Cross-Surface Parity and Verification
+**Rationale:** Persisted rewrites are not complete until reload, preview, and export all honor the same saved representation.
+**Delivers:** Hydration parity, preview/export parity, and regression verification
 
 ### Phase Ordering Rationale
 
-- Storage and validation must precede builder hydration because there is nothing durable to load otherwise.
-- The current UI already has compare/edit/accept behavior, so roadmap effort should focus on persistence and parity rather than redesign.
-- Separating foundation from workflow integration reduces risk around ownership, regressions, and confusing revert semantics.
+- Data ownership and canonical representation come first because every later behavior depends on them.
+- Builder UX comes second because it needs a stable persistence target.
+- Cross-surface parity and verification come last because they validate the final saved representation everywhere users consume a resume.
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 79:** Decide exact persisted shape on `Resume` (`bulletOverrides` field vs structured `selectedBullets` evolution).
+- **Phase 79:** Decide the exact persisted shape for resume-owned replacements versus inline bullet text mutation
 
 Phases with standard patterns (skip research-phase):
-- **Phase 80:** Builder save/hydration/parity work follows established local state and RTK Query patterns already used in the app.
+- **Phase 80:** Existing builder save and feedback patterns are already established
+- **Phase 81:** Hydration and render parity work follows normal regression-hardening patterns
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Existing stack already supports the feature with no new dependencies |
-| Features | HIGH | User intent is narrow and aligns with the shipped v3.8 flow |
-| Architecture | HIGH | Current code paths show a clear draft-only gap and a clear extension point |
-| Pitfalls | HIGH | Risks are directly visible from the current local-only override model |
+| Stack | HIGH | Existing stack and save boundary are already in place |
+| Features | HIGH | User request and shipped v3.8 behavior make scope clear |
+| Architecture | HIGH | Relevant client/server save paths are visible in the codebase |
+| Pitfalls | HIGH | Risks are concrete and tied to observable builder/save/render flows |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- Exact persistence shape on `Resume`: settle during roadmap/planning and protect with typed mappers
-- Persisted revert semantics: clarify whether v3.9 includes reverting already-saved accepted rewrites or only saving accepted replacements
+- Exact persisted data shape still needs a milestone requirement decision: inline replacement text inside resume payload versus a dedicated replacement metadata field
+- Revert-after-save behavior should be made explicit during requirements so roadmap phases can verify the intended UX
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- `.planning/PROJECT.md` — current milestone scope and exclusions
-- `.planning/MILESTONES.md` — shipped v3.8 AI rewrite behavior
-- `.planning/codebase/STACK.md` — current package versions
-- `.planning/codebase/ARCHITECTURE.md` — current system layering
-- `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx` — acceptance UI contract
-- `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` — current draft-only wiring
-- `client/src/features/resumes/redux/builderSlice.ts` — local override state model
-- `server/prisma/schema.prisma` — current resume vs bullet storage boundary
-- `server/src/resumes/resumes.service.ts` — current resume persistence entry point
+- `.planning/codebase/STACK.md` — current versions and runtime stack
+- `.planning/codebase/ARCHITECTURE.md` — current layering
+- `client/src/features/resumes/redux/builderSlice.ts` — current accepted rewrite draft model
+- `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx` — current acceptance UI
+- `client/src/features/resumes/hooks/useResumeBuilder.ts` and `server/src/resumes/resumes.service.ts` — current save boundary
 
 ### Secondary (MEDIUM confidence)
-- `.planning/codebase/CONCERNS.md` — known fragile areas and schema concerns
-- `.planning/codebase/INTEGRATIONS.md` — confirms no extra external service is needed
+- `.planning/MILESTONES.md` — shipped v3.8 AI rewrite scope
+- `.planning/codebase/INTEGRATIONS.md` — datastore and auth boundary summary
 
 ### Tertiary (LOW confidence)
-- Inference from current implementation — exact persisted shape choice still needs planning confirmation
+- None
 
 ---
 *Research completed: 2026-03-13*
