@@ -43,7 +43,7 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | AI-07 | Phase 79 | Pending |
-| AI-08 | Phase 79 | Pending |
+| AI-08 | Phase 80 | Pending |
 | AI-09 | Phase 81 | Pending |
 | AI-10 | Phase 80 | Pending |
 | AI-11 | Phase 79 | Pending |
@@ -56,4 +56,4 @@
 
 ---
 *Requirements defined: 2026-03-13*
-*Last updated: 2026-03-13 after defining v3.9 requirements draft*
+*Last updated: 2026-03-13 after v3.9 roadmap mapping*
