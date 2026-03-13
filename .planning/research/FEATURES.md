@@ -1,94 +1,103 @@
-# Features: v3.7 Profile UX Refresh
+# Feature Research
 
-## Scope Guardrails
-- This milestone improves presentation, grouping, responsiveness, and editing clarity on the existing profile page.
-- Existing fetch/update behavior, current profile schema, and current validation rules should be preserved unless a UX improvement requires a light-touch refinement.
-- Success means the page feels intentionally designed and easier to use on desktop and mobile without expanding product surface area.
+**Domain:** Persisted accepted AI bullet rewrites in an existing resume builder
+**Researched:** 2026-03-13
+**Confidence:** HIGH
 
-## Category 1: Read-Only Presentation
+## Feature Landscape
 
-### Table Stakes
-- Replace the current plain stacked text block with clearer visual hierarchy for name, primary identity details, and supporting contact links.
-- Group related information into obvious sections such as personal details, contact details, and professional links.
-- Improve empty-state copy so missing values read as intentional profile completeness cues instead of raw absences.
-- Keep the page easy to scan at a glance, with better spacing, section labels, and alignment than the current single-column text list.
+### Table Stakes (Users Expect These)
 
-### Differentiators
-- Add a lightweight profile summary or header treatment that makes the page feel more premium without introducing new data requirements.
-- Surface incomplete profile signals in a subtle, helpful way, such as section-level cues or a lightweight completion treatment.
-- Turn link-based fields into more polished display affordances, such as recognizable external link presentation rather than plain text dumps.
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| Replace one existing bullet with an AI suggestion after explicit accept | Users expect “accept” to change the underlying resume content, not just the preview | MEDIUM | Current flow only updates draft preview state; persistence must make acceptance durable. |
+| Save and reload preserved accepted rewrite | Users expect refresh, revisit, and export to show the same accepted wording | MEDIUM | Must survive page reload and builder re-entry through database-backed data. |
+| Clear distinction between generated draft and saved content | Users need trust that AI is assistive, not silently destructive | LOW | Keep preview/review before save and visible success feedback after persistence. |
 
-### Anti-Features
-- Do not add avatars, cover photos, or image upload workflows.
-- Do not add analytics, scoring, or AI-driven recommendations about profile quality.
-- Do not redesign the entire account/settings area beyond the profile page itself.
+### Differentiators (Competitive Advantage)
 
-### Complexity Notes
-- Low to medium complexity. Most work is presentational within [`client/src/pages/ProfilePage.tsx`](/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/pages/ProfilePage.tsx).
-- Main risk is over-designing the page and creating more visual noise than clarity.
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| Reversible compare/edit flow before persistence | Preserves credibility and control versus one-click opaque rewriting | LOW | Already built; v3.9 should preserve it while extending save behavior. |
+| Resume-aware persistence rather than raw copy/paste | Lets users stay inside one flow from rewrite to durable resume update | MEDIUM | Biggest user-visible gain in this milestone. |
+| Consistent preview/PDF/export parity after save | Builds confidence that what users accepted is what they send out | MEDIUM | Requires query invalidation and saved-state consistency, not new AI behavior. |
 
-## Category 2: Editing Experience
+### Anti-Features (Commonly Requested, Often Problematic)
 
-### Table Stakes
-- Preserve the existing edit mode but restructure the form into clearer sections with stronger labels and more deliberate spacing.
-- Fix small-screen layout issues, especially the current `City` and `State` row, so editing remains comfortable on mobile.
-- Make primary and secondary actions more obvious, including edit, save, cancel, and dirty-state handling.
-- Keep inline validation and save feedback clear and visually consistent with the refreshed layout.
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| Auto-save every AI generation | Feels convenient | Pollutes data with unreviewed model output and violates accepted-only scope | Keep generations transient until user accepts and saves |
+| Rewrite whole section or entire resume in the same milestone | Sounds higher impact | Multiplies UX, validation, and persistence complexity before single-bullet path is hardened | Prove single-bullet replacement first |
+| Suggestion history/version timeline | Seems useful for auditing | Requires extra schema, UI, and retention rules | Keep only current accepted result in v3.9; revisit if users ask for history |
 
-### Differentiators
-- Add section-level edit affordances or anchor points that reduce the feeling of editing one long generic form.
-- Improve perceived quality during save flows with tighter button states, inline status treatment, or better placement of success messaging.
-- Use read-only-to-edit transitions that feel polished without adding interaction complexity.
+## Feature Dependencies
 
-### Anti-Features
-- Do not introduce autosave for this milestone.
-- Do not split the page into a multi-step wizard.
-- Do not add new editable profile fields or account preferences.
+```text
+[Accepted rewrite persistence]
+    └──requires──> [Explicit accept action]
+                       └──requires──> [Existing AI rewrite dialog]
 
-### Complexity Notes
-- Medium complexity because layout changes must preserve existing edit, discard, validation, and save behavior already covered by tests in [`client/src/pages/__tests__/ProfilePage.test.tsx`](/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/pages/__tests__/ProfilePage.test.tsx).
-- Highest implementation risk is UI refactoring that accidentally regresses dirty-state prompts or inline URL validation.
+[Saved-state feedback] ──enhances──> [Accepted rewrite persistence]
 
-## Category 3: Feedback, Status, and Completeness Cues
+[Per-resume vs shared-bullet rule]
+    └──requires──> [Data model decision before implementation]
+```
 
-### Table Stakes
-- Provide clearer visual cues for the current mode: viewing, editing, saving, and saved.
-- Make incomplete profile content easier to notice in both read-only and edit states.
-- Keep success and error feedback obvious without forcing users to hunt between inline alerts and global snackbars.
+### Dependency Notes
 
-### Differentiators
-- Add a lightweight completion framing that encourages profile polish without becoming a new product system.
-- Use contextual helper text to explain why certain fields matter, especially when blank.
-- Tighten the relationship between inline field validation and page-level save feedback so the page feels more coherent.
+- **Accepted rewrite persistence requires explicit accept action:** persistence should happen only after user confirmation.
+- **Explicit accept action requires existing AI rewrite dialog:** v3.8 already provides the review/edit entry point.
+- **Saved-state feedback enhances accepted rewrite persistence:** users need confirmation that the accepted change is now durable.
+- **Per-resume vs shared-bullet rule requires a data model decision:** roadmap work must settle whether changing one bullet should affect all resumes referencing it.
 
-### Anti-Features
-- Do not add notification centers, progress gamification, badges, or reminder systems.
-- Do not add backend-driven completeness scoring or persistence for draft status.
+## MVP Definition
 
-### Complexity Notes
-- Low to medium complexity if implemented with existing client state only.
-- Risk increases if the milestone tries to invent new status models rather than styling current states more clearly.
+### Launch With (v1)
 
-## Category 4: Responsive and Visual Polish
+- [ ] Persist accepted replacement for a single rewritten bullet
+- [ ] Reload builder and preview with the persisted accepted text
+- [ ] Preserve explicit accept/reject behavior and visible save feedback
 
-### Table Stakes
-- Ensure the refreshed layout works cleanly on both desktop and mobile widths.
-- Improve section spacing, card rhythm, and typography hierarchy so the page feels less like a default MUI scaffold.
-- Maintain accessible contrast, readable field labels, and predictable tab/focus behavior.
+### Add After Validation (v1.x)
 
-### Differentiators
-- Introduce a stronger visual shell, such as section cards, dividers, or header treatments, that makes the page feel materially more polished than v3.6.
-- Use restrained visual accents to guide attention to primary information and actions without overwhelming the form.
+- [ ] Resume-scoped undo after persistence — add if users need a durable post-save rollback path
+- [ ] “Updated by AI” indicator on saved bullets — add if saved provenance becomes important in UX testing
 
-### Anti-Features
-- Do not introduce heavy animation, parallax, or decorative motion that slows down editing.
-- Do not add a complex component system overhaul just for this page.
+### Future Consideration (v2+)
 
-### Complexity Notes
-- Low to medium complexity if changes stay localized to the profile page and existing shared MUI primitives.
-- The key tradeoff is polish versus maintainability; bespoke styling should stay easy to reason about.
+- [ ] Rewrite history/version timeline — defer until audit needs are real
+- [ ] Multi-bullet or section-level AI rewrites — defer until the single-bullet persistence flow is stable
 
-## Recommended Milestone Shape
-- **Must ship:** clearer sectioned layout, mobile-safe form grouping, better action hierarchy, and stronger saved/incomplete cues.
-- **Nice differentiators:** lightweight completion treatment, premium header presentation, and more polished display of professional links.
-- **Avoid for v3.7:** new schema fields, avatars/media, autosave, wizard flows, or any backend work not directly required for UX polish.
+## Feature Prioritization Matrix
+
+| Feature | User Value | Implementation Cost | Priority |
+|---------|------------|---------------------|----------|
+| Persist accepted bullet replacement | HIGH | MEDIUM | P1 |
+| Refresh/re-entry parity after save | HIGH | MEDIUM | P1 |
+| Clear save/accept feedback | HIGH | LOW | P1 |
+| Durable undo/history after persistence | MEDIUM | MEDIUM | P2 |
+| Section-wide AI rewrite | MEDIUM | HIGH | P3 |
+
+**Priority key:**
+- P1: Must have for launch
+- P2: Should have, add when possible
+- P3: Nice to have, future consideration
+
+## Competitor Feature Analysis
+
+| Feature | Competitor A | Competitor B | Our Approach |
+|---------|--------------|--------------|--------------|
+| AI rewrite review before apply | Many AI writing tools use one-click replacement | Some use side-by-side comparison before apply | Keep the compare/edit/revert flow already shipped in v3.8 |
+| Persistence after apply | Mature editors usually persist accepted text immediately | Lightweight tools often leave it as temporary text until manual copy | Persist accepted rewrite directly in app data so no copy/paste step is required |
+| Suggestion history | Some editors expose version history | Many do not | Defer history and focus on reliable accepted-state persistence |
+
+## Sources
+
+- Local milestone history: `.planning/MILESTONES.md`
+- Local product context: `.planning/PROJECT.md`
+- Local UI behavior: `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx`
+- Local builder workflow: `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
+
+---
+*Feature research for: persisted accepted AI bullet rewrites*
+*Researched: 2026-03-13*

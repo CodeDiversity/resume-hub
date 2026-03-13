@@ -1,37 +1,56 @@
-# Research Summary: v3.7 Profile UX Refresh
+# Research Summary
 
-**Date:** 2026-03-12
-**Milestone:** v3.7 Profile UX Refresh
-
-## The Core Strategy
-Refresh the existing profile page inside the current React 19 + MUI 7 stack by improving visual hierarchy, section grouping, responsive layout, and action clarity while preserving the working fetch/save, validation, and unsaved-change protection already covered by tests.
+**Milestone:** v3.9 Persistent AI Bullet Rewrites
+**Summarized:** 2026-03-13
 
 ## Key Findings
 
-### 1. Stack additions
-- **No new core dependencies recommended:** The milestone fits the existing React, MUI, service, and test stack.
-- **Lean on current theme + MUI primitives:** Use the semantic theme, responsive `sx`, `Divider`, `Chip` only where helpful, and existing feedback components instead of adding a parallel styling system or form library.
+### Stack additions
 
-### 2. Feature table stakes
-- Clear read-only profile sections for identity, contact, location, and professional links.
-- Edit mode grouped with the same information architecture as read-only mode.
-- Mobile-safe layout, especially for the current `City` / `State` row and action area.
-- Stronger primary/secondary action hierarchy for `Edit`, `Save`, and `Cancel`.
-- Clearer incomplete-profile cues and save/status feedback without inventing new backend concepts.
+- No new packages are required for v3.9.
+- The existing React + Redux Toolkit + RTK Query + NestJS + Prisma stack already supports the feature.
+- The main implementation decision is not tooling, but where accepted rewrite ownership lives:
+  - mutate the canonical `Bullet.text`, or
+  - persist resume-scoped replacement data.
 
-### 3. Architecture and integration
-- Keep [`ProfilePage.tsx`](/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/pages/ProfilePage.tsx) as the page-level controller for loading, saving, validation, dirty tracking, and navigation guards.
-- If the page is split, only extract thin presentational components for header, sections, summary, and form layout.
-- Preserve existing service contracts, snackbar usage, URL normalization behavior, and discard-protection logic.
+### Feature table stakes
 
-### 4. Watch out for
-- A polish pass that hides `Edit`, `Save`, or `Cancel` behind subtler styling.
-- Section grouping that looks organized in a mock but becomes harder to scan in real use.
-- Desktop-first layouts that break narrow screens.
-- Accessibility regressions from custom styling that weakens contrast, focus states, or heading structure.
-- Read-only improvements that do not carry through to edit mode, creating a mismatched experience.
+- Accepting an AI rewrite must lead to durable saved content, not only draft preview changes.
+- Refresh, reopen, preview, and export must all reflect the persisted accepted rewrite.
+- Users must retain explicit control through review, accept/reject, and clear saved-state feedback.
+
+### Recommended architecture
+
+- Keep generated rewrites transient in `bulletOverrides` until the user accepts them.
+- Convert accepted state into canonical persisted data through the normal save path.
+- Invalidate and refetch affected resume/bullet queries after persistence so all surfaces reflect database truth.
+
+### Watch out for
+
+- Treating `bulletOverrides` as if it were durable state.
+- Implementing persistence before deciding whether bullets are shared globally or resume-specific.
+- Showing “applied” feedback that implies a database save when the change is still local-only.
 
 ## Recommended Build Order
-1. Refresh layout and hierarchy for the read-only experience using stable section structure.
-2. Apply the same structure to edit mode with clearer action placement and feedback.
-3. Harden mobile behavior, accessibility, and regression coverage.
+
+1. Decide and document the bullet ownership model for accepted rewrites.
+2. Implement persistence through the existing resume/bullet save path.
+3. Refresh all affected client surfaces after save.
+4. Add regression tests for save, reload, and cross-resume behavior.
+
+## Suggested Milestone Boundaries
+
+### In scope
+
+- Single-bullet accepted rewrite persistence
+- Save/reload parity
+- Clear draft-vs-saved feedback
+
+### Out of scope
+
+- Persisting every generated suggestion
+- Multi-bullet or section-wide rewrites
+- Rewrite history/version timelines
+
+---
+*Research summary for v3.9 Persistent AI Bullet Rewrites*

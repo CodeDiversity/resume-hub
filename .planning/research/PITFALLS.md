@@ -1,200 +1,154 @@
-# Milestone v3.7 Pitfalls: Profile UX Refresh
+# Pitfalls Research
 
-## Scope Reality
+**Domain:** Persisted accepted AI bullet rewrites in an existing resume builder
+**Researched:** 2026-03-13
+**Confidence:** HIGH
 
-This milestone is a refresh of an existing profile page, not a new profile feature. The current page already supports:
+## Critical Pitfalls
 
-- loading, error, and not-found states
-- read-only and edit modes
-- inline URL validation and normalization
-- save success and error feedback
-- unsaved-changes protection for cancel, in-app navigation, and browser unload
-- automated tests covering the current interaction contract
+### Pitfall 1: Draft-save mismatch
 
-That changes the risk profile. The biggest failure mode is not "missing functionality"; it is accidentally breaking behavior that already works while making the page look more polished.
+**What goes wrong:**
+The accepted rewrite appears in preview immediately, but save/reload restores the original bullet because only `bulletOverrides` changed.
 
-## Suggested Phase Ownership
+**Why it happens:**
+The current accept flow updates Redux draft state only, while persistence uses a separate resume payload mapping path.
 
-Because no formal v3.7 phase breakdown was present in planning files, use these suggested phases when planning execution:
+**How to avoid:**
+Add an explicit transform from accepted override state into the canonical persisted model and verify it through save, refetch, and reload tests.
 
-- **Phase 1: Layout and hierarchy refresh**  
-  Owns read-only presentation, section grouping, visual hierarchy, empty-state presentation, and desktop polish.
-- **Phase 2: Edit affordances and interaction safety**  
-  Owns edit mode UI, button hierarchy, validation visibility, save/cancel/discard flows, and feedback clarity.
-- **Phase 3: Responsive and accessibility hardening**  
-  Owns mobile layout behavior, keyboard/screen-reader support, focus management, semantic structure, and regression coverage for responsive states.
+**Warning signs:**
+Preview looks correct before save, but refresh or reopening the builder shows old text.
 
-## Pitfalls
+**Phase to address:**
+Phase 79 foundation/data-model decision
 
-### 1. Visual polish accidentally hides or weakens the primary action
+---
 
-**What goes wrong:** A cleaner header or more minimal card layout makes `Edit`, `Save`, and `Cancel` less obvious than they are now. Users can still technically complete tasks, but the page feels less usable because the actions are harder to find or interpret.
+### Pitfall 2: Wrong ownership model for bullets
 
-**Why this is a real risk here:** The current page is plain, but the action model is obvious. A refresh often introduces secondary icon buttons, floating affordances, subtle text links, or action placement changes that look refined on desktop mocks but reduce clarity in the real product.
+**What goes wrong:**
+Persisting the accepted rewrite mutates a shared bullet and unintentionally changes other resumes, or the team duplicates bullet text in resume JSON without a clear contract.
 
-**Prevention:**
+**Why it happens:**
+Bullets are reusable entities today, but tailored resume output is resume-specific; persistence can target either layer.
 
-- Keep one unmistakable primary action per mode.
-- Preserve stable action placement between states where possible.
-- Do not replace text actions with icon-only controls for core editing behavior.
-- Validate the refreshed layout against the milestone requirement for clearer action cues, not just visual taste.
+**How to avoid:**
+Make ownership explicit in requirements and roadmap success criteria before implementation. Test cross-resume behavior.
 
-**Phase owner:** Phase 1 for placement and hierarchy, Phase 2 for final interaction wording and emphasis.
+**Warning signs:**
+One accepted rewrite changes multiple resumes, or server/client code starts storing the same bullet content in two places without one source of truth.
 
-### 2. Section grouping improves aesthetics but makes the page harder to scan
+**Phase to address:**
+Phase 79 foundation/data-model decision
 
-**What goes wrong:** Contact, identity, location, and link fields get redistributed into more cards or decorative groupings that look organized in a static mock but increase eye travel and fragment related information.
+---
 
-**Why this is a real risk here:** The current implementation is linear and simple. The milestone explicitly wants stronger hierarchy and grouping, which creates a temptation to over-segment a small amount of content.
+### Pitfall 3: Incomplete cache invalidation
 
-**Prevention:**
+**What goes wrong:**
+The database updates correctly, but builder panels, preview, dashboard, or exported PDF continue showing stale bullet text.
 
-- Group fields by user task, not by visual symmetry.
-- Keep read-only and edit grouping aligned so users do not have to remap the page mentally.
-- Use headings and spacing to create hierarchy before adding extra containers.
-- Treat "easier to scan" as a measurable outcome: fewer disconnected islands, clearer labels, and predictable order.
+**Why it happens:**
+Resume and bullet data are cached in multiple client paths; a single mutation can leave one surface stale if tags are incomplete.
 
-**Phase owner:** Phase 1.
+**How to avoid:**
+Define which queries must invalidate after persistence and verify parity across builder, preview, and any resume lists.
 
-### 3. Responsive regressions from desktop-first grouping
+**Warning signs:**
+Saved snackbar appears, but one surface still shows pre-rewrite content until a hard reload.
 
-**What goes wrong:** The refreshed desktop layout looks polished, but mobile ends up with cramped two-column rows, uneven card spacing, clipped actions, or awkward stacking around the `City` and `State` fields.
+**Phase to address:**
+Phase 80 integration and UX feedback
 
-**Why this is a real risk here:** The current edit form already has a horizontal `City` + `State` row. A visual refresh usually adds more layout structure, which increases the chance of breakage at narrow widths.
+---
 
-**Prevention:**
+### Pitfall 4: Silent AI overwrite
 
-- Design mobile layout first for every grouped section.
-- Collapse multi-column rows intentionally at small breakpoints instead of trusting default wrapping.
-- Test the full edit flow at narrow widths, including dirty state, validation, dialog open, and saving.
-- Avoid fixed widths that assume desktop space, especially for state/action areas.
+**What goes wrong:**
+Users lose trust because accepting or saving AI output overwrites content without a clear review boundary or post-save confirmation.
 
-**Phase owner:** Phase 1 for responsive layout decisions, Phase 3 for verification and hardening.
+**Why it happens:**
+It is tempting to collapse “generate”, “accept”, and “save” into one action to simplify implementation.
 
-### 4. Accessibility loss during styling refresh
+**How to avoid:**
+Keep generate, accept, and save as explicit states with visible messaging about when content is draft-only versus persisted.
 
-**What goes wrong:** Typography, muted colors, denser cards, or custom affordances reduce contrast, heading clarity, focus visibility, or screen-reader comprehension even though the page looks "more polished."
+**Warning signs:**
+Users cannot tell whether a change is local, accepted, or saved; bug reports mention “AI changed my resume.”
 
-**Why this is a real risk here:** UI refreshes often trade obvious native semantics for visual control. The current implementation relies heavily on MUI defaults, which provide a safer baseline than custom-styled replacements.
+**Phase to address:**
+Phase 80 integration and UX feedback
 
-**Prevention:**
+## Technical Debt Patterns
 
-- Preserve semantic heading structure and form labeling.
-- Do not suppress focus rings without a stronger replacement.
-- Validate color contrast for secondary text, placeholders, helper text, and disabled states.
-- Ensure success, error, and discard-warning states remain perceivable without color alone.
-- Prefer enhancing existing MUI semantics over replacing them with custom clickable containers.
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Reusing `bulletOverrides` as permanent persisted state | Fastest implementation | Refresh/state divergence and hidden coupling | Never |
+| Duplicating accepted text into resume JSON and bullet rows without a contract | Avoids up-front ownership decision | Conflicting data sources and hard-to-debug rendering bugs | Never |
+| Skipping reload/refetch tests because preview already updates | Faster merge | High risk of stale or lossy persistence bugs | Never |
 
-**Phase owner:** Phase 3.
+## Integration Gotchas
 
-### 5. Read-only refresh breaks edit-mode parity
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Builder accept flow | Treat `onAccept` as equivalent to persistence | Keep it as draft acceptance until save or explicit persistence completes |
+| RTK Query resume caching | Invalidate only `Resume` or only `Bullet` queries | Invalidate every surface that can render the changed text |
+| Prisma resume update | Update resume JSON without reconciling bullet ownership | Encode one canonical persistence rule and test it end-to-end |
 
-**What goes wrong:** The refreshed read-only view shows more polished field treatment, empty-state copy, or section labels, but edit mode still uses an unstructured flat form. The result feels inconsistent and makes switching modes cognitively expensive.
+## Performance Traps
 
-**Why this is a real risk here:** The milestone is about the profile page experience, not just the read-only snapshot. Refresh work often lands on the non-edit view first because it is easier to style.
-
-**Prevention:**
-
-- Treat read-only and edit mode as one system with the same grouping and information architecture.
-- Decide section structure once, then implement it in both modes.
-- Review mode transitions directly, not as separate screenshots.
-
-**Phase owner:** Phase 1 establishes shared structure; Phase 2 ensures interaction parity.
-
-### 6. Existing safety behavior gets dropped during component restructuring
-
-**What goes wrong:** Unsaved-change protection for cancel, route changes, hash behavior, or browser unload regresses because the component is split up or action handlers are rewritten around the new layout.
-
-**Why this is a real risk here:** The current page contains meaningful interaction logic beyond visual rendering. A refresh that extracts sections, swaps containers, or introduces new buttons can easily bypass the existing dirty-state safeguards.
-
-**Prevention:**
-
-- Treat unsaved-change protection as a non-negotiable contract of the page.
-- Refactor presentation separately from navigation/discard logic where possible.
-- Preserve current route-blocking behavior before introducing new action components.
-- Expand tests if action placement or component boundaries change.
-
-**Phase owner:** Phase 2, with verification in Phase 3.
-
-### 7. Validation and helper feedback become less visible
-
-**What goes wrong:** Inline URL validation, save success confirmation, or retry/error messaging becomes visually deemphasized, relocated, or hidden behind subtle styling that users can miss.
-
-**Why this is a real risk here:** The current page already handles validation and status, but a refresh can unintentionally treat this feedback as visual clutter and reduce its prominence.
-
-**Prevention:**
-
-- Keep validation adjacent to the affected field.
-- Ensure save success is visible in-page even if a snackbar also fires.
-- Preserve clear retry actions for load and error states.
-- Review the hierarchy of informational, success, and error messaging in both light and dense layouts.
-
-**Phase owner:** Phase 2.
-
-### 8. Empty and incomplete profile states get polished away instead of clarified
-
-**What goes wrong:** Placeholder values such as `No name set`, `No phone set`, and `No location set` are replaced with visually minimal blanks or low-contrast placeholders, making incompleteness harder to notice and reducing motivation to finish the profile.
-
-**Why this is a real risk here:** One of the milestone requirements is clearer cues around incomplete profile content. Refresh work often favors cleaner empty layouts that actually weaken these cues.
-
-**Prevention:**
-
-- Treat incomplete content as product communication, not filler text.
-- Make missing information visually distinct from populated information.
-- Pair missing-value presentation with clear edit affordances.
-- Avoid silent blanks for absent fields.
-
-**Phase owner:** Phase 1 for read-only presentation, Phase 2 for edit prompts and action cues.
-
-### 9. New decorative elements create test brittleness or untested behavior gaps
-
-**What goes wrong:** The refresh introduces structural wrappers, icon buttons, conditional sections, or responsive variants that change the rendered output enough to invalidate existing tests while still leaving important new behavior untested.
-
-**Why this is a real risk here:** The current test file covers the important flows. A UI refresh can cause maintainers to "fix tests until green" without checking whether the core contract is still covered.
-
-**Prevention:**
-
-- Preserve role-based and label-based querying where possible.
-- Update tests to reflect intended behavior changes, not incidental DOM shape.
-- Add targeted tests for any new section headings, responsive action behavior, or accessibility-critical changes.
-- Do not delete route-guard, discard, validation, or retry assertions just because the markup moved.
-
-**Phase owner:** Phase 3.
-
-### 10. Refresh scope creeps into schema or feature expansion
-
-**What goes wrong:** The team starts adding new profile fields, profile completion scoring, avatar upload, or settings-level account changes because the page is already being redesigned.
-
-**Why this is a real risk here:** Profile pages invite expansion, and a redesign can make adjacent product gaps feel more noticeable. But the milestone explicitly says the work is polish, not schema growth.
-
-**Prevention:**
-
-- Hold the current data model constant for v3.7.
-- Use visual cues and grouping to improve clarity before proposing new fields.
-- Reject changes that require backend, auth payload, or database contract changes unless they are essential to preserving existing behavior.
-
-**Phase owner:** Phase 1 during scope definition and Phase 2 during implementation review.
-
-## Non-Negotiable Regression Checklist
-
-These should survive the refresh unchanged unless planning explicitly decides otherwise:
-
-- User can view profile info without entering edit mode.
-- User can enter edit mode from a clearly labeled action.
-- User can save valid changes and sees both inline and global success feedback.
-- Invalid LinkedIn and portfolio URLs remain blocked with field-level feedback.
-- Canceling dirty edits still prompts for discard confirmation.
-- In-app navigation with unsaved edits still prompts before leaving.
-- Same-path hash navigation is not blocked incorrectly.
-- Browser unload warning still appears when edits are dirty.
-- Loading, error, and not-found states remain recoverable and readable.
-
-## Most Likely Failure Pattern
-
-The most likely v3.7 mistake is a desktop-polished read-only redesign that looks better in screenshots but regresses one of three things in the real product:
-
-- action clarity
-- mobile behavior
-- existing safety/accessibility guarantees
-
-Plan and review the milestone against those three axes first. The page already works; the refresh only succeeds if it still works after it looks better.
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| Excessive refetching after every dialog interaction | UI flicker and unnecessary network churn | Persist only on explicit save/confirmation, not on every generation/edit keystroke | Immediately noticeable in normal use |
+| Writing whole resume payload for tiny bullet changes without guardrails | More conflict risk and larger mutation surface | Keep update payload deterministic and scoped to necessary persisted fields | Breaks as builder complexity grows |
+
+## Security Mistakes
+
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| Persisting raw prompt/response logs unnecessarily | Stores more AI-derived content than product requires | Store only accepted text changes in v3.9 |
+| Skipping ownership/user checks on any new persistence endpoint | Cross-user or cross-resume mutation risk | Reuse authenticated resume/bullet service boundaries and tests |
+
+## UX Pitfalls
+
+| Pitfall | User Impact | Better Approach |
+|---------|-------------|-----------------|
+| “Applied” message when change is still draft-only | Users think work is saved when it is not | Differentiate draft-applied versus persisted-saved feedback |
+| Hidden multi-resume impact of a saved rewrite | Users may accidentally change content used elsewhere | Make bullet ownership behavior explicit in copy and product rules |
+| No post-save visibility of the accepted rewrite | Users doubt whether the save worked | Refetch and render the persisted text immediately after save |
+
+## "Looks Done But Isn't" Checklist
+
+- [ ] **Accepted rewrite persistence:** Verify refresh and builder re-entry keep the new text
+- [ ] **Ownership rule:** Verify whether changing one bullet affects other resumes and that behavior matches requirements
+- [ ] **Preview parity:** Verify on-screen preview and PDF/export use persisted text after save
+- [ ] **Feedback copy:** Verify users can distinguish draft acceptance from durable save
+
+## Recovery Strategies
+
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| Draft-save mismatch | MEDIUM | Fix save transform, invalidate caches, and backfill tests around reload parity |
+| Wrong ownership model | HIGH | Pause rollout, clarify contract, migrate data or revert conflicting writes |
+| Incomplete cache invalidation | LOW | Add missing invalidation/refetch paths and regression tests |
+
+## Pitfall-to-Phase Mapping
+
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Draft-save mismatch | Phase 79 | Save, refresh, and reopen show persisted replacement |
+| Wrong ownership model | Phase 79 | Cross-resume behavior matches requirement contract |
+| Incomplete cache invalidation | Phase 80 | Builder, preview, and lists all reflect saved text |
+| Silent AI overwrite | Phase 80 | UI copy and flow clearly separate generate, accept, and save |
+
+## Sources
+
+- Local codebase behavior in `AiRewriteDialog`, `BuildResumeWorkflow`, and `useResumeBuilder`
+- Existing resume persistence model in `server/src/resumes/resumes.service.ts`
+- Existing data model in `server/prisma/schema.prisma`
+- Existing codebase concern notes in `.planning/codebase/CONCERNS.md`
+
+---
+*Pitfalls research for: persisted accepted AI bullet rewrites*
+*Researched: 2026-03-13*
