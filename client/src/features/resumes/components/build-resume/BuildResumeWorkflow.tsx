@@ -314,6 +314,7 @@ export default function BuildResumeWorkflow({
     bullets,
     jobs,
     saveDraft,
+    saveBullet,
     handleNext: baseHandleNext,
   } = useResumeBuilder({ resume, draft, actions, onSaved });
 
@@ -603,15 +604,27 @@ export default function BuildResumeWorkflow({
     setAiRewriteOriginalText('');
   }, []);
 
-  const handleAcceptAiRewrite = useCallback((override: import('./types').BulletOverride) => {
-    actions.setBulletOverride(override);
-    dispatch(
-      showSnackbar({
-        message: 'AI rewrite applied to draft.',
-        severity: 'success',
-      }),
-    );
-  }, [actions, dispatch]);
+  const handleAcceptAiRewrite = useCallback(async (rewrittenText: string) => {
+    if (!aiRewriteBulletId) return;
+    
+    try {
+      await saveBullet(aiRewriteBulletId, rewrittenText);
+      dispatch(
+        showSnackbar({
+          message: 'AI rewrite accepted and saved globally.',
+          severity: 'success',
+        }),
+      );
+    } catch {
+      dispatch(
+        showSnackbar({
+          message: 'Failed to save rewrite globally.',
+          severity: 'error',
+        }),
+      );
+      throw new Error('Failed to save rewrite globally');
+    }
+  }, [aiRewriteBulletId, saveBullet, dispatch]);
 
   const handleRevertAiRewrite = useCallback((bulletId: string) => {
     actions.removeBulletOverride(bulletId);
@@ -864,6 +877,9 @@ export default function BuildResumeWorkflow({
                 highlightedBulletId={newlyCreatedBulletId}
                 expandedWorkHistoryId={primaryAssociatedWorkHistoryId}
                 onAiRewrite={handleOpenAiRewrite}
+                bulletOverrides={draft.bulletOverrides}
+                workHistory={workHistory}
+                onWorkHistoryChange={setWorkHistory}
               />
             )}
 

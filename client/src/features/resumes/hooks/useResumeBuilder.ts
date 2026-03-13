@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useGetJobsQuery } from '@/features/jobs/jobsApi';
 import { useGetBulletsQuery, useUpdateBulletMutation } from '@/features/bullets/bulletsApi';
 import { useCreateResumeMutation, useUpdateResumeMutation } from '@/features/resumes/resumesApi';
@@ -39,6 +39,15 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
   const [updateBullet] = useUpdateBulletMutation();
 
   const hasInitializedWorkHistoryDefaults = useRef(false);
+
+  const refreshWorkHistory = useCallback(async () => {
+    try {
+      const wh = await getWorkHistoryList();
+      setWorkHistory(wh as WorkHistoryWithBullets[]);
+    } catch (error) {
+      console.error('Failed to refresh work history:', error);
+    }
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -106,7 +115,10 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
         },
       }).unwrap();
 
-      // Upon success, clear the local override so the UI reflects the new canonical state
+      // Upon success, refresh work history to get latest bullet text
+      await refreshWorkHistory();
+
+      // Clear the local override so the UI reflects the new canonical state
       actions.removeBulletOverride(bulletId);
     } catch (error) {
       console.error('Failed to save bullet globally:', error);

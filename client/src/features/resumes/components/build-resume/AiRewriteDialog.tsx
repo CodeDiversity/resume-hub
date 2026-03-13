@@ -23,7 +23,6 @@ import {
   Replay as RevertIcon,
 } from '@mui/icons-material';
 import { rewriteBullet, type BulletRewriteResponse } from '@/services/resumeAi';
-import type { BulletOverride } from '@/features/resumes/components/build-resume/types';
 
 export interface AiRewriteDialogProps {
   open: boolean;
@@ -32,7 +31,7 @@ export interface AiRewriteDialogProps {
   jobId?: string;
   jobContext?: string;
   onClose: () => void;
-  onAccept: (override: BulletOverride) => void;
+  onAccept: (rewrittenText: string) => Promise<void>;
   onRevert: () => void;
 }
 
@@ -57,6 +56,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
   onRevert,
 }) => {
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [response, setResponse] = useState<BulletRewriteResponse | null>(null);
   const [editedText, setEditedText] = useState<string>('');
@@ -90,6 +90,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
 
   const handleClose = useCallback(() => {
     setLoading(false);
+    setSaving(false);
     setError(null);
     setResponse(null);
     setEditedText('');
@@ -97,21 +98,19 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
     onClose();
   }, [onClose]);
 
-  const handleAccept = useCallback(() => {
-    if (!response || response.variant !== 'rewrite') return;
+  const handleAccept = useCallback(async () => {
+    if (!response || response.variant !== 'rewrite' || !editedText) return;
 
-    const override: BulletOverride = {
-      bulletId,
-      originalText,
-      rewrittenText: editedText,
-      rationale: response.improvements.join('; '),
-      source: 'ai-rewrite',
-      timestamp: Date.now(),
-    };
-
-    onAccept(override);
-    handleClose();
-  }, [response, bulletId, originalText, editedText, onAccept, handleClose]);
+    setSaving(true);
+    setError(null);
+    try {
+      await onAccept(editedText);
+      handleClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to accept rewrite');
+      setSaving(false);
+    }
+  }, [response, editedText, onAccept, handleClose]);
 
   const handleRevert = useCallback(() => {
     onRevert();
@@ -155,7 +154,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
             AI Rewrite
           </Typography>
         </Stack>
-        <IconButton onClick={handleClose} size="small" aria-label="Close">
+        <IconButton onClick={handleClose} size="small" aria-label="Close" disabled={saving}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -176,11 +175,11 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
           </Box>
         )}
 
-        {loading && (
+        {(loading || saving) && (
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <CircularProgress size={40} sx={{ mb: 2 }} />
             <Typography variant="body2" color="text.secondary">
-              Generating rewrite...
+              {saving ? 'Saving globally...' : 'Generating rewrite...'}
             </Typography>
           </Box>
         )}
@@ -213,7 +212,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
           </Box>
         )}
 
-        {response && response.variant === 'rewrite' && (
+        {response && response.variant === 'rewrite' && !saving && (
           <Box>
             <Typography
               variant="subtitle2"
@@ -327,12 +326,13 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
         <Button
           onClick={handleClose}
           color="inherit"
+          disabled={saving}
         >
           Cancel
         </Button>
         <Box sx={{ flex: 1 }} />
-        {response && response.variant === 'rewrite' && (
-          <>
+        {response && response.variant === 'rewrite' && !saving && (
+          <Stack direction="row" spacing={1}>
             <Button
               onClick={handleRevert}
               color="inherit"
@@ -348,7 +348,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
             >
               Accept
             </Button>
-          </>
+          </Stack>
         )}
       </DialogActions>
     </Dialog>
