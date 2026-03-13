@@ -17,6 +17,13 @@ const JSON_OUTPUT_INSTRUCTIONS = [
   'Respond ONLY with valid JSON in the exact format specified.',
   'Do not include any explanatory text outside the JSON response.',
   'Use the schema exactly as provided with variant, bulletId, and appropriate fields.',
+  '',
+  '## EXACT JSON SCHEMA',
+  'For rewrite (when you can improve without fabricating):',
+  '{"variant": "rewrite", "bulletId": "USER_BULLET_ID", "rewrittenText": "improved version", "improvements": ["what improved 1", "what improved 2"], "confidence": "high|medium|low"}',
+  '',
+  'For needs_more_detail (when you cannot improve without fabricating):',
+  '{"variant": "needs_more_detail", "bulletId": "USER_BULLET_ID", "message": "explanation", "missingDetails": ["what is missing"], "confidence": "low"}',
 ];
 
 /**
@@ -74,6 +81,8 @@ export function buildUserPrompt(request: BulletRewriteRequest): string {
     'Provide either:',
     '1. A rewritten bullet (variant: "rewrite") with specific improvements explained, OR',
     '2. A needs_more_detail response if you cannot improve without fabricating information.',
+    '',
+    `Bullet ID for response: ${request.bulletId}`,
   );
 
   return parts.join('\n');
