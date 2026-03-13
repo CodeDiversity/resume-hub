@@ -6,6 +6,7 @@ import { z } from 'zod';
 export const BulletRewriteRequestSchema = z.object({
   bulletId: z.string(),
   originalText: z.string().min(1).max(500),
+  jobId: z.string().optional(),
   jobContext: z.string().optional(),
   draftContext: z.string().optional(),
   toneHints: z.string().optional(),
