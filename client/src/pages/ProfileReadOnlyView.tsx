@@ -49,8 +49,9 @@ function InfoItem({ icon, label, value, isUrl, isPrimary, fieldName }: InfoItemP
                 {value}
               </Typography>
             ) : (
-              <Typography 
-                variant={isPrimary ? "h6" : "body1"} 
+              <Typography
+                variant={isPrimary ? "h6" : "body1"}
+                component={isPrimary ? "p" : undefined}
                 sx={{ fontWeight: isPrimary ? 600 : 400 }}
               >
                 {value}
@@ -64,8 +65,8 @@ function InfoItem({ icon, label, value, isUrl, isPrimary, fieldName }: InfoItemP
                 size="small"
                 color="warning"
                 variant="outlined"
-                sx={{ 
-                  height: 24, 
+                sx={{
+                  height: 24,
                   fontSize: '0.75rem',
                   borderStyle: 'dashed',
                   cursor: 'help'
@@ -85,13 +86,19 @@ function InfoItem({ icon, label, value, isUrl, isPrimary, fieldName }: InfoItemP
 
 interface ProfileSectionProps {
   title: string;
+  id: string;
   children: React.ReactNode;
 }
 
-function ProfileSection({ title, children }: ProfileSectionProps) {
+function ProfileSection({ title, id, children }: ProfileSectionProps) {
   return (
-    <Box>
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2.5, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}>
+    <Box component="section" aria-labelledby={`profile-${id}-heading`}>
+      <Typography
+        id={`profile-${id}-heading`}
+        variant="subtitle2"
+        component="h2"
+        sx={{ fontWeight: 700, mb: 2.5, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}
+      >
         {title}
       </Typography>
       <Stack spacing={3}>{children}</Stack>
@@ -105,27 +112,27 @@ interface ProfileReadOnlyViewProps {
 
 export default function ProfileReadOnlyView({ profile }: ProfileReadOnlyViewProps) {
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={{ xs: 4, md: 6 }}>
       <Grid size={{ xs: 12, md: 7 }}>
-        <ProfileSection title="Identity">
-          <InfoItem 
-            icon={<PersonIcon />} 
-            label="Full Name" 
-            value={profile.fullName} 
-            isPrimary 
+        <ProfileSection title="Identity" id="identity">
+          <InfoItem
+            icon={<PersonIcon />}
+            label="Full Name"
+            value={profile.fullName}
+            isPrimary
             fieldName="name"
           />
-          <InfoItem 
-            icon={<EmailIcon />} 
-            label="Email Address" 
-            value={profile.email} 
-            isPrimary 
+          <InfoItem
+            icon={<EmailIcon />}
+            label="Email Address"
+            value={profile.email}
+            isPrimary
           />
-          <InfoItem 
-            icon={<PhoneIcon />} 
-            label="Phone Number" 
-            value={profile.phone} 
-            isPrimary 
+          <InfoItem
+            icon={<PhoneIcon />}
+            label="Phone Number"
+            value={profile.phone}
+            isPrimary
             fieldName="phone"
           />
         </ProfileSection>
@@ -133,7 +140,7 @@ export default function ProfileReadOnlyView({ profile }: ProfileReadOnlyViewProp
 
       <Grid size={{ xs: 12, md: 5 }}>
         <Stack spacing={5}>
-          <ProfileSection title="Location">
+          <ProfileSection title="Location" id="location">
             <InfoItem
               icon={<LocationOnIcon />}
               label="Current Address"
@@ -143,7 +150,7 @@ export default function ProfileReadOnlyView({ profile }: ProfileReadOnlyViewProp
 
           <Divider />
 
-          <ProfileSection title="Professional Links">
+          <ProfileSection title="Professional Links" id="links">
             <InfoItem
               icon={<LinkedInIcon />}
               label="LinkedIn Profile"

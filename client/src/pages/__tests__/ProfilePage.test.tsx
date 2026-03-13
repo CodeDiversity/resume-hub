@@ -300,16 +300,17 @@ describe('ProfilePage', () => {
     expect(window.location.hash).toBe('#details');
   });
 
-  it('shows section headers in edit mode', async () => {
+  it('shows section headers as semantic headings in edit mode', async () => {
     const user = userEvent.setup();
     renderProfilePage();
 
     await screen.findByText('Taylor Person');
     await user.click(screen.getByRole('button', { name: 'Edit Profile' }));
 
-    expect(screen.getByText('Identity')).toBeInTheDocument();
-    expect(screen.getByText('Location')).toBeInTheDocument();
-    expect(screen.getByText('Professional Links')).toBeInTheDocument();
+    // Section headers should be rendered as h2 elements for accessibility
+    expect(screen.getByRole('heading', { name: 'Identity', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Location', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Professional Links', level: 2 })).toBeInTheDocument();
   });
 
   it('shows "Unsaved changes" hint when a field is typed in', async () => {

@@ -61,4 +61,27 @@ describe('ProfileReadOnlyView', () => {
     expect(notProvidedElements.length).toBe(3);
     expect(notProvidedElements[0]).toHaveTextContent('— Not provided');
   });
+
+  it('renders sections with semantic headings for accessibility', () => {
+    render(<ProfileReadOnlyView profile={mockProfile} />);
+
+    // Each section should have a real h2 heading for assistive technology navigation
+    expect(screen.getByRole('heading', { name: 'Identity', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Location', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Professional Links', level: 2 })).toBeInTheDocument();
+  });
+
+  it('associates sections with aria-labelledby for assistive technology', () => {
+    render(<ProfileReadOnlyView profile={mockProfile} />);
+
+    // Each section should be a semantic section element with aria-labelledby
+    const identitySection = screen.getByRole('region', { name: 'Identity' });
+    expect(identitySection).toBeInTheDocument();
+
+    const locationSection = screen.getByRole('region', { name: 'Location' });
+    expect(locationSection).toBeInTheDocument();
+
+    const linksSection = screen.getByRole('region', { name: 'Professional Links' });
+    expect(linksSection).toBeInTheDocument();
+  });
 });

@@ -459,14 +459,14 @@ export default function ProfilePage() {
       <Card sx={{ maxWidth: 860, mx: 'auto' }}>
         <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
           <Stack spacing={5}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'flex-start' }, gap: { xs: 2, sm: 0 } }}>
               <Box>
                 <Typography variant="h4" component="h1" sx={{ fontWeight: 800, letterSpacing: -0.5, color: 'text.primary' }}>
                   Profile
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                  {!editMode 
-                    ? "Manage your personal and professional information" 
+                  {!editMode
+                    ? "Manage your personal and professional information"
                     : "Edit your personal and professional details"}
                 </Typography>
 
@@ -474,7 +474,7 @@ export default function ProfilePage() {
                 <Box sx={{ minHeight: 24, mt: 1.5 }}>
                   {saveStatus === 'saving' && (
                     <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'primary.main' }}>
-                      <CircularProgress size={14} color="inherit" thickness={6} />
+                      <CircularProgress size={14} color="inherit" thickness={6} aria-label="Saving profile" />
                       <Typography variant="caption" sx={{ fontWeight: 600 }}>
                         Saving profile...
                       </Typography>
@@ -499,17 +499,19 @@ export default function ProfilePage() {
                 </Box>
               </Box>
               {!editMode ? (
-                <Button 
-                  variant="contained" 
-                  startIcon={<EditIcon />} 
-                  onClick={handleStartEditing} 
-                  sx={{ 
-                    borderRadius: 2, 
+                <Button
+                  variant="contained"
+                  startIcon={<EditIcon />}
+                  onClick={handleStartEditing}
+                  sx={{
+                    borderRadius: 2,
                     px: 3,
                     py: 1,
                     boxShadow: 2,
                     textTransform: 'none',
-                    fontWeight: 600
+                    fontWeight: 600,
+                    alignSelf: { xs: 'stretch', sm: 'flex-start' },
+                    textAlign: 'center'
                   }}
                 >
                   Edit Profile
@@ -523,11 +525,16 @@ export default function ProfilePage() {
               <ProfileReadOnlyView profile={profile} />
             ) : (
               <Stack spacing={4}>
-                <Grid container spacing={6}>
+                <Grid container spacing={{ xs: 3, md: 6 }}>
                   <Grid size={{ xs: 12, md: 7 }}>
                     <Stack spacing={4}>
-                      <Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}>
+                      <Box component="section">
+                        <Typography
+                          id="profile-identity-heading"
+                          variant="subtitle2"
+                          component="h2"
+                          sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}
+                        >
                           Identity
                         </Typography>
                         <Stack spacing={3}>
@@ -539,12 +546,13 @@ export default function ProfilePage() {
                             onBlur={() => handleFieldBlur('fullName')}
                             fullWidth
                           />
-                          <TextField 
-                            label="Email Address" 
-                            value={formState.email} 
-                            fullWidth 
-                            disabled 
-                            helperText="Email cannot be changed" 
+                          <TextField
+                            label="Email Address"
+                            placeholder="e.g. john@example.com"
+                            value={formState.email}
+                            fullWidth
+                            disabled
+                            helperText="Email cannot be changed"
                           />
                           <TextField
                             label="Phone Number"
@@ -561,8 +569,13 @@ export default function ProfilePage() {
 
                   <Grid size={{ xs: 12, md: 5 }}>
                     <Stack spacing={5}>
-                      <Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}>
+                      <Box component="section">
+                        <Typography
+                          id="profile-location-heading"
+                          variant="subtitle2"
+                          component="h2"
+                          sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}
+                        >
                           Location
                         </Typography>
                         <Grid container spacing={2}>
@@ -589,8 +602,13 @@ export default function ProfilePage() {
                         </Grid>
                       </Box>
 
-                      <Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}>
+                      <Box component="section">
+                        <Typography
+                          id="profile-links-heading"
+                          variant="subtitle2"
+                          component="h2"
+                          sx={{ fontWeight: 700, mb: 3, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1.5, fontSize: '0.7rem' }}
+                        >
                           Professional Links
                         </Typography>
                         <Stack spacing={3}>
@@ -620,11 +638,41 @@ export default function ProfilePage() {
                   </Grid>
                 </Grid>
 
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 2, borderTop: 1, borderColor: 'divider' }}>
-                  <Button variant="outlined" onClick={handleCancel} disabled={saving} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3 }}>
+                <Box sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: { xs: 1.5, sm: 2 },
+                  pt: 2,
+                  borderTop: 1,
+                  borderColor: 'divider',
+                  flexDirection: { xs: 'column-reverse', sm: 'row' }
+                }}>
+                  <Button
+                    variant="outlined"
+                    onClick={handleCancel}
+                    disabled={saving}
+                    sx={{
+                      borderRadius: 2,
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      px: 3,
+                      width: { xs: '100%', sm: 'auto' }
+                    }}
+                  >
                     Cancel
                   </Button>
-                  <Button variant="contained" onClick={handleSave} disabled={saving} sx={{ borderRadius: 2, px: 4, textTransform: 'none', fontWeight: 600 }}>
+                  <Button
+                    variant="contained"
+                    onClick={handleSave}
+                    disabled={saving}
+                    sx={{
+                      borderRadius: 2,
+                      px: { xs: 3, sm: 4 },
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      width: { xs: '100%', sm: 'auto' }
+                    }}
+                  >
                     {saving ? 'Saving...' : 'Save Changes'}
                   </Button>
                 </Box>
