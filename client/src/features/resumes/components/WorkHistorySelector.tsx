@@ -327,7 +327,7 @@ function SortableJobAccordion({
                     primary={
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
                         <Typography component="div" variant="body2" sx={{ flex: 1, wordBreak: 'break-word' }}>
-                          {truncateText(displayText, 200)}
+                          {truncateText(displayText, 500)}
                         </Typography>
                         {isDraft && (
                           <Chip
