@@ -976,7 +976,6 @@ export default function BuildResumeWorkflow({
         templateId={draft.styling?.templateId}
         themeColor={draft.styling?.themeColor}
         fontFamily={draft.styling?.fontFamily}
-        bulletOverrides={draft.bulletOverrides}
       />
       <BulletForm
         open={isCreateBulletDialogOpen}
