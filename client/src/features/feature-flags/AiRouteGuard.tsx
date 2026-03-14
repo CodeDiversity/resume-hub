@@ -7,7 +7,7 @@
  */
 
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAiEnabled } from './useFeatureFlag';
+import { useAiEnabled } from '@/features/feature-flags/useFeatureFlag';
 
 export interface AiRouteGuardProps {
   /** Child elements to render when AI is enabled */
