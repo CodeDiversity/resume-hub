@@ -100,6 +100,7 @@ import { useAppDispatch } from "@/app/hooks";
 import { showSnackbar } from "@/features/ui/uiSlice";
 import { useResumeBuilder } from "@/features/resumes/hooks/useResumeBuilder";
 import { useBuilderUrlSync } from "@/features/resumes/hooks/useBuilderUrlSync";
+import { useAiEnabled } from "@/features/feature-flags";
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "personal-info", label: "Personal Info" },
@@ -296,6 +297,7 @@ export default function BuildResumeWorkflow({
   onSaved,
 }: BuildResumeWorkflowProps) {
   // 1. Hook setup
+  const aiEnabled = useAiEnabled();
   const initialDraft = useMemo(
     () => toInitialDraft(resume, initialJobId),
     [resume, initialJobId],
@@ -880,7 +882,7 @@ export default function BuildResumeWorkflow({
                 onSelectionChange={actions.setWorkHistoryBulletIds}
                 highlightedBulletId={newlyCreatedBulletId}
                 expandedWorkHistoryId={primaryAssociatedWorkHistoryId}
-                onAiRewrite={handleOpenAiRewrite}
+                onAiRewrite={aiEnabled ? handleOpenAiRewrite : undefined}
                 bulletOverrides={draft.bulletOverrides}
                 workHistory={workHistory}
                 onWorkHistoryChange={setWorkHistory}
@@ -1029,7 +1031,7 @@ export default function BuildResumeWorkflow({
           </Button>
         </DialogActions>
       </Dialog>
-      {aiRewriteBulletId && (
+      {aiEnabled && aiRewriteBulletId && (
         <AiRewriteDialog
           open={aiRewriteDialogOpen}
           bulletId={aiRewriteBulletId}
