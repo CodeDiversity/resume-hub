@@ -24,6 +24,7 @@ import StatsPage from '@/pages/StatsPage';
 import MainLayout from '@/layouts/MainLayout';
 import PublicLayout from '@/layouts/PublicLayout';
 import PublicResumeView from '@/features/resumes/components/PublicResumeView';
+import { AiRouteGuard } from '@/features/feature-flags';
 
 export const routes = [
   {
@@ -45,8 +46,8 @@ export const routes = [
       { path: '/bullets/:id', element: <EditBulletPage /> },
       { path: '/jobs', element: <JobsPage /> },
       { path: '/jobs/:id', element: <JobDetailPage /> },
-      { path: '/jobs/:id/analysis', element: <JobAnalysisPage /> },
-      { path: '/jobs/:id/parse', element: <ParseJDPage /> },
+      { path: '/jobs/:id/analysis', element: <AiRouteGuard fallbackPath="/jobs"><JobAnalysisPage /></AiRouteGuard> },
+      { path: '/jobs/:id/parse', element: <AiRouteGuard fallbackPath="/jobs"><ParseJDPage /></AiRouteGuard> },
       { path: '/applications', element: <ApplicationsPage /> },
       { path: '/resumes/build', element: <BuildResumePage /> },
       { path: '/onboarding', element: <OnboardingPage /> },
