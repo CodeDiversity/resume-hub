@@ -45,6 +45,7 @@ export interface UpdateBulletDto {
   strength?: number;
   tags?: string[];
   isAiOptimized?: boolean;
+  lastUpdatedAt?: string;
 }
 
 export interface CreateFromTemplateDto {

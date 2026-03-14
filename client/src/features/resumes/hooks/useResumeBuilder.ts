@@ -106,12 +106,18 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
    * Persists the rewritten text to the backend and clears the local draft override.
    */
   const saveBullet = async (bulletId: string, rewrittenText: string) => {
+    // Find the current bullet to get its updatedAt timestamp for concurrency control
+    const currentBullet = workHistory
+      .flatMap(wh => wh.bullets || [])
+      .find(b => b.id === bulletId);
+
     try {
       await updateBullet({
         id: bulletId,
         data: {
           text: rewrittenText,
           isAiOptimized: true,
+          lastUpdatedAt: currentBullet?.updatedAt,
         },
       }).unwrap();
 

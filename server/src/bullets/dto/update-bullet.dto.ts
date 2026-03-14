@@ -21,4 +21,8 @@ export class UpdateBulletDto {
   @IsOptional()
   @IsBoolean()
   isAiOptimized?: boolean;
+
+  @IsOptional()
+  @IsString()
+  lastUpdatedAt?: string;
 }
