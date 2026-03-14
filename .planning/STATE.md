@@ -5,13 +5,13 @@ milestone_name: Global AI Bullet Rewrites
 current_phase: 80 - Acceptance and Global Save UX
 current_plan: 02
 status: executing
-last_updated: "2026-03-14T13:41:09.458Z"
+last_updated: "2026-03-14T13:49:41.097Z"
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 4
-  percent: 93
+  completed_plans: 5
+  percent: 98
 ---
 
 # Project State: Resume Hub
@@ -26,7 +26,7 @@ progress:
 - **Current Phase:** 80 - Acceptance and Global Save UX
 - **Current Plan:** 02
 - **Status:** IN PROGRESS
-- **Progress:** [█████████░] 93%
+- **Progress:** [██████████] 98%
 
 ## Performance Metrics
 
@@ -59,6 +59,8 @@ progress:
 - [Phase 80-acceptance-and-global-save-ux]: Draft marker shows when bullet has local override (isDraft = !!override)
 - [Phase 80-acceptance-and-global-save-ux]: Saved globally marker shows when bullet.isAiOptimized is true AND no override exists
 - [Phase 80-acceptance-and-global-save-ux]: Two-step accept flow with confirmation dialog for global saves
+- [Phase 80]: Error detection uses keyword matching on backend error messages
+- [Phase 80]: Draft text preserved on error for retry without data loss
 
 ### Todos & Blockers
 - v3.9 revised decision: accepted AI rewrites update the canonical user-owned bullet everywhere it is used
@@ -76,3 +78,5 @@ progress:
 | Phase 78 P02 | 2026-03-13 | Authenticated rewrite endpoint | Completed |
 | Phase 78 P03 | 2026-03-13 | Builder integration with reversible rewrites | Completed |
 | 28 | 2026-03-14 | Fix `WorkHistorySelector` test setup and clear hook lint violations | Completed |
+| Phase 80 P03 | 4 | 2 tasks | 2 files |
+
