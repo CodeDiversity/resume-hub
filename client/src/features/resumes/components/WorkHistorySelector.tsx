@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Box,
   Typography,
@@ -399,47 +399,53 @@ export default function WorkHistorySelector({
   workHistory: externalWorkHistory = [],
   onWorkHistoryChange,
 }: WorkHistorySelectorProps) {
-  const [orderedWorkHistory, setOrderedWorkHistory] = useState<WorkHistoryWithBullets[]>([]);
+  const [orderedWorkHistoryIds, setOrderedWorkHistoryIds] = useState<string[]>([]);
   const [loading] = useState(false);
   const [error] = useState<string | null>(null);
   const [jobVisibility, setJobVisibility] = useState<Record<string, boolean>>(
     {},
   );
-  const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
-  const [activeHighlightedBulletId, setActiveHighlightedBulletId] = useState<
+  const [userExpandedJobId, setUserExpandedJobId] = useState<string | null>(null);
+  const [clearedHighlightedBulletId, setClearedHighlightedBulletId] = useState<
     string | null
   >(null);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  // Sync internal ordered state with external workHistory prop
-  useEffect(() => {
-    if (externalWorkHistory.length > 0) {
-      // If we don't have ordered state yet, initialize it
-      if (orderedWorkHistory.length === 0) {
-        setOrderedWorkHistory(externalWorkHistory);
-      } else {
-        // Update existing ordered items with fresh data from external prop
-        // while preserving the current order
-        const idMap = new Map(externalWorkHistory.map(j => [j.id, j]));
-        const nextOrdered = orderedWorkHistory
-          .map(j => idMap.get(j.id))
-          .filter((j): j is WorkHistoryWithBullets => !!j);
-          
-        // Add any new items that weren't in the ordered list
-        const orderedIds = new Set(orderedWorkHistory.map(j => j.id));
-        const newItems = externalWorkHistory.filter(j => !orderedIds.has(j.id));
-        
-        setOrderedWorkHistory([...nextOrdered, ...newItems]);
-      }
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
+    if (typeof window === "undefined" || !window.matchMedia) {
+      return false;
     }
-  }, [externalWorkHistory]);
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+
+  const orderedWorkHistory = useMemo(() => {
+    if (externalWorkHistory.length === 0) {
+      return [];
+    }
+
+    if (orderedWorkHistoryIds.length === 0) {
+      return externalWorkHistory;
+    }
+
+    const workHistoryById = new Map(externalWorkHistory.map((job) => [job.id, job]));
+    const orderedJobs = orderedWorkHistoryIds
+      .map((jobId) => workHistoryById.get(jobId))
+      .filter((job): job is WorkHistoryWithBullets => !!job);
+    const knownIds = new Set(orderedJobs.map((job) => job.id));
+    const newJobs = externalWorkHistory.filter((job) => !knownIds.has(job.id));
+
+    return [...orderedJobs, ...newJobs];
+  }, [externalWorkHistory, orderedWorkHistoryIds]);
+
+  const expandedJobId = expandedWorkHistoryId ?? userExpandedJobId;
+  const activeHighlightedBulletId =
+    highlightedBulletId && highlightedBulletId !== clearedHighlightedBulletId
+      ? highlightedBulletId
+      : null;
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) {
       return;
     }
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
     const handleChange = (event: MediaQueryListEvent) => {
       setPrefersReducedMotion(event.matches);
     };
@@ -450,21 +456,11 @@ export default function WorkHistorySelector({
   }, []);
 
   useEffect(() => {
-    if (!expandedWorkHistoryId) {
-      return;
-    }
-    setExpandedJobId(expandedWorkHistoryId);
-  }, [expandedWorkHistoryId]);
-
-  useEffect(() => {
     if (!highlightedBulletId) {
       return;
     }
-    setActiveHighlightedBulletId(highlightedBulletId);
     const timer = window.setTimeout(() => {
-      setActiveHighlightedBulletId((previous) =>
-        previous === highlightedBulletId ? null : previous,
-      );
+      setClearedHighlightedBulletId(highlightedBulletId);
     }, highlightDurationMs);
     return () => {
       window.clearTimeout(timer);
@@ -515,7 +511,7 @@ export default function WorkHistorySelector({
         const newIndex = orderedWorkHistory.findIndex((j) => j.id === over.id);
         if (oldIndex !== -1 && newIndex !== -1) {
           const next = arrayMove(orderedWorkHistory, oldIndex, newIndex);
-          setOrderedWorkHistory(next);
+          setOrderedWorkHistoryIds(next.map((job) => job.id));
           onWorkHistoryChange?.(next);
         }
       }
@@ -680,7 +676,7 @@ export default function WorkHistorySelector({
                     job={job}
                     expanded={expandedJobId === job.id}
                     onExpandedChange={(isExpanded) =>
-                      setExpandedJobId(isExpanded ? job.id : null)
+                      setUserExpandedJobId(isExpanded ? job.id : null)
                     }
                     isSelected={allSelected}
                     isPartial={someSelected}

@@ -4,35 +4,33 @@ import userEvent from '@testing-library/user-event';
 
 import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
 
-vi.mock('../../../../services/workHistory', () => ({
-  getWorkHistoryList: vi.fn().mockResolvedValue([
-    {
-      id: 'job-1',
-      company: 'Acme',
-      title: 'Engineer',
-      startDate: '2022-01-01',
-      endDate: null,
-      userId: 'u1',
-      createdAt: '2022-01-01',
-      updatedAt: '2022-01-01',
-      bullets: [
-        { id: 'b1', text: 'Bullet 1', strength: 5 },
-        { id: 'b2', text: 'Bullet 2', strength: 4 },
-      ],
-    },
-    {
-      id: 'job-2',
-      company: 'Beta',
-      title: 'Developer',
-      startDate: '2021-01-01',
-      endDate: '2021-12-31',
-      userId: 'u1',
-      createdAt: '2021-01-01',
-      updatedAt: '2021-12-31',
-      bullets: [{ id: 'b3', text: 'Bullet 3', strength: 3 }],
-    },
-  ]),
-}));
+const workHistory = [
+  {
+    id: 'job-1',
+    company: 'Acme',
+    title: 'Engineer',
+    startDate: '2022-01-01',
+    endDate: null,
+    userId: 'u1',
+    createdAt: '2022-01-01',
+    updatedAt: '2022-01-01',
+    bullets: [
+      { id: 'b1', text: 'Bullet 1', strength: 5 },
+      { id: 'b2', text: 'Bullet 2', strength: 4 },
+    ],
+  },
+  {
+    id: 'job-2',
+    company: 'Beta',
+    title: 'Developer',
+    startDate: '2021-01-01',
+    endDate: '2021-12-31',
+    userId: 'u1',
+    createdAt: '2021-01-01',
+    updatedAt: '2021-12-31',
+    bullets: [{ id: 'b3', text: 'Bullet 3', strength: 3 }],
+  },
+];
 
 describe('WorkHistorySelector', () => {
   it('supports deterministic checked and indeterminate job-level transitions', async () => {
@@ -40,7 +38,12 @@ describe('WorkHistorySelector', () => {
     const onSelectionChange = vi.fn();
 
     const { rerender } = render(
-      <WorkHistorySelector selectedBulletIds={['b1']} onSelectionChange={onSelectionChange} sectionVisible />,
+      <WorkHistorySelector
+        selectedBulletIds={['b1']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
     );
 
     await screen.findByText('Acme');
@@ -51,7 +54,14 @@ describe('WorkHistorySelector', () => {
     await user.click(firstJobCheckbox);
     expect(onSelectionChange).toHaveBeenLastCalledWith(['b1', 'b2']);
 
-    rerender(<WorkHistorySelector selectedBulletIds={['b1', 'b2']} onSelectionChange={onSelectionChange} sectionVisible />);
+    rerender(
+      <WorkHistorySelector
+        selectedBulletIds={['b1', 'b2']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
+    );
 
     await waitFor(() => {
       const checkbox = screen.getAllByRole('checkbox')[0];
@@ -65,7 +75,12 @@ describe('WorkHistorySelector', () => {
     const onSelectionChange = vi.fn();
 
     render(
-      <WorkHistorySelector selectedBulletIds={['b1', 'b2', 'b3']} onSelectionChange={onSelectionChange} sectionVisible />,
+      <WorkHistorySelector
+        selectedBulletIds={['b1', 'b2', 'b3']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
     );
 
     await screen.findByText('Acme');
@@ -83,7 +98,12 @@ describe('WorkHistorySelector', () => {
     const onSelectionChange = vi.fn();
 
     render(
-      <WorkHistorySelector selectedBulletIds={['b1', 'b2']} onSelectionChange={onSelectionChange} sectionVisible />,
+      <WorkHistorySelector
+        selectedBulletIds={['b1', 'b2']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
     );
 
     await screen.findByText('Acme');
@@ -103,7 +123,14 @@ describe('WorkHistorySelector', () => {
   it('renders stable focus-target classes for selector controls', async () => {
     const onSelectionChange = vi.fn();
 
-    render(<WorkHistorySelector selectedBulletIds={[]} onSelectionChange={onSelectionChange} sectionVisible />);
+    render(
+      <WorkHistorySelector
+        selectedBulletIds={[]}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
+    );
 
     await screen.findByText('Acme');
 
@@ -120,6 +147,7 @@ describe('WorkHistorySelector', () => {
         selectedBulletIds={['b1', 'b2']}
         onSelectionChange={onSelectionChange}
         sectionVisible
+        workHistory={workHistory}
         expandedWorkHistoryId="job-1"
         highlightedBulletId="b2"
       />,
@@ -138,6 +166,7 @@ describe('WorkHistorySelector', () => {
         selectedBulletIds={['b1', 'b2']}
         onSelectionChange={onSelectionChange}
         sectionVisible
+        workHistory={workHistory}
         expandedWorkHistoryId="job-1"
         highlightedBulletId="b2"
         highlightDurationMs={200}
@@ -159,7 +188,12 @@ describe('WorkHistorySelector', () => {
     const onSelectionChange = vi.fn();
 
     render(
-      <WorkHistorySelector selectedBulletIds={['b1']} onSelectionChange={onSelectionChange} sectionVisible />,
+      <WorkHistorySelector
+        selectedBulletIds={['b1']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
     );
 
     await screen.findByText('Acme');
