@@ -248,6 +248,8 @@ function SortableJobAccordion({
               const isSelected = selectedBulletIds.includes(bullet.id);
               const isHighlighted = activeHighlightedBulletId === bullet.id;
               const override = bulletOverrides[bullet.id];
+              const isDraft = !!override;
+              const isSavedGlobally = bullet.isAiOptimized && !isDraft;
               const displayText = override ? override.rewrittenText : bullet.text;
               
               return (
@@ -327,13 +329,22 @@ function SortableJobAccordion({
                         <Typography component="div" variant="body2" sx={{ flex: 1 }}>
                           {truncateText(displayText, 100)}
                         </Typography>
-                        {override && (
-                          <Chip 
-                            label="Draft" 
-                            size="small" 
-                            color="warning" 
-                            variant="outlined" 
-                            sx={{ height: 16, fontSize: '0.65rem' }} 
+                        {isDraft && (
+                          <Chip
+                            label="Draft"
+                            size="small"
+                            color="info"
+                            variant="outlined"
+                            sx={{ height: 16, fontSize: '0.65rem' }}
+                          />
+                        )}
+                        {isSavedGlobally && (
+                          <Chip
+                            label="Saved globally"
+                            size="small"
+                            color="success"
+                            variant="outlined"
+                            sx={{ height: 16, fontSize: '0.65rem' }}
                           />
                         )}
                       </Box>
