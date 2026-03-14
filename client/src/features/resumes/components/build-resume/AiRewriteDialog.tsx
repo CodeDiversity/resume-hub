@@ -23,6 +23,7 @@ import {
   Replay as RevertIcon,
 } from '@mui/icons-material';
 import { rewriteBullet, type BulletRewriteResponse } from '@/services/resumeAi';
+import type { BulletOverride } from '@/features/resumes/components/build-resume/types';
 
 export type ErrorType = 'stale' | 'deleted' | 'unknown';
 
@@ -35,6 +36,8 @@ export interface AiRewriteDialogProps {
   onClose: () => void;
   onAccept: (rewrittenText: string) => Promise<void>;
   onRevert: () => void;
+  setBulletOverride?: (override: BulletOverride) => void;
+  editBulletOverride?: (bulletId: string, rewrittenText: string) => void;
 }
 
 /**
@@ -56,6 +59,8 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
   onClose,
   onAccept,
   onRevert,
+  setBulletOverride,
+  editBulletOverride,
 }) => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -87,6 +92,18 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
       if (result.variant === 'rewrite') {
         setEditedText(result.rewrittenText);
         setHasDraft(true);
+
+        // Store override in Redux to show Draft marker
+        if (setBulletOverride) {
+          setBulletOverride({
+            bulletId,
+            originalText,
+            rewrittenText: result.rewrittenText,
+            rationale: result.improvements.join(', '),
+            source: 'ai-rewrite',
+            timestamp: Date.now(),
+          });
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to rewrite bullet');
@@ -406,7 +423,13 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
                 minRows={2}
                 maxRows={6}
                 value={editedText}
-                onChange={(e) => setEditedText(e.target.value)}
+                onChange={(e) => {
+                  setEditedText(e.target.value);
+                  // Update override in Redux when user edits the text
+                  if (editBulletOverride) {
+                    editBulletOverride(bulletId, e.target.value);
+                  }
+                }}
                 placeholder="Edit the rewrite..."
                 sx={{ mb: 2 }}
               />
