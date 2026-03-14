@@ -66,7 +66,8 @@
 4. Regression coverage proves propagation parity across bullet save, resume reload, and render paths.
 
 **Plans:**
-- [ ] 81-01-PLAN.md — Stale override detection and tests
+1/2 plans complete
+- [x] 81-01-PLAN.md — Stale override detection and tests
 - [ ] 81-02-PLAN.md — Cross-surface consistency verification and tests
 
 ## Progress
@@ -76,15 +77,14 @@
 | 1-74 | v1.0 - v3.6 | Complete |
 | 75-77 | v3.7 Profile UX Refresh | Complete |
 | 78 | v3.8 AI & Resume Enhancement | Complete |
-| 79 | v3.9 Global AI Bullet Rewrites - Phase 1 | Complete |
-| 80 | v3.9 Global AI Bullet Rewrites - Phase 2 | In Progress |
-| 81 | v3.9 Global AI Bullet Rewrites - Phase 3 | Planned |
+| 79-80 | v3.9 Global AI Bullet Rewrites - Phase 1-2 | Complete |
+| 81 | v3.9 Global AI Bullet Rewrites - Phase 3 | In Progress |
 
 ---
 
 ## Next Up
 
-**Phase 81: Propagation and Cross-Surface Consistency** — Ensure globally updated bullet text propagates correctly across all surfaces (builder, preview, PDF, public).
+**Phase 81 Plan 02: Cross-surface consistency verification** — Verify bullet text propagates correctly across builder, preview, PDF, and public resume surfaces.
 
 `$gsd-execute-phase 81`
 
