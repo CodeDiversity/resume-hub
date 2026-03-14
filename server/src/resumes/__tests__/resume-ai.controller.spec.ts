@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ResumeAiController } from '../resume-ai.controller';
 import { ResumeAiService } from '../resume-ai.service';
 import { RewriteSuccess, NeedsMoreDetail } from '@shared/ai-resume-assistant.schema';
@@ -26,6 +27,7 @@ describe('ResumeAiController', () => {
       controllers: [ResumeAiController],
       providers: [
         { provide: ResumeAiService, useValue: mockResumeAiService },
+        { provide: ConfigService, useValue: { get: jest.fn().mockReturnValue('true') } },
       ],
     }).compile();
 

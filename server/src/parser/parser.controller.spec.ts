@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 import { ParserController } from './parser.controller';
 import { JobAnalysisOrchestratorService } from '../analysis/job-analysis-orchestrator.service';
 import { JobAnalysisSchema } from '@shared/analysis.schema';
@@ -20,6 +21,10 @@ describe('ParserController', () => {
         {
           provide: JobAnalysisOrchestratorService,
           useValue: jobAnalysisOrchestratorService,
+        },
+        {
+          provide: ConfigService,
+          useValue: { get: jest.fn().mockReturnValue('true') },
         },
       ],
     }).compile();

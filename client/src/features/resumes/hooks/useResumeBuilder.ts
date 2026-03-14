@@ -107,7 +107,7 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
     if (staleIds.length > 0) {
       console.log(`[useResumeBuilder] Cleared ${staleIds.length} stale bullet override(s):`, staleIds);
     }
-  }, [workHistory, draft.bulletOverrides, actions.removeBulletOverride]);
+  }, [workHistory, draft.bulletOverrides, actions]);
 
   const saveDraft = async () => {
     if (resume?.id) {

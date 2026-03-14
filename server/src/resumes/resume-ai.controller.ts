@@ -10,7 +10,7 @@ import { ZodValidationPipe } from 'nestjs-zod';
 import { ResumeAiService } from './resume-ai.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AiEnabledGuard } from '../common/guards/ai-enabled.guard';
-import { BulletRewriteRequest, BulletRewriteRequestSchema } from '@shared/ai-resume-assistant.schema';
+import { BulletRewriteRequest } from '@shared/ai-resume-assistant.schema';
 
 interface RequestWithUser extends Request {
   user: { id: string };

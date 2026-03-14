@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 import { JobsController } from '../jobs.controller';
 import { JobsService } from '../jobs.service';
 import { ParserController } from '../../parser/parser.controller';
@@ -62,6 +63,7 @@ describe('Saved-job analysis contract parity at route boundaries', () => {
       providers: [
         { provide: JobsService, useValue: jobsService },
         { provide: JobAnalysisOrchestratorService, useValue: jobAnalysisOrchestratorService },
+        { provide: ConfigService, useValue: { get: jest.fn().mockReturnValue('true') } },
       ],
     }).compile();
 
