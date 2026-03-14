@@ -24,12 +24,13 @@ See [v3.10-ROADMAP.md](milestones/v3.10-ROADMAP.md) for phase details.
 | 75-77 | v3.7 Profile UX Refresh | Complete |
 | 78 | v3.8 AI & Resume Enhancement | Complete |
 | 79-81 | v3.9 Global AI Bullet Rewrites | Complete |
-| 82-85 | v3.10 AI Feature Flag | Not started |
+| 82-83 | v3.10 AI Feature Flag | In progress |
+| 84-85 | v3.10 AI Feature Flag | Not started |
 
 ---
 
 ## Next Up
 
-**Start Phase 82: Backend Feature Flag Infrastructure**
+**Start Phase 84: UI Conditional Rendering**
 
-`$gsd-execute-phase 82`
+`$gsd-execute-phase 84`
