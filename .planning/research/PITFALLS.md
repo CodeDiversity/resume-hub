@@ -1,160 +1,240 @@
-# Pitfalls Research
+# Domain Pitfalls: Feature Flag Implementation
 
-**Domain:** Persisting accepted AI bullet rewrites in an existing resume builder
-**Researched:** 2026-03-13
-**Confidence:** HIGH
+**Domain:** React/Express Feature Flags
+**Researched:** 2026-03-14
+**Project:** Resume Hub v3.10 AI Feature Flag
+
+---
 
 ## Critical Pitfalls
 
-### Pitfall 1: Draft-Persisted Identity Drift
+Mistakes that cause rewrites, security issues, or broken user experiences.
 
-**What goes wrong:**
-An accepted AI rewrite appears to replace the source bullet in the builder, but the saved resume writes to the wrong bullet, duplicates content, or loses the replacement after reload.
+### Pitfall 1: Environment Variables Bundled at Build Time (React)
 
-**Why it happens:**
-Teams keep `bulletOverrides` as UI state without defining a canonical persisted mapping between source bullet identity and replacement text.
+**What goes wrong:** Changing `.env` after build does not update React app values.
 
-**How to avoid:**
-Persist accepted rewrites through a stable `bulletId`-based replacement model and verify save/load/render paths all use the same source of truth.
+**Why it happens:** Vite (and Webpack) inline `import.meta.env` values at build time. The running app reads the values from build time, not from the current `.env` file.
 
-**Warning signs:**
-Replacement behavior depends on array position, reordered sections show the wrong text, or preview and saved resume disagree after refresh.
+**Consequences:**
+- Feature flag appears to not work in production
+- Changes require rebuilds to take effect
+- Developers confused why changes to `.env` don't update the running app
 
-**Phase to address:**
-Phase 79 foundation and data contract.
+**Prevention:**
+- Use a runtime configuration approach if dynamic toggling is needed
+- For simple on/off: Rebuild and redeploy when toggling
+- For runtime toggles without rebuild: Use a config endpoint or feature flag service
+- Document that `VITE_*` variables are baked in at build time
 
----
-
-### Pitfall 2: Silent AI Overwrite
-
-**What goes wrong:**
-AI-generated text becomes saved content without a clear user acceptance boundary, and users lose confidence in what was changed.
-
-**Why it happens:**
-Persistence gets bolted onto the generation endpoint or accept action without preserving the current review flow.
-
-**How to avoid:**
-Keep generation ephemeral, require explicit accept before save, and show persisted-state confirmation only after resume mutation succeeds.
-
-**Warning signs:**
-The original bullet disappears before save, users cannot distinguish draft from persisted change, or undo/revert semantics become unclear.
-
-**Phase to address:**
-Phase 80 builder persistence UX.
+**Detection:** Changes to `.env` don't reflect in the app without rebuild.
 
 ---
 
-### Pitfall 3: Wrong Ownership Layer
+### Pitfall 2: Frontend/Backend Flag Desync
 
-**What goes wrong:**
-Accepting a rewrite in one resume unintentionally mutates the shared bullet library and changes other resumes.
+**What goes wrong:** Frontend hides AI UI but backend still accepts AI requests, or vice versa.
 
-**Why it happens:**
-It seems simpler to update `Bullet.text` directly instead of persisting a resume-specific replacement.
+**Why it happens:** Implementing feature flag in only one layer (frontend OR backend) without ensuring consistency.
 
-**How to avoid:**
-Treat accepted rewrites as resume-owned customization unless product scope explicitly changes to global bullet editing.
+**Consequences:**
+- Users can call API directly (bypassing UI) to access disabled features
+- Inconsistent user experience
+- Potential security issue if AI endpoints expose data when disabled
 
-**Warning signs:**
-Another resume shows unexpected rewritten text or restoring original content requires editing the master bullet.
+**Prevention:**
+- Implement flag check in BOTH frontend AND backend
+- Backend should return appropriate error (e.g., 403 Service Unavailable) when AI is disabled
+- Frontend should disable UI elements AND prevent API calls
+- Create a shared config module or use the same source for both
 
-**Phase to address:**
-Phase 79 foundation and data contract.
+**Detection:** API returns success when UI shows feature as disabled.
 
 ---
 
-### Pitfall 4: Partial Surface Persistence
+### Pitfall 3: Missing Error Handling for Disabled Features
 
-**What goes wrong:**
-The builder view shows the accepted replacement, but PDF export, public preview, or later builder hydration still render the old bullet.
+**What goes wrong:** App crashes or shows uncaught errors when AI feature is disabled.
 
-**Why it happens:**
-Only one render path is updated, while other consumers still rely on raw bullet text or old selection structures.
+**Why it happens:** Code assumes AI is always available and doesn't handle the disabled case gracefully.
 
-**How to avoid:**
-Update preview, PDF, and hydration paths together and verify against a single persisted replacement representation.
+**Consequences:**
+- Users see error toasts or blank screens
+- Poor user experience
+- Confusing error messages ("Network error" instead of "Feature unavailable")
 
-**Warning signs:**
-Export output differs from builder preview, or re-opening a resume loses only some rewrite behavior.
+**Prevention:**
+- Always handle the "feature disabled" case in API responses
+- Return user-friendly messages: "AI features are currently unavailable"
+- Wrap AI-specific code with feature flag checks
+- Create fallback UI states for disabled features
 
-**Phase to address:**
-Phase 81 cross-surface hydration and verification.
+**Detection:** Console errors or network error toasts when AI is disabled.
 
-## Technical Debt Patterns
+---
 
-| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|----------------|-----------------|
-| Reusing array index instead of `bulletId` for replacement lookup | Faster implementation | Breaks as soon as order changes or sections are reorganized | Never |
-| Keeping persisted rewrite metadata untyped in multiple ad hoc objects | Avoids DTO/schema cleanup | Hydration and test coverage become fragile | Only as a very short-lived internal step inside one phase |
-| Adding a separate save endpoint just for accepted rewrites | Feels direct | Splits resume persistence semantics and creates duplicate authorization logic | Only if product requires immediate server-side persist on accept |
+## Moderate Pitfalls
 
-## Integration Gotchas
+### Pitfall 4: Scattered Feature Flag Checks
 
-| Integration | Common Mistake | Correct Approach |
-|-------------|----------------|------------------|
-| Builder draft ↔ save payload | Saving `bulletOverrides` nowhere or everywhere without translation | Add one explicit mapping step from accepted overrides into persisted resume data |
-| Resume load ↔ builder hydration | Loading sections and selected bullets but forgetting persisted replacements | Rehydrate accepted rewrite state from the saved resume representation |
-| Preview/PDF rendering | Applying overrides only in one render utility | Use the same replacement data in all resume render model consumers |
+**What goes wrong:** Feature flag checked in multiple unrelated files, making maintenance difficult.
 
-## Performance Traps
+**Why it happens:** No centralized feature flag module; each component implements its own check.
 
-| Trap | Symptoms | Prevention | When It Breaks |
-|------|----------|------------|----------------|
-| Persisting verbose AI history blobs per bullet | Save payloads grow quickly and reads become noisy | Store only the accepted replacement data needed for rendering and revert | Noticeable once users revise many bullets across many resumes |
-| Recomputing replacement mapping separately in every view | Preview/export mismatch and unnecessary transform churn | Centralize replacement application in shared resume render/model utilities | Breaks first as surfaces multiply |
-| Saving on every edit keystroke inside rewrite dialog | Excess server traffic and confusing save state | Keep editing local until explicit save | Breaks immediately in normal usage |
+**Consequences:**
+- Inconsistent implementation across the app
+- Easy to miss adding the check in new AI features
+- Difficult to update the flag name or behavior
 
-## Security Mistakes
+**Prevention:**
+- Create a centralized feature flag module:
+  ```typescript
+  // client/src/config/features.ts
+  export const isAiEnabled = import.meta.env.VITE_AI_ENABLED === 'true';
 
-| Mistake | Risk | Prevention |
-|---------|------|------------|
-| Trusting client-provided bullet ownership blindly | A user could try to replace a bullet they do not own | Reuse authenticated resume ownership checks and validate source bullet context on save |
-| Persisting raw prompt/context history unnecessarily | Sensitive job-description or private content sprawl | Store only accepted replacement text and minimal provenance, not full AI conversation state |
-| Bypassing existing resume authorization with a custom AI save route | Unauthorized writes or inconsistent auth behavior | Keep persistence inside the existing authenticated resume update boundary |
+  // server/src/config/features.ts
+  export const isAiEnabled = process.env.AI_ENABLED === 'true';
+  ```
+- Export a hook for React: `useFeatureFlag('ai')`
+- Import from centralized location in all files
 
-## UX Pitfalls
+**Detection:** Feature flag logic duplicated across 3+ files.
 
-| Pitfall | User Impact | Better Approach |
-|---------|-------------|-----------------|
-| "Applied to draft" copy after persistence exists | Users do not know whether the rewrite is really saved | Distinguish draft acceptance from persisted save success |
-| No visible mapping to the source bullet | Users fear the wrong bullet changed | Use explicit replacement language tied to the targeted bullet |
-| Revert only works before refresh | Users lose confidence in experimentation | Either persist enough data to restore the original or be explicit about the post-save behavior |
+---
 
-## "Looks Done But Isn't" Checklist
+### Pitfall 5: Not Considering Cache and Persistence
 
-- [ ] **Accepted rewrite persistence:** Verify reload still shows the replacement in builder, preview, and export
-- [ ] **Source bullet targeting:** Verify the correct bullet is replaced after section reorder or save/reopen
-- [ ] **Trust boundary:** Verify generation alone does not modify saved resume data
-- [ ] **Resume isolation:** Verify accepting a rewrite in one resume does not change another resume using the same bullet
+**What goes wrong:** Cached data contains AI-generated content when flag is disabled.
 
-## Recovery Strategies
+**Why it happens:** Browser cache or server cache stores AI results that appear when feature is disabled.
 
-| Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|----------------|
-| Draft-persisted identity drift | MEDIUM | Add explicit persisted mapping, migrate affected saved data if needed, and backfill tests around reload/render parity |
-| Silent AI overwrite | LOW | Restore acceptance gate in UI, stop auto-save path, and clarify save messaging |
-| Wrong ownership layer | HIGH | Reverse any unintended bullet-library mutations and move saved rewrite state to the resume boundary |
-| Partial surface persistence | MEDIUM | Centralize replacement application in shared render/hydration utilities and regression-test all surfaces |
+**Consequences:**
+- Users see AI-generated content even when AI is disabled
+- Confusing UX where some bullets look "enhanced" but AI is disabled
 
-## Pitfall-to-Phase Mapping
+**Prevention:**
+- Clear relevant caches when toggling feature off
+- Consider caching strategy: invalidate AI-related cache on flag change
+- For server-side caching: Add cache key including feature flag state
 
-| Pitfall | Prevention Phase | Verification |
-|---------|------------------|--------------|
-| Draft-persisted identity drift | Phase 79 | Accepted replacement survives save/reload with correct bullet targeting |
-| Silent AI overwrite | Phase 80 | Generation does not persist until explicit save and messaging reflects the distinction |
-| Wrong ownership layer | Phase 79 | Another resume using the same base bullet remains unchanged |
-| Partial surface persistence | Phase 81 | Builder preview, export, and re-opened resume render the same accepted replacement |
+**Detection:** AI-generated content visible with feature disabled after previous enable.
+
+---
+
+### Pitfall 6: Incomplete UI Hiding
+
+**What goes wrong:** AI buttons hidden but related UI elements (badges, tooltips, hints) remain visible.
+
+**Why it happens:** Only checking main AI buttons/panels, forgetting secondary UI elements.
+
+**Consequences:**
+- Confusing UI with unexplained elements
+- Users wonder what "enhanced" badges mean
+- Partially hidden features create cognitive load
+
+**Prevention:**
+- Audit all AI-related UI elements:
+  - Rewrite buttons and dialogs
+  - Badges showing "AI enhanced"
+  - Tooltips mentioning AI
+  - Empty states referencing AI
+  - Navigation items
+- Create a reusable `<AiFeature>` wrapper component that conditionally renders children
+
+**Detection:** UI elements referencing AI visible with feature disabled.
+
+---
+
+## Minor Pitfalls
+
+### Pitfall 7: Not Testing Both States
+
+**What goes wrong:** Only tested with AI enabled, shipping broken disabled state.
+
+**Why it happens:** Developers test the happy path (feature on) and skip testing disabled state.
+
+**Prevention:**
+- Add test cases for both enabled and disabled states
+- CI should run tests in both configurations if possible
+- Document the expected behavior for each state
+
+---
+
+### Pitfall 8: Boolean String Mismatch
+
+**What goes wrong:** `AI_ENABLED=true` doesn't work because code checks for `'true'` string.
+
+**Why it happens:** Environment variables are always strings; `true` becomes `"true"` but code may expect strict string comparison.
+
+**Prevention:**
+- Explicit comparison: `process.env.AI_ENABLED === 'true'`
+- Or use proper boolean conversion: `process.env.AI_ENABLED === 'true'`
+- Document the expected value in `.env` (e.g., `AI_ENABLED=true` not `AI_ENABLED=1`)
+
+---
+
+### Pitfall 9: Forgetting Serverless/Cold Start Issues
+
+**What goes wrong:** In serverless deployments, environment variables may not reload on warm starts.
+
+**Why it happens:** Some serverless platforms cache the container; env changes require new deployment.
+
+**Prevention:**
+- For this project (Express server, not serverless): Not applicable
+- If deploying to Vercel/Netlify/etc: Plan for rebuilds on env change
+
+---
+
+## Phase-Specific Warnings
+
+| Phase Topic | Likely Pitfall | Mitigation |
+|-------------|---------------|------------|
+| Backend API protection | Missing flag check in AI endpoints | Add early return in controller/service |
+| Frontend UI | Incomplete hiding of AI elements | Audit all AI-related components |
+| Shared config | Flag value mismatch between FE/BE | Use shared config module or document clearly |
+| Testing | Only testing enabled state | Add test for disabled state |
+| Build/deploy | Env change not taking effect | Document rebuild requirement for React |
+
+---
+
+## Recommendations for This Project
+
+1. **Centralize the feature flag** in both client and server:
+   - `client/src/config/features.ts`
+   - `server/src/config/features.ts`
+
+2. **Backend:** Add flag check in `ResumeAiController`:
+   ```typescript
+   @Post('bullet-rewrite')
+   async rewriteBullet(...) {
+     if (!isAiEnabled()) {
+       throw new HttpException('AI features are disabled', 503);
+     }
+     // existing logic
+   }
+   ```
+
+3. **Frontend:** Create a hook or component:
+   ```typescript
+   // useAiFeature.ts
+   import { isAiEnabled } from '@/config/features';
+   export const useAiFeature = () => isAiEnabled;
+   ```
+
+4. **Audit list for AI UI elements:**
+   - `AiRewriteDialog.tsx` - Main rewrite dialog
+   - `BuildResumeWorkflow.tsx` - AI workflow components
+   - Any "AI enhanced" badges
+   - Tooltips mentioning AI
+   - Empty states referencing AI
+
+5. **Document:** Add to README or deployment docs that changing `AI_ENABLED` requires rebuild for frontend.
+
+---
 
 ## Sources
 
-- `client/src/features/resumes/redux/builderSlice.ts`
-- `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx`
-- `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
-- `client/src/features/resumes/utils/resumeRenderModel.ts`
-- `server/src/resumes/resumes.service.ts`
-- `server/prisma/schema.prisma`
-- Existing v3.8 milestone notes in `.planning/MILESTONES.md`
-
----
-*Pitfalls research for: Persisting accepted AI bullet rewrites in an existing resume builder*
-*Researched: 2026-03-13*
+- Feature flag implementation patterns from industry best practices
+- Vite environment variable documentation
+- React feature flag common patterns
+- Project context: Resume Hub v3.9 with AI rewrite functionality in `client/src/services/resumeAi.ts` and `server/src/resumes/resume-ai.controller.ts`

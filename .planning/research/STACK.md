@@ -1,91 +1,219 @@
-# Stack Research
+# Technology Stack: AI Feature Flag
 
-**Domain:** Persisting accepted AI bullet rewrites in an existing resume builder
-**Researched:** 2026-03-13
+**Project:** Resume Hub v3.10
+**Researched:** 2026-03-14
+**Focus:** Stack additions for feature flags and conditional UI rendering
 **Confidence:** HIGH
 
-## Recommended Stack
+---
 
-### Core Technologies
+## Recommendation
 
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| React | 19.2.0 | Keep the accept/review flow in the existing builder UI | The current rewrite UX already lives in React components and only needs a persistence handoff, not a new client architecture. |
-| Redux Toolkit + RTK Query | 2.11.2 | Hold transient rewrite state locally and persist accepted changes through existing resume mutations | The app already separates builder draft state from server writes. This milestone should extend that pattern instead of introducing a second async state model. |
-| NestJS + Express | 11.1.14 | Reuse authenticated resume update endpoints and server-side ownership checks | Accepted rewrites should persist through the same resume write boundary already used for builder saves. |
-| Prisma + PostgreSQL | Prisma 6.19.2 | Persist the accepted replacement inside existing resume JSON payloads or adjacent resume-managed data | The system already stores resume composition in `Resume.selectedBullets` and `Resume.sections`; this is the right place to anchor persisted accepted rewrites. |
+**Use native environment variables** — No external library needed. The project already has all required infrastructure.
 
-### Supporting Libraries
+### Why Env Vars Are Right Here
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| `@shared/resumes.schema` | local shared package | Extend the resume DTO contract if persisted rewrite metadata is added | Use when the saved resume shape needs explicit typing for override metadata or replacement mapping. |
-| Material UI | 7.3.8 | Surface saved-state, accept/reject, and replacement messaging clearly | Use for status feedback only; no new UI framework is needed. |
-| Existing AI service modules | local app code | Keep rewrite generation separate from persistence | Use the current `/resumes/ai/bullet-rewrite` flow only for candidate generation, not final persistence. |
+| Criterion | Assessment |
+|-----------|------------|
+| **Complexity** | Simple on/off toggle — no gradual rollout needed |
+| **Change frequency** | Changed rarely (dev toggle, production deploy) |
+| **Audience** | Single-tenant SaaS — no per-user flags needed |
+| **Existing stack** | NestJS Config + Vite already support env vars |
 
-### Development Tools
+**External feature flag services** (LaunchDarkly, Split, Unleash) are overkill for:
+- A single boolean flag
+- No requirement for gradual rollouts
+- No requirement for per-user targeting
+- No analytics needed on flag usage
 
-| Tool | Purpose | Notes |
-|------|---------|-------|
-| ESLint 9.39.1 | Validate DTO, reducer, and component changes | Existing `npm run lint:ci` is sufficient. |
-| Vitest 4.0.18 + Jest 30.2.0 | Cover client accept/save flow and server persistence behavior | Add tests around replacement mapping, save payloads, and reload persistence. |
-| Prisma Migrate | Apply schema changes only if persistence requires new columns or JSON structure guarantees | Prefer no relational schema expansion unless JSON-based persistence proves insufficient. |
+---
 
-## Installation
+## Current Stack (No New Packages Required)
 
-```bash
-# Core
-# No new packages required for the recommended approach
+### Backend: NestJS with ConfigModule
 
-# Supporting
-# No new packages required for this milestone
+The server already uses `@nestjs/config@^4.0.3`. This provides:
+- `ConfigService.get('AI_ENABLED')` for runtime access
+- TypeScript support via generic typing
+- `.env` file support out of the box
 
-# Dev dependencies
-# No new packages required for this milestone
+### Frontend: Vite with Env Variables
+
+Vite exposes env vars prefixed with `VITE_` to client-side code:
+- Create `VITE_AI_ENABLED=true/false` in `.env`
+- Access via `import.meta.env.VITE_AI_ENABLED`
+- Inlined at build time (not runtime)
+
+### Shared: TypeScript
+
+No new packages needed. Define a simple type:
+
+```typescript
+// client/src/types/featureFlags.ts
+export interface FeatureFlags {
+  aiEnabled: boolean;
+}
+
+// Helper for type-safe access
+export const isAiEnabled = (): boolean => {
+  return import.meta.env.VITE_AI_ENABLED === 'true';
+};
 ```
 
-## Alternatives Considered
+---
 
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|-------------------------|
-| Persist accepted replacements through existing resume update flow | Add a brand-new AI persistence endpoint that writes bullets directly | Use a dedicated endpoint only if atomic accept-and-save UX becomes a hard requirement in this milestone. |
-| Keep transient candidate rewrites in builder draft state | Persist every generated rewrite attempt | Use full history persistence only if product explicitly needs audit/history or reuse of past AI suggestions. |
-| Store replacement metadata in resume-managed payloads | Mutate the canonical `Bullet` library record immediately on accept | Use direct bullet mutation only if the product decision changes from "resume-specific rewrite" to "library-wide bullet rewrite." |
+## Implementation Pattern
 
-## What NOT to Use
+### Server-Side (NestJS)
 
-| Avoid | Why | Use Instead |
-|-------|-----|-------------|
-| New state libraries like Zustand or React Query rewrites | Duplicates existing builder + RTK Query patterns and increases integration risk | Extend the current builder slice and resume mutation flow |
-| A separate AI history table for all suggestions | Conflicts with the user decision to persist accepted rewrites only | Keep unaccepted suggestions ephemeral in client state |
-| Automatic server-side bullet mutation on generation | Breaks trust boundaries and makes AI output feel irreversible | Persist only after explicit user acceptance and save |
+```typescript
+// server/src/config/featureFlags.config.ts
+import { ConfigService } from '@nestjs/config';
 
-## Stack Patterns by Variant
+export const getFeatureFlags = (configService: ConfigService) => ({
+  aiEnabled: configService.get<string>('AI_ENABLED') === 'true',
+});
+```
 
-**If persistence is resume-specific:**
-- Store accepted rewrite state with the resume payload or an equivalent resume-owned structure
-- Because the same source bullet may need different wording across different resumes or jobs
+```typescript
+// server/src/common/guards/ai-feature.guard.ts
+import { Injectable, CanActivate, BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-**If future scope expands to library-wide replacement:**
-- Introduce an explicit bullet update pathway with migration rules for downstream resumes
-- Because shared bullet ownership semantics become more important than builder-local draft behavior
+@Injectable()
+export class AiFeatureGuard implements CanActivate {
+  constructor(private configService: ConfigService) {}
+
+  canActivate() {
+    const aiEnabled = this.configService.get<string>('AI_ENABLED') === 'true';
+    if (!aiEnabled) {
+      throw new BadRequestException('AI features are currently disabled');
+    }
+    return true;
+  }
+}
+```
+
+### Client-Side (React + Redux)
+
+```typescript
+// client/src/store/features/uiSlice.ts
+import { createSlice } from '@reduxjs/toolkit';
+
+interface UiState {
+  aiEnabled: boolean;
+}
+
+const initialState: UiState = {
+  aiEnabled: import.meta.env.VITE_AI_ENABLED === 'true',
+};
+
+export const uiSlice = createSlice({
+  name: 'ui',
+  initialState,
+  reducers: {
+    // No reducers needed - value is static from env
+  },
+});
+
+export const selectAiEnabled = (state: { ui: UiState }) => state.ui.aiEnabled;
+```
+
+```typescript
+// client/src/components/BulletItem.tsx (example usage)
+import { selectAiEnabled } from '../store/features/uiSlice';
+
+const BulletItem = ({ bullet, onRewrite }) => {
+  const aiEnabled = useSelector(selectAiEnabled);
+
+  return (
+    <div>
+      <span>{bullet.text}</span>
+      {aiEnabled && (
+        <button onClick={onRewrite}>AI Rewrite</button>
+      )}
+    </div>
+  );
+};
+```
+
+---
+
+## Required Changes
+
+### 1. Environment Files
+
+**Server (`.env`):**
+```bash
+AI_ENABLED=true
+```
+
+**Client (`.env`):**
+```bash
+VITE_AI_ENABLED=true
+```
+
+**Production:** Set both to `false` to disable AI features.
+
+### 2. New Files
+
+| File | Purpose |
+|------|---------|
+| `client/src/types/featureFlags.ts` | Shared type definitions |
+| `client/src/store/features/uiSlice.ts` | Redux state for flag (optional) |
+| `server/src/config/featureFlags.config.ts` | Server-side flag accessor |
+| `server/src/common/guards/ai-feature.guard.ts` | Guard for AI endpoints |
+
+### 3. Existing Files to Modify
+
+| File | Change |
+|------|--------|
+| AI-related API controllers | Add `AiFeatureGuard` |
+| AI-related React components | Add conditional rendering |
+
+---
+
+## Alternative Approaches Considered
+
+| Approach | Why Not |
+|----------|---------|
+| **LaunchDarkly / Split** | Overkill for single boolean; requires external account |
+| **Unleash (self-hosted)** | Requires separate service; overkill |
+| **Redis-backed flags** | Runtime changes not needed; adds infrastructure |
+| **Database flags** | Over-engineered; env var suffices |
+
+---
 
 ## Version Compatibility
 
-| Package A | Compatible With | Notes |
-|-----------|-----------------|-------|
-| `@reduxjs/toolkit@2.11.2` | React 19.2.0 | Already used by the builder draft and RTK Query APIs. |
-| `@prisma/client@6.19.2` | PostgreSQL + NestJS 11.1.14 | Existing persistence stack already handles resume JSON writes cleanly. |
-| `@mui/material@7.3.8` | React 19.2.0 | Suitable for incremental UX changes around save and accept states. |
+| Package | Version | Status |
+|---------|---------|--------|
+| `@nestjs/config` | ^4.0.3 | Already in use |
+| Vite | 7.3.1 | Already in use |
+| React | 19.2.0 | Already in use |
+| Redux Toolkit | 2.11.2 | Already in use |
+| TypeScript | 5.9.3 | Already in use |
+
+---
+
+## Confidence Assessment
+
+| Area | Confidence | Notes |
+|------|------------|-------|
+| NestJS Config | HIGH | Already in use (`@nestjs/config@^4.0.3`) |
+| Vite Env Vars | HIGH | Standard Vite behavior |
+| React conditional rendering | HIGH | Standard React pattern |
+| TypeScript types | HIGH | Native types, no external deps |
+
+---
 
 ## Sources
 
-- `.planning/codebase/STACK.md` — current app stack and versions
-- `.planning/codebase/ARCHITECTURE.md` — current client/server layering
-- `client/src/features/resumes/redux/builderSlice.ts` — existing `bulletOverrides` draft model
-- `client/src/features/resumes/hooks/useResumeBuilder.ts` and `client/src/features/resumes/utils/sectionMapping.ts` — existing resume save path
-- `server/src/resumes/resumes.service.ts` and `server/prisma/schema.prisma` — existing persistence boundary and schema
+- NestJS ConfigModule: https://docs.nestjs.com/techniques/configuration
+- Vite Environment Variables: https://vite.dev/guide/env-and-mode
+- Redux Toolkit: https://redux-toolkit.js.org/
 
 ---
-*Stack research for: Persisting accepted AI bullet rewrites in an existing resume builder*
-*Researched: 2026-03-13*
+
+*Stack research for: Feature flags and conditional UI rendering for AI toggle*
+*Researched: 2026-03-14*

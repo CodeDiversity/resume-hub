@@ -1,162 +1,275 @@
-# Architecture Research
+# Architecture Research: AI Feature Flag Integration
 
-**Domain:** Persisting accepted AI bullet rewrites in an existing resume builder
-**Researched:** 2026-03-13
+**Domain:** Feature flag system for React/Express/Prisma application
+**Researched:** 2026-03-14
 **Confidence:** HIGH
 
 ## Standard Architecture
 
 ### System Overview
 
-```text
+```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Client Builder Layer                     │
+│                     Client (React + Vite)                    │
 ├─────────────────────────────────────────────────────────────┤
-│  ┌──────────────────┐  ┌───────────────────────────────┐   │
-│  │ AiRewriteDialog  │  │ BuildResumeWorkflow / Preview │   │
-│  └────────┬─────────┘  └──────────────┬────────────────┘   │
-│           │                           │                    │
-├───────────┴───────────────────────────┴────────────────────┤
-│                 Draft + Mutation Boundary                  │
-├─────────────────────────────────────────────────────────────┤
-│  ┌──────────────────────────────────────────────────────┐   │
-│  │ builderSlice + useResumeBuilder + section mapping    │   │
-│  └──────────────────────────────────────────────────────┘   │
-├─────────────────────────────────────────────────────────────┤
-│                    Server Persistence Layer                 │
-│  ┌──────────────┐  ┌──────────────────┐  ┌──────────────┐  │
-│  │ AI rewrite   │  │ resumes service  │  │ Prisma resume│  │
-│  │ endpoint     │  │ update/create    │  │ JSON storage │  │
-│  └──────────────┘  └──────────────────┘  └──────────────┘  │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐     │
+│  │ BuildResume │  │ BulletForm  │  │ NavigationBar   │     │
+│  │ Workflow    │  │ /Library    │  │ (future)       │     │
+│  └──────┬──────┘  └──────┬──────┘  └────────┬────────┘     │
+│         │                │                   │               │
+│         └────────────────┼───────────────────┘               │
+│                          ↓                                    │
+│              ┌───────────────────────┐                       │
+│              │  Feature Flag Hook    │                       │
+│              │  useFeatureFlag('ai') │                       │
+│              └───────────┬───────────┘                       │
+├──────────────────────────┼───────────────────────────────────┤
+│                          ↓                                    │
+│              ┌───────────────────────┐                       │
+│              │  resumeAi Service    │                       │
+│              │  (rewriteBullet)     │                       │
+│              └───────────┬───────────┘                       │
+└──────────────────────────┼───────────────────────────────────┘
+                           │
+                           ▼ (HTTP POST /resumes/ai/bullet-rewrite)
+┌──────────────────────────────────────────────────────────────┐
+│                    Server (NestJS + Express)                 │
+├──────────────────────────────────────────────────────────────┤
+│  ┌─────────────────┐  ┌─────────────────────────────────┐   │
+│  │  ResumeAi       │  │  Feature Flag Guard             │   │
+│  │  Controller    │  │  (AI_ENABLED check)             │   │
+│  └────────┬────────┘  └────────────┬────────────────────┘   │
+│           ↓                        ↓                         │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  ResumeAiService → OllamaResumeWriterService        │   │
+│  └─────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ### Component Responsibilities
 
-| Component | Responsibility | Typical Implementation |
-|-----------|----------------|------------------------|
-| `AiRewriteDialog` | Generate, compare, edit, and accept a candidate rewrite | Local UI state plus existing `rewriteBullet()` service call |
-| Builder draft layer | Hold transient candidate replacements and translate them into persisted resume data | `builderSlice`, `useResumeBuilderDraft`, and DTO mapping utilities |
-| Resume persistence layer | Save and reload the canonical resume representation with accepted replacements applied | Existing `updateResume` / `createResume` NestJS + Prisma flow |
+| Component | Responsibility | Implementation |
+|-----------|----------------|----------------|
+| `BuildResumeWorkflow` | Renders AI rewrite button, opens dialog | Passes `onAiRewrite` prop to children |
+| `AiRewriteDialog` | UI for AI rewrite flow | Already exists, needs flag wrapper |
+| `resumeAi.ts` (client) | API calls to server | Calls `/resumes/ai/bullet-rewrite` |
+| `ResumeAiController` | HTTP endpoint | NestJS controller, guards applied |
+| `ResumeAiService` | Business logic | Orchestrates rewrite flow |
+| Feature Flag Hook | Exposes flag state | React context or custom hook |
 
 ## Recommended Project Structure
 
-```text
-client/src/features/resumes/
-├── components/build-resume/      # Accept/review UI and builder workflow
-├── redux/                        # Draft-local rewrite state and actions
-├── hooks/                        # Save orchestration via resume mutations
-└── utils/                        # Draft-to-resume payload mapping and render model
+```
+server/src/
+├── config/
+│   └── feature-flags.ts        # Centralized feature flag config
+├── common/
+│   └── guards/
+│       └── ai-enabled.guard.ts # NestJS guard for AI endpoints
+├── resumes/
+│   ├── resume-ai.controller.ts # Already exists
+│   └── resume-ai.service.ts   # Already exists
 
-server/src/resumes/
-├── dto/                          # Resume update contract if new persisted fields are needed
-├── resumes.service.ts            # Resume persistence boundary
-└── resume-ai.service.ts          # Candidate generation only, not persistence
-
-server/prisma/
-└── schema.prisma                 # Resume persistence schema if the saved shape changes
+client/src/
+├── hooks/
+│   └── useFeatureFlag.ts       # Feature flag hook
+├── context/
+│   └── FeatureFlagContext.tsx  # React context provider
+├── features/
+│   └── flags/
+│       └── index.ts            # Flag configuration
+└── components/
+    └── AiFlagWrapper.tsx       # Conditional render component
 ```
 
 ### Structure Rationale
 
-- **`client/src/features/resumes/`:** The feature already owns builder state, preview rendering, and save orchestration. Accepted rewrite persistence belongs here, not in a new generic AI module.
-- **`server/src/resumes/`:** Resume persistence should stay inside the existing resume ownership boundary so authorization and save semantics remain consistent.
-- **`server/prisma/`:** Schema changes should be minimal and driven only by the persisted resume shape chosen for accepted replacements.
+- **`server/src/config/feature-flags.ts`:** Single source of truth for feature flag values, uses `ConfigService` from NestJS
+- **`server/src/common/guards/ai-enabled.guard.ts`:** Guard pattern in NestJS for protecting routes, reusable across controllers
+- **`client/src/hooks/useFeatureFlag.ts`:** React hook pattern for consuming flags anywhere in component tree
+- **`client/src/context/FeatureFlagContext.tsx`:** Provides flag state at app level, avoids prop drilling
+- **`client/src/components/AiFlagWrapper.tsx`:** Reusable wrapper component for conditionally rendering AI features
 
 ## Architectural Patterns
 
-### Pattern 1: Draft-Then-Persist Boundary
+### Pattern 1: Server-Side Feature Flag Guard
 
-**What:** Keep AI generation and user editing in ephemeral client draft state, then serialize only accepted changes into the resume save payload.
-**When to use:** When AI output must remain user-controlled and reversible before save.
-**Trade-offs:** Preserves trust and UX clarity, but requires a clean mapping from transient override state to persisted resume shape.
-
-**Example:**
-```typescript
-const handleAcceptAiRewrite = (override: BulletOverride) => {
-  actions.setBulletOverride(override);
-};
-
-const payload = mapDraftToResumePayload(draft, 'update');
-await updateResume({ id: resume.id, data: payload }).unwrap();
-```
-
-### Pattern 2: Resume-Owned Replacement Mapping
-
-**What:** Persist accepted rewrite information at the resume layer rather than mutating the shared bullet library.
-**When to use:** When the same bullet can be tailored differently per resume or job.
-**Trade-offs:** Slightly more complexity in resume rendering, but avoids leaking a rewrite across unrelated resumes.
+**What:** NestJS Guard that checks environment variable before allowing access to AI endpoints
+**When to use:** When you want to block API calls at the gate rather than handle errors downstream
+**Trade-offs:** Clear error handling, but requires guard registration per route/module
 
 **Example:**
 ```typescript
-type PersistedReplacement = {
-  bulletId: string;
-  rewrittenText: string;
-  originalText: string;
-};
+// server/src/common/guards/ai-enabled.guard.ts
+import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+@Injectable()
+export class AiEnabledGuard implements CanActivate {
+  constructor(private configService: ConfigService) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const aiEnabled = this.configService.get<string>('AI_ENABLED', 'true').toLowerCase() === 'true';
+
+    if (!aiEnabled) {
+      throw new ForbiddenException('AI features are currently disabled');
+    }
+
+    return true;
+  }
+}
 ```
 
-### Pattern 3: Single Save Path for Canonical Data
+**Usage in Controller:**
+```typescript
+// server/src/resumes/resume-ai.controller.ts
+@Controller('resumes/ai')
+@UseGuards(JwtAuthGuard, AiEnabledGuard)  // Add guard here
+export class ResumeAiController {
+  // ... endpoints
+}
+```
 
-**What:** Funnel persisted accepted rewrites through the existing resume create/update flow instead of adding a second persistence contract.
-**When to use:** When the builder already has a save boundary and resume ownership checks.
-**Trade-offs:** Simpler consistency model, but requires DTO and render-path updates to honor the persisted format everywhere.
+### Pattern 2: Client-Side Feature Flag Hook
+
+**What:** React hook that reads environment variable and provides boolean flag state
+**When to use:** When UI components need to conditionally render based on feature availability
+**Trade-offs:** Simple to implement, but requires Vite env var convention
+
+**Example:**
+```typescript
+// client/src/hooks/useFeatureFlag.ts
+import { useState, useEffect } from 'react';
+
+export function useFeatureFlag(flagName: string): boolean {
+  const [enabled, setEnabled] = useState(() => {
+    // Initial SSR-safe check
+    if (typeof window === 'undefined') return false;
+    return import.meta.env[`VITE_${flagName.toUpperCase()}_ENABLED`] === 'true';
+  });
+
+  useEffect(() => {
+    // Could also fetch from server if flags are dynamic
+    const envKey = `VITE_${flagName.toUpperCase()}_ENABLED`;
+    const value = import.meta.env[envKey];
+    setEnabled(value === 'true');
+  }, [flagName]);
+
+  return enabled;
+}
+
+// Usage
+function AiRewriteButton({ bulletId, text }) {
+  const aiEnabled = useFeatureFlag('ai');
+
+  if (!aiEnabled) return null;
+
+  return <Button onClick={() => handleRewrite(bulletId, text)}>AI Rewrite</Button>;
+}
+```
+
+### Pattern 3: Flag Wrapper Component
+
+**What:** Reusable wrapper component for conditional AI feature rendering
+**When to use:** When the same conditional pattern is used in multiple places
+**Trade-offs:** DRY, but adds indirection
+
+**Example:**
+```typescript
+// client/src/components/AiFlagWrapper.tsx
+import { ReactNode } from 'react';
+import { useFeatureFlag } from '@/hooks/useFeatureFlag';
+
+interface AiFlagWrapperProps {
+  children: ReactNode;
+  fallback?: ReactNode;
+}
+
+export function AiFlagWrapper({ children, fallback = null }: AiFlagWrapperProps) {
+  const aiEnabled = useFeatureFlag('ai');
+  return aiEnabled ? <>{children}</> : <>{fallback}</>;
+}
+
+// Usage - wrap any AI feature
+function BulletItem({ bullet }) {
+  return (
+    <Box>
+      <Typography>{bullet.text}</Typography>
+      <AiFlagWrapper>
+        <IconButton onClick={() => handleAiRewrite(bullet.id)}>
+          <AutoFixHigh />
+        </IconButton>
+      </AiFlagWrapper>
+    </Box>
+  );
+}
+```
 
 ## Data Flow
 
-### Request Flow
+### AI Rewrite Request Flow
 
-```text
-[User accepts AI rewrite]
+```
+[User clicks AI Rewrite button]
     ↓
-[AiRewriteDialog] → [builderSlice override state] → [useResumeBuilder save]
-    ↓                           ↓                           ↓
-[Preview updates] ← [payload mapping] ← [PUT /resumes/:id] ← [Prisma resume update]
+[AiFlagWrapper checks VITE_AI_ENABLED]
+    ↓ (if enabled)
+[BuildResumeWorkflow opens AiRewriteDialog]
+    ↓
+[User clicks "Generate Rewrite"]
+    ↓
+[resumeAi.service: rewriteBullet()]
+    ↓ (HTTP POST)
+[Server: ResumeAiController]
+    ↓
+[AiEnabledGuard checks AI_ENABLED env var]
+    ↓ (if enabled)
+[ResumeAiService → OllamaResumeWriterService]
+    ↓
+[Response returned to client]
 ```
 
-### State Management
+### Feature Flag Check Points
 
-```text
-[builderSlice.draft]
-    ↓ (subscribe)
-[BuildResumeWorkflow / Preview]
-    ←→ [accept/edit/revert actions]
-    → [mapDraftToResumePayload]
-    → [RTK Query resume mutation]
-```
-
-### Key Data Flows
-
-1. **Candidate rewrite flow:** `AiRewriteDialog` calls `/resumes/ai/bullet-rewrite`, receives a candidate, and stores accept/edit state in `bulletOverrides`.
-2. **Persistence flow:** Save logic translates accepted override state into the canonical resume payload and sends it through `updateResume`.
-3. **Hydration flow:** Resume load reconstructs builder state from persisted resume data so preview/export show the accepted replacement after reload.
+| Check Point | Location | Action if Disabled |
+|-------------|----------|-------------------|
+| UI Button | Client: AiFlagWrapper | Don't render button |
+| API Call | Client: resumeAi service | Could skip call or show disabled state |
+| Endpoint | Server: AiEnabledGuard | Return 403 Forbidden |
+| Service | Server: ResumeAiService | Early return with disabled message |
 
 ## Scaling Considerations
 
 | Scale | Architecture Adjustments |
 |-------|--------------------------|
-| 0-1k users | Current monolith and JSON-backed resume persistence are sufficient |
-| 1k-100k users | Optimize save payload size and render transforms before adding new services |
-| 100k+ users | Consider normalizing persisted rewrite metadata only if resume JSON reads/writes become a measurable bottleneck |
+| 0-1k users | Simple env var check sufficient |
+| 1k-100k users | Consider adding server-side flag endpoint for dynamic toggling |
+| 100k+ users | Consider feature flag service (LaunchDarkly, Unleash) for granular control |
 
 ### Scaling Priorities
 
-1. **First bottleneck:** Inconsistent hydration across preview/export/builder reload, fix by defining one canonical persisted replacement shape.
-2. **Second bottleneck:** Large resume JSON payload drift, fix by keeping persisted rewrite metadata minimal and scoped to accepted replacements only.
+1. **First consideration:** Adding a health/status endpoint that returns enabled flags so client doesn't need hardcoded env var mapping
+2. **Second consideration:** Adding flag values to user config in database for per-user overrides (future)
 
 ## Anti-Patterns
 
-### Anti-Pattern 1: Dual Source of Truth
+### Anti-Pattern 1: Checking Flag in Every Component
 
-**What people do:** Keep accepted rewrites in `bulletOverrides` while also partially mutating saved resume data.
-**Why it's wrong:** Reload behavior becomes nondeterministic and preview/export may disagree with saved content.
-**Do this instead:** Define one canonical persisted representation and derive draft state from it on hydration.
+**What people do:** Adding `if (!aiEnabled) return null` in every component that has AI features
+**Why it's wrong:** Duplication, easy to miss spots, inconsistent behavior
+**Do this instead:** Use a wrapper component or HOC that centralizes the check
 
-### Anti-Pattern 2: Library-Wide Mutation by Accident
+### Anti-Pattern 2: Only Client-Side Flag
 
-**What people do:** Update the shared `Bullet.text` record when a user accepts a rewrite in one resume.
-**Why it's wrong:** Other resumes and work-history contexts can be unintentionally changed.
-**Do this instead:** Keep accepted replacement ownership at the resume level unless the product explicitly chooses global bullet editing.
+**What people do:** Only checking flag in React components, leaving API fully accessible
+**Why it's wrong:** Power users can still call API directly, potential unexpected behavior
+**Do this instead:** Always implement both client AND server-side checks
+
+### Anti-Pattern 3: Hardcoding Flag Values
+
+**What people do:** Checking for specific string values like `'true'` or `'1'` directly in code
+**Why it's wrong:** Inconsistent comparisons, hard to change later
+**Do this instead:** Centralize flag reading in a config module/hook with consistent comparison
 
 ## Integration Points
 
@@ -164,30 +277,77 @@ type PersistedReplacement = {
 
 | Service | Integration Pattern | Notes |
 |---------|---------------------|-------|
-| Local Ollama rewrite service | Candidate generation via existing authenticated endpoint | Keep this read-like generation step separate from persistence. |
-| PostgreSQL via Prisma | Resume save/update through existing ORM writes | No new datastore is required for the scoped milestone. |
+| Ollama (AI) | Already integrated via `OllamaResumeWriterService` | Only called when AI enabled |
+| Environment | Vite (client) + NestJS ConfigService (server) | Two sources needed |
 
 ### Internal Boundaries
 
 | Boundary | Communication | Notes |
 |----------|---------------|-------|
-| `AiRewriteDialog` ↔ builder draft | Direct callback + Redux slice actions | Acceptance should remain local until explicit save. |
-| builder draft ↔ resume DTO mapping | Direct utility function | This is the key translation layer for persisted replacements. |
-| client resume mutation ↔ `ResumesService` | Existing RTK Query / fetch API | Prefer extending current DTOs over inventing a new persistence endpoint. |
-| `ResumesService` ↔ Prisma `Resume` model | Direct ORM write | Persist accepted rewrites alongside resume-owned composition data. |
+| Client → Server | HTTP POST /resumes/ai/bullet-rewrite | Guard on server validates flag |
+| React Components | Flag via useFeatureFlag hook | Propagates from import.meta.env |
+
+## Environment Variable Structure
+
+### Server (.env)
+
+```bash
+# AI Feature Flag
+AI_ENABLED=true  # or false to disable
+```
+
+### Client (.env)
+
+```bash
+# AI Feature Flag (Vite requires VITE_ prefix)
+VITE_AI_ENABLED=true
+```
+
+### Server → Client Flag Sync (Optional Enhancement)
+
+For future flexibility, consider adding an endpoint:
+
+```typescript
+// server/src/config/config.controller.ts
+@Get('flags')
+getFlags(): { aiEnabled: boolean } {
+  return {
+    aiEnabled: this.configService.get('AI_ENABLED', 'true') === 'true',
+  };
+}
+```
+
+Then client can fetch flags at startup instead of relying solely on build-time env vars.
+
+## Implementation Order
+
+1. **Server Guard:** Add `AiEnabledGuard` to protect endpoints (blocks API access)
+2. **Server Env Var:** Add `AI_ENABLED` to server `.env`
+3. **Client Hook:** Create `useFeatureFlag` hook
+4. **Client Env Var:** Add `VITE_AI_ENABLED` to client `.env`
+5. **UI Updates:** Wrap AI components with flag check
+6. **Verification:** Test both enabled and disabled states
+
+## Key Integration Points Summary
+
+Based on codebase analysis:
+
+| Location | Current State | Change Required |
+|----------|---------------|-----------------|
+| `server/src/resumes/resume-ai.controller.ts` | Has `@UseGuards(JwtAuthGuard)` | Add `AiEnabledGuard` |
+| `server/src/app.module.ts` | Has `ConfigModule.forRoot({ isGlobal: true })` | No change - config is global |
+| `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` | Has `AiRewriteDialog` import, `handleOpenAiRewrite` function | Wrap with flag check |
+| `client/.env` | Has `VITE_API_URL` | Add `VITE_AI_ENABLED=true` |
+| `server/.env` | Has `DATABASE_URL`, `JWT_SECRET` | Add `AI_ENABLED=true` |
 
 ## Sources
 
-- `.planning/codebase/ARCHITECTURE.md`
-- `.planning/codebase/INTEGRATIONS.md`
-- `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx`
-- `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
-- `client/src/features/resumes/redux/builderSlice.ts`
-- `client/src/features/resumes/hooks/useResumeBuilder.ts`
-- `client/src/features/resumes/utils/sectionMapping.ts`
-- `server/src/resumes/resumes.service.ts`
-- `server/prisma/schema.prisma`
+- NestJS Guards: https://docs.nestjs.com/guards
+- Vite Environment Variables: https://vite.dev/guide/env-and-mode
+- NestJS Config: https://docs.nestjs.com/techniques/configuration
+- React Feature Flag Patterns: https://flagsmith.com/blog/react-feature-flags/
+- Existing codebase: `server/src/main.ts`, `server/src/app.module.ts`, `client/src/App.tsx`, `client/src/services/resumeAi.ts`
 
 ---
-*Architecture research for: Persisting accepted AI bullet rewrites in an existing resume builder*
-*Researched: 2026-03-13*
+*Architecture research for: AI Feature Flag Integration*
+*Researched: 2026-03-14*

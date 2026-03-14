@@ -1,104 +1,169 @@
-# Feature Research
+# Feature Research: AI Feature Flag System
 
-**Domain:** Persisting accepted AI bullet rewrites in an existing resume builder
-**Researched:** 2026-03-13
+**Domain:** System-level feature flag for toggling AI capabilities on/off
+**Researched:** 2026-03-14
 **Confidence:** HIGH
+**Project:** Resume Hub v3.10
 
 ## Feature Landscape
 
-### Table Stakes (Users Expect These)
+### Table Stakes (Required for v3.10)
+
+Features that must be implemented for the milestone to succeed. Missing these = feature flag does not work.
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| Replace the targeted bullet, not add a duplicate | Users interpret "rewrite this bullet" as editing the chosen bullet in place | MEDIUM | Requires a stable mapping from source bullet to accepted replacement across save and reload. |
-| Persist accepted rewrites across refresh and resume reopen | Draft-only AI help feels broken if accepted changes disappear | MEDIUM | Must survive builder close/reopen and feed preview/export consistently. |
-| Preserve explicit accept/reject control | Resume users need confidence they are not silently saving AI text | LOW | Existing compare/edit/accept flow should remain the trust boundary. |
-| Clear saved-state feedback after persistence | Users need to know when an accepted rewrite is only local versus actually saved | LOW | Reuse existing snackbar/save status patterns in the builder. |
+| Environment variable `AI_ENABLED` on server | Controls backend AI endpoint availability | LOW | Uses existing NestJS ConfigModule |
+| Environment variable `VITE_AI_ENABLED` on client | Controls frontend UI rendering | LOW | Uses existing Vite env var pattern |
+| Backend API guard for AI endpoints | Prevents AI calls when disabled, returns appropriate error | MEDIUM | Requires guard on each AI route |
+| Frontend conditional rendering for AI UI elements | Hides rewrite buttons, dialogs, and related UI | MEDIUM | Multiple components across the app |
+| Graceful degradation | App works fully without AI - all core features functional | MEDIUM | Resume builder, bullets, applications all work |
 
-### Differentiators (Competitive Advantage)
+### Feature Flag Categories
+
+The quality gate asked about "system flag vs user preference". This is a **system-level only** flag:
+
+| Flag Type | Implementation | When to Use |
+|-----------|----------------|-------------|
+| **System-level** (this milestone) | Single env var controls all users | Deploy-time toggle, A/B testing, compliance |
+| User preference | Per-user database flag | Optional user settings, opt-in features |
+
+**Decision:** System-level only for v3.10. User preference is out of scope because:
+- No requirement for per-user AI toggle
+- Single-tenant SaaS - whole app uses same setting
+- Simpler to implement and maintain
+
+### Components Requiring Conditional Rendering
+
+Based on codebase analysis, the following AI-related components must be hidden when flag is disabled:
+
+| Component | File Path | What to Hide |
+|-----------|-----------|--------------|
+| AiRewriteDialog | `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx` | Entire dialog |
+| AI Rewrite button | `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` | Rewrite action buttons |
+| JobAnalysisView | `client/src/features/jobs/components/JobAnalysisView.tsx` | AI analysis panel |
+| EnhancedSuggestionItem | `client/src/features/jobs/components/EnhancedSuggestionItem.tsx` | AI-enhanced job suggestions |
+| InterviewStats AI indicators | `client/src/features/interviews/components/InterviewStats.tsx` | AI-powered insights |
+
+### API Endpoints Requiring Guards
+
+| Endpoint | Controller | Guard Action |
+|----------|------------|--------------|
+| POST /resumes/:id/ai-rewrite | `server/src/resumes/resume-ai.controller.ts` | Return 503 or 400 when disabled |
+| GET /analysis/:jobId | Analysis controllers | Return empty/skip when disabled |
+
+## Differentiators (Out of Scope for v3.10)
+
+Features that could be added later but are not required for the current milestone.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Resume-specific rewrites that do not mutate the global bullet library | Lets a user tailor the same base bullet differently per resume/job | MEDIUM | Strong fit for Resume Hub's per-application tailoring workflow. |
-| Editable accepted rewrite before save | Keeps AI assistive instead of authoritative | LOW | Already shipped locally; persistence should preserve this capability. |
-| Reversible persistence-aware replacement | Users can restore the source bullet without re-running AI | MEDIUM | Valuable if the persisted format preserves source bullet identity and original text context. |
+| Per-user AI preference toggle | Users can opt-in/out of AI | HIGH | Requires database migration, user settings UI |
+| Gradual rollout (percentage) | Safely enable for subset of users | HIGH | Requires external feature flag service |
+| A/B testing framework | Test AI vs non-AI behavior | HIGH | Requires analytics + flag service |
+| Feature-level flags | Toggle specific AI features | MEDIUM | Too granular for current needs |
 
-### Anti-Features (Commonly Requested, Often Problematic)
+## Anti-Features (What NOT to Build)
 
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Persist every generated AI suggestion attempt | Feels like useful history/audit | Adds storage noise and contradicts the scoped user decision for accepted rewrites only | Keep generated suggestions ephemeral until the user accepts one |
-| Automatically overwrite the source bullet on generation | Feels faster and more magical | Breaks trust, makes AI changes feel unsafe, and complicates undo | Preserve explicit review and accept before any save |
-| Mutate the master bullet library for every accepted rewrite | Seems simpler than resume-specific state | Can unintentionally affect other resumes and future tailoring workflows | Persist replacement at the resume layer first |
+| Feature | Why Not | Alternative |
+|---------|---------|-------------|
+| Per-user AI toggle | Not in requirements; adds database and UI complexity | System-level env var suffices |
+| Runtime flag toggling | Requires restart or hot reload; env var is deploy-time | Use env var for simplicity |
+| Analytics on flag usage | No business requirement | Defer if needed later |
+| Multi-feature flags | Only one feature (AI) being toggled | Single boolean flag |
 
 ## Feature Dependencies
 
-```text
-[Persist accepted rewrite]
-    └──requires──> [Stable source bullet identity]
-                       └──requires──> [Deterministic save payload]
+```
+[Environment Variables]
+    └──required by──> [Backend API Guard]
+    └──required by──> [Frontend Conditional Rendering]
 
-[Saved-state feedback] ──enhances──> [Persist accepted rewrite]
+[Backend API Guard]
+    └──protects──> [AI Endpoints]
 
-[Resume-specific replacement] ──conflicts──> [Global bullet mutation]
+[Frontend Conditional Rendering]
+    └──uses──> [Env Var State]
 ```
 
 ### Dependency Notes
 
-- **Persist accepted rewrite requires stable source bullet identity:** The system must know which original bullet is being replaced after reload, reorder, and export.
-- **Stable source bullet identity requires deterministic save payload:** Array-index writes are too brittle once sections, ordering, and selection change.
-- **Saved-state feedback enhances persist accepted rewrite:** Users need visible confirmation that accepted AI text moved from draft to stored resume data.
-- **Resume-specific replacement conflicts with global bullet mutation:** The same library bullet may be reused differently across resumes, so persisting at the wrong layer can leak changes. 
+- **Env vars required by both layers:** Server needs `AI_ENABLED`, client needs `VITE_AI_ENABLED` - these must be set together
+- **Frontend depends on build-time env:** Vite inlines env vars at build time - client needs rebuild when changing
+- **Backend guard must be on all AI routes:** Missing guard on any endpoint = feature not fully disabled
 
 ## MVP Definition
 
-### Launch With (v1)
+### Launch With (v3.10)
 
-- [ ] Persist accepted rewrite as the replacement for a specific selected bullet in a saved resume
-- [ ] Reload the resume builder and preview/export surfaces with the persisted replacement still applied
-- [ ] Preserve clear accept/reject and saved-state messaging so AI changes remain user-controlled
+- [ ] Server env var `AI_ENABLED` controls AI endpoint availability
+- [ ] Client env var `VITE_AI_ENABLED` controls UI rendering
+- [ ] Backend guard returns appropriate error (503/400) when AI disabled
+- [ ] Frontend hides all AI rewrite buttons and dialogs when disabled
+- [ ] App fully functional without AI - all core features work
 
-### Add After Validation (v1.x)
+### Add After Validation (v3.x)
 
-- [ ] Revert a previously persisted rewrite back to the original bullet without re-generating AI output
-- [ ] Show a compact "rewritten by AI" marker or history detail only if users need better traceability
+- [ ] Per-user AI preference toggle (if requirement emerges)
+- [ ] Gradual rollout capability (if needed for safety)
 
-### Future Consideration (v2+)
+### Future Consideration (v4+)
 
-- [ ] Suggest and persist multiple rewrite options per bullet
-- [ ] Maintain a saved rewrite history across resumes/jobs
-- [ ] Offer library-wide promotion of a resume-specific accepted rewrite
+- [ ] A/B testing framework
+- [ ] Feature-level toggles for individual AI capabilities
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| Persist accepted replacement for a targeted bullet | HIGH | MEDIUM | P1 |
-| Reload/export with persisted replacement intact | HIGH | MEDIUM | P1 |
-| Clear persisted save feedback | MEDIUM | LOW | P1 |
-| Revert a persisted replacement | MEDIUM | MEDIUM | P2 |
-| Saved rewrite history | LOW | HIGH | P3 |
+| Server env var + API guard | HIGH | LOW | P1 |
+| Client env var + UI hiding | HIGH | MEDIUM | P1 |
+| Graceful degradation | HIGH | MEDIUM | P1 |
+| Per-user preference | MEDIUM | HIGH | P3 |
+| Gradual rollout | MEDIUM | HIGH | P3 |
 
 **Priority key:**
-- P1: Must have for launch
+- P1: Must have for v3.10 launch
 - P2: Should have, add when possible
 - P3: Nice to have, future consideration
 
-## Competitor Feature Analysis
+## Implementation Complexity Notes
 
-| Feature | Competitor A | Competitor B | Our Approach |
-|---------|--------------|--------------|--------------|
-| AI rewrite acceptance | Usually presented as "replace text" in the editor | Usually presented as "apply suggestion" inline | Keep Resume Hub's compare/edit/accept model and make acceptance persist reliably |
-| Persistence scope | Often opaque whether change is draft-only or saved | Often tied directly to document editor state | Be explicit: accepted rewrite becomes part of the saved resume, unaccepted suggestions do not |
-| Reusability | Some tools treat AI output as document-specific | Some tools treat AI output as generic suggestion history | Favor resume-specific persistence because tailoring per application is core product behavior |
+### Simple (Low Complexity)
+
+1. **Environment variables**
+   - Add to `.env` files
+   - No new packages needed
+   - Already using NestJS ConfigModule
+
+### Medium Complexity
+
+2. **Backend API guards**
+   - Create NestJS guard
+   - Apply to existing AI endpoints
+   - Handle error responses consistently
+
+3. **Frontend conditional rendering**
+   - Multiple components to update
+   - Must identify all AI-related UI elements
+   - Test both enabled and disabled states
+
+### High Complexity (Out of Scope)
+
+4. **Per-user preferences**
+   - Database schema changes
+   - User settings UI
+   - Sync between system and user preferences
 
 ## Sources
 
-- `.planning/PROJECT.md` — milestone goal and scope boundaries
-- `.planning/MILESTONES.md` — shipped AI rewrite capabilities in v3.8
-- `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx` — current accept/edit/revert flow
-- `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` — current "applied to draft" behavior
+- `.planning/PROJECT.md` — milestone requirements and scope
+- `.planning/research/STACK.md` — technology approach for feature flags
+- `server/src/resumes/resume-ai.controller.ts` — existing AI endpoints
+- `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx` — existing AI UI
+- `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` — rewrite workflow
 
 ---
-*Feature research for: Persisting accepted AI bullet rewrites in an existing resume builder*
-*Researched: 2026-03-13*
+
+*Feature research for: System-level AI feature flag toggle*
+*Researched: 2026-03-14*

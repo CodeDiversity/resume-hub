@@ -1,129 +1,143 @@
 # Project Research Summary
 
-**Project:** Resume Hub
-**Domain:** Persisted accepted AI bullet rewrites for a resume builder
-**Researched:** 2026-03-13
+**Project:** Resume Hub v3.10 AI Feature Flag
+**Domain:** System-level feature flag for toggling AI capabilities
+**Researched:** 2026-03-14
 **Confidence:** HIGH
 
 ## Executive Summary
 
-This milestone is not a new AI generation problem. Resume Hub already ships single-bullet rewrite generation, compare/edit/accept UI, and builder-local override rendering. The new work is to turn an accepted rewrite into canonical saved resume data without breaking trust, resume isolation, or cross-surface consistency.
+This research addresses implementing a system-level feature flag to toggle AI capabilities on/off across the Resume Hub application. The recommended approach uses native environment variables - no external libraries are needed because the project already has NestJS ConfigModule and Vite infrastructure in place.
 
-The recommended approach is to keep AI generation ephemeral and preserve the existing accept/edit review boundary, then persist only accepted replacements through the current resume save pipeline. That means the critical architecture work is defining one stable resume-owned replacement representation, mapping builder draft state into it on save, and hydrating preview/export/reload from the same source of truth.
+The implementation requires changes in two layers: server-side (NestJS guard protecting AI endpoints) and client-side (React components with conditional rendering). The critical insight from research is that frontend and backend flags must be synchronized - disabling in one layer while enabled in the other creates security gaps and inconsistent user experiences.
 
-The main risks are identity drift, accidental global bullet mutation, and partial-surface persistence where only one view reflects the saved rewrite. The roadmap should therefore start with data contract decisions, then add builder persistence UX, and finish with cross-surface parity and verification.
+Key risks include: (1) Vite inlines environment variables at build time, so frontend requires rebuild when changing the flag; (2) Both layers must implement checks to prevent users from bypassing disabled features via direct API calls; (3) All AI-related UI elements must be identified and hidden, not just primary buttons.
 
 ## Key Findings
 
 ### Recommended Stack
 
-No new packages are required for the scoped milestone. The existing React + Redux Toolkit + RTK Query + NestJS + Prisma stack already contains the correct persistence boundary.
+**No new packages required.** The project already has all necessary infrastructure:
 
-**Core technologies:**
-- React 19.2.0: continue to host accept/review UI in the existing builder
-- Redux Toolkit 2.11.2: keep transient rewrite state local until explicit save
-- NestJS 11.1.14 + Prisma 6.19.2: persist accepted replacements through the current resume update flow
+- **@nestjs/config** (v4.0.3) — Server-side configuration via `ConfigService.get('AI_ENABLED')`
+- **Vite** (v7.3.1) — Client-side env vars with `VITE_` prefix, inlined at build time
+- **React 19** — Standard conditional rendering patterns
+- **Redux Toolkit** — Optional state management for flag values
+
+External feature flag services (LaunchDarkly, Split, Unleash) are overkill for a single boolean toggle with no gradual rollout or per-user targeting requirements.
 
 ### Expected Features
 
-Users expect "rewrite this bullet" to behave like a targeted replacement, not a duplicate or a temporary preview that disappears later.
-
 **Must have (table stakes):**
-- Replace the targeted bullet as the accepted saved version for that resume
-- Persist accepted rewrites across refresh, reopen, preview, and export
-- Preserve explicit accept/reject control and clear saved-state feedback
+- Server env var `AI_ENABLED` controls backend API availability
+- Client env var `VITE_AI_ENABLED` controls frontend UI rendering
+- Backend API guard returns 503/400 when AI disabled
+- Frontend hides all AI rewrite buttons, dialogs, badges, and tooltips
+- Graceful degradation — app fully functional without AI
 
-**Should have (competitive):**
-- Resume-specific persistence so one tailored rewrite does not leak into other resumes
-- Editable accepted rewrite before save
+**Should have (differentiators):**
+- Centralized flag module for consistent access across components
+- Reusable `<AiFlagWrapper>` component for DRY conditional rendering
 
 **Defer (v2+):**
-- Saved suggestion history
-- Multiple saved rewrite variants per bullet
-- Library-wide promotion of accepted rewrites
+- Per-user AI preference toggle (requires database + UI)
+- Gradual rollout / A/B testing framework
+- Feature-level flags for individual AI capabilities
 
 ### Architecture Approach
 
-Keep candidate generation in `AiRewriteDialog` and `resume-ai.service`, but move canonical persistence through the existing resume create/update path. The major components are:
+The architecture uses a two-layer guard pattern:
 
-1. Builder accept/review UI: generates and stages accepted rewrites
-2. Draft-to-resume mapping layer: converts accepted overrides into persisted resume data
-3. Resume persistence + hydration/render layer: saves and reloads accepted replacements consistently across builder, preview, and export
+1. **Server Guard** (`AiEnabledGuard`) — NestJS guard that checks `AI_ENABLED` env var before allowing access to AI endpoints
+2. **Client Hook** (`useFeatureFlag`) — React hook exposing flag state; components use `<AiFlagWrapper>` for conditional rendering
+
+Data flows from user action → client flag check → API call → server guard → Ollama service. Both layers must validate the flag to prevent bypass.
 
 ### Critical Pitfalls
 
-1. **Draft-persisted identity drift** — persist by stable `bulletId`, not array position
-2. **Silent AI overwrite** — keep generation ephemeral and save only after explicit user-controlled acceptance/save
-3. **Wrong ownership layer** — persist at the resume boundary, not by mutating shared bullet records
-4. **Partial surface persistence** — update hydration, preview, and export together using one canonical representation
+1. **Environment variables bundled at build time (React)** — Changing `.env` after build does not update React app values. Vite inlines `VITE_*` variables at build time. Prevention: Rebuild and redeploy when toggling, or use a config endpoint for runtime toggling.
+
+2. **Frontend/backend flag desync** — Frontend hides AI UI but backend still accepts requests, or vice versa. Prevention: Implement flag check in BOTH layers. Backend should return 403 when AI disabled.
+
+3. **Incomplete UI hiding** — AI buttons hidden but badges, tooltips, or hints remain visible. Prevention: Audit all AI-related UI elements (badges, tooltips, empty states) and create a wrapper component.
+
+4. **Scattered feature flag checks** — Flag checked in multiple files leads to inconsistency. Prevention: Centralize in `client/src/config/features.ts` and `server/src/config/features.ts`.
+
+5. **Not testing both states** — Only tested with AI enabled, broken disabled state ships. Prevention: Add test cases for both enabled and disabled states.
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 79: Accepted Rewrite Data Contract
-**Rationale:** Persistence semantics and ownership decisions must be fixed before UI or save behavior can be reliable.
-**Delivers:** Canonical persisted replacement model, DTO/payload updates, and save/load contract
-**Addresses:** Stable source bullet identity and resume-owned persistence
-**Avoids:** Draft-persisted identity drift and wrong ownership layer
+### Phase 1: Backend API Protection
+**Rationale:** Server-side guard must be in place first to prevent API access when AI is disabled. This is the security foundation.
+**Delivers:** `AiEnabledGuard` in NestJS, applied to existing AI endpoints (`resume-ai.controller.ts`).
+**Addresses:** FEATURES.md — Backend API guard, server env var
+**Avoids:** PITFALLS.md — Frontend/backend desync, missing error handling
 
-### Phase 80: Builder Persistence UX
-**Rationale:** Once the contract exists, the builder can translate accepted rewrites into saved resume data with clear user feedback.
-**Delivers:** Save path integration, messaging updates, and persisted accept/reject behavior
-**Uses:** Existing builder slice, resume mutations, and snackbar patterns
-**Implements:** Draft-to-persistence mapping and trust-preserving UX
+### Phase 2: Frontend Flag Infrastructure
+**Rationale:** Client needs infrastructure to read and expose flag state before UI components can use it.
+**Delivers:** `useFeatureFlag` hook, optional Redux slice for flag state, `<AiFlagWrapper>` component.
+**Addresses:** ARCHITECTURE.md — Client-side hook and wrapper pattern
+**Avoids:** PITFALLS.md — Scattered checks
 
-### Phase 81: Cross-Surface Parity and Verification
-**Rationale:** Persisted rewrites are not complete until reload, preview, and export all honor the same saved representation.
-**Delivers:** Hydration parity, preview/export parity, and regression verification
+### Phase 3: UI Conditional Rendering
+**Rationale:** With infrastructure in place, update all AI-related components to respect the flag.
+**Delivers:** Updated components: AiRewriteDialog, BuildResumeWorkflow, JobAnalysisView, EnhancedSuggestionItem, InterviewStats.
+**Addresses:** FEATURES.md — Frontend conditional rendering
+**Avoids:** PITFALLS.md — Incomplete UI hiding
+
+### Phase 4: Testing and Documentation
+**Rationale:** Verify both enabled and disabled states work correctly; document deployment requirements.
+**Delivers:** Test cases for both flag states, README updates about rebuild requirement.
+**Avoids:** PITFALLS.md — Not testing both states
 
 ### Phase Ordering Rationale
 
-- Data ownership and canonical representation come first because every later behavior depends on them.
-- Builder UX comes second because it needs a stable persistence target.
-- Cross-surface parity and verification come last because they validate the final saved representation everywhere users consume a resume.
+- Backend-first: Guarding the API provides security guarantee regardless of frontend state
+- Infrastructure before UI: Components need the hook/wrapper before they can use it
+- UI updates grouped: All AI components updated together to ensure complete hiding
+- Testing last: Must have full implementation before testing both states
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 79:** Decide the exact persisted shape for resume-owned replacements versus inline bullet text mutation
+- **Phase 3 (UI Updates):** May need to identify additional AI-related components not in initial audit — plan for discovery time
 
 Phases with standard patterns (skip research-phase):
-- **Phase 80:** Existing builder save and feedback patterns are already established
-- **Phase 81:** Hydration and render parity work follows normal regression-hardening patterns
+- **Phase 1 (Backend):** Standard NestJS guard pattern, well-documented
+- **Phase 2 (Infrastructure):** Standard React hook pattern
+- **Phase 4 (Testing):** Standard unit/integration testing approach
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Existing stack and save boundary are already in place |
-| Features | HIGH | User request and shipped v3.8 behavior make scope clear |
-| Architecture | HIGH | Relevant client/server save paths are visible in the codebase |
-| Pitfalls | HIGH | Risks are concrete and tied to observable builder/save/render flows |
+| Stack | HIGH | Uses existing infrastructure (NestJS Config, Vite env vars) |
+| Features | HIGH | Clear requirements, identified all components needing updates |
+| Architecture | HIGH | Standard patterns (guards, hooks, wrapper components) |
+| Pitfalls | HIGH | Well-documented from industry best practices |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- Exact persisted data shape still needs a milestone requirement decision: inline replacement text inside resume payload versus a dedicated replacement metadata field
-- Revert-after-save behavior should be made explicit during requirements so roadmap phases can verify the intended UX
+- **Component audit completeness:** Initial audit identified major AI components, but additional discovery may be needed during Phase 3. Handle by allocating time for comprehensive audit during UI update phase.
+- **Testing infrastructure:** Existing test setup should accommodate both flag states. May need to verify test suite supports environment variable mocking.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- `.planning/codebase/STACK.md` — current versions and runtime stack
-- `.planning/codebase/ARCHITECTURE.md` — current layering
-- `client/src/features/resumes/redux/builderSlice.ts` — current accepted rewrite draft model
-- `client/src/features/resumes/components/build-resume/AiRewriteDialog.tsx` — current acceptance UI
-- `client/src/features/resumes/hooks/useResumeBuilder.ts` and `server/src/resumes/resumes.service.ts` — current save boundary
+- NestJS ConfigModule: https://docs.nestjs.com/techniques/configuration
+- Vite Environment Variables: https://vite.dev/guide/env-and-mode
+- NestJS Guards: https://docs.nestjs.com/guards
 
 ### Secondary (MEDIUM confidence)
-- `.planning/MILESTONES.md` — shipped v3.8 AI rewrite scope
-- `.planning/codebase/INTEGRATIONS.md` — datastore and auth boundary summary
+- Feature flag implementation patterns from industry best practices
 
 ### Tertiary (LOW confidence)
-- None
+- React feature flag patterns: https://flagsmith.com/blog/react-feature-flags/ (reference for patterns, not needed for implementation)
 
 ---
-*Research completed: 2026-03-13*
+*Research completed: 2026-03-14*
 *Ready for roadmap: yes*
