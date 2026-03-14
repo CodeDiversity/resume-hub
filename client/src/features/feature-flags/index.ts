@@ -15,3 +15,5 @@ export { useAiEnabled, useFeatureFlag } from '@/features/feature-flags/useFeatur
 // Component exports
 export { AiFlagWrapper } from '@/features/feature-flags/AiFlagWrapper';
 export type { AiFlagWrapperProps } from '@/features/feature-flags/AiFlagWrapper';
+export { AiRouteGuard } from '@/features/feature-flags/AiRouteGuard';
+export type { AiRouteGuardProps } from '@/features/feature-flags/AiRouteGuard';
