@@ -18,7 +18,7 @@
 |---|-------|------|--------------|------------------|
 | 79 | Global Bullet Ownership Contract | Define the canonical ownership and persistence contract for accepted AI rewrites on shared user bullets. | AI-07, AI-11 | 4 |
 | 80 | 4/4 | Complete    | 2026-03-14 | 4 |
-| 81 | Propagation and Cross-Surface Consistency | Ensure globally updated bullet text propagates correctly to every resume and surface that uses that bullet. | AI-09, AI-12 | 4 |
+| 81 | 2/2 | Complete    | 2026-03-14 | 4 |
 
 ## Phase Details
 
@@ -66,7 +66,7 @@
 4. Regression coverage proves propagation parity across bullet save, resume reload, and render paths.
 
 **Plans:**
-1/2 plans complete
+2/2 plans complete
 - [x] 81-01-PLAN.md — Stale override detection and tests
 - [ ] 81-02-PLAN.md — Cross-surface consistency verification and tests
 
