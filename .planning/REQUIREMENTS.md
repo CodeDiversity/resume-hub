@@ -1,59 +1,70 @@
-# Requirements: Resume Hub
+# Requirements: Resume Hub v3.10 AI Feature Flag
 
-**Defined:** 2026-03-13
+**Defined:** 2026-03-14
 **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
 ## v1 Requirements
 
-### Global Bullet Rewrite Persistence
+Requirements for enabling/disabling AI features via feature flag.
 
-- [ ] **AI-07**: User can accept an AI rewrite for a specific bullet and have that accepted text become the canonical saved text for that bullet.
-- [x] **AI-08**: User can persist an accepted AI rewrite to the database by updating the shared bullet record they own.
-- [x] **AI-09**: User can reopen any resume that uses that bullet and see the accepted AI rewrite everywhere that bullet is referenced.
+### Feature Flag Infrastructure
 
-### Trust and Feedback
+- [ ] **FLAG-01**: Server environment variable `AI_ENABLED` controls backend AI API availability
+- [ ] **FLAG-02**: Client environment variable `VITE_AI_ENABLED` controls frontend UI rendering
+- [ ] **FLAG-03**: Environment variables are documented in `.env.example` files
 
-- [x] **AI-10**: User can distinguish generated draft rewrites from the explicit save action that updates the shared bullet everywhere it is used.
-- [ ] **AI-11**: User can accept a rewrite only for a bullet they own, and the resulting global update does not modify bullets owned by another user.
+### Backend Protection
 
-### Cross-Surface Consistency
+- [ ] **FLAG-04**: Backend API guard blocks AI endpoints when `AI_ENABLED=false` and returns appropriate error (503 Service Unavailable)
+- [ ] **FLAG-05**: API guard is applied to all AI-related endpoints (bullet rewrite, job analysis)
 
-- [x] **AI-12**: User sees the same accepted persisted bullet text in builder, preview, export, and any other resume surfaces that read the bullet library.
+### Frontend Infrastructure
 
-## v2 Requirements
+- [ ] **FLAG-06**: Centralized `useFeatureFlag` hook provides consistent access to AI flag
+- [ ] **FLAG-07**: Reusable `<AiFlagWrapper>` component enables DRY conditional rendering
 
-### Future AI Rewrite Enhancements
+### UI Conditional Rendering
 
-- **AI-13**: User can revert a previously persisted AI rewrite back to the prior bullet text after reopening the app.
-- **AI-14**: User can review previously generated AI rewrite history for a bullet.
-- **AI-15**: User can apply an accepted AI rewrite to only one resume instead of mutating the shared bullet library.
+- [ ] **FLAG-08**: AI rewrite button in WorkHistorySelector is hidden when AI disabled
+- [ ] **FLAG-09**: AiRewriteDialog is hidden when AI disabled
+- [ ] **FLAG-10**: All AI-related badges, tooltips, and secondary UI elements are hidden when AI disabled
+
+### Graceful Degradation
+
+- [ ] **FLAG-11**: App is fully functional when AI is disabled (all core features work)
+- [ ] **FLAG-12**: Non-AI resume building and editing flows work unchanged
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Persisting every generated AI suggestion attempt | Milestone scope is limited to accepted rewrites only |
-| Automatically saving AI output on generation | User trust requires explicit review and acceptance |
-| Resume-specific AI override behavior | This milestone intentionally updates the canonical bullet everywhere it is used |
-| Multi-bullet or section-wide AI rewrites | Keep scope focused on one bullet rewrite acceptance at a time |
-| New AI providers or model-routing infrastructure | Existing Ollama-backed rewrite service already covers generation |
+| Per-user AI preference toggle | System-wide flag only for v3.10 |
+| Gradual rollout / A/B testing | Not needed for simple on/off |
+| Runtime flag toggling without rebuild | Rebuild acceptable for env var approach |
+| Individual feature-level flags | Single aggregate flag for all AI |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AI-07 | Phase 79 | Pending |
-| AI-08 | Phase 80 | Complete |
-| AI-09 | Phase 81 | Complete |
-| AI-10 | Phase 80 | Complete |
-| AI-11 | Phase 79 | Pending |
-| AI-12 | Phase 81 | Complete |
+| FLAG-01 | Phase 82 | Pending |
+| FLAG-02 | Phase 82 | Pending |
+| FLAG-03 | Phase 82 | Pending |
+| FLAG-04 | Phase 82 | Pending |
+| FLAG-05 | Phase 82 | Pending |
+| FLAG-06 | Phase 83 | Pending |
+| FLAG-07 | Phase 83 | Pending |
+| FLAG-08 | Phase 84 | Pending |
+| FLAG-09 | Phase 84 | Pending |
+| FLAG-10 | Phase 84 | Pending |
+| FLAG-11 | Phase 85 | Pending |
+| FLAG-12 | Phase 85 | Pending |
 
 **Coverage:**
-- v1 requirements: 6 total
-- Mapped to phases: 6
+- v1 requirements: 12 total
+- Mapped to phases: 4
 - Unmapped: 0 ✓
 
 ---
-*Requirements defined: 2026-03-13*
-*Last updated: 2026-03-13 after revising v3.9 roadmap scope*
+*Requirements defined: 2026-03-14*
+*Last updated: 2026-03-14 after initial definition*
