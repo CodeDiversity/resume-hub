@@ -24,6 +24,8 @@ describe('bullets service', () => {
     strength: 4,
     userId: 'user-123',
     tags: [{ id: 'tag-1', name: 'React' }],
+    isAiOptimized: false,
+    originalText: undefined,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
   };
@@ -154,6 +156,25 @@ describe('bullets service', () => {
         expect.objectContaining({
           method: 'PATCH',
           body: JSON.stringify({ text: 'Updated text' }),
+        })
+      );
+    });
+
+    it('should update a bullet with isAiOptimized flag', async () => {
+      const updatedBullet = { ...mockBullet, text: 'AI improved text', isAiOptimized: true, originalText: 'Original text' };
+      vi.mocked(fetch).mockResolvedValueOnce({
+        ok: true,
+        json: async () => updatedBullet,
+      } as Response);
+
+      const result = await updateBullet('bullet-123', { text: 'AI improved text', isAiOptimized: true });
+
+      expect(result.isAiOptimized).toBe(true);
+      expect(fetch).toHaveBeenCalledWith(
+        'http://localhost:3001/bullets/bullet-123',
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({ text: 'AI improved text', isAiOptimized: true }),
         })
       );
     });
