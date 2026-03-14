@@ -33,6 +33,10 @@
 3. Bullet update paths and shared DTOs can represent accepted AI rewrites without relying on resume-local override state.
 4. Automated tests cover bullet ownership, persistence contract, and wrong-target prevention.
 
+**Plans:**
+- [ ] 79-01-PLAN.md — Bullet model and ownership enforcement
+- [ ] 79-02-PLAN.md — Frontend API and state alignment
+
 ### Phase 80: Acceptance and Global Save UX
 **Goal:** Preserve the existing trust boundary while making it clear when an accepted rewrite will globally update the shared bullet and when that save succeeds.
 
@@ -43,6 +47,11 @@
 2. User can still review, edit, accept, and reject AI output before any global persisted bullet change occurs.
 3. User can distinguish generated draft state from the explicit global save action through builder feedback and saved-state messaging.
 4. Automated tests cover acceptance, confirmation, and global-save feedback behavior for AI rewrites.
+
+**Plans:**
+- [ ] 80-01-PLAN.md — Two-step accept flow with confirmation dialog
+- [ ] 80-02-PLAN.md — Draft/saved visual markers
+- [ ] 80-03-PLAN.md — Error UX for save failures
 
 ### Phase 81: Propagation and Cross-Surface Consistency
 **Goal:** Make globally updated bullet text propagate like normal canonical bullet content after reload and across all surfaces that consume those bullets.
@@ -62,14 +71,16 @@
 | 1-74 | v1.0 - v3.6 | Complete |
 | 75-77 | v3.7 Profile UX Refresh | Complete |
 | 78 | v3.8 AI & Resume Enhancement | Complete |
-| 79-81 | v3.9 Global AI Bullet Rewrites | Planned |
+| 79 | v3.9 Global AI Bullet Rewrites - Phase 1 | Complete |
+| 80 | v3.9 Global AI Bullet Rewrites - Phase 2 | In Progress |
+| 81 | v3.9 Global AI Bullet Rewrites - Phase 3 | Planned |
 
 ---
 
 ## Next Up
 
-**Phase 79: Global Bullet Ownership Contract** — Define the canonical bullet update contract and ownership rules for accepted AI rewrites.
+**Phase 80: Acceptance and Global Save UX** — Implement the trust-preserving accept flow with confirmation, visual markers, and error handling.
 
-`$gsd-discuss-phase 79`
+`$gsd-execute-phase 80`
 
-Also available: `$gsd-plan-phase 79`
+Also available: `$gsd-verify-phase 80`
