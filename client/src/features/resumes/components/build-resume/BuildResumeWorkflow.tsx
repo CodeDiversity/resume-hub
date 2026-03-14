@@ -615,14 +615,16 @@ export default function BuildResumeWorkflow({
           severity: 'success',
         }),
       );
-    } catch {
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to save rewrite globally';
       dispatch(
         showSnackbar({
-          message: 'Failed to save rewrite globally.',
+          message: errorMessage,
           severity: 'error',
         }),
       );
-      throw new Error('Failed to save rewrite globally');
+      // Re-throw the original error so AiRewriteDialog can detect the error type
+      throw err;
     }
   }, [aiRewriteBulletId, saveBullet, dispatch]);
 
