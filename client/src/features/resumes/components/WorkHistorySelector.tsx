@@ -44,6 +44,7 @@ import {
   type WorkHistoryWithBullets,
   type Bullet,
 } from "@/services/workHistory";
+import { useAiEnabled } from "@/features/feature-flags";
 
 interface WorkHistorySelectorProps {
   selectedBulletIds: string[];
@@ -98,6 +99,7 @@ interface SortableJobAccordionProps {
   onToggleVisibility: (e: React.MouseEvent) => void;
   onAiRewrite?: (bulletId: string, originalText: string) => void;
   bulletOverrides?: import("@/features/resumes/components/build-resume/types").BulletOverrideMap;
+  aiEnabled?: boolean;
 }
 
 function SortableJobAccordion({
@@ -117,6 +119,7 @@ function SortableJobAccordion({
   onToggleVisibility,
   onAiRewrite,
   bulletOverrides = {},
+  aiEnabled = true,
 }: SortableJobAccordionProps) {
   const {
     attributes,
@@ -329,7 +332,7 @@ function SortableJobAccordion({
                         <Typography component="div" variant="body2" sx={{ flex: 1, wordBreak: 'break-word' }}>
                           {truncateText(displayText, 500)}
                         </Typography>
-                        {isDraft && (
+                        {aiEnabled && isDraft && (
                           <Chip
                             label="Draft"
                             size="small"
@@ -338,7 +341,7 @@ function SortableJobAccordion({
                             sx={{ height: 16, fontSize: '0.65rem' }}
                           />
                         )}
-                        {isSavedGlobally && (
+                        {aiEnabled && isSavedGlobally && (
                           <Chip
                             label="Saved globally"
                             size="small"
@@ -352,7 +355,7 @@ function SortableJobAccordion({
                     primaryTypographyProps={{ component: "div" }}
                     sx={{ my: 0, pl: 0.5, pr: 6 }}
                   />
-                  {onAiRewrite && (
+                  {aiEnabled && onAiRewrite && (
                     <ListItemSecondaryAction>
                       <Tooltip title={override ? "Edit AI Rewrite" : "AI Rewrite"}>
                         <IconButton
@@ -399,6 +402,7 @@ export default function WorkHistorySelector({
   workHistory: externalWorkHistory = [],
   onWorkHistoryChange,
 }: WorkHistorySelectorProps) {
+  const aiEnabled = useAiEnabled();
   const [orderedWorkHistoryIds, setOrderedWorkHistoryIds] = useState<string[]>([]);
   const [loading] = useState(false);
   const [error] = useState<string | null>(null);
@@ -693,6 +697,7 @@ export default function WorkHistorySelector({
                     }
                     onAiRewrite={onAiRewrite}
                     bulletOverrides={bulletOverrides}
+                    aiEnabled={aiEnabled}
                   />
                 );
               })}
