@@ -350,7 +350,7 @@ function SortableJobAccordion({
                       </Box>
                     }
                     primaryTypographyProps={{ component: "div" }}
-                    sx={{ my: 0, pl: 0.5 }}
+                    sx={{ my: 0, pl: 0.5, pr: 6 }}
                   />
                   {onAiRewrite && (
                     <ListItemSecondaryAction>
