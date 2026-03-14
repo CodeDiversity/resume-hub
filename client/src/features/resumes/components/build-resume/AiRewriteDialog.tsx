@@ -61,6 +61,8 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
   const [response, setResponse] = useState<BulletRewriteResponse | null>(null);
   const [editedText, setEditedText] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [hasDraft, setHasDraft] = useState(false);
 
   const handleRewrite = useCallback(async () => {
     setLoading(true);
@@ -80,6 +82,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
 
       if (result.variant === 'rewrite') {
         setEditedText(result.rewrittenText);
+        setHasDraft(true);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to rewrite bullet');
@@ -95,10 +98,19 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
     setResponse(null);
     setEditedText('');
     setIsEditing(false);
+    setHasDraft(false);
+    setShowConfirm(false);
     onClose();
   }, [onClose]);
 
-  const handleAccept = useCallback(async () => {
+  const handleAccept = useCallback(() => {
+    if (!response || response.variant !== 'rewrite' || !editedText) return;
+
+    // Show confirmation dialog instead of immediately saving
+    setShowConfirm(true);
+  }, [response, editedText]);
+
+  const handleConfirmSave = useCallback(async () => {
     if (!response || response.variant !== 'rewrite' || !editedText) return;
 
     setSaving(true);
@@ -112,6 +124,11 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
     }
   }, [response, editedText, onAccept, handleClose]);
 
+  const handleCancelConfirm = useCallback(() => {
+    // Keep the draft text, just close confirmation dialog
+    setShowConfirm(false);
+  }, []);
+
   const handleRevert = useCallback(() => {
     onRevert();
     handleClose();
@@ -120,7 +137,8 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
   const handleEditToggle = useCallback(() => {
     setIsEditing((prev) => !prev);
     if (!isEditing) {
-      // Start editing - already has current text
+      // Start editing - mark as draft
+      setHasDraft(true);
     } else {
       // Cancel editing - restore original rewrite
       if (response && response.variant === 'rewrite') {
@@ -242,13 +260,23 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
               alignItems="center"
               sx={{ mb: 1 }}
             >
-              <Typography
-                variant="subtitle2"
-                color="primary.main"
-                sx={{ fontWeight: 600 }}
-              >
-                AI Rewrite
-              </Typography>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Typography
+                  variant="subtitle2"
+                  color="primary.main"
+                  sx={{ fontWeight: 600 }}
+                >
+                  AI Rewrite
+                </Typography>
+                {hasDraft && (
+                  <Chip
+                    label="Draft"
+                    size="small"
+                    color="info"
+                    variant="outlined"
+                  />
+                )}
+              </Stack>
               <Stack direction="row" spacing={0.5}>
                 <Chip
                   label={`Confidence: ${response.confidence}`}
@@ -318,9 +346,64 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
                 </Stack>
               </Box>
             )}
+
+            <Alert severity="info" sx={{ mt: 2 }}>
+              <Typography variant="body2">
+                This will update the canonical bullet text for all resumes using this bullet.
+              </Typography>
+            </Alert>
           </Box>
         )}
       </DialogContent>
+
+      {/* Confirmation Dialog */}
+      <Dialog
+        open={showConfirm}
+        onClose={handleCancelConfirm}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>
+          Confirm Global Save
+        </DialogTitle>
+        <DialogContent>
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            <Typography variant="body2">
+              This will update the canonical bullet text. All resumes using this bullet will see the change.
+            </Typography>
+          </Alert>
+
+          <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1, fontWeight: 600 }}>
+            Final bullet text:
+          </Typography>
+          <Box
+            sx={{
+              p: 2,
+              bgcolor: 'grey.50',
+              borderRadius: 1,
+              border: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            <Typography variant="body2">{editedText}</Typography>
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={handleCancelConfirm} color="inherit" disabled={saving}>
+            Cancel
+          </Button>
+          <Box sx={{ flex: 1 }} />
+          <Button
+            onClick={handleConfirmSave}
+            variant="contained"
+            color="primary"
+            disabled={saving}
+            startIcon={<CheckIcon />}
+          >
+            {saving ? 'Saving...' : 'Save Globally'}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button
