@@ -65,6 +65,10 @@
 3. Reloading resumes does not duplicate, drop, or misapply globally rewritten bullet text after normal editing flows.
 4. Regression coverage proves propagation parity across bullet save, resume reload, and render paths.
 
+**Plans:**
+- [ ] 81-01-PLAN.md — Stale override detection and tests
+- [ ] 81-02-PLAN.md — Cross-surface consistency verification and tests
+
 ## Progress
 
 | Phase | Milestone | Status |
@@ -80,8 +84,8 @@
 
 ## Next Up
 
-**Phase 80: Acceptance and Global Save UX** — Implement the trust-preserving accept flow with confirmation, visual markers, and error handling.
+**Phase 81: Propagation and Cross-Surface Consistency** — Ensure globally updated bullet text propagates correctly across all surfaces (builder, preview, PDF, public).
 
-`$gsd-execute-phase 80`
+`$gsd-execute-phase 81`
 
-Also available: `$gsd-verify-phase 80`
+Also available: `$gsd-verify-phase 81`
