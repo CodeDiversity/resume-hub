@@ -606,9 +606,11 @@ export default function BuildResumeWorkflow({
 
   const handleAcceptAiRewrite = useCallback(async (rewrittenText: string) => {
     if (!aiRewriteBulletId) return;
-    
+
     try {
       await saveBullet(aiRewriteBulletId, rewrittenText);
+      // Clear the override after successful global save (Draft marker replaced by Saved globally marker)
+      actions.removeBulletOverride(aiRewriteBulletId);
       dispatch(
         showSnackbar({
           message: 'AI rewrite accepted and saved globally.',
@@ -626,7 +628,7 @@ export default function BuildResumeWorkflow({
       // Re-throw the original error so AiRewriteDialog can detect the error type
       throw err;
     }
-  }, [aiRewriteBulletId, saveBullet, dispatch]);
+  }, [aiRewriteBulletId, saveBullet, actions, dispatch]);
 
   const handleRevertAiRewrite = useCallback((bulletId: string) => {
     actions.removeBulletOverride(bulletId);
@@ -1037,6 +1039,8 @@ export default function BuildResumeWorkflow({
           onClose={handleCloseAiRewrite}
           onAccept={handleAcceptAiRewrite}
           onRevert={() => handleRevertAiRewrite(aiRewriteBulletId)}
+          setBulletOverride={actions.setBulletOverride}
+          editBulletOverride={actions.editBulletOverride}
         />
       )}
     </Box>
