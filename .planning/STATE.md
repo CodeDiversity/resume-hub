@@ -5,12 +5,12 @@ milestone_name: Global AI Bullet Rewrites
 current_phase: 80 - Acceptance and Global Save UX
 current_plan: 02
 status: executing
-last_updated: "2026-03-14T13:36:06.763Z"
+last_updated: "2026-03-14T13:41:09.458Z"
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 93
 ---
 
@@ -58,6 +58,7 @@ progress:
 - [Phase 78-03]: AI-04: Accept/edit/revert works through draft-only state (bulletOverrides)
 - [Phase 80-acceptance-and-global-save-ux]: Draft marker shows when bullet has local override (isDraft = !!override)
 - [Phase 80-acceptance-and-global-save-ux]: Saved globally marker shows when bullet.isAiOptimized is true AND no override exists
+- [Phase 80-acceptance-and-global-save-ux]: Two-step accept flow with confirmation dialog for global saves
 
 ### Todos & Blockers
 - v3.9 revised decision: accepted AI rewrites update the canonical user-owned bullet everywhere it is used

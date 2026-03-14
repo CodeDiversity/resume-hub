@@ -8,7 +8,7 @@
 ### Global Bullet Rewrite Persistence
 
 - [ ] **AI-07**: User can accept an AI rewrite for a specific bullet and have that accepted text become the canonical saved text for that bullet.
-- [ ] **AI-08**: User can persist an accepted AI rewrite to the database by updating the shared bullet record they own.
+- [x] **AI-08**: User can persist an accepted AI rewrite to the database by updating the shared bullet record they own.
 - [ ] **AI-09**: User can reopen any resume that uses that bullet and see the accepted AI rewrite everywhere that bullet is referenced.
 
 ### Trust and Feedback
@@ -43,7 +43,7 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | AI-07 | Phase 79 | Pending |
-| AI-08 | Phase 80 | Pending |
+| AI-08 | Phase 80 | Complete |
 | AI-09 | Phase 81 | Pending |
 | AI-10 | Phase 80 | Complete |
 | AI-11 | Phase 79 | Pending |
