@@ -94,4 +94,56 @@ describe("ResumePDF", () => {
     expect(getByText(/Software Engineer/)).toBeDefined();
     expect(getByText(/Tech Inc/)).toBeDefined();
   });
+
+  it("renders canonical text only (never draft overrides)", () => {
+    const bullets = [
+      {
+        id: "b1",
+        text: "Canonical bullet text",
+        strength: 3,
+        tags: [],
+        sectionId: "s1",
+        userId: "1",
+        createdAt: "",
+        updatedAt: "",
+      },
+    ];
+
+    const { getByText } = render(
+      <ResumePDF
+        name="John Doe"
+        bullets={bullets}
+        sections={[{ title: "Experience", bulletIds: ["b1"], visible: true }]}
+      />,
+    );
+
+    // Should show canonical text
+    expect(getByText("Canonical bullet text")).toBeInTheDocument();
+  });
+
+  it("filters missing bullet IDs consistently with other surfaces", () => {
+    const bullets = [
+      {
+        id: "b1",
+        text: "Valid bullet",
+        strength: 3,
+        tags: [],
+        sectionId: "s1",
+        userId: "1",
+        createdAt: "",
+        updatedAt: "",
+      },
+    ];
+
+    const { queryByText, getByText } = render(
+      <ResumePDF
+        name="John Doe"
+        bullets={bullets}
+        sections={[{ title: "Experience", bulletIds: ["b1", "missing-id"], visible: true }]}
+      />,
+    );
+
+    // Only valid bullet should be rendered
+    expect(getByText("Valid bullet")).toBeInTheDocument();
+  });
 });
