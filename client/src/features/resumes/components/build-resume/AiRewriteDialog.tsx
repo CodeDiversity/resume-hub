@@ -110,7 +110,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [bulletId, originalText, jobId, jobContext]);
+  }, [bulletId, originalText, jobId, jobContext, setBulletOverride]);
 
   const handleClose = useCallback(() => {
     setLoading(false);
