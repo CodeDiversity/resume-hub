@@ -17,7 +17,7 @@ export const PDFBulletList: React.FC<PDFBulletListProps> = ({
     <View style={tw('mt-1')}>
       {items.map((item, index) => (
         <View key={index} style={tw('flex-row mb-1')}>
-          <View style={{ width: 10, paddingTop: 1 }}>
+          <View style={{ width: 15, paddingTop: 1 }}>
             <Text
               style={[
                 tw('text-xs leading-relaxed'),
@@ -27,9 +27,11 @@ export const PDFBulletList: React.FC<PDFBulletListProps> = ({
               •
             </Text>
           </View>
-          <Text style={tw('flex-1 text-xs leading-relaxed text-gray-800')}>
-            {item}
-          </Text>
+          <View style={{ paddingLeft: 2 }}>
+            <Text style={tw('flex-1 text-xs leading-relaxed text-gray-800')} wrap={true}>
+              {item}
+            </Text>
+          </View>
         </View>
       ))}
     </View>
