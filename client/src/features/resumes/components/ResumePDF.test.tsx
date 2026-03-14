@@ -135,7 +135,7 @@ describe("ResumePDF", () => {
       },
     ];
 
-    const { queryByText, getByText } = render(
+    const { getByText } = render(
       <ResumePDF
         name="John Doe"
         bullets={bullets}
