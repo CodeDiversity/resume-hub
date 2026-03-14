@@ -25,7 +25,7 @@ Requirements for enabling/disabling AI features via feature flag.
 
 ### UI Conditional Rendering
 
-- [ ] **FLAG-08**: AI rewrite button in WorkHistorySelector is hidden when AI disabled
+- [x] **FLAG-08**: AI rewrite button in WorkHistorySelector is hidden when AI disabled
 - [ ] **FLAG-09**: AiRewriteDialog is hidden when AI disabled
 - [ ] **FLAG-10**: All AI-related badges, tooltips, and secondary UI elements are hidden when AI disabled
 
@@ -54,7 +54,7 @@ Requirements for enabling/disabling AI features via feature flag.
 | FLAG-05 | Phase 82 | Pending |
 | FLAG-06 | Phase 83 | Pending |
 | FLAG-07 | Phase 83 | Pending |
-| FLAG-08 | Phase 84 | Pending |
+| FLAG-08 | Phase 84 | Complete |
 | FLAG-09 | Phase 84 | Pending |
 | FLAG-10 | Phase 84 | Pending |
 | FLAG-11 | Phase 85 | Pending |
