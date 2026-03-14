@@ -1,10 +1,11 @@
 ---
 phase: 81
 slug: propagation-and-cross-surface-consistency
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-03-14
+validated: 2026-03-14
 ---
 
 # Phase 81 — Validation Strategy
@@ -38,10 +39,10 @@ created: 2026-03-14
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 81-01-01 | 01 | 1 | AI-09 | unit/component | `npm run test -- --run` | ⬜ pending | ⬜ pending |
-| 81-01-02 | 01 | 1 | AI-12 | unit/component | `npm run test -- --run` | ⬜ pending | ⬜ pending |
-| 81-02-01 | 02 | 2 | AI-09 | integration | `npm run test -- --run` | ⬜ pending | ⬜ pending |
-| 81-02-02 | 02 | 2 | AI-12 | integration | `npm run test -- --run` | ⬜ pending | ⬜ pending |
+| 81-01-01 | 01 | 1 | AI-09 | unit | `npm run test -- --run` | ✅ exists | ✅ green |
+| 81-01-02 | 01 | 1 | AI-12 | unit | `npm run test -- --run` | ✅ exists | ✅ green |
+| 81-02-01 | 02 | 2 | AI-09 | integration | `npm run test -- --run` | ✅ exists | ✅ green |
+| 81-02-02 | 02 | 2 | AI-12 | integration | `npm run test -- --run` | ✅ exists | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -49,9 +50,9 @@ created: 2026-03-14
 
 ## Wave 0 Requirements
 
-- [ ] `client/src/features/resumes/utils/__tests__/resumeRenderModel.test.ts` — tests for render model parity
-- [ ] `client/src/features/resumes/hooks/__tests__/useResumeBuilder.test.ts` — tests for reload/override behavior
-- [ ] `client/src/features/resumes/components/__tests__/` — component tests for preview/PDF surfaces
+- [x] `client/src/features/resumes/utils/__tests__/resumeRenderModel.propagation.test.ts` — tests for stale override detection
+- [x] `client/src/features/resumes/hooks/__tests__/useResumeBuilder.test.ts` — tests for reload/override behavior
+- [x] `client/src/features/resumes/components/__tests__/` — component tests for preview/PDF surfaces
 
 *Wave 0 creates test infrastructure for cross-surface consistency validation.*
 
@@ -76,3 +77,15 @@ created: 2026-03-14
 - [ ] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
+
+---
+
+## Validation Audit 2026-03-14
+
+| Metric | Count |
+|--------|-------|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
+
+**Result:** All requirements verified. Phase is Nyquist-compliant.
