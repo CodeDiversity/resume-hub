@@ -24,6 +24,8 @@ import {
 } from '@mui/icons-material';
 import { rewriteBullet, type BulletRewriteResponse } from '@/services/resumeAi';
 
+export type ErrorType = 'stale' | 'deleted' | 'unknown';
+
 export interface AiRewriteDialogProps {
   open: boolean;
   bulletId: string;
@@ -58,6 +60,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorType, setErrorType] = useState<ErrorType | null>(null);
   const [response, setResponse] = useState<BulletRewriteResponse | null>(null);
   const [editedText, setEditedText] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
@@ -67,6 +70,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
   const handleRewrite = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setErrorType(null);
     setResponse(null);
     setIsEditing(false);
 
@@ -95,6 +99,7 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
     setLoading(false);
     setSaving(false);
     setError(null);
+    setErrorType(null);
     setResponse(null);
     setEditedText('');
     setIsEditing(false);
@@ -119,7 +124,9 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
       await onAccept(editedText);
       handleClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to accept rewrite');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to accept rewrite';
+      setError(errorMessage);
+      setErrorType(detectErrorType(errorMessage));
       setSaving(false);
     }
   }, [response, editedText, onAccept, handleClose]);
@@ -148,6 +155,31 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
   }, [isEditing, response]);
 
   const needsMoreDetail = response && response.variant === 'needs_more_detail';
+
+  // Detect error type from error message
+  const detectErrorType = (errorMessage: string): ErrorType => {
+    const lowerMessage = errorMessage.toLowerCase();
+    if (
+      lowerMessage.includes('stale') ||
+      lowerMessage.includes('concurrent') ||
+      lowerMessage.includes('modified') ||
+      lowerMessage.includes('version') ||
+      lowerMessage.includes('updated by another')
+    ) {
+      return 'stale';
+    }
+    if (
+      lowerMessage.includes('deleted') ||
+      lowerMessage.includes('not found') ||
+      lowerMessage.includes('does not exist')
+    ) {
+      return 'deleted';
+    }
+    return 'unknown';
+  };
+
+  // Clear error type when user takes an action
+  const clearErrorType = () => setErrorType(null);
 
   return (
     <Dialog
@@ -203,9 +235,77 @@ export const AiRewriteDialog: React.FC<AiRewriteDialogProps> = ({
         )}
 
         {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
-          </Alert>
+          <Box sx={{ mb: 2 }}>
+            {errorType === 'stale' && (
+              <Alert severity="error">
+                <Typography variant="subtitle2" gutterBottom>
+                  This bullet was modified by someone else
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  The bullet changed while you were editing. You can regenerate a new rewrite or retry saving your current version.
+                </Typography>
+                <Stack direction="row" spacing={1}>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => {
+                      clearErrorType();
+                      handleRewrite();
+                    }}
+                  >
+                    Regenerate
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    onClick={() => {
+                      clearErrorType();
+                      handleConfirmSave();
+                    }}
+                  >
+                    Retry
+                  </Button>
+                </Stack>
+              </Alert>
+            )}
+            {errorType === 'deleted' && (
+              <Alert severity="error">
+                <Typography variant="subtitle2" gutterBottom>
+                  This bullet was deleted
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  The bullet no longer exists. Please recreate it from your work history.
+                </Typography>
+                <Button
+                  size="small"
+                  variant="contained"
+                  onClick={() => {
+                    clearErrorType();
+                    handleClose();
+                  }}
+                >
+                  Close
+                </Button>
+              </Alert>
+            )}
+            {(errorType === 'unknown' || !errorType) && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {error}
+                <Box sx={{ mt: 1 }}>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => {
+                      clearErrorType();
+                      handleConfirmSave();
+                    }}
+                  >
+                    Retry
+                  </Button>
+                </Box>
+              </Alert>
+            )}
+          </Box>
         )}
 
         {response && response.variant === 'needs_more_detail' && (
