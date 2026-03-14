@@ -1,5 +1,22 @@
 # Milestones
 
+## 3.9 Global AI Bullet Rewrites (Shipped: 2026-03-14)
+
+**Phases completed:** 3 phases (79-81), 8 plans
+
+**Key accomplishments:**
+- Two-step accept flow with confirmation dialog (Phase 80)
+- Draft/saved visual markers in builder (Phase 80)
+- Error UX for save failures (Phase 80)
+- Stale override detection on resume reload (Phase 81)
+- Cross-surface consistency: PDF and public resume use canonical bullets only (Phase 81)
+
+**Known gaps (tech debt):**
+- AI-07: Accept AI rewrite → canonical text (Phase 79 verification missing)
+- AI-11: Ownership enforcement (Phase 79 verification missing)
+
+---
+
 ## v3.8 AI & Resume Enhancement (Shipped: 2026-03-13)
 
 **Phases completed:** 1 phase, 3 plans
