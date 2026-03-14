@@ -78,5 +78,6 @@ progress:
 | Phase 78 P02 | 2026-03-13 | Authenticated rewrite endpoint | Completed |
 | Phase 78 P03 | 2026-03-13 | Builder integration with reversible rewrites | Completed |
 | 28 | 2026-03-14 | Fix `WorkHistorySelector` test setup and clear hook lint violations | Completed |
+| 29 | 2026-03-14 | Fix PDF bullet text wrapping (enable wrap={true}, indent width, padding) | Completed |
 | Phase 80 P03 | 4 | 2 tasks | 2 files |
 
