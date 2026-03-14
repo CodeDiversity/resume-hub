@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
 milestone: v3.9
-milestone_name: "Global AI Bullet Rewrites"
-current_phase: 79
-current_plan: null
-status: roadmap_defined
-last_updated: "2026-03-13T19:20:00.000Z"
+milestone_name: Global AI Bullet Rewrites
+current_phase: 80 - Acceptance and Global Save UX
+current_plan: 02
+status: executing
+last_updated: "2026-03-14T13:36:06.763Z"
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_plans: 5
+  completed_plans: 3
+  percent: 93
 ---
 
 # Project State: Resume Hub
@@ -19,14 +19,14 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 79 Global Bullet Ownership Contract - COMPLETE
+- **Current Focus:** Phase 80 Acceptance and Global Save UX - Plan 02 complete
 
 ## Current Position
 
-- **Current Phase:** 79 - Global Bullet Ownership Contract
-- **Current Plan:** —
-- **Status:** COMPLETED
-- **Progress:** 100% completed tasks and verified.
+- **Current Phase:** 80 - Acceptance and Global Save UX
+- **Current Plan:** 02
+- **Status:** IN PROGRESS
+- **Progress:** [█████████░] 93%
 
 ## Performance Metrics
 
@@ -56,6 +56,8 @@ progress:
 - [Phase 78-ai-powered-resume-writing-assistant]: AI-05: Unsaved builder drafts can request rewrite without forcing resume persistence
 - [Phase 78-03]: AI-01: Builder-local one-bullet AI help is available via WorkHistorySelector
 - [Phase 78-03]: AI-04: Accept/edit/revert works through draft-only state (bulletOverrides)
+- [Phase 80-acceptance-and-global-save-ux]: Draft marker shows when bullet has local override (isDraft = !!override)
+- [Phase 80-acceptance-and-global-save-ux]: Saved globally marker shows when bullet.isAiOptimized is true AND no override exists
 
 ### Todos & Blockers
 - v3.9 revised decision: accepted AI rewrites update the canonical user-owned bullet everywhere it is used

@@ -50,7 +50,7 @@
 
 **Plans:**
 - [ ] 80-01-PLAN.md — Two-step accept flow with confirmation dialog
-- [ ] 80-02-PLAN.md — Draft/saved visual markers
+- [x] 80-02-PLAN.md — Draft/saved visual markers
 - [ ] 80-03-PLAN.md — Error UX for save failures
 
 ### Phase 81: Propagation and Cross-Surface Consistency

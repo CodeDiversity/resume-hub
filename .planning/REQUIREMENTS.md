@@ -13,7 +13,7 @@
 
 ### Trust and Feedback
 
-- [ ] **AI-10**: User can distinguish generated draft rewrites from the explicit save action that updates the shared bullet everywhere it is used.
+- [x] **AI-10**: User can distinguish generated draft rewrites from the explicit save action that updates the shared bullet everywhere it is used.
 - [ ] **AI-11**: User can accept a rewrite only for a bullet they own, and the resulting global update does not modify bullets owned by another user.
 
 ### Cross-Surface Consistency
@@ -45,7 +45,7 @@
 | AI-07 | Phase 79 | Pending |
 | AI-08 | Phase 80 | Pending |
 | AI-09 | Phase 81 | Pending |
-| AI-10 | Phase 80 | Pending |
+| AI-10 | Phase 80 | Complete |
 | AI-11 | Phase 79 | Pending |
 | AI-12 | Phase 81 | Pending |
 
