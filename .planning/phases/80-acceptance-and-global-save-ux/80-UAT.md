@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 80-acceptance-and-global-save-ux
 source: 80-01-SUMMARY.md, 80-02-SUMMARY.md, 80-03-SUMMARY.md
 started: 2026-03-14T18:35:00Z
@@ -69,7 +69,14 @@ skipped: 0
   reason: "User reported: fail"
   severity: major
   test: 6
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "The Draft marker UI exists but bulletOverrides state is never populated - there's no code that stores local overrides when users edit bullets"
+  artifacts:
+    - path: "client/src/features/resumes/components/WorkHistorySelector.tsx"
+      issue: "UI logic exists (lines 250-251: isDraft = !!override) but override is always undefined because bulletOverrides map is never populated"
+    - path: "client/src/features/resumes/components/build-resume"
+      issue: "No code dispatches 'bullet-override/set' action or otherwise populates bulletOverrides"
+  missing:
+    - "Add state management for bulletOverrides in BuildResumeWorkflow"
+    - "Wire up AI rewrite flow to store local override before global save"
+    - "Or provide alternative UX for creating local draft edits"
   debug_session: ""
