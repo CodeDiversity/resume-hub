@@ -8,9 +8,14 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone
+## Current Milestone: v3.10 AI Feature Flag
 
-*No active milestone — run `/gsd:new-milestone` to start next work.*
+**Goal:** Add a system-wide feature flag to enable/disable all AI features. The app should work with or without AI turned on.
+
+**Target features:**
+- Environment variable `AI_ENABLED` to control AI on/off
+- When disabled: Hide AI rewrite buttons and UI elements across the app
+- When enabled: All current AI functionality works as implemented
 
 ## Current State
 
@@ -18,7 +23,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Active Requirements
 
-*(None — start new milestone with `/gsd:new-milestone`)*
+- [ ] System can enable/disable AI features via environment variable
+- [ ] AI rewrite UI elements are hidden when AI is disabled
+- [ ] Backend API returns appropriate response when AI is disabled
+- [ ] App works fully without AI (all core features functional)
 
 ## Validated (Shipped)
 
@@ -109,4 +117,4 @@ Phase 79 (AI-07, AI-11) requires verification before full closure.
 
 ---
 
-*Last updated: 2026-03-14 after v3.9 milestone*
+*Last updated: 2026-03-14 after starting v3.10 milestone*
