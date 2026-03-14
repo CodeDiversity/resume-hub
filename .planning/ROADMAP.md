@@ -49,9 +49,10 @@
 4. Automated tests cover acceptance, confirmation, and global-save feedback behavior for AI rewrites.
 
 **Plans:**
-3/3 plans complete
+4/4 plans
 - [x] 80-02-PLAN.md — Draft/saved visual markers
-- [ ] 80-03-PLAN.md — Error UX for save failures
+- [x] 80-03-PLAN.md — Error UX for save failures
+- [ ] 80-04-PLAN.md — Wire AI rewrite to store local override (gap closure)
 
 ### Phase 81: Propagation and Cross-Surface Consistency
 **Goal:** Make globally updated bullet text propagate like normal canonical bullet content after reload and across all surfaces that consume those bullets.
