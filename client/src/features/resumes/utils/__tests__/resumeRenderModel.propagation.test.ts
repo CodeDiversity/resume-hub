@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { detectAndClearStaleOverrides } from '@/features/resumes/components/build-resume/types';
 import type { Bullet } from '@/services/bullets';
