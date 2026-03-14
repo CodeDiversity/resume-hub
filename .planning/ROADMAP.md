@@ -17,7 +17,7 @@
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|------------------|
 | 79 | Global Bullet Ownership Contract | Define the canonical ownership and persistence contract for accepted AI rewrites on shared user bullets. | AI-07, AI-11 | 4 |
-| 80 | 4/4 | Complete   | 2026-03-14 | 4 |
+| 80 | 4/4 | Complete    | 2026-03-14 | 4 |
 | 81 | Propagation and Cross-Surface Consistency | Ensure globally updated bullet text propagates correctly to every resume and surface that uses that bullet. | AI-09, AI-12 | 4 |
 
 ## Phase Details
