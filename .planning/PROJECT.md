@@ -8,26 +8,34 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.9 Global AI Bullet Rewrites
+## Current Milestone
 
-**Goal:** Let users accept an AI rewrite for a bullet and make that rewritten text become the canonical saved bullet everywhere they use it.
-
-**Target features:**
-- Accepting an AI rewrite updates the source bullet itself instead of only keeping a resume-local draft override
-- Persist the accepted rewrite to the database through the user's bullet library so other resumes using that bullet reflect the new text
-- Keep trust-preserving review flow so users still explicitly accept or reject AI output before any global save
+*No active milestone — run `/gsd:new-milestone` to start next work.*
 
 ## Current State
 
-**Last shipped:** v3.8 AI & Resume Enhancement — 2026-03-13
+**Last shipped:** v3.9 Global AI Bullet Rewrites — 2026-03-14
 
 ## Active Requirements
 
-- [ ] User can trigger AI rewrite for an existing bullet and understand that accepting it will update that bullet everywhere it is used
-- [ ] User can accept an AI rewrite and have the canonical bullet text persisted to the database for all of their resumes that reference it
-- [ ] User keeps explicit control over AI changes through clear accept/reject behavior and reliable saved-state feedback before a global update
+*(None — start new milestone with `/gsd:new-milestone`)*
 
 ## Validated (Shipped)
+
+### v3.9 Global AI Bullet Rewrites
+
+- ✓ AI-08: Two-step accept flow with confirmation — v3.9
+- ✓ AI-09: Propagation after reload — v3.9
+- ✓ AI-10: Draft/saved visual markers — v3.9
+- ✓ AI-12: Cross-surface consistency — v3.9
+
+**Known gaps (tech debt):**
+- AI-07: Accept AI rewrite → canonical text (Phase 79 verification missing)
+- AI-11: Ownership enforcement (Phase 79 verification missing)
+
+### v3.8 AI & Resume Enhancement
+
+- ✓ AI-01 through AI-06 — v3.8
 
 ### v3.7 Profile UX Refresh
 
@@ -78,10 +86,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 3 major releases (v3.3, v3.4, v3.5) in 2 days.
+Project has shipped 9 releases (v3.1 through v3.9) in 4 days.
 Tech stack: React, RTK Query, Prisma, Express.
-All core application, interview, resume, and dashboard features are now complete.
-The dedicated profile page exists and supports read-only and edit modes, but its presentation is still function-first rather than intentionally designed.
+All core application, interview, resume, dashboard, profile, AI rewrite, and bullet management features are now complete.
+Phase 79 (AI-07, AI-11) requires verification before full closure.
 
 ---
 
@@ -101,4 +109,4 @@ The dedicated profile page exists and supports read-only and edit modes, but its
 
 ---
 
-*Last updated: 2026-03-13 after revising v3.9 milestone scope*
+*Last updated: 2026-03-14 after v3.9 milestone*
