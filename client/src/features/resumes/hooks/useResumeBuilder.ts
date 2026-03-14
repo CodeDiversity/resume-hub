@@ -10,6 +10,7 @@ import { getTraining, type Training } from '@/services/training';
 import { mapDraftToResumePayload } from '@/features/resumes/utils/sectionMapping';
 import type { Resume, CreateResumeDto, UpdateResumeDto } from '@/services/resumes';
 import type { ResumeBuilderDraft, ResumeBuilderStageId } from '@/features/resumes/components/build-resume/types';
+import { detectAndClearStaleOverrides } from '@/features/resumes/components/build-resume/types';
 
 interface UseResumeBuilderProps {
   resume?: Resume;
@@ -86,6 +87,27 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
     actions.setWorkHistoryBulletIds(linkedBulletIds);
     hasInitializedWorkHistoryDefaults.current = true;
   }, [actions, resume?.id, workHistory]);
+
+  // Detect and clear stale overrides when work history is loaded or refreshed
+  // This ensures stale draft text is discarded when canonical bullets were updated in another session
+  useEffect(() => {
+    if (workHistory.length === 0) return;
+
+    // Extract all bullets from work history with their updatedAt timestamps
+    const allBullets = workHistory.flatMap(wh => wh.bullets || []);
+
+    // Detect stale overrides where canonical bullet is newer than the override
+    const staleIds = detectAndClearStaleOverrides(draft.bulletOverrides, allBullets);
+
+    // Remove each stale override
+    for (const staleId of staleIds) {
+      actions.removeBulletOverride(staleId);
+    }
+
+    if (staleIds.length > 0) {
+      console.log(`[useResumeBuilder] Cleared ${staleIds.length} stale bullet override(s):`, staleIds);
+    }
+  }, [workHistory, draft.bulletOverrides, actions.removeBulletOverride]);
 
   const saveDraft = async () => {
     if (resume?.id) {

@@ -1,5 +1,6 @@
 // Re-export types from shared config for type safety
 // These must match the values in shared/src/resume-template-config.ts
+import type { Bullet } from '@/services/bullets';
 export type TemplateId = 'classic' | 'modern' | 'minimal';
 export type FontFamily = 'Roboto' | 'Open Sans' | 'Lato' | 'Arial';
 
@@ -63,6 +64,52 @@ export interface BulletOverride {
 }
 
 export type BulletOverrideMap = Record<string, BulletOverride>;
+
+/**
+ * Utility type for detecting stale overrides.
+ * Compares override timestamps against canonical bullet updatedAt times.
+ * Returns array of stale override IDs to be removed.
+ */
+export interface StaleOverrideDetector {
+  (overrides: BulletOverrideMap, bullets: Bullet[]): string[];
+}
+
+/**
+ * Detects stale overrides where the canonical bullet has been updated more recently.
+ * @param overrides Map of bullet overrides (key is bulletId)
+ * @param bullets Array of canonical bullets with updatedAt timestamps
+ * @returns Array of stale override IDs to be removed
+ */
+export function detectAndClearStaleOverrides(overrides: BulletOverrideMap, bullets: Bullet[]): string[] {
+  const staleIds: string[] = [];
+
+  // Create a map for quick bullet lookup by ID
+  const bulletMap = new Map(bullets.map(b => [b.id, b]));
+
+  for (const [bulletId, override] of Object.entries(overrides)) {
+    const canonicalBullet = bulletMap.get(bulletId);
+
+    // If canonical bullet not found, don't mark as stale (bullet may have been deleted)
+    if (!canonicalBullet) {
+      continue;
+    }
+
+    // Parse canonical bullet's updatedAt (ISO string) to Unix ms
+    const canonicalUpdatedAt = new Date(canonicalBullet.updatedAt).getTime();
+
+    // Override timestamp is already in Unix ms
+    const overrideTimestamp = override.timestamp;
+
+    // If canonical is newer than override, mark as stale
+    if (canonicalUpdatedAt > overrideTimestamp) {
+      staleIds.push(bulletId);
+    }
+    // If canonical equals override, treat as fresh (don't mark stale)
+    // If override is newer, also treat as fresh
+  }
+
+  return staleIds;
+}
 
 export type ResumeBuilderAction =
   | { type: 'step/next' }
