@@ -40,6 +40,16 @@ interface PublicResumeUser {
   address?: string;
 }
 
+interface ResumeBuilderHeader {
+  headerDisplayName?: string | null;
+  headerTitle?: string | null;
+  headerEmail?: string | null;
+  headerPhone?: string | null;
+  headerLinkedIn?: string | null;
+  headerWebsite?: string | null;
+  headerLocation?: string | null;
+}
+
 interface PublicResumeData {
   id: string;
   name: string;
@@ -56,6 +66,8 @@ interface PublicResumeData {
   templateId?: string;
   themeColor?: string;
   fontFamily?: string;
+  // Resume-owned header fields (Phase 88)
+  header?: ResumeBuilderHeader;
 }
 
 export default function PublicResumeView() {
@@ -101,6 +113,8 @@ export default function PublicResumeView() {
             templateId: data.templateId,
             themeColor: data.themeColor,
             fontFamily: data.fontFamily,
+            // Resume-owned header fields (Phase 88)
+            header: data.header,
           });
         }
       } catch {
@@ -125,10 +139,9 @@ export default function PublicResumeView() {
     };
   }, [slug]);
 
-  const fullName = resume?.user?.fullName ?? resume?.name ?? 'Public Resume';
-  const email = resume?.user?.email;
-  const phone = resume?.user?.phone;
-  const address = resume?.user?.address;
+  // Use resume-owned header if available, fallback to user profile for legacy compatibility
+  const header = resume?.header;
+  const fullName = header?.headerDisplayName ?? resume?.user?.fullName ?? resume?.name ?? 'Public Resume';
 
   // Get styling from resume
   const templateId = resume?.templateId || 'classic';
@@ -160,8 +173,11 @@ export default function PublicResumeView() {
     () => (
       <Document>
         <ResumePDF
+          header={header}
           name={fullName}
-          email={email}
+          email={undefined}
+          phone={undefined}
+          address={undefined}
           bullets={resume?.bullets ?? []}
           sections={resume?.sections ?? []}
           workHistory={resume?.workHistory ?? []}
@@ -176,8 +192,8 @@ export default function PublicResumeView() {
       </Document>
     ),
     [
+      header,
       fullName,
-      email,
       resume?.bullets,
       resume?.sections,
       resume?.workHistory,
@@ -195,7 +211,7 @@ export default function PublicResumeView() {
     <Box sx={{ px: 2, py: 4 }}>
       <Helmet>
         <meta name="robots" content="noindex, nofollow" />
-        <title>{`${fullName} - Public Resume`}</title>
+        <title>{`${header?.headerDisplayName ?? fullName} - Public Resume`}</title>
       </Helmet>
 
       {isLoading && (
@@ -259,10 +275,11 @@ export default function PublicResumeView() {
 
           {/* Render resume content using the selected template */}
           <HtmlTemplate
+            header={header}
             name={fullName}
-            email={email}
-            phone={phone}
-            address={address}
+            email={undefined}
+            phone={undefined}
+            address={undefined}
             job={resume.job}
             visibleSections={renderModel.visibleSections}
             sectionBullets={renderModel.sectionBullets}
