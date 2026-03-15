@@ -1,5 +1,5 @@
 import React from 'react';
-import { Page, View, Text } from '@react-pdf/renderer';
+import { Page, View, Text, Link } from '@react-pdf/renderer';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { createTw } from '@/features/resumes/components/resume-pdf/utils/tailwind';
 import ExperienceSection from '@/features/resumes/components/resume-pdf/sections/ExperienceSection';
@@ -9,19 +9,16 @@ import SkillsSection from '@/features/resumes/components/resume-pdf/sections/Ski
 import BulletSection from '@/features/resumes/components/resume-pdf/sections/BulletSection';
 import TrainingSection from '@/features/resumes/components/resume-pdf/sections/TrainingSection';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
+import { resolveTemplateHeader, type TemplateHeaderContact } from '@/features/resumes/utils/templateHeader';
 
 const ModernHeader: React.FC<{
-  name: string;
-  email?: string;
-  phone?: string;
-  location?: string;
-  targetJob?: string;
+  displayName?: string;
+  title?: string;
   company?: string;
+  contacts: TemplateHeaderContact[];
   themeColor?: string;
   tw: ReturnType<typeof createTw>;
-}> = ({ name, email, phone, location, targetJob, company, themeColor, tw }) => {
-  const contactInfo = [email, phone, location].filter(Boolean);
-
+}> = ({ displayName, title, company, contacts, themeColor, tw }) => {
   return (
     <View
       style={[
@@ -40,17 +37,19 @@ const ModernHeader: React.FC<{
           <Text style={[tw('text-xs uppercase mb-2'), { color: themeColor, letterSpacing: 2.4 }]}>
             Resume Snapshot
           </Text>
-          <Text style={[tw('text-2xl font-bold mb-1'), { color: '#111827' }]}>
-            {name}
-          </Text>
-          {targetJob && (
+          {displayName && (
+            <Text style={[tw('text-2xl font-bold mb-1'), { color: '#111827' }]}>
+              {displayName}
+            </Text>
+          )}
+          {title && (
             <Text style={tw('text-base font-semibold text-gray-700 mb-2')}>
-              {targetJob}{company && ` at ${company}`}
+              {title}{company && ` at ${company}`}
             </Text>
           )}
         </View>
         <View style={{ width: 120 }}>
-          {contactInfo.map((info, index) => (
+          {contacts.map((contact, index) => (
             <View
               key={index}
               style={{
@@ -58,12 +57,18 @@ const ModernHeader: React.FC<{
                 borderRadius: 999,
                 paddingVertical: 5,
                 paddingHorizontal: 10,
-                marginBottom: index < contactInfo.length - 1 ? 6 : 0,
+                marginBottom: index < contacts.length - 1 ? 6 : 0,
                 borderWidth: 1,
                 borderColor: '#e5e7eb',
               }}
             >
-              <Text style={tw('text-xs text-gray-600')}>{info}</Text>
+              {contact.href ? (
+                <Link src={contact.href} style={tw('text-xs text-gray-600')}>
+                  {contact.text}
+                </Link>
+              ) : (
+                <Text style={tw('text-xs text-gray-600')}>{contact.text}</Text>
+              )}
             </View>
           ))}
         </View>
@@ -77,6 +82,7 @@ export const ModernTemplate: React.FC<TemplateProps> = ({
   email, 
   phone, 
   address, 
+  header,
   job, 
   visibleSections,
   sectionBullets,
@@ -100,16 +106,22 @@ export const ModernTemplate: React.FC<TemplateProps> = ({
 
   // ModernTemplate uses themed color bullets
   const bulletColor = themeColor;
+  const resolvedHeader = resolveTemplateHeader({
+    name,
+    email,
+    phone,
+    address,
+    job,
+    header,
+  });
 
   return (
     <Page size="A4" style={[tw('p-10'), { fontFamily, color: '#111827' }]}>
       <ModernHeader
-        name={name}
-        email={email}
-        phone={phone}
-        location={address}
-        targetJob={job?.title}
-        company={job?.company}
+        displayName={resolvedHeader.displayName}
+        title={resolvedHeader.title}
+        company={resolvedHeader.company}
+        contacts={resolvedHeader.contacts}
         themeColor={themeColor}
         tw={tw}
       />
