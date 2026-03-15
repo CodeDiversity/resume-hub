@@ -8,14 +8,15 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.10 AI Feature Flag
+## Current Milestone: v3.11 Resume Contact Header
 
-**Goal:** Add a system-wide feature flag to enable/disable all AI features. The app should work with or without AI turned on.
+**Goal:** Replace the rendered resume header with actual resume contact information and make it editable as a dedicated builder section.
 
 **Target features:**
-- Environment variable `AI_ENABLED` to control AI on/off
-- When disabled: Hide AI rewrite buttons and UI elements across the app
-- When enabled: All current AI functionality works as implemented
+- New builder section for per-resume header/contact details
+- Rendered resume header shows name, phone, LinkedIn, email, location, and website
+- Resume name and job being applied for remain internal metadata, not rendered in the resume header
+- Header displays consistently across builder preview, PDF export, and public/shared resume views
 
 ## Current State
 
@@ -23,10 +24,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Active Requirements
 
-- [ ] System can enable/disable AI features via environment variable
-- [ ] AI rewrite UI elements are hidden when AI is disabled
-- [ ] Backend API returns appropriate response when AI is disabled
-- [ ] App works fully without AI (all core features functional)
+- [ ] User can edit per-resume resume header details in a dedicated builder section
+- [ ] Rendered resume header shows standard contact information instead of internal resume metadata
+- [ ] Resume header supports name, phone, LinkedIn, email, location, and website
+- [ ] Resume name and job-applied-for remain available for internal organization but are not rendered in resume output
+- [ ] Header content renders consistently in builder preview, PDF export, and public/shared resume views
 
 ## Validated (Shipped)
 
@@ -132,4 +134,4 @@ Phase 79 (AI-07, AI-11) requires verification before full closure.
 
 ---
 
-*Last updated: 2026-03-15 after v3.10 milestone completion*
+*Last updated: 2026-03-15 after starting v3.11 milestone*
