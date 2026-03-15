@@ -18,15 +18,15 @@ Requirements for the Resume Contact Header milestone. Each maps to roadmap phase
 ### Validation and Formatting
 
 - [x] **FMT-01**: User-entered email, phone, LinkedIn, and website values are validated and normalized before rendering.
-- [ ] **FMT-02**: User sees clickable contact links for supported header fields in rendered resume outputs.
+- [x] **FMT-02**: User sees clickable contact links for supported header fields in rendered resume outputs.
 - [ ] **FMT-03**: User sees header values wrap cleanly without overlap or clipping in supported resume templates.
 
 ### Rendered Outputs
 
 - [ ] **REND-01**: User sees the saved contact header in the builder preview instead of placeholder or internal metadata header content.
-- [ ] **REND-02**: User sees the same saved contact header in exported PDF resumes.
-- [ ] **REND-03**: User sees the same saved contact header in public/shared resume views.
-- [ ] **REND-04**: Public/shared resume views render resume-owned header data rather than live profile-derived contact data.
+- [x] **REND-02**: User sees the same saved contact header in exported PDF resumes.
+- [x] **REND-03**: User sees the same saved contact header in public/shared resume views.
+- [x] **REND-04**: Public/shared resume views render resume-owned header data rather than live profile-derived contact data.
 
 ## vNext Requirements
 
@@ -64,12 +64,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HEAD-04 | Phase 86 | Complete |
 | HEAD-05 | Phase 87 | Pending |
 | FMT-01 | Phase 86 | Complete |
-| FMT-02 | Phase 88 | Pending |
+| FMT-02 | Phase 88 | Complete |
 | FMT-03 | Phase 89 | Pending |
 | REND-01 | Phase 87 | Pending |
-| REND-02 | Phase 88 | Pending |
-| REND-03 | Phase 88 | Pending |
-| REND-04 | Phase 88 | Pending |
+| REND-02 | Phase 88 | Complete |
+| REND-03 | Phase 88 | Complete |
+| REND-04 | Phase 88 | Complete |
 
 **Coverage:**
 - v3.11 requirements: 12 total

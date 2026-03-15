@@ -20,7 +20,7 @@
 |---|-------|------|--------------|------------------|
 | 86 | Resume Header Data Foundation | Add a resume-owned contact header contract, persistence model, and safe validation so rendered headers stop depending on internal metadata or live profile data. | HEAD-04, FMT-01 | 4 |
 | 87 | Builder Contact Editing and Preview | Let users edit the new header fields in the builder and see the saved header in preview. | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | 5 |
-| 88 | PDF and Public Resume Header Rendering | Render the saved contact header consistently in exported PDFs and public/shared resumes. | FMT-02, REND-02, REND-03, REND-04 | 4 |
+| 88 | PDF and Public Resume Header Rendering | Complete    | 2026-03-15 | 4 |
 | 89 | Header Layout Hardening and Verification | Prove long contact values render cleanly and consistently across supported resume surfaces. | FMT-03 | 4 |
 
 ## Phase Details
@@ -71,7 +71,7 @@
 4. Supported templates render the v3.11 header fields consistently across PDF and public/shared outputs.
 
 **Plans:**
-1/1 plan complete
+1/1 plans complete
 - [88-01-SUMMARY.md](./phases/88-pdf-and-public-resume-header-rendering/88-01-SUMMARY.md) - Add header fields to public API and wire to PDF/HTML templates - Complete
 
 ### Phase 89: Header Layout Hardening and Verification
