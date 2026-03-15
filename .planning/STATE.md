@@ -58,8 +58,8 @@ progress:
 
 ## Session Continuity
 
-- **Last Action:** Approved roadmap for milestone v3.11 Resume Contact Header
-- **Next Step:** Plan Phase 86: Resume Header Data Foundation
+- **Last Action:** Captured Phase 86 context in `.planning/phases/86-resume-header-data-foundation/86-CONTEXT.md`
+- **Next Step:** Run `$gsd-plan-phase 86`
 
 ## Quick Tasks Completed
 
