@@ -1,240 +1,180 @@
-# Domain Pitfalls: Feature Flag Implementation
+# Pitfalls Research
 
-**Domain:** React/Express Feature Flags
-**Researched:** 2026-03-14
-**Project:** Resume Hub v3.10 AI Feature Flag
-
----
+**Domain:** Resume builder contact-header redesign
+**Researched:** 2026-03-15
+**Confidence:** HIGH
 
 ## Critical Pitfalls
 
-Mistakes that cause rewrites, security issues, or broken user experiences.
+### Pitfall 1: Unsafe User-Controlled Links
 
-### Pitfall 1: Environment Variables Bundled at Build Time (React)
+**What goes wrong:**
+LinkedIn or website fields render unsafe schemes or inconsistent `href` values across preview and public pages.
 
-**What goes wrong:** Changing `.env` after build does not update React app values.
+**Why it happens:**
+Teams treat contact fields as plain strings and skip central validation/normalization.
 
-**Why it happens:** Vite (and Webpack) inline `import.meta.env` values at build time. The running app reads the values from build time, not from the current `.env` file.
+**How to avoid:**
+Validate and normalize email, phone, LinkedIn, and website fields before persistence and before rendering; allow only intended protocols.
 
-**Consequences:**
-- Feature flag appears to not work in production
-- Changes require rebuilds to take effect
-- Developers confused why changes to `.env` don't update the running app
+**Warning signs:**
+One surface renders raw `href`s, or preview/public behave differently for the same saved contact values.
 
-**Prevention:**
-- Use a runtime configuration approach if dynamic toggling is needed
-- For simple on/off: Rebuild and redeploy when toggling
-- For runtime toggles without rebuild: Use a config endpoint or feature flag service
-- Document that `VITE_*` variables are baked in at build time
-
-**Detection:** Changes to `.env` don't reflect in the app without rebuild.
+**Phase to address:**
+Schema and validation foundation.
 
 ---
 
-### Pitfall 2: Frontend/Backend Flag Desync
+### Pitfall 2: Long Contact Values Break Layout
 
-**What goes wrong:** Frontend hides AI UI but backend still accepts AI requests, or vice versa.
+**What goes wrong:**
+Long emails, URLs, or location strings overlap the name, clip in PDF, or wrap differently between web and PDF.
 
-**Why it happens:** Implementing feature flag in only one layer (frontend OR backend) without ensuring consistency.
+**Why it happens:**
+Teams test only short example values and never add pathological fixtures.
 
-**Consequences:**
-- Users can call API directly (bypassing UI) to access disabled features
-- Inconsistent user experience
-- Potential security issue if AI endpoints expose data when disabled
+**How to avoid:**
+Add long-value fixtures, define wrapping behavior intentionally, and verify all template variants plus PDF output.
 
-**Prevention:**
-- Implement flag check in BOTH frontend AND backend
-- Backend should return appropriate error (e.g., 403 Service Unavailable) when AI is disabled
-- Frontend should disable UI elements AND prevent API calls
-- Create a shared config module or use the same source for both
+**Warning signs:**
+Header spacing changes per template, orphaned contact items, or clipped PDF text.
 
-**Detection:** API returns success when UI shows feature as disabled.
+**Phase to address:**
+Rendering and template integration.
 
 ---
 
-### Pitfall 3: Missing Error Handling for Disabled Features
+### Pitfall 3: PDF Looks Correct but Loses Clickable Links
 
-**What goes wrong:** App crashes or shows uncaught errors when AI feature is disabled.
+**What goes wrong:**
+Rendered PDF text appears correct, but email/phone/website links are not clickable.
 
-**Why it happens:** Code assumes AI is always available and doesn't handle the disabled case gracefully.
+**Why it happens:**
+Templates use plain text instead of PDF link primitives or never test exported annotations.
 
-**Consequences:**
-- Users see error toasts or blank screens
-- Poor user experience
-- Confusing error messages ("Network error" instead of "Feature unavailable")
+**How to avoid:**
+Use the PDF renderer's link primitives and verify exported PDFs manually and in automated checks where possible.
 
-**Prevention:**
-- Always handle the "feature disabled" case in API responses
-- Return user-friendly messages: "AI features are currently unavailable"
-- Wrap AI-specific code with feature flag checks
-- Create fallback UI states for disabled features
+**Warning signs:**
+Preview links work while downloaded PDFs do not.
 
-**Detection:** Console errors or network error toasts when AI is disabled.
+**Phase to address:**
+PDF rendering.
 
 ---
 
-## Moderate Pitfalls
+### Pitfall 4: Public Resume PII Drift or Overexposure
 
-### Pitfall 4: Scattered Feature Flag Checks
+**What goes wrong:**
+Shared resumes expose more contact information than intended or become inconsistent with the saved resume snapshot.
 
-**What goes wrong:** Feature flag checked in multiple unrelated files, making maintenance difficult.
+**Why it happens:**
+Public pages read from live user profile data or metadata/OG output is not reviewed.
 
-**Why it happens:** No centralized feature flag module; each component implements its own check.
+**How to avoid:**
+Render public resumes from the saved per-resume contact snapshot and keep privacy-control expansion out of v3.11.
 
-**Consequences:**
-- Inconsistent implementation across the app
-- Easy to miss adding the check in new AI features
-- Difficult to update the flag name or behavior
+**Warning signs:**
+Profile edits change old shared resumes, or public pages show contact info not present in the saved resume.
 
-**Prevention:**
-- Create a centralized feature flag module:
-  ```typescript
-  // client/src/config/features.ts
-  export const isAiEnabled = import.meta.env.VITE_AI_ENABLED === 'true';
-
-  // server/src/config/features.ts
-  export const isAiEnabled = process.env.AI_ENABLED === 'true';
-  ```
-- Export a hook for React: `useFeatureFlag('ai')`
-- Import from centralized location in all files
-
-**Detection:** Feature flag logic duplicated across 3+ files.
+**Phase to address:**
+Public/shared rendering and verification.
 
 ---
 
-### Pitfall 5: Not Considering Cache and Persistence
+### Pitfall 5: Cross-Surface Drift
 
-**What goes wrong:** Cached data contains AI-generated content when flag is disabled.
+**What goes wrong:**
+Builder preview, PDF export, and public/shared views disagree on field order, visibility, or values.
 
-**Why it happens:** Browser cache or server cache stores AI results that appear when feature is disabled.
+**Why it happens:**
+Each surface formats contact items independently.
 
-**Consequences:**
-- Users see AI-generated content even when AI is disabled
-- Confusing UX where some bullets look "enhanced" but AI is disabled
+**How to avoid:**
+Adopt one typed contact DTO plus a shared formatter and verify every surface with the same fixture set.
 
-**Prevention:**
-- Clear relevant caches when toggling feature off
-- Consider caching strategy: invalidate AI-related cache on flag change
-- For server-side caching: Add cache key including feature flag state
+**Warning signs:**
+One surface still shows resume name/job target or omits a newly added field.
 
-**Detection:** AI-generated content visible with feature disabled after previous enable.
+**Phase to address:**
+Integration and regression testing.
 
----
+## Technical Debt Patterns
 
-### Pitfall 6: Incomplete UI Hiding
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Reusing live profile fields for resume header | Faster first implementation | Hidden coupling, unstable shared resumes, confusing edits | Never for this milestone |
+| Surface-specific formatting helpers | Fast local template changes | Ongoing cross-surface drift | Never if consistency is a requirement |
+| Storing a full address by default | Simple field reuse | Privacy issues and outdated resume conventions | Never for this milestone |
 
-**What goes wrong:** AI buttons hidden but related UI elements (badges, tooltips, hints) remain visible.
+## Integration Gotchas
 
-**Why it happens:** Only checking main AI buttons/panels, forgetting secondary UI elements.
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Public/shared resume payload | Continue assembling contact fields from `User` instead of `Resume` | Return resume-owned contact data explicitly |
+| PDF export | Render contact items as plain text only | Use clickable PDF links where appropriate |
+| Builder preview | Leave placeholder header content while wiring persistence | Hydrate preview from saved draft/state immediately |
 
-**Consequences:**
-- Confusing UI with unexplained elements
-- Users wonder what "enhanced" badges mean
-- Partially hidden features create cognitive load
+## Performance Traps
 
-**Prevention:**
-- Audit all AI-related UI elements:
-  - Rewrite buttons and dialogs
-  - Badges showing "AI enhanced"
-  - Tooltips mentioning AI
-  - Empty states referencing AI
-  - Navigation items
-- Create a reusable `<AiFeature>` wrapper component that conditionally renders children
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| Recomputing contact formatting differently per render surface | Inconsistent output and brittle templates | Centralize contact-header formatting | Breaks as soon as templates diverge |
+| No long-value test fixtures | Layout regressions appear late in QA | Add pathological header fixtures early | Breaks immediately with real-world URLs/emails |
 
-**Detection:** UI elements referencing AI visible with feature disabled.
+## Security Mistakes
 
----
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| Allowing arbitrary URL schemes in contact links | XSS/phishing vectors in public/shared pages | Protocol allow-list plus normalization |
+| Rendering raw link text without validation | Broken or misleading links | Canonical validation before persistence and render |
 
-## Minor Pitfalls
+## UX Pitfalls
 
-### Pitfall 7: Not Testing Both States
+| Pitfall | User Impact | Better Approach |
+|---------|-------------|-----------------|
+| Keeping resume name/job target in the visible header | Resume output looks like app metadata instead of a real resume | Split internal metadata from rendered contact header |
+| Asking for full street address | Users share more personal information than needed | Collect only city/state or city/country |
+| Inconsistent optional field behavior | Users cannot predict what appears on each resume | Save per-resume values explicitly and render only saved values |
 
-**What goes wrong:** Only tested with AI enabled, shipping broken disabled state.
+## "Looks Done But Isn't" Checklist
 
-**Why it happens:** Developers test the happy path (feature on) and skip testing disabled state.
+- [ ] **Builder editing:** Form fields save and reload correctly, not just in local draft state
+- [ ] **Preview:** Builder preview uses saved header data, not placeholder content
+- [ ] **PDF:** Exported PDF preserves clickable email/phone/link items
+- [ ] **Public/shared:** Shared resume shows the same header values as the saved resume
+- [ ] **Templates:** Long values wrap cleanly in every supported template
 
-**Prevention:**
-- Add test cases for both enabled and disabled states
-- CI should run tests in both configurations if possible
-- Document the expected behavior for each state
+## Recovery Strategies
 
----
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| Public/shared data sourced from profile | MEDIUM | Move payload assembly to resume-owned fields and backfill affected rendering paths |
+| Layout breakage from long values | MEDIUM | Add fixtures, adjust wrapping rules, and retest all templates |
+| Missing PDF links | LOW | Replace text-only nodes with PDF link primitives and retest export |
 
-### Pitfall 8: Boolean String Mismatch
+## Pitfall-to-Phase Mapping
 
-**What goes wrong:** `AI_ENABLED=true` doesn't work because code checks for `'true'` string.
-
-**Why it happens:** Environment variables are always strings; `true` becomes `"true"` but code may expect strict string comparison.
-
-**Prevention:**
-- Explicit comparison: `process.env.AI_ENABLED === 'true'`
-- Or use proper boolean conversion: `process.env.AI_ENABLED === 'true'`
-- Document the expected value in `.env` (e.g., `AI_ENABLED=true` not `AI_ENABLED=1`)
-
----
-
-### Pitfall 9: Forgetting Serverless/Cold Start Issues
-
-**What goes wrong:** In serverless deployments, environment variables may not reload on warm starts.
-
-**Why it happens:** Some serverless platforms cache the container; env changes require new deployment.
-
-**Prevention:**
-- For this project (Express server, not serverless): Not applicable
-- If deploying to Vercel/Netlify/etc: Plan for rebuilds on env change
-
----
-
-## Phase-Specific Warnings
-
-| Phase Topic | Likely Pitfall | Mitigation |
-|-------------|---------------|------------|
-| Backend API protection | Missing flag check in AI endpoints | Add early return in controller/service |
-| Frontend UI | Incomplete hiding of AI elements | Audit all AI-related components |
-| Shared config | Flag value mismatch between FE/BE | Use shared config module or document clearly |
-| Testing | Only testing enabled state | Add test for disabled state |
-| Build/deploy | Env change not taking effect | Document rebuild requirement for React |
-
----
-
-## Recommendations for This Project
-
-1. **Centralize the feature flag** in both client and server:
-   - `client/src/config/features.ts`
-   - `server/src/config/features.ts`
-
-2. **Backend:** Add flag check in `ResumeAiController`:
-   ```typescript
-   @Post('bullet-rewrite')
-   async rewriteBullet(...) {
-     if (!isAiEnabled()) {
-       throw new HttpException('AI features are disabled', 503);
-     }
-     // existing logic
-   }
-   ```
-
-3. **Frontend:** Create a hook or component:
-   ```typescript
-   // useAiFeature.ts
-   import { isAiEnabled } from '@/config/features';
-   export const useAiFeature = () => isAiEnabled;
-   ```
-
-4. **Audit list for AI UI elements:**
-   - `AiRewriteDialog.tsx` - Main rewrite dialog
-   - `BuildResumeWorkflow.tsx` - AI workflow components
-   - Any "AI enhanced" badges
-   - Tooltips mentioning AI
-   - Empty states referencing AI
-
-5. **Document:** Add to README or deployment docs that changing `AI_ENABLED` requires rebuild for frontend.
-
----
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Unsafe user-controlled links | Foundation/schema phase | Validation and API tests reject/normalize bad contact inputs |
+| Long-value layout breakage | Rendering phase | Template/PDF tests with pathological fixtures |
+| Missing PDF links | PDF integration phase | Manual and automated PDF link verification |
+| Public/shared PII drift | Public rendering phase | Shared resume tests confirm resume-owned fields only |
+| Cross-surface drift | Verification phase | One fixture matrix passes across preview, PDF, and public views |
 
 ## Sources
 
-- Feature flag implementation patterns from industry best practices
-- Vite environment variable documentation
-- React feature flag common patterns
-- Project context: Resume Hub v3.9 with AI rewrite functionality in `client/src/services/resumeAi.ts` and `server/src/resumes/resume-ai.controller.ts`
+- https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+- https://datatracker.ietf.org/doc/html/rfc3966
+- https://datatracker.ietf.org/doc/html/rfc6068
+- https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap
+- https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Text/Wrapping_breaking_text
+- https://react-pdf.org/advanced
+- https://react-pdf.org/fonts
+- https://react-pdf.org/components
+- https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+
+---
+*Pitfalls research for: Resume builder contact-header redesign*
+*Researched: 2026-03-15*

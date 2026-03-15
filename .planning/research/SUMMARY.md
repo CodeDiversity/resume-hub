@@ -1,143 +1,138 @@
 # Project Research Summary
 
-**Project:** Resume Hub v3.10 AI Feature Flag
-**Domain:** System-level feature flag for toggling AI capabilities
-**Researched:** 2026-03-14
+**Project:** Resume Hub
+**Domain:** Resume builder contact-header redesign
+**Researched:** 2026-03-15
 **Confidence:** HIGH
 
 ## Executive Summary
 
-This research addresses implementing a system-level feature flag to toggle AI capabilities on/off across the Resume Hub application. The recommended approach uses native environment variables - no external libraries are needed because the project already has NestJS ConfigModule and Vite infrastructure in place.
+Research across mainstream resume builders and the current codebase points to a straightforward product direction: the visible resume header should be resume-owned, contact-first, and consistent across every output surface. The current app behavior of showing internal metadata such as resume name and target job in the header is out of step with normal resume conventions, while per-resume contact data aligns with how users expect tailored resumes to behave.
 
-The implementation requires changes in two layers: server-side (NestJS guard protecting AI endpoints) and client-side (React components with conditional rendering). The critical insight from research is that frontend and backend flags must be synchronized - disabling in one layer while enabled in the other creates security gaps and inconsistent user experiences.
-
-Key risks include: (1) Vite inlines environment variables at build time, so frontend requires rebuild when changing the flag; (2) Both layers must implement checks to prevent users from bypassing disabled features via direct API calls; (3) All AI-related UI elements must be identified and hidden, not just primary buttons.
+The recommended implementation is to extend the existing resume contract instead of adding new infrastructure. Store a per-resume contact snapshot, edit it in the builder, normalize it once for rendering, and feed that same normalized model into builder preview, PDF export, and public/shared resume views. The main risks are cross-surface drift, unsafe link handling, long-value layout failures, and public/shared pages continuing to source contact data from the live profile.
 
 ## Key Findings
 
 ### Recommended Stack
 
-**No new packages required.** The project already has all necessary infrastructure:
+Stay on the current stack and avoid new dependencies. Use the existing React/RTK Query builder, Express/Prisma persistence layer, shared Zod resume schemas, and `@react-pdf/renderer` export flow.
 
-- **@nestjs/config** (v4.0.3) — Server-side configuration via `ConfigService.get('AI_ENABLED')`
-- **Vite** (v7.3.1) — Client-side env vars with `VITE_` prefix, inlined at build time
-- **React 19** — Standard conditional rendering patterns
-- **Redux Toolkit** — Optional state management for flag values
-
-External feature flag services (LaunchDarkly, Split, Unleash) are overkill for a single boolean toggle with no gradual rollout or per-user targeting requirements.
+**Core technologies:**
+- Existing shared resume schema: one source of truth for the contact-header contract
+- Existing resume CRUD + Prisma model: persist the resume-owned contact snapshot
+- Existing `@react-pdf/renderer` flow: preserve clickable contact links in preview/export
 
 ### Expected Features
 
-**Must have (table stakes):**
-- Server env var `AI_ENABLED` controls backend API availability
-- Client env var `VITE_AI_ENABLED` controls frontend UI rendering
-- Backend API guard returns 503/400 when AI disabled
-- Frontend hides all AI rewrite buttons, dialogs, badges, and tooltips
-- Graceful degradation — app fully functional without AI
+Resume-header table stakes are clear: name-first presentation, standard contact methods, compact layout, and clickable links in exports/shared views. Location should be city/state or city/country rather than a full address.
 
-**Should have (differentiators):**
-- Centralized flag module for consistent access across components
-- Reusable `<AiFlagWrapper>` component for DRY conditional rendering
+**Must have (table stakes):**
+- Per-resume editable contact header section
+- Name, email, phone, LinkedIn, website, and location support
+- Consistent header rendering across builder preview, PDF export, and public/shared resumes
+- Clickable and validated contact links
+- Internal resume metadata retained but removed from rendered headers
+
+**Should have (competitive):**
+- Human-friendly display labels for long links
+- Optional professional title under the name
 
 **Defer (v2+):**
-- Per-user AI preference toggle (requires database + UI)
-- Gradual rollout / A/B testing framework
-- Feature-level flags for individual AI capabilities
+- Custom extra links such as GitHub or Behance
+- Per-field public visibility/privacy controls
+- Region-specific header variants
 
 ### Architecture Approach
 
-The architecture uses a two-layer guard pattern:
+Add a resume-owned contact model, extend the shared resume schema, then wire that data through builder editing, persistence, and every renderer. Use one contact formatter/presenter so HTML, PDF, and public/shared views all consume identical ordered header items.
 
-1. **Server Guard** (`AiEnabledGuard`) — NestJS guard that checks `AI_ENABLED` env var before allowing access to AI endpoints
-2. **Client Hook** (`useFeatureFlag`) — React hook exposing flag state; components use `<AiFlagWrapper>` for conditional rendering
-
-Data flows from user action → client flag check → API call → server guard → Ollama service. Both layers must validate the flag to prevent bypass.
+**Major components:**
+1. Shared contact contract — validates and transports the resume-owned header data
+2. Builder editor + mapping — captures and saves the new contact fields
+3. Shared renderer formatting — keeps preview, PDF, and public outputs aligned
+4. Public resume payload update — stops sourcing visible contact info from the live profile
 
 ### Critical Pitfalls
 
-1. **Environment variables bundled at build time (React)** — Changing `.env` after build does not update React app values. Vite inlines `VITE_*` variables at build time. Prevention: Rebuild and redeploy when toggling, or use a config endpoint for runtime toggling.
-
-2. **Frontend/backend flag desync** — Frontend hides AI UI but backend still accepts requests, or vice versa. Prevention: Implement flag check in BOTH layers. Backend should return 403 when AI disabled.
-
-3. **Incomplete UI hiding** — AI buttons hidden but badges, tooltips, or hints remain visible. Prevention: Audit all AI-related UI elements (badges, tooltips, empty states) and create a wrapper component.
-
-4. **Scattered feature flag checks** — Flag checked in multiple files leads to inconsistency. Prevention: Centralize in `client/src/config/features.ts` and `server/src/config/features.ts`.
-
-5. **Not testing both states** — Only tested with AI enabled, broken disabled state ships. Prevention: Add test cases for both enabled and disabled states.
+1. **Unsafe contact links** — normalize and validate all contact URLs/protocols before rendering
+2. **Long-value layout failures** — verify wrapping with pathological fixtures in every template and PDF
+3. **PDF text without clickable links** — use PDF link primitives and export verification
+4. **Public/shared profile drift** — render from resume-owned contact data only
+5. **Cross-surface inconsistency** — use one contact DTO and formatter across all outputs
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 1: Backend API Protection
-**Rationale:** Server-side guard must be in place first to prevent API access when AI is disabled. This is the security foundation.
-**Delivers:** `AiEnabledGuard` in NestJS, applied to existing AI endpoints (`resume-ai.controller.ts`).
-**Addresses:** FEATURES.md — Backend API guard, server env var
-**Avoids:** PITFALLS.md — Frontend/backend desync, missing error handling
+### Phase 86: Resume Header Data Foundation
+**Rationale:** The contract and persistence model must exist before builder editing or rendering can stay consistent.
+**Delivers:** Resume-owned contact schema, persistence, DTO updates, validation, and internal metadata separation.
+**Addresses:** Editable header data, safe links, per-resume ownership.
+**Avoids:** Unsafe links, profile fallback, API drift.
 
-### Phase 2: Frontend Flag Infrastructure
-**Rationale:** Client needs infrastructure to read and expose flag state before UI components can use it.
-**Delivers:** `useFeatureFlag` hook, optional Redux slice for flag state, `<AiFlagWrapper>` component.
-**Addresses:** ARCHITECTURE.md — Client-side hook and wrapper pattern
-**Avoids:** PITFALLS.md — Scattered checks
+### Phase 87: Builder Contact Editing and Preview
+**Rationale:** Once the data model exists, the builder can collect the new fields and stop showing placeholder/internal header content.
+**Delivers:** New builder section/expanded personal-info step, draft hydration, save flows, and real preview rendering.
+**Uses:** Shared contact model and formatter.
+**Implements:** Builder-side UX and state mapping.
 
-### Phase 3: UI Conditional Rendering
-**Rationale:** With infrastructure in place, update all AI-related components to respect the flag.
-**Delivers:** Updated components: AiRewriteDialog, BuildResumeWorkflow, JobAnalysisView, EnhancedSuggestionItem, InterviewStats.
-**Addresses:** FEATURES.md — Frontend conditional rendering
-**Avoids:** PITFALLS.md — Incomplete UI hiding
+### Phase 88: PDF and Public Resume Rendering
+**Rationale:** Rendering integration should follow the saved data path so every output uses the same stored header.
+**Delivers:** Template updates, clickable PDF links, public/shared resume header migration to resume-owned fields, and layout hardening.
+**Implements:** Shared formatter across template surfaces.
 
-### Phase 4: Testing and Documentation
-**Rationale:** Verify both enabled and disabled states work correctly; document deployment requirements.
-**Delivers:** Test cases for both flag states, README updates about rebuild requirement.
-**Avoids:** PITFALLS.md — Not testing both states
+### Phase 89: Cross-Surface Verification
+**Rationale:** This milestone has high regression risk because the same data appears in multiple outputs.
+**Delivers:** Fixture-based tests across builder preview, public/shared pages, and PDF export plus long-value regression coverage.
 
 ### Phase Ordering Rationale
 
-- Backend-first: Guarding the API provides security guarantee regardless of frontend state
-- Infrastructure before UI: Components need the hook/wrapper before they can use it
-- UI updates grouped: All AI components updated together to ensure complete hiding
-- Testing last: Must have full implementation before testing both states
+- Foundation comes first because every downstream change depends on the stored contract.
+- Builder editing precedes rendering integration so there is a real saved data path to test.
+- Public and PDF rendering are grouped because they share the same consistency risk.
+- Verification is a dedicated final phase because cross-surface drift is the most likely failure mode.
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 3 (UI Updates):** May need to identify additional AI-related components not in initial audit — plan for discovery time
+- **Phase 88:** PDF/public rendering details if current template plumbing is more fragmented than expected
 
 Phases with standard patterns (skip research-phase):
-- **Phase 1 (Backend):** Standard NestJS guard pattern, well-documented
-- **Phase 2 (Infrastructure):** Standard React hook pattern
-- **Phase 4 (Testing):** Standard unit/integration testing approach
+- **Phase 86:** Schema/persistence/validation
+- **Phase 87:** Builder form/state wiring
+- **Phase 89:** Regression coverage based on existing test infrastructure
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Uses existing infrastructure (NestJS Config, Vite env vars) |
-| Features | HIGH | Clear requirements, identified all components needing updates |
-| Architecture | HIGH | Standard patterns (guards, hooks, wrapper components) |
-| Pitfalls | HIGH | Well-documented from industry best practices |
+| Stack | HIGH | Existing stack already fits the feature well |
+| Features | HIGH | Resume-header conventions are well established across current products |
+| Architecture | HIGH | Current codebase already exposes the main integration points |
+| Pitfalls | HIGH | Risks are specific and directly tied to current renderer/data ownership split |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Component audit completeness:** Initial audit identified major AI components, but additional discovery may be needed during Phase 3. Handle by allocating time for comprehensive audit during UI update phase.
-- **Testing infrastructure:** Existing test setup should accommodate both flag states. May need to verify test suite supports environment variable mocking.
+- Decide during planning whether professional title belongs in v3.11 or stays deferred.
+- Confirm whether the data model uses explicit columns or a tightly typed nested object on `Resume`.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- NestJS ConfigModule: https://docs.nestjs.com/techniques/configuration
-- Vite Environment Variables: https://vite.dev/guide/env-and-mode
-- NestJS Guards: https://docs.nestjs.com/guards
+- https://react-pdf.org/components — PDF link support
+- https://react-pdf.org/advanced — PDF rerender/wrapping behavior
+- https://resume.io/blog/resume-contact-information — standard resume header conventions
+- https://zety.com/blog/resume-contact-information — standard resume header conventions
+- https://docs.rxresu.me/guides/json-resume-schema — structured resume contact modeling
 
 ### Secondary (MEDIUM confidence)
-- Feature flag implementation patterns from industry best practices
-
-### Tertiary (LOW confidence)
-- React feature flag patterns: https://flagsmith.com/blog/react-feature-flags/ (reference for patterns, not needed for implementation)
+- https://novoresume.com/career-blog/contact-information-on-resume — contact-field expectations
+- https://novoresume.com/career-blog/how-to-use-novoresume — clickable export behavior
+- https://developers.enhancv.com/api/resume-structure/ — structured link/header modeling
+- https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html — safe link rendering guidance
 
 ---
-*Research completed: 2026-03-14*
+*Research completed: 2026-03-15*
 *Ready for roadmap: yes*

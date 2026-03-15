@@ -1,219 +1,89 @@
-# Technology Stack: AI Feature Flag
+# Stack Research
 
-**Project:** Resume Hub v3.10
-**Researched:** 2026-03-14
-**Focus:** Stack additions for feature flags and conditional UI rendering
+**Domain:** Resume builder contact-header redesign
+**Researched:** 2026-03-15
 **Confidence:** HIGH
 
----
+## Recommended Stack
 
-## Recommendation
+### Core Technologies
 
-**Use native environment variables** — No external library needed. The project already has all required infrastructure.
+| Technology | Version | Purpose | Why Recommended |
+|------------|---------|---------|-----------------|
+| Existing React + RTK Query client | Existing repo stack | Builder editing, preview hydration, and shared-view rendering | No new UI stack is needed for a standard resume-header feature; this already owns builder state and public rendering. |
+| Existing Express + Prisma server | Existing repo stack | Persist per-resume contact-header data and return it in resume/public payloads | The repo already stores resume-scoped data here; extending the existing resume contract is lower risk than adding a separate service or profile-merge layer. |
+| `@react-pdf/renderer` | Existing repo dependency | PDF preview/export with clickable contact links | The app already uses this pipeline, and it supports `Link` primitives plus controlled rerendering across preview/download flows. |
 
-### Why Env Vars Are Right Here
+### Supporting Libraries
 
-| Criterion | Assessment |
-|-----------|------------|
-| **Complexity** | Simple on/off toggle — no gradual rollout needed |
-| **Change frequency** | Changed rarely (dev toggle, production deploy) |
-| **Audience** | Single-tenant SaaS — no per-user flags needed |
-| **Existing stack** | NestJS Config + Vite already support env vars |
+| Library | Version | Purpose | When to Use |
+|---------|---------|---------|-------------|
+| Shared Zod resume schemas | Existing repo dependency | Validate one `resume.contact` API shape across client and server | Use for all create/update/read paths so builder, API, and public resume payloads cannot drift. |
+| Native HTML input semantics | Platform | Field-level UX (`type="email"`, `type="url"`, `inputMode="tel"`, `autocomplete`) | Use in the builder form rather than adding a new form library. |
+| URL/contact normalization helpers | Local utility | Build consistent `mailto:`, `tel:`, and normalized `https://` links | Use one shared helper before rendering any contact data in HTML or PDF. |
 
-**External feature flag services** (LaunchDarkly, Split, Unleash) are overkill for:
-- A single boolean flag
-- No requirement for gradual rollouts
-- No requirement for per-user targeting
-- No analytics needed on flag usage
+### Development Tools
 
----
+| Tool | Purpose | Notes |
+|------|---------|-------|
+| Existing repo test suites | Validate schema, persistence, builder mapping, and rendering | Add regression coverage instead of introducing new tooling. |
+| Existing lint pipeline | Catch drift across shared types and render layers | Keep the milestone inside current CI gates. |
 
-## Current Stack (No New Packages Required)
+## Installation
 
-### Backend: NestJS with ConfigModule
-
-The server already uses `@nestjs/config@^4.0.3`. This provides:
-- `ConfigService.get('AI_ENABLED')` for runtime access
-- TypeScript support via generic typing
-- `.env` file support out of the box
-
-### Frontend: Vite with Env Variables
-
-Vite exposes env vars prefixed with `VITE_` to client-side code:
-- Create `VITE_AI_ENABLED=true/false` in `.env`
-- Access via `import.meta.env.VITE_AI_ENABLED`
-- Inlined at build time (not runtime)
-
-### Shared: TypeScript
-
-No new packages needed. Define a simple type:
-
-```typescript
-// client/src/types/featureFlags.ts
-export interface FeatureFlags {
-  aiEnabled: boolean;
-}
-
-// Helper for type-safe access
-export const isAiEnabled = (): boolean => {
-  return import.meta.env.VITE_AI_ENABLED === 'true';
-};
-```
-
----
-
-## Implementation Pattern
-
-### Server-Side (NestJS)
-
-```typescript
-// server/src/config/featureFlags.config.ts
-import { ConfigService } from '@nestjs/config';
-
-export const getFeatureFlags = (configService: ConfigService) => ({
-  aiEnabled: configService.get<string>('AI_ENABLED') === 'true',
-});
-```
-
-```typescript
-// server/src/common/guards/ai-feature.guard.ts
-import { Injectable, CanActivate, BadRequestException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-
-@Injectable()
-export class AiFeatureGuard implements CanActivate {
-  constructor(private configService: ConfigService) {}
-
-  canActivate() {
-    const aiEnabled = this.configService.get<string>('AI_ENABLED') === 'true';
-    if (!aiEnabled) {
-      throw new BadRequestException('AI features are currently disabled');
-    }
-    return true;
-  }
-}
-```
-
-### Client-Side (React + Redux)
-
-```typescript
-// client/src/store/features/uiSlice.ts
-import { createSlice } from '@reduxjs/toolkit';
-
-interface UiState {
-  aiEnabled: boolean;
-}
-
-const initialState: UiState = {
-  aiEnabled: import.meta.env.VITE_AI_ENABLED === 'true',
-};
-
-export const uiSlice = createSlice({
-  name: 'ui',
-  initialState,
-  reducers: {
-    // No reducers needed - value is static from env
-  },
-});
-
-export const selectAiEnabled = (state: { ui: UiState }) => state.ui.aiEnabled;
-```
-
-```typescript
-// client/src/components/BulletItem.tsx (example usage)
-import { selectAiEnabled } from '../store/features/uiSlice';
-
-const BulletItem = ({ bullet, onRewrite }) => {
-  const aiEnabled = useSelector(selectAiEnabled);
-
-  return (
-    <div>
-      <span>{bullet.text}</span>
-      {aiEnabled && (
-        <button onClick={onRewrite}>AI Rewrite</button>
-      )}
-    </div>
-  );
-};
-```
-
----
-
-## Required Changes
-
-### 1. Environment Files
-
-**Server (`.env`):**
 ```bash
-AI_ENABLED=true
+# Core
+# No new packages required for the recommended approach.
+
+# Supporting
+# Reuse existing shared schema, rendering, and form infrastructure.
+
+# Dev dependencies
+# No additional dev dependencies required.
 ```
 
-**Client (`.env`):**
-```bash
-VITE_AI_ENABLED=true
-```
+## Alternatives Considered
 
-**Production:** Set both to `false` to disable AI features.
+| Recommended | Alternative | When to Use Alternative |
+|-------------|-------------|-------------------------|
+| Typed per-resume contact fields on `Resume` | Freeform JSON contact blob | Only use JSON if the contact shape is expected to vary widely in the near term. |
+| Shared normalization utility for all renderers | Surface-specific formatting in each template | Only acceptable if there is a deliberate product reason for HTML and PDF headers to differ. |
+| Resume-owned contact snapshot | Live fallback to `User` profile data | Only use profile fallback if product intent is that editing profile retroactively updates every resume. |
 
-### 2. New Files
+## What NOT to Use
 
-| File | Purpose |
-|------|---------|
-| `client/src/types/featureFlags.ts` | Shared type definitions |
-| `client/src/store/features/uiSlice.ts` | Redux state for flag (optional) |
-| `server/src/config/featureFlags.config.ts` | Server-side flag accessor |
-| `server/src/common/guards/ai-feature.guard.ts` | Guard for AI endpoints |
+| Avoid | Why | Use Instead |
+|-------|-----|-------------|
+| New form library for this feature | Adds churn with no real benefit for a fixed set of fields | Existing builder form/state approach |
+| HTML-to-PDF/browser print pipeline | Duplicates rendering concerns and diverges from the established PDF path | Existing `@react-pdf/renderer` flow |
+| Separate contact schema per surface | Increases drift risk between builder, PDF, and public resume outputs | One shared resume contact contract + normalization layer |
+| Full-address-by-default modeling | Current resume guidance discourages full street addresses in standard headers | City/state or city/country location fields |
 
-### 3. Existing Files to Modify
+## Stack Patterns by Variant
 
-| File | Change |
-|------|--------|
-| AI-related API controllers | Add `AiFeatureGuard` |
-| AI-related React components | Add conditional rendering |
+**If the field set stays fixed:**
+- Use typed nullable columns or a tightly typed object on `Resume`
+- Because the expected header fields are stable and benefit from explicit validation
 
----
-
-## Alternative Approaches Considered
-
-| Approach | Why Not |
-|----------|---------|
-| **LaunchDarkly / Split** | Overkill for single boolean; requires external account |
-| **Unleash (self-hosted)** | Requires separate service; overkill |
-| **Redis-backed flags** | Runtime changes not needed; adds infrastructure |
-| **Database flags** | Over-engineered; env var suffices |
-
----
+**If future milestones add custom role-specific links:**
+- Extend the shared contact model deliberately after the fixed core fields ship
+- Because custom/freeform links are a differentiator, not table stakes for this milestone
 
 ## Version Compatibility
 
-| Package | Version | Status |
-|---------|---------|--------|
-| `@nestjs/config` | ^4.0.3 | Already in use |
-| Vite | 7.3.1 | Already in use |
-| React | 19.2.0 | Already in use |
-| Redux Toolkit | 2.11.2 | Already in use |
-| TypeScript | 5.9.3 | Already in use |
-
----
-
-## Confidence Assessment
-
-| Area | Confidence | Notes |
-|------|------------|-------|
-| NestJS Config | HIGH | Already in use (`@nestjs/config@^4.0.3`) |
-| Vite Env Vars | HIGH | Standard Vite behavior |
-| React conditional rendering | HIGH | Standard React pattern |
-| TypeScript types | HIGH | Native types, no external deps |
-
----
+| Package A | Compatible With | Notes |
+|-----------|-----------------|-------|
+| Existing React client | Existing RTK Query/shared schema setup | No stack change required; extend current contracts only. |
+| Existing server Prisma model | Existing resume CRUD endpoints | Add fields through the current migration flow. |
+| `@react-pdf/renderer` | Existing resume PDF components | Supports clickable links and wrapped text for contact items. |
 
 ## Sources
 
-- NestJS ConfigModule: https://docs.nestjs.com/techniques/configuration
-- Vite Environment Variables: https://vite.dev/guide/env-and-mode
-- Redux Toolkit: https://redux-toolkit.js.org/
+- https://react-pdf.org/components — verified clickable PDF link support
+- https://react-pdf.org/advanced — verified existing renderer remains suitable for preview/download updates
+- https://www.prisma.io/docs/orm/prisma-client/special-fields-and-types/working-with-json-fields — used to compare typed fields vs JSON storage tradeoffs
+- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete — referenced for native contact-field semantics
 
 ---
-
-*Stack research for: Feature flags and conditional UI rendering for AI toggle*
-*Researched: 2026-03-14*
+*Stack research for: Resume builder contact-header redesign*
+*Researched: 2026-03-15*

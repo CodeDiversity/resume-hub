@@ -1,353 +1,172 @@
-# Architecture Research: AI Feature Flag Integration
+# Architecture Research
 
-**Domain:** Feature flag system for React/Express/Prisma application
-**Researched:** 2026-03-14
+**Domain:** Resume builder contact-header redesign
+**Researched:** 2026-03-15
 **Confidence:** HIGH
 
 ## Standard Architecture
 
 ### System Overview
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
-│                     Client (React + Vite)                    │
+│                    Builder / Public UI                     │
 ├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐     │
-│  │ BuildResume │  │ BulletForm  │  │ NavigationBar   │     │
-│  │ Workflow    │  │ /Library    │  │ (future)       │     │
-│  └──────┬──────┘  └──────┬──────┘  └────────┬────────┘     │
-│         │                │                   │               │
-│         └────────────────┼───────────────────┘               │
-│                          ↓                                    │
-│              ┌───────────────────────┐                       │
-│              │  Feature Flag Hook    │                       │
-│              │  useFeatureFlag('ai') │                       │
-│              └───────────┬───────────┘                       │
-├──────────────────────────┼───────────────────────────────────┤
-│                          ↓                                    │
-│              ┌───────────────────────┐                       │
-│              │  resumeAi Service    │                       │
-│              │  (rewriteBullet)     │                       │
-│              └───────────┬───────────┘                       │
-└──────────────────────────┼───────────────────────────────────┘
-                           │
-                           ▼ (HTTP POST /resumes/ai/bullet-rewrite)
-┌──────────────────────────────────────────────────────────────┐
-│                    Server (NestJS + Express)                 │
-├──────────────────────────────────────────────────────────────┤
-│  ┌─────────────────┐  ┌─────────────────────────────────┐   │
-│  │  ResumeAi       │  │  Feature Flag Guard             │   │
-│  │  Controller    │  │  (AI_ENABLED check)             │   │
-│  └────────┬────────┘  └────────────┬────────────────────┘   │
-│           ↓                        ↓                         │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  ResumeAiService → OllamaResumeWriterService        │   │
-│  └─────────────────────────────────────────────────────┘   │
+│  PersonalInfoStep  ResumePreview  PublicResumeView         │
+│         │                │                │                │
+├─────────┴────────────────┴────────────────┴────────────────┤
+│                Shared Resume Contact Model                 │
+├─────────────────────────────────────────────────────────────┤
+│  Builder draft state  RTK Query payloads  Template props   │
+├─────────────────────────────────────────────────────────────┤
+│                 Express Resume CRUD Layer                  │
+│        ResumesService / public resume payload assembly     │
+├─────────────────────────────────────────────────────────────┤
+│                     Prisma Resume Store                    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ### Component Responsibilities
 
-| Component | Responsibility | Implementation |
-|-----------|----------------|----------------|
-| `BuildResumeWorkflow` | Renders AI rewrite button, opens dialog | Passes `onAiRewrite` prop to children |
-| `AiRewriteDialog` | UI for AI rewrite flow | Already exists, needs flag wrapper |
-| `resumeAi.ts` (client) | API calls to server | Calls `/resumes/ai/bullet-rewrite` |
-| `ResumeAiController` | HTTP endpoint | NestJS controller, guards applied |
-| `ResumeAiService` | Business logic | Orchestrates rewrite flow |
-| Feature Flag Hook | Exposes flag state | React context or custom hook |
+| Component | Responsibility | Typical Implementation |
+|-----------|----------------|------------------------|
+| Resume contact contract | Own the canonical shape for per-resume header data | Shared schema plus mirrored server DTO updates |
+| Builder contact editor | Let user edit/save the per-resume header fields | Extend existing builder draft state and `PersonalInfoStep` |
+| Contact formatter/presenter | Normalize display text and clickable links across surfaces | Shared helper returning ordered header items |
+| Renderers | Show identical header content in preview, PDF, and public resume | Reuse normalized contact model in HTML and PDF templates |
+| Resume persistence | Save and fetch the contact snapshot with the resume | Prisma model + existing resume service flows |
 
 ## Recommended Project Structure
 
-```
-server/src/
-├── config/
-│   └── feature-flags.ts        # Centralized feature flag config
-├── common/
-│   └── guards/
-│       └── ai-enabled.guard.ts # NestJS guard for AI endpoints
-├── resumes/
-│   ├── resume-ai.controller.ts # Already exists
-│   └── resume-ai.service.ts   # Already exists
+```text
+client/src/features/resumes/
+├── components/build-resume/    # Builder editing workflow and steps
+├── components/templates/       # Public/shared HTML resume templates
+├── components/resume-pdf/      # PDF resume rendering
+├── utils/                      # section mapping, template registry, contact formatting
+└── resumesApi.ts               # Shared resume CRUD client
 
-client/src/
-├── hooks/
-│   └── useFeatureFlag.ts       # Feature flag hook
-├── context/
-│   └── FeatureFlagContext.tsx  # React context provider
-├── features/
-│   └── flags/
-│       └── index.ts            # Flag configuration
-└── components/
-    └── AiFlagWrapper.tsx       # Conditional render component
+server/src/resumes/
+├── resumes.controller.ts       # Authenticated CRUD endpoints
+├── public-resumes.controller.ts# Shared/public resume payloads
+├── resumes.service.ts          # Persistence logic
+└── resumes.dto.ts              # DTO validation
+
+shared/src/
+└── resumes.schema.ts           # Shared resume contract
 ```
 
 ### Structure Rationale
 
-- **`server/src/config/feature-flags.ts`:** Single source of truth for feature flag values, uses `ConfigService` from NestJS
-- **`server/src/common/guards/ai-enabled.guard.ts`:** Guard pattern in NestJS for protecting routes, reusable across controllers
-- **`client/src/hooks/useFeatureFlag.ts`:** React hook pattern for consuming flags anywhere in component tree
-- **`client/src/context/FeatureFlagContext.tsx`:** Provides flag state at app level, avoids prop drilling
-- **`client/src/components/AiFlagWrapper.tsx`:** Reusable wrapper component for conditionally rendering AI features
+- **Shared schema first:** current architecture already relies on a shared resume contract; extending it first prevents client/server drift.
+- **Formatter in utils:** one contact formatter reduces duplicate link and wrapping logic across HTML/PDF surfaces.
+- **Separate public resume path:** current public/shared resume assembly is distinct and must be updated explicitly rather than assumed to inherit authenticated resume changes.
 
 ## Architectural Patterns
 
-### Pattern 1: Server-Side Feature Flag Guard
+### Pattern 1: Resume-Owned Snapshot
 
-**What:** NestJS Guard that checks environment variable before allowing access to AI endpoints
-**When to use:** When you want to block API calls at the gate rather than handle errors downstream
-**Trade-offs:** Clear error handling, but requires guard registration per route/module
+**What:** Store contact-header data directly on the resume rather than deriving it from the live user profile.
+**When to use:** When each resume can intentionally differ and public/shared output must stay stable over time.
+**Trade-offs:** Slightly more data duplication, but dramatically lower coupling and fewer surprise retroactive changes.
 
-**Example:**
-```typescript
-// server/src/common/guards/ai-enabled.guard.ts
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+### Pattern 2: Shared Contact Normalization
 
-@Injectable()
-export class AiEnabledGuard implements CanActivate {
-  constructor(private configService: ConfigService) {}
+**What:** Build one helper that converts stored contact fields into render-ready items with `displayText` and `href`.
+**When to use:** When multiple renderers need the same ordering, formatting, and link behavior.
+**Trade-offs:** Small upfront abstraction cost, but avoids HTML/PDF/public divergence.
 
-  canActivate(context: ExecutionContext): boolean {
-    const aiEnabled = this.configService.get<string>('AI_ENABLED', 'true').toLowerCase() === 'true';
+### Pattern 3: Surface-by-Surface Verification
 
-    if (!aiEnabled) {
-      throw new ForbiddenException('AI features are currently disabled');
-    }
-
-    return true;
-  }
-}
-```
-
-**Usage in Controller:**
-```typescript
-// server/src/resumes/resume-ai.controller.ts
-@Controller('resumes/ai')
-@UseGuards(JwtAuthGuard, AiEnabledGuard)  // Add guard here
-export class ResumeAiController {
-  // ... endpoints
-}
-```
-
-### Pattern 2: Client-Side Feature Flag Hook
-
-**What:** React hook that reads environment variable and provides boolean flag state
-**When to use:** When UI components need to conditionally render based on feature availability
-**Trade-offs:** Simple to implement, but requires Vite env var convention
-
-**Example:**
-```typescript
-// client/src/hooks/useFeatureFlag.ts
-import { useState, useEffect } from 'react';
-
-export function useFeatureFlag(flagName: string): boolean {
-  const [enabled, setEnabled] = useState(() => {
-    // Initial SSR-safe check
-    if (typeof window === 'undefined') return false;
-    return import.meta.env[`VITE_${flagName.toUpperCase()}_ENABLED`] === 'true';
-  });
-
-  useEffect(() => {
-    // Could also fetch from server if flags are dynamic
-    const envKey = `VITE_${flagName.toUpperCase()}_ENABLED`;
-    const value = import.meta.env[envKey];
-    setEnabled(value === 'true');
-  }, [flagName]);
-
-  return enabled;
-}
-
-// Usage
-function AiRewriteButton({ bulletId, text }) {
-  const aiEnabled = useFeatureFlag('ai');
-
-  if (!aiEnabled) return null;
-
-  return <Button onClick={() => handleRewrite(bulletId, text)}>AI Rewrite</Button>;
-}
-```
-
-### Pattern 3: Flag Wrapper Component
-
-**What:** Reusable wrapper component for conditional AI feature rendering
-**When to use:** When the same conditional pattern is used in multiple places
-**Trade-offs:** DRY, but adds indirection
-
-**Example:**
-```typescript
-// client/src/components/AiFlagWrapper.tsx
-import { ReactNode } from 'react';
-import { useFeatureFlag } from '@/hooks/useFeatureFlag';
-
-interface AiFlagWrapperProps {
-  children: ReactNode;
-  fallback?: ReactNode;
-}
-
-export function AiFlagWrapper({ children, fallback = null }: AiFlagWrapperProps) {
-  const aiEnabled = useFeatureFlag('ai');
-  return aiEnabled ? <>{children}</> : <>{fallback}</>;
-}
-
-// Usage - wrap any AI feature
-function BulletItem({ bullet }) {
-  return (
-    <Box>
-      <Typography>{bullet.text}</Typography>
-      <AiFlagWrapper>
-        <IconButton onClick={() => handleAiRewrite(bullet.id)}>
-          <AutoFixHigh />
-        </IconButton>
-      </AiFlagWrapper>
-    </Box>
-  );
-}
-```
+**What:** Treat builder preview, PDF, and public/shared resume as separate integration targets with shared fixtures.
+**When to use:** When one stored model feeds multiple renderers with different layout/link behavior.
+**Trade-offs:** More verification work, but it catches the exact drift this milestone is meant to prevent.
 
 ## Data Flow
 
-### AI Rewrite Request Flow
+### Request Flow
 
-```
-[User clicks AI Rewrite button]
+```text
+[User edits contact header]
     ↓
-[AiFlagWrapper checks VITE_AI_ENABLED]
-    ↓ (if enabled)
-[BuildResumeWorkflow opens AiRewriteDialog]
+[Builder step state]
     ↓
-[User clicks "Generate Rewrite"]
+[RTK Query resume mutation]
     ↓
-[resumeAi.service: rewriteBullet()]
-    ↓ (HTTP POST)
-[Server: ResumeAiController]
+[Express controller / service]
     ↓
-[AiEnabledGuard checks AI_ENABLED env var]
-    ↓ (if enabled)
-[ResumeAiService → OllamaResumeWriterService]
+[Prisma resume persistence]
     ↓
-[Response returned to client]
+[Resume fetch/public payload]
+    ↓
+[Shared contact formatter]
+    ↓
+[Preview / PDF / Public renderers]
 ```
 
-### Feature Flag Check Points
+### State Management
 
-| Check Point | Location | Action if Disabled |
-|-------------|----------|-------------------|
-| UI Button | Client: AiFlagWrapper | Don't render button |
-| API Call | Client: resumeAi service | Could skip call or show disabled state |
-| Endpoint | Server: AiEnabledGuard | Return 403 Forbidden |
-| Service | Server: ResumeAiService | Early return with disabled message |
+```text
+[Stored resume contact fields]
+    ↓ hydrate
+[Builder draft state] <-> [User input changes]
+    ↓ save
+[Resume mutation payload]
+    ↓ refetch/use in renderers
+[Preview, PDF, Public views]
+```
+
+### Key Data Flows
+
+1. **Edit and save:** user edits contact data in the builder, saves the resume, and receives the stored resume-owned header back.
+2. **Render consistency:** the same saved header data feeds builder preview, PDF export, and public/shared resume output.
+3. **Internal metadata split:** resume name/target job remain available for app organization but do not flow into the rendered header presenter.
 
 ## Scaling Considerations
 
 | Scale | Architecture Adjustments |
 |-------|--------------------------|
-| 0-1k users | Simple env var check sufficient |
-| 1k-100k users | Consider adding server-side flag endpoint for dynamic toggling |
-| 100k+ users | Consider feature flag service (LaunchDarkly, Unleash) for granular control |
+| Current scale | Monolith with shared schema/utilities is sufficient |
+| Higher usage of public resumes | Add stronger regression coverage around caching and public payload invalidation before considering deeper changes |
+| Large template expansion | Consider centralizing the header presenter even further if many template variants emerge |
 
 ### Scaling Priorities
 
-1. **First consideration:** Adding a health/status endpoint that returns enabled flags so client doesn't need hardcoded env var mapping
-2. **Second consideration:** Adding flag values to user config in database for per-user overrides (future)
+1. **First bottleneck:** Renderer drift across templates — fix with a shared contact presenter and fixture-based tests.
+2. **Second bottleneck:** Public payload inconsistency — fix by making public resume assembly explicitly resume-owned.
 
 ## Anti-Patterns
 
-### Anti-Pattern 1: Checking Flag in Every Component
+### Anti-Pattern 1: Live Profile Merge
 
-**What people do:** Adding `if (!aiEnabled) return null` in every component that has AI features
-**Why it's wrong:** Duplication, easy to miss spots, inconsistent behavior
-**Do this instead:** Use a wrapper component or HOC that centralizes the check
+**What people do:** Render resume header from a mix of resume data and current user profile fields.
+**Why it's wrong:** One profile edit silently changes old resumes and shared links.
+**Do this instead:** Save a per-resume contact snapshot and render from that snapshot only.
 
-### Anti-Pattern 2: Only Client-Side Flag
+### Anti-Pattern 2: Renderer-Specific Header Logic
 
-**What people do:** Only checking flag in React components, leaving API fully accessible
-**Why it's wrong:** Power users can still call API directly, potential unexpected behavior
-**Do this instead:** Always implement both client AND server-side checks
-
-### Anti-Pattern 3: Hardcoding Flag Values
-
-**What people do:** Checking for specific string values like `'true'` or `'1'` directly in code
-**Why it's wrong:** Inconsistent comparisons, hard to change later
-**Do this instead:** Centralize flag reading in a config module/hook with consistent comparison
+**What people do:** Format links/order/visibility separately in each template.
+**Why it's wrong:** Preview, PDF, and public outputs stop matching.
+**Do this instead:** Normalize once, then feed all renderers from the same ordered header model.
 
 ## Integration Points
-
-### External Services
-
-| Service | Integration Pattern | Notes |
-|---------|---------------------|-------|
-| Ollama (AI) | Already integrated via `OllamaResumeWriterService` | Only called when AI enabled |
-| Environment | Vite (client) + NestJS ConfigService (server) | Two sources needed |
 
 ### Internal Boundaries
 
 | Boundary | Communication | Notes |
 |----------|---------------|-------|
-| Client → Server | HTTP POST /resumes/ai/bullet-rewrite | Guard on server validates flag |
-| React Components | Flag via useFeatureFlag hook | Propagates from import.meta.env |
-
-## Environment Variable Structure
-
-### Server (.env)
-
-```bash
-# AI Feature Flag
-AI_ENABLED=true  # or false to disable
-```
-
-### Client (.env)
-
-```bash
-# AI Feature Flag (Vite requires VITE_ prefix)
-VITE_AI_ENABLED=true
-```
-
-### Server → Client Flag Sync (Optional Enhancement)
-
-For future flexibility, consider adding an endpoint:
-
-```typescript
-// server/src/config/config.controller.ts
-@Get('flags')
-getFlags(): { aiEnabled: boolean } {
-  return {
-    aiEnabled: this.configService.get('AI_ENABLED', 'true') === 'true',
-  };
-}
-```
-
-Then client can fetch flags at startup instead of relying solely on build-time env vars.
-
-## Implementation Order
-
-1. **Server Guard:** Add `AiEnabledGuard` to protect endpoints (blocks API access)
-2. **Server Env Var:** Add `AI_ENABLED` to server `.env`
-3. **Client Hook:** Create `useFeatureFlag` hook
-4. **Client Env Var:** Add `VITE_AI_ENABLED` to client `.env`
-5. **UI Updates:** Wrap AI components with flag check
-6. **Verification:** Test both enabled and disabled states
-
-## Key Integration Points Summary
-
-Based on codebase analysis:
-
-| Location | Current State | Change Required |
-|----------|---------------|-----------------|
-| `server/src/resumes/resume-ai.controller.ts` | Has `@UseGuards(JwtAuthGuard)` | Add `AiEnabledGuard` |
-| `server/src/app.module.ts` | Has `ConfigModule.forRoot({ isGlobal: true })` | No change - config is global |
-| `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` | Has `AiRewriteDialog` import, `handleOpenAiRewrite` function | Wrap with flag check |
-| `client/.env` | Has `VITE_API_URL` | Add `VITE_AI_ENABLED=true` |
-| `server/.env` | Has `DATABASE_URL`, `JWT_SECRET` | Add `AI_ENABLED=true` |
+| Shared schema ↔ server DTOs | API contract | Both need updates because this repo keeps separate DTO definitions. |
+| Resume service ↔ Prisma model | Direct persistence | Add contact fields and return them from create/update/read flows. |
+| Builder draft ↔ section mapping | Direct state serialization | Existing builder workflow needs new draft fields and payload mapping. |
+| Public payload ↔ public UI | API payload | Public resume assembly currently bypasses the shared resume shape and must be corrected. |
+| Contact formatter ↔ HTML/PDF templates | Direct prop usage | Shared formatter should own item ordering and link normalization. |
 
 ## Sources
 
-- NestJS Guards: https://docs.nestjs.com/guards
-- Vite Environment Variables: https://vite.dev/guide/env-and-mode
-- NestJS Config: https://docs.nestjs.com/techniques/configuration
-- React Feature Flag Patterns: https://flagsmith.com/blog/react-feature-flags/
-- Existing codebase: `server/src/main.ts`, `server/src/app.module.ts`, `client/src/App.tsx`, `client/src/services/resumeAi.ts`
+- Local code references identified in current repo analysis
+- https://react-pdf.org/components — PDF link/render support
+- https://react-pdf.org/advanced — rerender and wrapping behavior
 
 ---
-*Architecture research for: AI Feature Flag Integration*
-*Researched: 2026-03-14*
+*Architecture research for: Resume builder contact-header redesign*
+*Researched: 2026-03-15*

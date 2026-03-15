@@ -8,9 +8,79 @@
 - [v3.7: Profile UX Refresh](milestones/v3.7-ROADMAP.md) (2026-03-13)
 - [v3.6: Multiple Resume Templates](milestones/v3.6-ROADMAP.md) (2026-03-12)
 
-## Current Milestone
+## Current Milestone: v3.11 Resume Contact Header
 
-No active milestone — start a new one to continue development.
+**Goal:** Replace the rendered resume header with actual resume contact information and make it editable as a dedicated builder section.
+
+**Phases:** 4
+**Requirements mapped:** 12 / 12
+**Coverage:** 100% ✓
+
+| # | Phase | Goal | Requirements | Success Criteria |
+|---|-------|------|--------------|------------------|
+| 86 | Resume Header Data Foundation | Add a resume-owned contact header contract, persistence model, and safe validation so rendered headers stop depending on internal metadata or live profile data. | HEAD-04, FMT-01 | 4 |
+| 87 | Builder Contact Editing and Preview | Let users edit the new header fields in the builder and see the saved header in preview. | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | 5 |
+| 88 | PDF and Public Resume Header Rendering | Render the saved contact header consistently in exported PDFs and public/shared resumes. | FMT-02, REND-02, REND-03, REND-04 | 4 |
+| 89 | Header Layout Hardening and Verification | Prove long contact values render cleanly and consistently across supported resume surfaces. | FMT-03 | 4 |
+
+## Phase Details
+
+### Phase 86: Resume Header Data Foundation
+**Goal:** Add a resume-owned contact header contract, persistence model, and safe validation so rendered headers stop depending on internal metadata or live profile data.
+
+**Requirements:** HEAD-04, FMT-01
+
+**Success criteria:**
+1. Resume data model and shared schemas can store the contact header fields required for v3.11, including optional professional title.
+2. Resume create/update/read flows persist and return resume-owned contact header data without relying on global profile fallback.
+3. Resume name and target job remain available for internal organization but are excluded from the rendered contact-header model.
+4. Automated validation covers email, phone, LinkedIn, and website normalization/rejection behavior.
+
+**Plans:**
+Pending
+
+### Phase 87: Builder Contact Editing and Preview
+**Goal:** Let users edit the new header fields in the builder and see the saved header in preview.
+
+**Requirements:** HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01
+
+**Success criteria:**
+1. User can edit resume-owned contact header fields from the builder flow in a dedicated section or expanded personal-info step.
+2. User can save name, optional professional title, email, phone, LinkedIn, website, and location for a specific resume.
+3. Builder save and reload flows preserve the contact header values for that resume.
+4. Builder preview shows the saved contact header instead of placeholder text or internal metadata.
+5. Builder UX uses field semantics appropriate to each contact input and communicates optional fields clearly.
+
+**Plans:**
+Pending
+
+### Phase 88: PDF and Public Resume Header Rendering
+**Goal:** Render the saved contact header consistently in exported PDFs and public/shared resumes.
+
+**Requirements:** FMT-02, REND-02, REND-03, REND-04
+
+**Success criteria:**
+1. Exported PDFs render the saved resume-owned header and preserve clickable contact links where applicable.
+2. Public/shared resume views render the same saved header values as the authenticated resume experience.
+3. Public/shared resume payloads source visible contact information from the saved resume header instead of live profile-derived data.
+4. Supported templates render the v3.11 header fields consistently across PDF and public/shared outputs.
+
+**Plans:**
+Pending
+
+### Phase 89: Header Layout Hardening and Verification
+**Goal:** Prove long contact values render cleanly and consistently across supported resume surfaces.
+
+**Requirements:** FMT-03
+
+**Success criteria:**
+1. Long emails, URLs, and location values wrap without overlap or clipping in builder preview.
+2. Long header values wrap without overlap or clipping in exported PDFs.
+3. Long header values wrap without overlap or clipping in public/shared resume views.
+4. Automated regression coverage exercises the same header fixtures across the supported render surfaces.
+
+**Plans:**
+Pending
 
 ## Progress
 
@@ -21,11 +91,14 @@ No active milestone — start a new one to continue development.
 | 78 | v3.8 AI & Resume Enhancement | Complete |
 | 79-81 | v3.9 Global AI Bullet Rewrites | Complete |
 | 82-85 | v3.10 AI Feature Flag | Complete |
+| 86-89 | v3.11 Resume Contact Header | Not Started |
 
 ---
 
 ## Next Up
 
-**Start a new milestone** to continue development.
+**Phase 86: Resume Header Data Foundation** — establish the resume-owned contact header contract and validation baseline.
 
-`/gsd:new-milestone`
+`$gsd-plan-phase 86`
+
+<sub>`/clear` first -> fresh context window</sub>

@@ -14,7 +14,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 **Target features:**
 - New builder section for per-resume header/contact details
-- Rendered resume header shows name, phone, LinkedIn, email, location, and website
+- Rendered resume header shows name, optional professional title, phone, LinkedIn, email, location, and website
 - Resume name and job being applied for remain internal metadata, not rendered in the resume header
 - Header displays consistently across builder preview, PDF export, and public/shared resume views
 
@@ -26,7 +26,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 - [ ] User can edit per-resume resume header details in a dedicated builder section
 - [ ] Rendered resume header shows standard contact information instead of internal resume metadata
-- [ ] Resume header supports name, phone, LinkedIn, email, location, and website
+- [ ] Resume header supports name, optional professional title, phone, LinkedIn, email, location, and website
 - [ ] Resume name and job-applied-for remain available for internal organization but are not rendered in resume output
 - [ ] Header content renders consistently in builder preview, PDF export, and public/shared resume views
 
