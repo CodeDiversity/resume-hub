@@ -7,12 +7,14 @@ import type { Training } from '@/services/training';
 import type { WorkHistory } from '@/services/workHistory';
 import { buildResumeRenderModel } from '@/features/resumes/utils/resumeRenderModel';
 import { templateRegistry, type TemplateId } from '@/features/resumes/utils/templateRegistry';
+import type { ResumeBuilderHeader } from '@/features/resumes/components/build-resume/types';
 
 interface ResumePDFProps {
   name: string;
   email?: string;
   phone?: string;
   address?: string;
+  header?: ResumeBuilderHeader;
   job?: Job;
   bullets: Bullet[];
   sections: Array<{ title: string; bulletIds: string[]; visible?: boolean }>;
@@ -32,6 +34,7 @@ export default function ResumePDF(props: ResumePDFProps) {
     email,
     phone,
     address,
+    header,
     job,
     bullets,
     sections,
@@ -57,6 +60,7 @@ export default function ResumePDF(props: ResumePDFProps) {
       email={email}
       phone={phone}
       address={address}
+      header={header}
       job={job}
       visibleSections={renderModel.visibleSections}
       sectionBullets={renderModel.sectionBullets}

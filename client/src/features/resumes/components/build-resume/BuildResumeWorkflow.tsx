@@ -768,6 +768,7 @@ export default function BuildResumeWorkflow({
       <Document>
         <ResumePDF
           name={draft.metadata.name || resume?.name || "Resume"}
+          header={draft.header}
           job={selectedJob}
           bullets={bullets}
           sections={sortedSections}
@@ -985,6 +986,7 @@ export default function BuildResumeWorkflow({
         previewOpen={previewOpen}
         onPreviewClose={() => setPreviewOpen(false)}
         name={draft.metadata.name || resume?.name || "Resume"}
+        header={draft.header}
         job={selectedJob}
         bullets={bullets}
         sections={sortedSections}
