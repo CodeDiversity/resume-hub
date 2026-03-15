@@ -36,6 +36,7 @@
     "class-validator": "^0.14.3",
     "compression": "^1.8.1",
     "helmet": "^8.1.0",
+    "libphonenumber-js": "^1.12.40",
     "nanoid": "^3.3.8",
     "nestjs-zod": "^5.1.1",
     "passport": "^0.7.0",

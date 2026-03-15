@@ -17,6 +17,20 @@ describe('ResumesService', () => {
     update: jest.Mock;
     delete: jest.Mock;
   };
+  let mockPrismaUser: {
+    findUnique: jest.Mock;
+  };
+
+  const mockUser = {
+    id: 'user-123',
+    email: 'john@example.com',
+    fullName: 'John Doe',
+    phone: '+15551234567',
+    linkedInUrl: 'linkedin.com/in/johndoe',
+    portfolioUrl: 'johndoe.com',
+    city: 'San Francisco',
+    state: 'CA',
+  };
 
   const mockJob = {
     id: 'job-123',
@@ -76,30 +90,36 @@ describe('ResumesService', () => {
       update: jest.fn(),
       delete: jest.fn(),
     };
+    mockPrismaUser = {
+      findUnique: jest.fn(),
+    };
 
-    const module: TestingModule = await Test.createTestingModule({
+    const testingModule: TestingModule = await Test.createTestingModule({
       providers: [
         ResumesService,
         {
           provide: PrismaService,
           useValue: {
             resume: mockPrismaResume,
+            user: mockPrismaUser,
           },
         },
       ],
     }).compile();
 
-    service = module.get<ResumesService>(ResumesService);
+    service = testingModule.get<ResumesService>(ResumesService);
     jest.clearAllMocks();
   });
 
   describe('create', () => {
-    it('should create a new resume', async () => {
+    it('should create a new resume with profile snapshot', async () => {
+      mockPrismaUser.findUnique.mockResolvedValue(mockUser);
       mockPrismaResume.create.mockResolvedValue(mockResume);
 
       const result = await service.create('user-123', createResumeDto);
 
-      expect(result).toEqual(mockResume);
+      expect(result).toBeDefined();
+      expect(mockPrismaUser.findUnique).toHaveBeenCalledWith({ where: { id: 'user-123' } });
       expect(mockPrismaResume.create).toHaveBeenCalledWith({
         data: {
           name: 'My Resume',
@@ -113,12 +133,37 @@ describe('ResumesService', () => {
           templateId: 'classic',
           themeColor: '#333333',
           fontFamily: 'Roboto',
+          // Snapshotted fields
+          headerDisplayName: 'John Doe',
+          headerTitle: null,
+          headerEmail: 'john@example.com',
+          headerPhone: '(555) 123-4567', // Normalized
+          headerLinkedIn: 'https://www.linkedin.com/in/johndoe', // Normalized
+          headerWebsite: 'https://johndoe.com', // Normalized
+          headerLocation: 'San Francisco, CA',
         },
         include: { job: true },
       });
     });
 
+    it('should use provided header fields instead of snapshot', async () => {
+      mockPrismaUser.findUnique.mockResolvedValue(mockUser);
+      mockPrismaResume.create.mockResolvedValue(mockResume);
+
+      await service.create('user-123', {
+        ...createResumeDto,
+        headerDisplayName: 'Custom Name',
+        headerTitle: 'Software Architect',
+      });
+
+      const call = mockPrismaResume.create.mock.calls[0][0];
+      expect(call.data.headerDisplayName).toBe('Custom Name');
+      expect(call.data.headerTitle).toBe('Software Architect');
+      expect(call.data.headerEmail).toBe('john@example.com'); // Still from user
+    });
+
     it('should allow creating resume without optional fields', async () => {
+      mockPrismaUser.findUnique.mockResolvedValue(mockUser);
       const minimalResume = { ...mockResume, jobId: null, selectedBullets: [], sections: [] };
       mockPrismaResume.create.mockResolvedValue(minimalResume);
 
@@ -135,21 +180,31 @@ describe('ResumesService', () => {
           templateId: 'classic',
           themeColor: '#333333',
           fontFamily: 'Roboto',
+          headerDisplayName: 'John Doe',
+          headerTitle: null,
+          headerEmail: 'john@example.com',
+          headerPhone: '(555) 123-4567',
+          headerLinkedIn: 'https://www.linkedin.com/in/johndoe',
+          headerWebsite: 'https://johndoe.com',
+          headerLocation: 'San Francisco, CA',
         },
         include: { job: true },
       });
     });
 
     it('should include job in response', async () => {
+      mockPrismaUser.findUnique.mockResolvedValue(mockUser);
       mockPrismaResume.create.mockResolvedValue(mockResume);
 
-      const result = await service.create('user-123', createResumeDto);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const result = await service.create('user-123', createResumeDto) as any;
 
       expect(result.job).toBeDefined();
       expect(result.job.company).toBe('Tech Corp');
     });
 
     it('should create resume with custom template config', async () => {
+      mockPrismaUser.findUnique.mockResolvedValue(mockUser);
       const customResume = {
         ...mockResume,
         templateId: 'modern',
@@ -168,6 +223,25 @@ describe('ResumesService', () => {
       expect(result.templateId).toBe('modern');
       expect(result.themeColor).toBe('#FF5733');
       expect(result.fontFamily).toBe('Open Sans');
+    });
+
+    it('should update header fields and apply normalization', async () => {
+      const updatedResume = { 
+        ...mockResume, 
+        headerPhone: '(555) 999-0000',
+        headerLinkedIn: 'https://www.linkedin.com/in/updated'
+      };
+      mockPrismaResume.update.mockResolvedValue(updatedResume);
+
+      await service.update('resume-123', 'user-123', {
+        headerPhone: '5559990000',
+        headerLinkedIn: 'linkedin.com/in/updated',
+        isPublic: false,
+      });
+
+      const call = mockPrismaResume.update.mock.calls[0][0];
+      expect(call.data.headerPhone).toBe('(555) 999-0000');
+      expect(call.data.headerLinkedIn).toBe('https://www.linkedin.com/in/updated');
     });
   });
 

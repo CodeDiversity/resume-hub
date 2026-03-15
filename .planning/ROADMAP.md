@@ -54,7 +54,10 @@
 5. Builder UX uses field semantics appropriate to each contact input and communicates optional fields clearly.
 
 **Plans:**
-Pending
+3 plans
+- [ ] 87-00-PLAN.md — Test infrastructure and scaffolds
+- [ ] 87-01-PLAN.md — Data model and Contact Header step
+- [ ] 87-02-PLAN.md — Template updates and preview integration
 
 ### Phase 88: PDF and Public Resume Header Rendering
 **Goal:** Render the saved contact header consistently in exported PDFs and public/shared resumes.

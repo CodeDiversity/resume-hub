@@ -12,12 +12,12 @@ Requirements for the Resume Contact Header milestone. Each maps to roadmap phase
 - [ ] **HEAD-01**: User can edit a resume-owned contact header in the builder without changing their global profile.
 - [ ] **HEAD-02**: User can save a display name for the rendered resume header.
 - [ ] **HEAD-03**: User can save email, phone, LinkedIn, website, and location values for a specific resume.
-- [ ] **HEAD-04**: User can keep resume name and target job as internal metadata for organization without showing them in the rendered resume header.
+- [x] **HEAD-04**: User can keep resume name and target job as internal metadata for organization without showing them in the rendered resume header.
 - [ ] **HEAD-05**: User can save an optional professional title beneath their name in the rendered resume header.
 
 ### Validation and Formatting
 
-- [ ] **FMT-01**: User-entered email, phone, LinkedIn, and website values are validated and normalized before rendering.
+- [x] **FMT-01**: User-entered email, phone, LinkedIn, and website values are validated and normalized before rendering.
 - [ ] **FMT-02**: User sees clickable contact links for supported header fields in rendered resume outputs.
 - [ ] **FMT-03**: User sees header values wrap cleanly without overlap or clipping in supported resume templates.
 
@@ -61,9 +61,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HEAD-01 | Phase 87 | Pending |
 | HEAD-02 | Phase 87 | Pending |
 | HEAD-03 | Phase 87 | Pending |
-| HEAD-04 | Phase 86 | Pending |
+| HEAD-04 | Phase 86 | Complete |
 | HEAD-05 | Phase 87 | Pending |
-| FMT-01 | Phase 86 | Pending |
+| FMT-01 | Phase 86 | Complete |
 | FMT-02 | Phase 88 | Pending |
 | FMT-03 | Phase 89 | Pending |
 | REND-01 | Phase 87 | Pending |

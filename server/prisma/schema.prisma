@@ -138,6 +138,15 @@ model Resume {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  // Header fields
+  headerDisplayName String?
+  headerTitle       String?
+  headerEmail       String?
+  headerPhone       String?
+  headerLinkedIn    String?
+  headerWebsite     String?
+  headerLocation    String?
+
   applications    Application[]
 
   @@unique([publicSlug])
