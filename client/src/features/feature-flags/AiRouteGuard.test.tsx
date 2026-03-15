@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AiRouteGuard } from '@/features/feature-flags/AiRouteGuard';
 import * as useFeatureFlagModule from '@/features/feature-flags/useFeatureFlag';
 
