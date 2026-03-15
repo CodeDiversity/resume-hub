@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, Text } from '@react-pdf/renderer';
 import type { TwFunction } from '@/features/resumes/components/resume-pdf/utils/tailwind';
+import { Text, View } from '@react-pdf/renderer';
+import React from 'react';
 
 interface PDFBulletListProps {
   tw: TwFunction;
@@ -16,8 +16,8 @@ export const PDFBulletList: React.FC<PDFBulletListProps> = ({
   return (
     <View style={tw('mt-1')}>
       {items.map((item, index) => (
-        <View key={index} style={tw('flex-row mb-1')}>
-          <View style={{ width: 15, paddingTop: 1 }}>
+        <View key={index} style={[tw('flex-row mb-1'), { alignItems: 'flex-start' }]}>
+          <View style={{ width: 15, paddingTop: 1, flexShrink: 0 }}>
             <Text
               style={[
                 tw('text-xs leading-relaxed'),
@@ -27,8 +27,8 @@ export const PDFBulletList: React.FC<PDFBulletListProps> = ({
               •
             </Text>
           </View>
-          <View style={{ paddingLeft: 2 }}>
-            <Text style={tw('flex-1 text-xs leading-relaxed text-gray-800')} wrap={true}>
+          <View style={{ flex: 1, paddingLeft: 4 }}>
+            <Text style={tw('text-xs leading-relaxed text-gray-800')} wrap={true}>
               {item}
             </Text>
           </View>

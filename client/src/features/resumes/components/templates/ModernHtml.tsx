@@ -85,6 +85,7 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
     bullet: {
       fontSize: '14px',
       color: '#374151',
+      marginBottom: '8px',
     },
   };
 

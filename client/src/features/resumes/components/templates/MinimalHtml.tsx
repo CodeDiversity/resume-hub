@@ -100,7 +100,7 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
     bullet: {
       fontSize: '15px',
       color: '#333333',
-      marginBottom: '6px',
+      marginBottom: '8px',
     },
     skillCategory: {
       fontWeight: 500,

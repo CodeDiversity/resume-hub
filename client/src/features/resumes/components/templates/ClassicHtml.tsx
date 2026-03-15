@@ -100,7 +100,7 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
     bullet: {
       fontSize: '14px',
       color: '#333333',
-      marginBottom: '4px',
+      marginBottom: '8px',
     },
   };
 
