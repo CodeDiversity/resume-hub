@@ -1,0 +1,142 @@
+# Features: Resume Hub
+
+**Last synced:** 2026-03-15
+**Phase:** v3.10 AI Feature Flag (complete)
+
+## Implemented ✅
+
+### Authentication & User Management
+- **User Registration** — Sign up with email and password
+  - Files: `client/src/features/auth/components/RegisterForm.tsx`, `server/src/auth/auth.controller.ts`
+- **User Login** — Email/password authentication with JWT
+  - Files: `client/src/features/auth/components/LoginForm.tsx`, `server/src/auth/`
+- **Profile Management** — View and edit user profile
+  - Files: `client/src/pages/ProfilePage.tsx`, `server/src/users/`
+
+### Data Management
+
+#### Work History
+- **Work History CRUD** — Add, edit, delete work experience
+  - Files: `client/src/features/work-history/`, `server/src/work-history/`
+
+#### Projects
+- **Project Management** — Add, edit, delete personal projects
+  - Files: `client/src/features/projects/`, `server/src/projects/`
+
+#### Skills
+- **Skill Management** — Add, edit, delete technical skills
+  - Files: `client/src/features/skills/`, `server/src/skills/`
+
+#### Education
+- **Education History** — Add, edit, delete education entries
+  - Files: `client/src/features/education/`, `server/src/education/`
+
+#### Training
+- **Training Records** — Add, edit, delete training/certifications
+  - Files: `client/src/features/training/`, `server/src/training/`
+
+### Bullet Library
+- **Bullet Point Management** — Create, edit, delete achievement bullets
+  - Files: `client/src/features/bullets/`, `server/src/bullets/`
+- **Bullet Templates** — Reusable bullet point templates
+  - Files: `server/src/bullets/bullets.controller.ts` (BulletTemplate model)
+
+### Job Management
+- **Job Listings** — View saved job postings
+  - Files: `client/src/features/jobs/components/JobList.tsx`, `server/src/jobs/`
+- **Job Detail View** — View individual job posting details
+  - Files: `client/src/pages/JobDetailPage.tsx`
+
+### Job Analysis (AI Feature)
+- **Job Description Parser** — NLP-based extraction of keywords and requirements
+  - Files: `server/src/parser/`, uses wink-nlp
+- **Match Scoring Algorithm** — Weighted scoring (0-100) based on user profile vs job
+  - Files: `client/src/features/jobs/components/MatchGauge.tsx`, `client/src/features/jobs/components/MatchComparison.tsx`
+- **Priority Recommendations** — Ranked suggestions for resume tailoring
+  - Files: `client/src/features/jobs/components/ScoreFactorBreakdown.tsx`, `client/src/features/jobs/components/EnhancedSuggestionItem.tsx`
+
+### Resume Building
+- **Multi-step Resume Builder** — Step-by-step resume creation workflow
+  - Files: `client/src/features/resumes/components/build-resume/`, `client/src/pages/BuildResumePage.tsx`
+- **Contact Header Step** — Dedicated step for editing resume contact fields (Full Name, Professional Title, Email, Phone, LinkedIn, Website, Location)
+  - Files: `client/src/features/resumes/components/build-resume/steps/ContactHeaderStep.tsx`, `client/src/features/resumes/utils/templateHeader.ts`
+- **Resume Templates** — Classic, Modern, Minimal templates
+  - Files: `client/src/features/resumes/components/templates/`
+- **PDF Export** — Generate downloadable PDF resumes
+  - Files: `client/src/features/resumes/components/ResumePDF.tsx`, `@react-pdf/renderer`
+- **Tailoring Panel** — Incorporate matched/missing keywords into resume
+  - Files: `client/src/features/resumes/components/build-resume/TailoringPanel.tsx`
+
+### Application Tracking
+- **Kanban Board** — Drag-and-drop pipeline (APPLIED, INTERVIEW, OFFER, REJECTED, GHOSTED)
+  - Files: `client/src/features/applications/components/ApplicationKanban.tsx`
+- **Application List View** — Tabular application overview
+  - Files: `client/src/features/applications/components/ApplicationList.tsx`
+- **Interview Rounds** — Track interview stages with dates and notes
+  - Files: `client/src/features/interviews/`, `server/src/interviews/`
+- **Application Stats** — Dashboard with response rate, interview count, offers
+  - Files: `client/src/features/applications/components/ApplicationStats.tsx`
+
+### Public Features
+- **Public Resume View** — Share resume via unique slug
+  - Files: `client/src/features/resumes/components/PublicResumeView.tsx`, `server/src/resumes/public-resumes.controller.ts`
+
+### UX/UI Infrastructure
+
+#### Error Handling
+- **Error Boundaries** — Catch component crashes with recovery UI
+  - Files: `client/src/components/common/ErrorBoundary.tsx`
+- **Skeleton Loaders** — Loading placeholders for async content
+  - Files: Used in `BulletLibrary.tsx`, `JobList.tsx`, `ApplicationsPage.tsx`, `BuildResumePage.tsx`
+
+#### Navigation
+- **Breadcrumbs** — Hierarchical navigation context
+  - Files: `client/src/components/common/BreadcrumbsNav.tsx`
+
+#### Onboarding
+- **3-Step Onboarding** — Guided setup for new users (Welcome → Add Job → Add Bullet)
+  - Files: `client/src/components/onboarding/`, `client/src/pages/OnboardingPage.tsx`
+
+#### Feedback
+- **Snackbar Notifications** — Success/error feedback on form submissions
+  - Files: `client/src/features/ui/components/SnackbarProvider.tsx`
+
+### AI Features (Feature Flag Protected)
+- **AI Bullet Rewriting** — Rewrite bullets with AI for better impact
+  - Files: `client/src/features/resumes/components/build-resume/__tests__/AiRewriteDialog.test.tsx`, `server/src/resumes/resume-ai.controller.ts`
+- **AI Resume Enhancement** — AI-powered suggestions for resume content
+  - Files: `server/src/resumes/resume-ai.controller.ts`
+- **Feature Flag System** — System-wide toggle for AI features
+  - Files: `server/src/feature-flags/`, `client/src/features/feature-flags/`
+
+### Testing
+- **Component Tests** — Vitest tests for key components
+- **Test Coverage** — 60+ test files across features
+  - Files: `**/*.test.tsx`
+
+---
+
+## Partially Implemented ⚠️
+
+### Form Validation
+- **Inline Validation** — Form field validation with error messages
+  - Status: NOT STARTED - Phase 8 pending
+  - No zod validation found in codebase
+  - Need to add validation to: Login, Register, Job Form, Bullet Form, Application Form, Work History Form, Project Form, Skills Form, Education Form, Training Form
+
+---
+
+## Not Started ❌
+
+- Form Validation (Phase 8) — Add inline validation to all forms
+
+---
+
+## Unplanned (Bonus)
+
+- **Lead Tracking** — Lead management functionality
+  - Files: `server/src/leads/`
+
+---
+
+*Synced by PM Assistant. Run `/pm:sync` to update.*

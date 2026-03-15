@@ -1,0 +1,46 @@
+# Scope: Resume Hub
+
+## Core Flow
+A developer signs up, adds their work history and skills, creates a resume, pastes a job description to analyze match score, tailors their resume based on gaps, exports as PDF, and tracks the application in a Kanban board. AI features enhance bullet points and resume content but are optional.
+
+## In Scope (v3.10 + Phase 87 Complete)
+- ✅ **AI Feature Flag System** — System-wide toggle to enable/disable all AI features
+  - Backend: `server/src/feature-flags/`
+  - Frontend: `client/src/features/feature-flags/`
+  - Graceful degradation when AI disabled
+- ✅ **Error Handling** — Error boundaries and skeleton loaders → `client/src/components/common/ErrorBoundary.tsx`
+- ✅ **Navigation** — Breadcrumbs on key pages → `client/src/components/common/BreadcrumbsNav.tsx`
+- ✅ **Onboarding** — 3-step guided setup for new users → `client/src/components/onboarding/`
+- ✅ **Success Feedback** — Snackbar notifications on form submissions → `client/src/features/ui/components/SnackbarProvider.tsx`
+- ✅ **Phase 87: Builder Contact Editing and Preview** — New Contact Header step for editing resume contact fields
+  - `ContactHeaderStep.tsx`, `templateHeader.ts`, `builderSlice.ts`
+- ❌ **Form Validation** — Inline validation on all forms (Phase 8, from older roadmap)
+
+## Out of Scope
+- OAuth/social login — email + password sufficient for v1
+- Admin dashboard
+- Team/collaboration features
+- Public resume hosting/sharing
+- Multiple user roles
+- Advanced analytics
+
+## Later (Post-v1.1)
+- AI-powered bullet point generation
+- Resume templates (more than current 3)
+- Cover letter generation
+- Application outreach automation
+- LinkedIn integration
+
+## Non-Goals
+- Mobile app (responsive web is enough)
+- Multi-language support
+- Real-time notifications
+
+## Risks
+1. **Form validation scope creep** — Phase 8 has many forms to validate; may need to prioritize
+2. **PDF compatibility** — ATS systems parse PDFs differently; may need template adjustments
+
+## Assumptions
+- Users have work history to input (not building from scratch)
+- Job market context is US-based
+- PDF export is the primary output format
