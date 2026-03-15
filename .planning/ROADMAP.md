@@ -38,7 +38,7 @@
 
 **Plans:**
 - [86-01-persistence](./phases/86-resume-header-data-foundation/86-01-persistence-SUMMARY.md) - Complete
-- 86-02-logic - Pending
+- [86-02-logic](./phases/86-resume-header-data-foundation/86-02-logic-SUMMARY.md) - Complete
 
 ### Phase 87: Builder Contact Editing and Preview
 **Goal:** Let users edit the new header fields in the builder and see the saved header in preview.
@@ -92,14 +92,14 @@ Pending
 | 78 | v3.8 AI & Resume Enhancement | Complete |
 | 79-81 | v3.9 Global AI Bullet Rewrites | Complete |
 | 82-85 | v3.10 AI Feature Flag | Complete |
-| 86 | v3.11 Resume Contact Header | In Progress (1/2 plans) |
+| 86 | v3.11 Resume Contact Header | Complete (2/2 plans) |
 
 ---
 
 ## Next Up
 
-**Phase 86: Resume Header Data Foundation** — establish the resume-owned contact header contract and validation baseline.
+**Phase 87: Builder Contact Editing and Preview** — let users edit the new header fields in the builder and see the saved header in preview.
 
-`$gsd-plan-phase 86`
+`$gsd-plan-phase 87`
 
 <sub>`/clear` first -> fresh context window</sub>
