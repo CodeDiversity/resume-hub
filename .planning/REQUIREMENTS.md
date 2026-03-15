@@ -31,8 +31,8 @@ Requirements for enabling/disabling AI features via feature flag.
 
 ### Graceful Degradation
 
-- [ ] **FLAG-11**: App is fully functional when AI is disabled (all core features work)
-- [ ] **FLAG-12**: Non-AI resume building and editing flows work unchanged
+- [x] **FLAG-11**: App is fully functional when AI is disabled (all core features work)
+- [x] **FLAG-12**: Non-AI resume building and editing flows work unchanged
 
 ## Out of Scope
 
@@ -57,8 +57,8 @@ Requirements for enabling/disabling AI features via feature flag.
 | FLAG-08 | Phase 84 | Complete |
 | FLAG-09 | Phase 84 | Pending |
 | FLAG-10 | Phase 84 | Pending |
-| FLAG-11 | Phase 85 | Pending |
-| FLAG-12 | Phase 85 | Pending |
+| FLAG-11 | Phase 85 | Complete |
+| FLAG-12 | Phase 85 | Complete |
 
 **Coverage:**
 - v1 requirements: 12 total
