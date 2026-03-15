@@ -19,7 +19,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Current State
 
-**Last shipped:** v3.9 Global AI Bullet Rewrites — 2026-03-14
+**Last shipped:** v3.10 AI Feature Flag — 2026-03-15
 
 ## Active Requirements
 
@@ -29,6 +29,21 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - [ ] App works fully without AI (all core features functional)
 
 ## Validated (Shipped)
+
+### v3.10 AI Feature Flag
+
+- ✓ FLAG-01: Server environment variable AI_ENABLED controls backend AI API availability — v3.10
+- ✓ FLAG-02: Client environment variable VITE_AI_ENABLED controls frontend UI rendering — v3.10
+- ✓ FLAG-03: Environment variables documented in .env.example files — v3.10
+- ✓ FLAG-04: Backend API guard blocks AI endpoints when AI_ENABLED=false (503) — v3.10
+- ✓ FLAG-05: API guard applied to all AI-related endpoints — v3.10
+- ✓ FLAG-06: useFeatureFlag hook provides consistent flag access — v3.10
+- ✓ FLAG-07: AiFlagWrapper component for DRY conditional rendering — v3.10
+- ✓ FLAG-08: AI rewrite button in WorkHistorySelector hidden when AI disabled — v3.10
+- ✓ FLAG-09: AiRewriteDialog hidden when AI disabled — v3.10
+- ✓ FLAG-10: All AI-related badges, tooltips hidden when AI disabled — v3.10
+- ✓ FLAG-11: App fully functional when AI disabled — v3.10
+- ✓ FLAG-12: Non-AI resume building flows work unchanged — v3.10
 
 ### v3.9 Global AI Bullet Rewrites
 
@@ -117,4 +132,4 @@ Phase 79 (AI-07, AI-11) requires verification before full closure.
 
 ---
 
-*Last updated: 2026-03-14 after starting v3.10 milestone*
+*Last updated: 2026-03-15 after v3.10 milestone completion*

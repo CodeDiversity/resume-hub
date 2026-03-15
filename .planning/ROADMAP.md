@@ -2,37 +2,15 @@
 
 ## Completed Milestones
 
+- [v3.10: AI Feature Flag](milestones/v3.10-ROADMAP.md) (2026-03-15)
 - [v3.9: Global AI Bullet Rewrites](milestones/3.9-ROADMAP.md) (2026-03-14)
 - [v3.8: AI & Resume Enhancement](milestones/v3.8-ROADMAP.md) (2026-03-13)
 - [v3.7: Profile UX Refresh](milestones/v3.7-ROADMAP.md) (2026-03-13)
 - [v3.6: Multiple Resume Templates](milestones/v3.6-ROADMAP.md) (2026-03-12)
 
-## Current Milestone: v3.10 AI Feature Flag
+## Current Milestone
 
-**Goal:** Add a system-wide feature flag to enable/disable all AI features. The app should work with or without AI turned on.
-
-**Phases:** 5
-**Requirements mapped:** 12 / 12
-
-See [v3.10-ROADMAP.md](milestones/v3.10-ROADMAP.md) for phase details.
-
-## Phases
-
-### Phase 85: Graceful Degradation Verification
-**Goal:** App is fully functional when AI is disabled
-
-**Requirements:** FLAG-11, FLAG-12
-
-**Success criteria:**
-1. User can create, edit, and save resumes without AI enabled
-2. User can manage applications without AI enabled
-3. User can use dashboard and all analytics without AI enabled
-4. User can access interview tracking without AI enabled
-5. User can manage profile and settings without AI enabled
-6. All core features work identically with or without AI enabled
-
-**Plans:**
-1/1 plans complete
+No active milestone — start a new one to continue development.
 
 ## Progress
 
@@ -48,6 +26,6 @@ See [v3.10-ROADMAP.md](milestones/v3.10-ROADMAP.md) for phase details.
 
 ## Next Up
 
-**Execute Phase 85: Graceful Degradation Verification**
+**Start a new milestone** to continue development.
 
-`/gsd:execute-phase 85`
+`/gsd:new-milestone`

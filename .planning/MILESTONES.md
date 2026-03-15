@@ -1,5 +1,21 @@
 # Milestones
 
+## v3.10 AI Feature Flag (Shipped: 2026-03-15)
+
+**Phases completed:** 4 phases (82-85), 4 plans, ~20 tasks
+
+**Key accomplishments:**
+- Backend feature flag infrastructure: AI_ENABLED env var, AiEnabledGuard on all AI endpoints
+- Frontend feature flag infrastructure: useFeatureFlag hook and AiFlagWrapper component
+- UI conditional rendering: Route guards and component-level hiding of AI elements
+- Graceful degradation: 20 integration tests verifying core features work without AI
+
+**Known gaps (tech debt):**
+- AiFlagWrapper component created but not used in production (Phase 84 used hook directly instead)
+- Phase 85 VALIDATION.md shows nyquist_compliant: false (optional validation not completed)
+
+---
+
 ## 3.9 Global AI Bullet Rewrites (Shipped: 2026-03-14)
 
 **Phases completed:** 3 phases (79-81), 8 plans
