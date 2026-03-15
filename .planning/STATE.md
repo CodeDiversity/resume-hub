@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.11
 milestone_name: Resume Contact Header
-current_phase: 87
-current_plan: complete
-status: completed
-last_updated: "2026-03-15T21:39:54Z"
+current_phase: 88
+current_plan: "01"
+status: in_progress
+last_updated: "2026-03-15T22:15:00Z"
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_plans: 4
+  completed_plans: 1
+  percent: 25
 ---
 
 # Project State: Resume Hub
@@ -19,14 +19,14 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 87 complete: Builder Contact Editing and Preview
+- **Current Focus:** Phase 88 in progress: PDF and Public Resume Header Rendering
 
 ## Current Position
 
-- **Current Phase:** 87
-- **Current Plan:** Complete
-- **Status:** Phase 87 Complete
-- **Progress:** [██████████] 100%
+- **Current Phase:** 88
+- **Current Plan:** 01
+- **Status:** Phase 88 Plan 01 Complete
+- **Progress:** [███░░░░░░░] 25%
 
 ## Performance Metrics
 
@@ -40,7 +40,7 @@ progress:
 |-------|------|--------------|--------|
 | 86 | Resume Header Data Foundation | HEAD-04, FMT-01 | Complete |
 | 87 | Builder Contact Editing and Preview | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | Complete |
-| 88 | PDF and Public Resume Header Rendering | FMT-02, REND-02, REND-03, REND-04 | Pending |
+| 88 | PDF and Public Resume Header Rendering | FMT-02, REND-02, REND-03, REND-04 | In Progress |
 | 89 | Header Layout Hardening and Verification | FMT-03 | Pending |
 
 ## Accumulated Context
@@ -59,14 +59,17 @@ progress:
 - Phone, LinkedIn, and website values normalize on blur inside the builder
 - Builder preview/export treats an explicit `header` prop as authoritative and does not fall back to resume metadata when those header fields are blank
 - Legacy header fallback remains only for callers that omit `header` entirely, preserving public resume behavior until Phase 88 rewires that surface
+- Public resume API returns header fields and deprecated user profile fallback
+- Pass header prop to templates, use name prop as fallback for legacy resumes
+- Clickable links (mailto:, tel:, URLs) handled by resolveTemplateHeader utility
 
 ### Todos & Blockers
 - None
 
 ## Session Continuity
 
-- **Last Action:** Completed Phase 87 plan 02 and wrote `.planning/phases/87-builder-contact-editing-and-preview/87-02-SUMMARY.md`
-- **Next Step:** Run `$gsd-discuss-phase 88`
+- **Last Action:** Completed Phase 88 plan 01 and wrote `.planning/phases/88-pdf-and-public-resume-header-rendering/88-01-SUMMARY.md`
+- **Next Step:** Continue with Phase 88 plan 02 or discuss remaining plans
 
 ## Quick Tasks Completed
 
@@ -83,3 +86,4 @@ progress:
 | Phase 87 P00 | 2026-03-15 | Add scaffold tests for Contact Header step and template header rendering | Completed |
 | Phase 87 P01 | 2026-03-15 | Add builder header draft state and Contact Header step | Completed |
 | Phase 87 P02 | 2026-03-15 | Render resume-owned headers in builder preview and export templates | Completed |
+| Phase 88 P01 | 2026-03-15 | Add header fields to public resume API and wire to PDF/HTML template | Completed |

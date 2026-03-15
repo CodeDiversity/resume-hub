@@ -71,7 +71,8 @@
 4. Supported templates render the v3.11 header fields consistently across PDF and public/shared outputs.
 
 **Plans:**
-Pending
+1/1 plan complete
+- [88-01-SUMMARY.md](./phases/88-pdf-and-public-resume-header-rendering/88-01-SUMMARY.md) - Add header fields to public API and wire to PDF/HTML templates - Complete
 
 ### Phase 89: Header Layout Hardening and Verification
 **Goal:** Prove long contact values render cleanly and consistently across supported resume surfaces.
@@ -98,14 +99,14 @@ Pending
 | 82-85 | v3.10 AI Feature Flag | Complete |
 | 86 | v3.11 Resume Contact Header | Complete |
 | 87 | v3.11 Resume Contact Header | Complete |
-| 88 | v3.11 Resume Contact Header | Pending |
+| 88 | v3.11 Resume Contact Header | In Progress |
 
 ---
 
 ## Next Up
 
-**Phase 88: PDF and Public Resume Header Rendering** — gather context for the public/shared resume rendering pass so it can adopt the same resume-owned header contract.
+**Phase 88: PDF and Public Resume Header Rendering** — add header fields to public resume API and wire saved resume-owned header to PDF export and public HTML view.
 
-`$gsd-discuss-phase 88`
+`$gsd-execute-phase 88`
 
 <sub>`/clear` first -> fresh context window</sub>
