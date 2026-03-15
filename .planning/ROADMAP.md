@@ -37,7 +37,8 @@
 4. Automated validation covers email, phone, LinkedIn, and website normalization/rejection behavior.
 
 **Plans:**
-Pending
+- [86-01-persistence](./phases/86-resume-header-data-foundation/86-01-persistence-SUMMARY.md) - Complete
+- 86-02-logic - Pending
 
 ### Phase 87: Builder Contact Editing and Preview
 **Goal:** Let users edit the new header fields in the builder and see the saved header in preview.
@@ -91,7 +92,7 @@ Pending
 | 78 | v3.8 AI & Resume Enhancement | Complete |
 | 79-81 | v3.9 Global AI Bullet Rewrites | Complete |
 | 82-85 | v3.10 AI Feature Flag | Complete |
-| 86-89 | v3.11 Resume Contact Header | Not Started |
+| 86 | v3.11 Resume Contact Header | In Progress (1/2 plans) |
 
 ---
 
