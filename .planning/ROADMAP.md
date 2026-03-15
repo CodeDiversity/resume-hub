@@ -39,6 +39,7 @@
 **Plans:**
 - [86-01-persistence](./phases/86-resume-header-data-foundation/86-01-persistence-SUMMARY.md) - Complete
 - [86-02-logic](./phases/86-resume-header-data-foundation/86-02-logic-SUMMARY.md) - Complete
+- [86-03-gap-closure](./phases/86-resume-header-data-foundation/86-03-SUMMARY.md) - Complete
 
 ### Phase 87: Builder Contact Editing and Preview
 **Goal:** Let users edit the new header fields in the builder and see the saved header in preview.
