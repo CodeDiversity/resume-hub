@@ -18,7 +18,7 @@
 
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|------------------|
-| 86 | Resume Header Data Foundation | Complete    | 2026-03-15 | 4 |
+| 86 | Resume Header Data Foundation | Add a resume-owned contact header contract, persistence model, and safe validation so rendered headers stop depending on internal metadata or live profile data. | HEAD-04, FMT-01 | 4 |
 | 87 | Builder Contact Editing and Preview | Let users edit the new header fields in the builder and see the saved header in preview. | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | 5 |
 | 88 | PDF and Public Resume Header Rendering | Render the saved contact header consistently in exported PDFs and public/shared resumes. | FMT-02, REND-02, REND-03, REND-04 | 4 |
 | 89 | Header Layout Hardening and Verification | Prove long contact values render cleanly and consistently across supported resume surfaces. | FMT-03 | 4 |
@@ -54,8 +54,8 @@
 5. Builder UX uses field semantics appropriate to each contact input and communicates optional fields clearly.
 
 **Plans:**
-3 plans
-- [ ] 87-00-PLAN.md — Test infrastructure and scaffolds
+1/3 plans complete
+- [87-00-testing](./phases/87-builder-contact-editing-and-preview/87-00-SUMMARY.md) - Complete
 - [ ] 87-01-PLAN.md — Data model and Contact Header step
 - [ ] 87-02-PLAN.md — Template updates and preview integration
 
@@ -96,14 +96,15 @@ Pending
 | 78 | v3.8 AI & Resume Enhancement | Complete |
 | 79-81 | v3.9 Global AI Bullet Rewrites | Complete |
 | 82-85 | v3.10 AI Feature Flag | Complete |
-| 86 | v3.11 Resume Contact Header | Complete (2/2 plans) |
+| 86 | v3.11 Resume Contact Header | Complete |
+| 87 | v3.11 Resume Contact Header | In Progress (1/3 plans) |
 
 ---
 
 ## Next Up
 
-**Phase 87: Builder Contact Editing and Preview** — let users edit the new header fields in the builder and see the saved header in preview.
+**Phase 87: Builder Contact Editing and Preview** — continue execution with the Contact Header builder step and data-model work.
 
-`$gsd-plan-phase 87`
+`$gsd-execute-phase 87`
 
 <sub>`/clear` first -> fresh context window</sub>

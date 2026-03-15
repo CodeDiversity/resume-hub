@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.11
 milestone_name: Resume Contact Header
 current_phase: 87
-current_plan: Not started
-status: planning
-last_updated: "2026-03-15T05:01:30.080Z"
+current_plan: 87-01
+status: executing
+last_updated: "2026-03-15T20:57:24Z"
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 3
-  completed_plans: 3
-  percent: 100
+  completed_plans: 1
+  percent: 33
 ---
 
 # Project State: Resume Hub
@@ -19,14 +19,14 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 86: Resume Header Data Foundation
+- **Current Focus:** Phase 87: Builder Contact Editing and Preview
 
 ## Current Position
 
 - **Current Phase:** 87
-- **Current Plan:** Not started
-- **Status:** Ready to plan
-- **Progress:** [▓▓▓▓▓▓▓▓▓▓] 100%
+- **Current Plan:** 87-01
+- **Status:** Executing Phase 87
+- **Progress:** [███░░░░░░░] 33%
 
 ## Performance Metrics
 
@@ -38,8 +38,8 @@ progress:
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 86 | Resume Header Data Foundation | HEAD-04, FMT-01 | Pending |
-| 87 | Builder Contact Editing and Preview | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | Pending |
+| 86 | Resume Header Data Foundation | HEAD-04, FMT-01 | Complete |
+| 87 | Builder Contact Editing and Preview | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | In Progress |
 | 88 | PDF and Public Resume Header Rendering | FMT-02, REND-02, REND-03, REND-04 | Pending |
 | 89 | Header Layout Hardening and Verification | FMT-03 | Pending |
 
@@ -54,15 +54,15 @@ progress:
 - useSyncExternalStore for React hook compatibility
 - Prisma db push for dev schema sync (migrations out of sync)
 - Resume-owned contact headers: one-time snapshot at creation, independent of user profile updates
-- Email normalization: lowercase + trim pattern matching phone/LinkedIn/website normalization
+- Resume header email values are validated but preserved as typed rather than normalized
 
 ### Todos & Blockers
 - None
 
 ## Session Continuity
 
-- **Last Action:** Captured Phase 86 context in `.planning/phases/86-resume-header-data-foundation/86-CONTEXT.md`
-- **Next Step:** Run `$gsd-plan-phase 86`
+- **Last Action:** Completed Phase 87 plan 00 and wrote `.planning/phases/87-builder-contact-editing-and-preview/87-00-SUMMARY.md`
+- **Next Step:** Continue `$gsd-execute-phase 87` with plan 87-01
 
 ## Quick Tasks Completed
 
@@ -76,3 +76,4 @@ progress:
 | 29 | 2026-03-14 | Fix PDF bullet text wrapping (enable wrap={true}, indent width, padding) | Completed |
 | 30 | 2026-03-14 | Fix overlapping bullets in resume PDF and preview templates | Completed |
 | Phase 80 P03 | 4 | 2 tasks | 2 files |
+| Phase 87 P00 | 2026-03-15 | Add scaffold tests for Contact Header step and template header rendering | Completed |
