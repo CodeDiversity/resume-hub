@@ -11,10 +11,28 @@
 
 **Goal:** Add a system-wide feature flag to enable/disable all AI features. The app should work with or without AI turned on.
 
-**Phases:** 4
+**Phases:** 5
 **Requirements mapped:** 12 / 12
 
 See [v3.10-ROADMAP.md](milestones/v3.10-ROADMAP.md) for phase details.
+
+## Phases
+
+### Phase 85: Graceful Degradation Verification
+**Goal:** App is fully functional when AI is disabled
+
+**Requirements:** FLAG-11, FLAG-12
+
+**Success criteria:**
+1. User can create, edit, and save resumes without AI enabled
+2. User can manage applications without AI enabled
+3. User can use dashboard and all analytics without AI enabled
+4. User can access interview tracking without AI enabled
+5. User can manage profile and settings without AI enabled
+6. All core features work identically with or without AI enabled
+
+**Plans:**
+- [x] 85-01-PLAN.md — Graceful degradation verification (integration tests)
 
 ## Progress
 
@@ -24,13 +42,13 @@ See [v3.10-ROADMAP.md](milestones/v3.10-ROADMAP.md) for phase details.
 | 75-77 | v3.7 Profile UX Refresh | Complete |
 | 78 | v3.8 AI & Resume Enhancement | Complete |
 | 79-81 | v3.9 Global AI Bullet Rewrites | Complete |
-| 82-84 | v3.10 AI Feature Flag | In progress |
-| 85 | v3.10 AI Feature Flag | Not started |
+| 82-84 | v3.10 AI Feature Flag | Complete |
+| 85 | v3.10 AI Feature Flag | In progress |
 
 ---
 
 ## Next Up
 
-**Start Phase 84: UI Conditional Rendering**
+**Execute Phase 85: Graceful Degradation Verification**
 
-`$gsd-execute-phase 84`
+`/gsd:execute-phase 85`
