@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.11
 milestone_name: Resume Contact Header
 current_phase: 87
-current_plan: 87-02
-status: executing
-last_updated: "2026-03-15T21:22:10Z"
+current_plan: complete
+status: completed
+last_updated: "2026-03-15T21:39:54Z"
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State: Resume Hub
@@ -19,14 +19,14 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 87: Builder Contact Editing and Preview
+- **Current Focus:** Phase 87 complete: Builder Contact Editing and Preview
 
 ## Current Position
 
 - **Current Phase:** 87
-- **Current Plan:** 87-02
-- **Status:** Executing Phase 87
-- **Progress:** [███████░░░] 67%
+- **Current Plan:** Complete
+- **Status:** Phase 87 Complete
+- **Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -39,7 +39,7 @@ progress:
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
 | 86 | Resume Header Data Foundation | HEAD-04, FMT-01 | Complete |
-| 87 | Builder Contact Editing and Preview | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | In Progress |
+| 87 | Builder Contact Editing and Preview | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | Complete |
 | 88 | PDF and Public Resume Header Rendering | FMT-02, REND-02, REND-03, REND-04 | Pending |
 | 89 | Header Layout Hardening and Verification | FMT-03 | Pending |
 
@@ -57,14 +57,16 @@ progress:
 - Resume header email values are validated but preserved as typed rather than normalized
 - Builder workflow uses a dedicated Contact Header step for rendered header content
 - Phone, LinkedIn, and website values normalize on blur inside the builder
+- Builder preview/export treats an explicit `header` prop as authoritative and does not fall back to resume metadata when those header fields are blank
+- Legacy header fallback remains only for callers that omit `header` entirely, preserving public resume behavior until Phase 88 rewires that surface
 
 ### Todos & Blockers
 - None
 
 ## Session Continuity
 
-- **Last Action:** Completed Phase 87 plan 01 and wrote `.planning/phases/87-builder-contact-editing-and-preview/87-01-SUMMARY.md`
-- **Next Step:** Continue `$gsd-execute-phase 87` with plan 87-02
+- **Last Action:** Completed Phase 87 plan 02 and wrote `.planning/phases/87-builder-contact-editing-and-preview/87-02-SUMMARY.md`
+- **Next Step:** Run `$gsd-discuss-phase 88`
 
 ## Quick Tasks Completed
 
@@ -80,3 +82,4 @@ progress:
 | Phase 80 P03 | 4 | 2 tasks | 2 files |
 | Phase 87 P00 | 2026-03-15 | Add scaffold tests for Contact Header step and template header rendering | Completed |
 | Phase 87 P01 | 2026-03-15 | Add builder header draft state and Contact Header step | Completed |
+| Phase 87 P02 | 2026-03-15 | Render resume-owned headers in builder preview and export templates | Completed |
