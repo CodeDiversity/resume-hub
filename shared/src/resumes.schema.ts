@@ -29,6 +29,14 @@ export const CreateResumeSchema = z.object({
   templateId: z.enum(ALLOWED_TEMPLATE_IDS).optional(),
   themeColor: z.string().refine(isValidHexColor, { message: 'Invalid hex color format' }).optional(),
   fontFamily: z.enum(ALLOWED_FONT_FAMILIES).optional(),
+  // Header fields
+  headerDisplayName: z.string().max(200).nullable().optional(),
+  headerTitle: z.string().max(200).nullable().optional(),
+  headerEmail: z.string().email().max(255).nullable().optional(),
+  headerPhone: z.string().max(50).nullable().optional(),
+  headerLinkedIn: z.string().max(255).nullable().optional(),
+  headerWebsite: z.string().max(255).nullable().optional(),
+  headerLocation: z.string().max(255).nullable().optional(),
 }).strict();
 
 // Rebuild UpdateResumeSchema from scratch to avoid strict() + partial() + extend() issues
@@ -42,6 +50,14 @@ export const UpdateResumeSchema = z.object({
   templateId: z.enum(ALLOWED_TEMPLATE_IDS).optional(),
   themeColor: z.string().refine(isValidHexColor, { message: 'Invalid hex color format' }).optional(),
   fontFamily: z.enum(ALLOWED_FONT_FAMILIES).optional(),
+  // Header fields
+  headerDisplayName: z.string().max(200).nullable().optional(),
+  headerTitle: z.string().max(200).nullable().optional(),
+  headerEmail: z.string().email().max(255).nullable().optional(),
+  headerPhone: z.string().max(50).nullable().optional(),
+  headerLinkedIn: z.string().max(255).nullable().optional(),
+  headerWebsite: z.string().max(255).nullable().optional(),
+  headerLocation: z.string().max(255).nullable().optional(),
 }).strict();
 
 export const TogglePublicVisibilitySchema = z.object({
@@ -62,6 +78,14 @@ export const ResumeSchema = CreateResumeSchema.extend({
   templateId: z.enum(ALLOWED_TEMPLATE_IDS).default(DEFAULT_TEMPLATE_CONFIG.templateId),
   themeColor: z.string().default(DEFAULT_TEMPLATE_CONFIG.themeColor),
   fontFamily: z.enum(ALLOWED_FONT_FAMILIES).default(DEFAULT_TEMPLATE_CONFIG.fontFamily),
+  // Header fields
+  headerDisplayName: z.string().max(200).nullable().optional(),
+  headerTitle: z.string().max(200).nullable().optional(),
+  headerEmail: z.string().email().max(255).nullable().optional(),
+  headerPhone: z.string().max(50).nullable().optional(),
+  headerLinkedIn: z.string().max(255).nullable().optional(),
+  headerWebsite: z.string().max(255).nullable().optional(),
+  headerLocation: z.string().max(255).nullable().optional(),
   createdAt: z.date().or(z.string()),
   updatedAt: z.date().or(z.string()),
 }).strict();

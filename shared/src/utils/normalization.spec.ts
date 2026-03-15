@@ -1,4 +1,4 @@
-import { normalizePhone, normalizeLinkedIn, normalizeWebsite } from './normalization';
+import { normalizePhone, normalizeLinkedIn, normalizeWebsite, normalizeEmail } from './normalization';
 
 describe('Normalization Utilities', () => {
   describe('normalizePhone', () => {
@@ -101,6 +101,32 @@ describe('Normalization Utilities', () => {
 
     it('should handle URL with hash', () => {
       expect(normalizeWebsite('example.com/#about')).toBe('https://example.com/#about');
+    });
+  });
+
+  describe('normalizeEmail', () => {
+    it('should convert email to lowercase', () => {
+      expect(normalizeEmail('John.Doe@Example.COM')).toBe('john.doe@example.com');
+    });
+
+    it('should trim whitespace', () => {
+      expect(normalizeEmail('  test@example.com  ')).toBe('test@example.com');
+    });
+
+    it('should handle empty string', () => {
+      expect(normalizeEmail('')).toBe('');
+    });
+
+    it('should handle whitespace-only input', () => {
+      expect(normalizeEmail('  ')).toBe('');
+    });
+
+    it('should handle email with multiple subdomains', () => {
+      expect(normalizeEmail('USER@mail.Example.COM')).toBe('user@mail.example.com');
+    });
+
+    it('should preserve email with numbers', () => {
+      expect(normalizeEmail('test123@Example.COM')).toBe('test123@example.com');
     });
   });
 });

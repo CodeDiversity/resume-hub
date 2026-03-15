@@ -90,7 +90,7 @@ export function normalizeWebsite(input: string): string {
 
   try {
     const parsed = new URL(candidate);
-    
+
     // Force https
     parsed.protocol = 'https:';
 
@@ -98,4 +98,16 @@ export function normalizeWebsite(input: string): string {
   } catch {
     return trimmed;
   }
+}
+
+/**
+ * Normalizes an email address by trimming whitespace and converting to lowercase.
+ * Email addresses are case-insensitive per RFC 5321.
+ */
+export function normalizeEmail(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) return '';
+
+  // Convert to lowercase (email local part and domain are case-insensitive)
+  return trimmed.toLowerCase();
 }
