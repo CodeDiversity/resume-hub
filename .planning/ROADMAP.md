@@ -86,7 +86,8 @@
 4. Automated regression coverage exercises the same header fixtures across the supported render surfaces.
 
 **Plans:**
-Pending
+1/1 plans
+- [89-01-PLAN.md](./phases/89-header-layout-hardening-and-verification/89-01-PLAN.md) - Fix long contact value overflow in PDF and HTML templates
 
 ## Progress
 
@@ -99,14 +100,15 @@ Pending
 | 82-85 | v3.10 AI Feature Flag | Complete |
 | 86 | v3.11 Resume Contact Header | Complete |
 | 87 | v3.11 Resume Contact Header | Complete |
-| 88 | v3.11 Resume Contact Header | In Progress |
+| 88 | v3.11 Resume Contact Header | Complete |
+| 89 | v3.11 Resume Contact Header | In Progress |
 
 ---
 
 ## Next Up
 
-**Phase 88: PDF and Public Resume Header Rendering** — add header fields to public resume API and wire saved resume-owned header to PDF export and public HTML view.
+**Phase 89: Header Layout Hardening and Verification** — fix long contact value overflow in PDF and HTML templates.
 
-`$gsd-execute-phase 88`
+`$gsd-execute-phase 89`
 
 <sub>`/clear` first -> fresh context window</sub>
