@@ -6,6 +6,7 @@ import {
   setStep,
   setMetadata,
   updateMetadata,
+  updateHeader,
   setSelectedBulletIds,
   setWorkHistoryBulletIds,
   setSelectedSkillIds,
@@ -26,6 +27,7 @@ import {
 } from '@/features/resumes/redux/builderSlice';
 import type {
   ResumeBuilderDraft,
+  ResumeBuilderHeader,
   ResumeBuilderMetadata,
   ResumeBuilderStageId,
   ResumeBuilderStyling,
@@ -55,6 +57,8 @@ export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
       setMetadata: (metadata: ResumeBuilderMetadata) => dispatch(setMetadata(metadata)),
       updateMetadata: (metadata: Partial<ResumeBuilderMetadata>) =>
         dispatch(updateMetadata(metadata)),
+      updateHeader: (header: Partial<ResumeBuilderHeader>) =>
+        dispatch(updateHeader(header)),
       setSelectedBulletIds: (ids: string[]) => dispatch(setSelectedBulletIds(ids)),
       setWorkHistoryBulletIds: (ids: string[]) =>
         dispatch(setWorkHistoryBulletIds(ids)),

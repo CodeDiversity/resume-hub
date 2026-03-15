@@ -69,6 +69,15 @@ describe('sectionMapping', () => {
       const draft: ResumeBuilderDraft = {
         currentStep: 'experience',
         metadata: { name: 'Backend Resume', jobId: 'job-1' },
+        header: {
+          headerDisplayName: 'Taylor Jones',
+          headerTitle: 'Staff Engineer',
+          headerEmail: 'taylor@example.com',
+          headerPhone: '(555) 123-4567',
+          headerLinkedIn: 'https://linkedin.com/in/taylor',
+          headerWebsite: 'https://taylor.dev',
+          headerLocation: 'Brooklyn, NY',
+        },
         selections: {
           bulletIds: ['b-1', 'b-1', 'b-2'],
           workHistoryBulletIds: ['wh-1'],
@@ -94,6 +103,13 @@ describe('sectionMapping', () => {
         templateId: 'classic',
         themeColor: '#333333',
         fontFamily: 'Roboto',
+        headerDisplayName: 'Taylor Jones',
+        headerTitle: 'Staff Engineer',
+        headerEmail: 'taylor@example.com',
+        headerPhone: '(555) 123-4567',
+        headerLinkedIn: 'https://linkedin.com/in/taylor',
+        headerWebsite: 'https://taylor.dev',
+        headerLocation: 'Brooklyn, NY',
       });
     });
 
@@ -101,6 +117,15 @@ describe('sectionMapping', () => {
       const draft: ResumeBuilderDraft = {
         currentStep: 'experience',
         metadata: { name: 'Ordered Resume', jobId: 'job-2' },
+        header: {
+          headerDisplayName: 'Ordered Resume Person',
+          headerTitle: null,
+          headerEmail: 'ordered@example.com',
+          headerPhone: null,
+          headerLinkedIn: null,
+          headerWebsite: 'https://ordered.dev',
+          headerLocation: 'Boston, MA',
+        },
         selections: {
           bulletIds: ['b-3', 'b-3', 'b-1'],
           workHistoryBulletIds: ['wh-1'],
@@ -128,6 +153,13 @@ describe('sectionMapping', () => {
         templateId: 'classic',
         themeColor: '#333333',
         fontFamily: 'Roboto',
+        headerDisplayName: 'Ordered Resume Person',
+        headerTitle: null,
+        headerEmail: 'ordered@example.com',
+        headerPhone: null,
+        headerLinkedIn: null,
+        headerWebsite: 'https://ordered.dev',
+        headerLocation: 'Boston, MA',
       });
     });
   });

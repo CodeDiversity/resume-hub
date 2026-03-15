@@ -6,6 +6,7 @@ export type FontFamily = 'Roboto' | 'Open Sans' | 'Lato' | 'Arial';
 
 export const RESUME_BUILDER_STAGES = [
   'personal-info',
+  'contact-header',
   'experience',
   'projects',
   'skills',
@@ -18,6 +19,16 @@ export type ResumeBuilderStageId = (typeof RESUME_BUILDER_STAGES)[number];
 export interface ResumeBuilderMetadata {
   name: string;
   jobId?: string | null;
+}
+
+export interface ResumeBuilderHeader {
+  headerDisplayName?: string | null;
+  headerTitle?: string | null;
+  headerEmail?: string | null;
+  headerPhone?: string | null;
+  headerLinkedIn?: string | null;
+  headerWebsite?: string | null;
+  headerLocation?: string | null;
 }
 
 export interface ResumeBuilderSelections {
@@ -44,6 +55,7 @@ export interface ResumeBuilderStyling {
 export interface ResumeBuilderDraft {
   currentStep: ResumeBuilderStageId;
   metadata: ResumeBuilderMetadata;
+  header: ResumeBuilderHeader;
   selections: ResumeBuilderSelections;
   sections: ResumeSectionNode[];
   styling: ResumeBuilderStyling;
@@ -117,6 +129,7 @@ export type ResumeBuilderAction =
   | { type: 'step/set'; payload: ResumeBuilderStageId }
   | { type: 'metadata/set'; payload: ResumeBuilderMetadata }
   | { type: 'metadata/update'; payload: Partial<ResumeBuilderMetadata> }
+  | { type: 'header/update'; payload: Partial<ResumeBuilderHeader> }
   | { type: 'selections/set-bullets'; payload: string[] }
   | { type: 'selections/set-work-history-bullets'; payload: string[] }
   | { type: 'selections/set-skills'; payload: string[] }

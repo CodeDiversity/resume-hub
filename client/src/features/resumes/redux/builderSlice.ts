@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import {
   RESUME_BUILDER_STAGES,
+  type ResumeBuilderHeader,
   type ResumeBuilderDraft,
   type ResumeBuilderMetadata,
   type ResumeBuilderStageId,
@@ -17,12 +18,23 @@ const DEFAULT_STYLING: ResumeBuilderStyling = {
   fontFamily: 'Roboto',
 };
 
+const createEmptyHeader = (): ResumeBuilderHeader => ({
+  headerDisplayName: undefined,
+  headerTitle: undefined,
+  headerEmail: undefined,
+  headerPhone: undefined,
+  headerLinkedIn: undefined,
+  headerWebsite: undefined,
+  headerLocation: undefined,
+});
+
 const initialState: ResumeBuilderDraft = {
   currentStep: 'personal-info',
   metadata: {
     name: '',
     jobId: undefined,
   },
+  header: createEmptyHeader(),
   selections: {
     bulletIds: [],
     workHistoryBulletIds: [],
@@ -56,6 +68,9 @@ const builderSlice = createSlice({
     },
     updateMetadata: (state, action: PayloadAction<Partial<ResumeBuilderMetadata>>) => {
       state.metadata = { ...state.metadata, ...action.payload };
+    },
+    updateHeader: (state, action: PayloadAction<Partial<ResumeBuilderHeader>>) => {
+      state.header = { ...state.header, ...action.payload };
     },
     setSelectedBulletIds: (state, action: PayloadAction<string[]>) => {
       state.selections.bulletIds = action.payload;
@@ -92,6 +107,15 @@ const builderSlice = createSlice({
       state.metadata = {
         name: resume.name,
         jobId: resume.jobId,
+      };
+      state.header = {
+        headerDisplayName: resume.headerDisplayName,
+        headerTitle: resume.headerTitle,
+        headerEmail: resume.headerEmail,
+        headerPhone: resume.headerPhone,
+        headerLinkedIn: resume.headerLinkedIn,
+        headerWebsite: resume.headerWebsite,
+        headerLocation: resume.headerLocation,
       };
       
       state.sections = (resume.sections || []).map((section: ResumeSection, index: number) => ({
@@ -164,6 +188,7 @@ export const {
   setStep,
   setMetadata,
   updateMetadata,
+  updateHeader,
   setSelectedBulletIds,
   setWorkHistoryBulletIds,
   setSelectedSkillIds,
