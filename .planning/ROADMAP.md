@@ -32,7 +32,7 @@ See [v3.10-ROADMAP.md](milestones/v3.10-ROADMAP.md) for phase details.
 6. All core features work identically with or without AI enabled
 
 **Plans:**
-- [x] 85-01-PLAN.md — Graceful degradation verification (integration tests)
+1/1 plans complete
 
 ## Progress
 
