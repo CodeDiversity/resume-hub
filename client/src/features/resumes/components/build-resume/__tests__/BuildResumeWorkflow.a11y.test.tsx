@@ -169,6 +169,7 @@ describe("BuildResumeWorkflow accessibility", () => {
 
     await screen.findByText(/1 jobs/i);
     await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Work Experience" }),
     ).toBeInTheDocument();

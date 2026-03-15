@@ -26,6 +26,11 @@ vi.mock('@/features/resumes/components/build-resume/steps/PersonalInfoStep', () 
   default: () => <div data-testid="personal-info-step">PersonalInfoStep</div>,
 }));
 
+vi.mock('@/features/resumes/components/build-resume/steps/ContactHeaderStep', () => ({
+  __esModule: true,
+  default: () => <div data-testid="contact-header-step">ContactHeaderStep</div>,
+}));
+
 vi.mock('@/features/resumes/components/build-resume/steps/ExperienceStep', () => ({
   __esModule: true,
   default: () => <div data-testid="experience-step">ExperienceStep</div>,
@@ -145,6 +150,7 @@ vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
         name: '',
         jobId: 'job-123',
       },
+      header: {},
       selections: {
         bulletIds: [],
         workHistoryBulletIds: [],
@@ -161,6 +167,7 @@ vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
     actions: {
       setStep: vi.fn(),
       updateMetadata: vi.fn(),
+      updateHeader: vi.fn(),
       setWorkHistoryBulletIds: vi.fn(),
       setSelectedSkillIds: vi.fn(),
       setSelectedProjectIds: vi.fn(),

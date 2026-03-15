@@ -84,6 +84,7 @@ function normalizeTemplateConfig(config: {
 import WorkflowProgressRail from "@/features/resumes/components/build-resume/WorkflowProgressRail";
 import StepFooterActions from "@/features/resumes/components/build-resume/StepFooterActions";
 import PersonalInfoStep from "@/features/resumes/components/build-resume/steps/PersonalInfoStep";
+import ContactHeaderStep from "@/features/resumes/components/build-resume/steps/ContactHeaderStep";
 import ExperienceStep from "@/features/resumes/components/build-resume/steps/ExperienceStep";
 import ProjectsStep from "@/features/resumes/components/build-resume/steps/ProjectsStep";
 import SkillsStep from "@/features/resumes/components/build-resume/steps/SkillsStep";
@@ -104,6 +105,7 @@ import { useAiEnabled } from "@/features/feature-flags";
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "personal-info", label: "Personal Info" },
+  { id: "contact-header", label: "Contact Header" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
@@ -272,6 +274,15 @@ const toInitialDraft = (
     metadata: {
       name: resume?.name ?? "",
       jobId: resume?.jobId ?? initialJobId,
+    },
+    header: {
+      headerDisplayName: resume?.headerDisplayName,
+      headerTitle: resume?.headerTitle,
+      headerEmail: resume?.headerEmail,
+      headerPhone: resume?.headerPhone,
+      headerLinkedIn: resume?.headerLinkedIn,
+      headerWebsite: resume?.headerWebsite,
+      headerLocation: resume?.headerLocation,
     },
     selections: {
       bulletIds: [...(resume?.selectedBullets ?? [])],
@@ -873,6 +884,13 @@ export default function BuildResumeWorkflow({
                 onNameChange={(name) => actions.updateMetadata({ name })}
                 onJobChange={(jobId) => actions.updateMetadata({ jobId })}
                 onOpenCreateBullet={handleOpenCreateBulletDialog}
+              />
+            )}
+
+            {draft.currentStep === "contact-header" && (
+              <ContactHeaderStep
+                header={draft.header}
+                onHeaderChange={actions.updateHeader}
               />
             )}
 
