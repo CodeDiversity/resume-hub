@@ -54,9 +54,9 @@
 5. Builder UX uses field semantics appropriate to each contact input and communicates optional fields clearly.
 
 **Plans:**
-1/3 plans complete
+2/3 plans complete
 - [87-00-testing](./phases/87-builder-contact-editing-and-preview/87-00-SUMMARY.md) - Complete
-- [ ] 87-01-PLAN.md — Data model and Contact Header step
+- [87-01-builder-step](./phases/87-builder-contact-editing-and-preview/87-01-SUMMARY.md) - Complete
 - [ ] 87-02-PLAN.md — Template updates and preview integration
 
 ### Phase 88: PDF and Public Resume Header Rendering
@@ -97,13 +97,13 @@ Pending
 | 79-81 | v3.9 Global AI Bullet Rewrites | Complete |
 | 82-85 | v3.10 AI Feature Flag | Complete |
 | 86 | v3.11 Resume Contact Header | Complete |
-| 87 | v3.11 Resume Contact Header | In Progress (1/3 plans) |
+| 87 | v3.11 Resume Contact Header | In Progress (2/3 plans) |
 
 ---
 
 ## Next Up
 
-**Phase 87: Builder Contact Editing and Preview** — continue execution with the Contact Header builder step and data-model work.
+**Phase 87: Builder Contact Editing and Preview** — finish the template and preview rendering work for the new resume-owned header fields.
 
 `$gsd-execute-phase 87`
 
