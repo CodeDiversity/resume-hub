@@ -9,6 +9,7 @@ import React from 'react';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { formatDate } from '@/utils/dateFormatter';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
+import { resolveTemplateHeader } from '@/features/resumes/utils/templateHeader';
 
 interface ModernHtmlProps extends Omit<TemplateProps, 'stylingTokens'> {
   themeColor?: string;
@@ -20,6 +21,7 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
   email,
   phone,
   address,
+  header,
   job,
   visibleSections,
   sectionBullets,
@@ -89,21 +91,51 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
     },
   };
 
+  const resolvedHeader = resolveTemplateHeader({
+    name,
+    email,
+    phone,
+    address,
+    job,
+    header,
+  });
+
   return (
     <div style={styles.container} className="p-0 max-w-4xl mx-auto">
       <header style={styles.header}>
         <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.24em', opacity: 0.75, marginBottom: '10px' }}>
           Resume Snapshot
         </div>
-        <h1 style={styles.name}>{name}</h1>
-        {job?.title && <div style={styles.jobTitle}>{job.title}</div>}
-        <div style={{ ...styles.contact, marginTop: '12px' }}>
-          {email && <span>{email}</span>}
-          {email && (phone || address) && <span> • </span>}
-          {phone && <span>{phone}</span>}
-          {(email || phone) && address && <span> • </span>}
-          {address && <span>{address}</span>}
-        </div>
+        {resolvedHeader.displayName && (
+          <h1 style={styles.name}>{resolvedHeader.displayName}</h1>
+        )}
+        {resolvedHeader.title && (
+          <div style={styles.jobTitle}>
+            {resolvedHeader.title}
+            {resolvedHeader.company && ` at ${resolvedHeader.company}`}
+          </div>
+        )}
+        {resolvedHeader.contacts.length > 0 && (
+          <div style={{ ...styles.contact, marginTop: '12px' }}>
+            {resolvedHeader.contacts.map((contact, index) => (
+              <React.Fragment key={contact.key}>
+                {contact.href ? (
+                  <a
+                    href={contact.href}
+                    target={contact.key === 'linkedin' || contact.key === 'website' ? '_blank' : undefined}
+                    rel={contact.key === 'linkedin' || contact.key === 'website' ? 'noreferrer' : undefined}
+                    style={{ color: 'inherit', textDecoration: 'none' }}
+                  >
+                    {contact.text}
+                  </a>
+                ) : (
+                  <span>{contact.text}</span>
+                )}
+                {index < resolvedHeader.contacts.length - 1 && <span> • </span>}
+              </React.Fragment>
+            ))}
+          </div>
+        )}
       </header>
 
       {visibleSections.map((section, idx) => {

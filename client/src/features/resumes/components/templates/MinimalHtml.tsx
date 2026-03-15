@@ -9,6 +9,7 @@ import React from 'react';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { formatDate } from '@/utils/dateFormatter';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
+import { resolveTemplateHeader } from '@/features/resumes/utils/templateHeader';
 
 interface MinimalHtmlProps extends Omit<TemplateProps, 'stylingTokens'> {
   themeColor?: string;
@@ -32,6 +33,7 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
   email,
   phone,
   address,
+  header,
   job,
   visibleSections,
   sectionBullets,
@@ -108,22 +110,47 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
     },
   };
 
+  const resolvedHeader = resolveTemplateHeader({
+    name,
+    email,
+    phone,
+    address,
+    job,
+    header,
+  });
+
   return (
     <div style={styles.container} className="p-8">
       <header style={styles.header}>
         <div style={styles.eyebrow}>Selected Profile</div>
-        <h1 style={styles.name}>{name}</h1>
-        <div style={styles.contact}>
-          {email && <span>{email}</span>}
-          {email && (phone || address) && <span> &nbsp;·&nbsp; </span>}
-          {phone && <span>{phone}</span>}
-          {(email || phone) && address && <span> &nbsp;·&nbsp; </span>}
-          {address && <span>{address}</span>}
-        </div>
-        {job?.title && (
+        {resolvedHeader.displayName && (
+          <h1 style={styles.name}>{resolvedHeader.displayName}</h1>
+        )}
+        {resolvedHeader.contacts.length > 0 && (
+          <div style={styles.contact}>
+            {resolvedHeader.contacts.map((contact, index) => (
+              <React.Fragment key={contact.key}>
+                {contact.href ? (
+                  <a
+                    href={contact.href}
+                    target={contact.key === 'linkedin' || contact.key === 'website' ? '_blank' : undefined}
+                    rel={contact.key === 'linkedin' || contact.key === 'website' ? 'noreferrer' : undefined}
+                    style={{ color: 'inherit', textDecoration: 'none' }}
+                  >
+                    {contact.text}
+                  </a>
+                ) : (
+                  <span>{contact.text}</span>
+                )}
+                {index < resolvedHeader.contacts.length - 1 && <span> &nbsp;·&nbsp; </span>}
+              </React.Fragment>
+            ))}
+          </div>
+        )}
+        {resolvedHeader.title && (
           <div style={{ ...styles.contact, marginTop: '8px' }}>
-            {job.title}
-            {job.company && ` · ${job.company}`}
+            {resolvedHeader.title}
+            {resolvedHeader.company && ` · ${resolvedHeader.company}`}
           </div>
         )}
       </header>

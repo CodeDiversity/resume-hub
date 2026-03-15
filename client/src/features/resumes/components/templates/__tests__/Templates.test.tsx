@@ -8,23 +8,13 @@ import MinimalHtml from '@/features/resumes/components/templates/MinimalHtml';
 import ModernHtml from '@/features/resumes/components/templates/ModernHtml';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 
-type HeaderTemplateProps = TemplateProps & {
-  headerDisplayName?: string | null;
-  headerTitle?: string | null;
-  headerEmail?: string | null;
-  headerPhone?: string | null;
-  headerLinkedIn?: string | null;
-  headerWebsite?: string | null;
-  headerLocation?: string | null;
-};
-
 const templateCases = [
   ['ClassicHtml', ClassicHtml],
   ['ModernHtml', ModernHtml],
   ['MinimalHtml', MinimalHtml],
 ] as const;
 
-const baseProps: HeaderTemplateProps = {
+const baseProps: TemplateProps = {
   name: 'Internal Resume Name',
   email: 'fallback@example.com',
   phone: '555-999-0000',
@@ -38,30 +28,32 @@ const baseProps: HeaderTemplateProps = {
   training: [],
   themeColor: '#2563eb',
   fontFamily: 'Inter',
-  headerDisplayName: 'Taylor Jones',
-  headerTitle: 'Senior Product Designer',
-  headerEmail: 'taylor@example.com',
-  headerPhone: '(555) 123-4567',
-  headerLinkedIn: 'https://www.linkedin.com/in/taylor-jones',
-  headerWebsite: 'https://taylorjones.dev',
-  headerLocation: 'Brooklyn, NY',
+  header: {
+    headerDisplayName: 'Taylor Jones',
+    headerTitle: 'Senior Product Designer',
+    headerEmail: 'taylor@example.com',
+    headerPhone: '(555) 123-4567',
+    headerLinkedIn: 'https://www.linkedin.com/in/taylor-jones',
+    headerWebsite: 'https://taylorjones.dev',
+    headerLocation: 'Brooklyn, NY',
+  },
 };
 
 function renderTemplate(
   TemplateComponent: ComponentType<TemplateProps>,
-  overrides: Partial<HeaderTemplateProps> = {},
+  overrides: Partial<TemplateProps> = {},
 ) {
   const props = {
     ...baseProps,
     ...overrides,
-  } satisfies HeaderTemplateProps;
+  } satisfies TemplateProps;
 
-  return render(<TemplateComponent {...(props as TemplateProps)} />);
+  return render(<TemplateComponent {...props} />);
 }
 
-describe('Resume templates header scaffolds', () => {
+describe('Resume templates header rendering', () => {
   describe.each(templateCases)('%s', (_name, TemplateComponent) => {
-    it.fails('renders headerDisplayName instead of fallback metadata', () => {
+    it('renders headerDisplayName instead of fallback metadata', () => {
       renderTemplate(TemplateComponent);
 
       expect(
@@ -71,18 +63,20 @@ describe('Resume templates header scaffolds', () => {
       expect(screen.getByText('Senior Product Designer')).toBeInTheDocument();
     });
 
-    it.fails('hides blank contact links while keeping populated header links', () => {
+    it('hides blank contact links while keeping populated header links', () => {
       renderTemplate(TemplateComponent, {
         name: 'Taylor Jones',
         email: '',
         phone: '',
         address: '',
-        headerDisplayName: 'Taylor Jones',
-        headerEmail: 'taylor@example.com',
-        headerPhone: null,
-        headerLinkedIn: '',
-        headerWebsite: null,
-        headerLocation: 'Brooklyn, NY',
+        header: {
+          headerDisplayName: 'Taylor Jones',
+          headerEmail: 'taylor@example.com',
+          headerPhone: null,
+          headerLinkedIn: '',
+          headerWebsite: null,
+          headerLocation: 'Brooklyn, NY',
+        },
       });
 
       const contactLinks = screen.getAllByRole('link');
@@ -96,7 +90,7 @@ describe('Resume templates header scaffolds', () => {
       ).not.toBeInTheDocument();
     });
 
-    it.fails('renders clickable LinkedIn and website links', async () => {
+    it('renders clickable LinkedIn and website links', async () => {
       const user = userEvent.setup();
 
       renderTemplate(TemplateComponent, {
