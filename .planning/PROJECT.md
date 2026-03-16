@@ -8,15 +8,14 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.12 (Planning)
+## Current Milestone: v3.13 (Planning)
 
-**Goal:** Add Zod-based inline validation to all user-facing forms to prevent invalid data submission and provide clear error feedback
+**Goal:** Pre-populate resume builder header fields with user profile data to eliminate duplicate data entry
 
 **Target features:**
-- [ ] Form validation with Zod schemas for all forms
-- [ ] Inline error display on invalid input
-- [ ] Real-time validation feedback as users type
-- [ ] Required field enforcement
+- [ ] Fetch current user's profile data via API
+- [ ] Pre-populate resume builder header with user name/email
+- [ ] Allow users to edit pre-filled data
 
 ## Validated (Shipped)
 
@@ -135,5 +134,5 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 
 ---
 
-*Last updated: 2026-03-16 after v3.11 milestone complete*
-*Last updated: 2026-03-16 after v3.12 started*
+*Last updated: 2026-03-16 after v3.12 milestone complete*
+*Last updated: 2026-03-16 after v3.13 started*
