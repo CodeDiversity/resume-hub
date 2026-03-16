@@ -72,7 +72,6 @@ export default function EducationForm({
   });
 
   const isCurrent = watch("isCurrent");
-  const degreeValue = watch("degree");
 
   useEffect(() => {
     if (open) {
