@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -11,6 +11,9 @@ import {
   Checkbox,
   FormHelperText,
 } from "@mui/material";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { WorkHistorySchema, type WorkHistoryDto } from "@shared/forms/resume.schema";
 import type { WorkHistory, CreateWorkHistoryDto } from "@/services/workHistory";
 
 interface WorkHistoryFormProps {
@@ -28,95 +31,80 @@ export default function WorkHistoryForm({
   editingWorkHistory,
   error,
 }: WorkHistoryFormProps) {
-  const [title, setTitle] = useState("");
-  const [company, setCompany] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [isCurrent, setIsCurrent] = useState(false);
-  const [endDate, setEndDate] = useState("");
-  const [location, setLocation] = useState("");
-  const [description, setDescription] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors, isValid, isSubmitting },
+  } = useForm<WorkHistoryDto>({
+    resolver: zodResolver(WorkHistorySchema),
+    mode: "all",
+    defaultValues: {
+      company: "",
+      title: "",
+      startDate: "",
+      endDate: undefined,
+      isCurrent: false,
+      location: "",
+      description: "",
+    },
+  });
+
+  const isCurrent = watch("isCurrent");
 
   useEffect(() => {
-    if (editingWorkHistory) {
-      setTitle(editingWorkHistory.title);
-      setCompany(editingWorkHistory.company);
-      setStartDate(editingWorkHistory.startDate.split("T")[0]);
-      setIsCurrent(!editingWorkHistory.endDate);
-      setEndDate(
-        editingWorkHistory.endDate
-          ? editingWorkHistory.endDate.split("T")[0]
-          : "",
-      );
-      setLocation(editingWorkHistory.location || "");
-      setDescription(editingWorkHistory.description || "");
-    } else {
-      setTitle("");
-      setCompany("");
-      setStartDate("");
-      setIsCurrent(false);
-      setEndDate("");
-      setLocation("");
-      setDescription("");
+    if (open) {
+      if (editingWorkHistory) {
+        reset({
+          company: editingWorkHistory.company,
+          title: editingWorkHistory.title,
+          startDate: editingWorkHistory.startDate.split("T")[0],
+          isCurrent: !editingWorkHistory.endDate,
+          endDate: editingWorkHistory.endDate
+            ? editingWorkHistory.endDate.split("T")[0]
+            : undefined,
+          location: editingWorkHistory.location || "",
+          description: editingWorkHistory.description || "",
+        });
+      } else {
+        reset({
+          company: "",
+          title: "",
+          startDate: "",
+          endDate: undefined,
+          isCurrent: false,
+          location: "",
+          description: "",
+        });
+      }
     }
-    setErrors({});
-  }, [editingWorkHistory, open]);
+  }, [editingWorkHistory, open, reset]);
 
-  const validate = (): boolean => {
-    const newErrors: { [key: string]: string } = {};
-
-    if (!title.trim()) {
-      newErrors.title = "Job title is required";
-    }
-    if (!company.trim()) {
-      newErrors.company = "Company is required";
-    }
-    if (!startDate) {
-      newErrors.startDate = "Start date is required";
-    }
-    if (!isCurrent && !endDate) {
-      newErrors.endDate =
-        "End date is required unless you are currently working here";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validate()) return;
-
-    setSubmitting(true);
+  const onSubmitForm = async (data: WorkHistoryDto) => {
     try {
       await onSubmit({
-        title: title.trim(),
-        company: company.trim(),
-        startDate: new Date(startDate).toISOString(),
-        endDate: isCurrent
+        title: data.title.trim(),
+        company: data.company.trim(),
+        startDate: new Date(data.startDate).toISOString(),
+        endDate: data.isCurrent
           ? null
-          : endDate
-            ? new Date(endDate).toISOString()
+          : data.endDate
+            ? new Date(data.endDate).toISOString()
             : null,
-        location: location.trim() || undefined,
-        description: description.trim() || undefined,
+        location: data.location?.trim() || undefined,
+        description: data.description?.trim() || undefined,
       });
       onClose();
     } catch {
       // Error is handled by parent component
-    } finally {
-      setSubmitting(false);
     }
   };
 
-  const isValid =
-    title.trim() && company.trim() && startDate && (isCurrent || endDate);
-
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit(onSubmitForm)}>
         <DialogTitle>
           {editingWorkHistory ? "Edit Work History" : "Add Work History"}
         </DialogTitle>
@@ -124,30 +112,27 @@ export default function WorkHistoryForm({
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
             <TextField
               label="Job Title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              {...register("title")}
               error={!!errors.title}
-              helperText={errors.title}
+              helperText={errors.title?.message}
               required
               fullWidth
               autoFocus
             />
             <TextField
               label="Company"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
+              {...register("company")}
               error={!!errors.company}
-              helperText={errors.company}
+              helperText={errors.company?.message}
               required
               fullWidth
             />
             <TextField
               label="Start Date"
               type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              {...register("startDate")}
               error={!!errors.startDate}
-              helperText={errors.startDate}
+              helperText={errors.startDate?.message}
               required
               fullWidth
               InputLabelProps={{ shrink: true }}
@@ -156,7 +141,7 @@ export default function WorkHistoryForm({
               control={
                 <Checkbox
                   checked={isCurrent}
-                  onChange={(e) => setIsCurrent(e.target.checked)}
+                  onChange={(e) => setValue("isCurrent", e.target.checked)}
                 />
               }
               label="Currently working here"
@@ -165,25 +150,22 @@ export default function WorkHistoryForm({
               <TextField
                 label="End Date"
                 type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                {...register("endDate")}
                 error={!!errors.endDate}
-                helperText={errors.endDate}
+                helperText={errors.endDate?.message}
                 fullWidth
                 InputLabelProps={{ shrink: true }}
               />
             )}
             <TextField
               label="Location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              {...register("location")}
               fullWidth
               placeholder="e.g., San Francisco, CA"
             />
             <TextField
               label="Description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              {...register("description")}
               fullWidth
               multiline
               rows={3}
@@ -193,15 +175,15 @@ export default function WorkHistoryForm({
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose} disabled={submitting}>
+          <Button onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>
           <Button
             type="submit"
             variant="contained"
-            disabled={submitting || !isValid}
+            disabled={isSubmitting || !isValid}
           >
-            {submitting ? "Saving..." : editingWorkHistory ? "Update" : "Add"}
+            {isSubmitting ? "Saving..." : editingWorkHistory ? "Update" : "Add"}
           </Button>
         </DialogActions>
       </form>
