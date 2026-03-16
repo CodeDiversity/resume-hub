@@ -12,11 +12,13 @@
 
 ## Phases
 
-- [ ] **Phase 90: Shared Validation Infrastructure** - Foundation for Zod schemas and cross-cutting validation
+- [x] **Phase 90: Shared Validation Infrastructure** - Foundation for Zod schemas and cross-cutting validation
 - [x] **Phase 91: Authentication Forms Validation** - Login and register form validation (completed 2026-03-16)
 - [x] **Phase 92: Resume Builder Forms Validation** - Work history, project, education, training forms (completed 2026-03-16)
 - [ ] **Phase 93: Application Tracking Forms Validation** - Job, application, interview forms
 - [x] **Phase 94: Bullet & Profile Forms Validation** - Bullet and profile page validation
+- [ ] **Phase 95: Phase 91 Verification** - Verify auth form validation (gap closure)
+- [ ] **Phase 96: InterviewForm ApplicationId Wiring** - Wire applicationId to form (gap closure)
 
 ## Progress
 
@@ -149,5 +151,45 @@ Plans:
 
 ---
 
+### Phase 95: Phase 91 Verification
+**Goal:** Verify Phase 91 auth form validation works correctly
+
+**Depends on:** Phase 91
+
+**Requirements:** AUTHV-01, AUTHV-02, AUTHV-03, AUTHV-04, AUTHV-05, AUTHV-06, AUTHV-07
+
+**Gap Closure:** Closes gaps from v3.12 audit
+- AUTHV-01 to AUTHV-07: orphaned requirements (no VERIFICATION.md)
+- Integration: Phase 91 → Phase 90
+
+**Success Criteria** (what must be TRUE):
+1. Login form validates required fields (email, password) before submission
+2. Login form validates email format
+3. Login form displays inline errors via MUI helperText
+4. Register form validates required fields before submission
+5. Register form validates email format
+6. Register form validates password strength (min length)
+7. Register form displays inline errors via MUI helperText
+
+---
+
+### Phase 96: InterviewForm ApplicationId Wiring
+**Goal:** Wire applicationId prop to InterviewForm defaultValues
+
+**Depends on:** Phase 93
+
+**Requirements:** APPV-08
+
+**Gap Closure:** Closes gaps from v3.12 audit
+- APPV-08: unsatisfied requirement (form doesn't use applicationId prop)
+- Flow: "Create Interview" broken at form submission
+
+**Success Criteria** (what must be TRUE):
+1. InterviewForm accepts applicationId prop
+2. applicationId is used in form defaultValues when creating new interview
+3. Form submits with correct applicationId value
+
+---
+
 *Generated: 2026-03-16*
-*Next: `/gsd:plan-phase 90`*
+*Next: `/gsd:plan-phase 95`*

@@ -46,7 +46,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **APPV-05**: ApplicationForm validates date format
 - [x] **APPV-06**: ApplicationForm displays inline errors via MUI helperText
 - [x] **APPV-07**: InterviewForm validates required fields (applicationId, date, type)
-- [x] **APPV-08**: InterviewForm validates date format
+- [ ] **APPV-08**: InterviewForm validates date format
 - [x] **APPV-09**: InterviewForm displays inline errors via MUI helperText
 
 ### Bullet Forms
@@ -106,13 +106,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FVAL-03 | Phase 90 | Complete |
 | FVAL-04 | Phase 90 | Complete |
 | FVAL-05 | Phase 90 | Complete |
-| AUTHV-01 | Phase 91 | Pending |
-| AUTHV-02 | Phase 91 | Pending |
-| AUTHV-03 | Phase 91 | Pending |
-| AUTHV-04 | Phase 91 | Pending |
-| AUTHV-05 | Phase 91 | Pending |
-| AUTHV-06 | Phase 91 | Pending |
-| AUTHV-07 | Phase 91 | Pending |
+| AUTHV-01 | Phase 95 (Gap Closure) | Pending |
+| AUTHV-02 | Phase 95 (Gap Closure) | Pending |
+| AUTHV-03 | Phase 95 (Gap Closure) | Pending |
+| AUTHV-04 | Phase 95 (Gap Closure) | Pending |
+| AUTHV-05 | Phase 95 (Gap Closure) | Pending |
+| AUTHV-06 | Phase 95 (Gap Closure) | Pending |
+| AUTHV-07 | Phase 95 (Gap Closure) | Pending |
 | RESMV-01 | Phase 92 | Pending |
 | RESMV-02 | Phase 92 | Pending |
 | RESMV-03 | Phase 92 | Pending |
@@ -132,7 +132,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | APPV-05 | Phase 93 | Complete |
 | APPV-06 | Phase 93 | Complete |
 | APPV-07 | Phase 93 | Complete |
-| APPV-08 | Phase 93 | Complete |
+| APPV-08 | Phase 96 (Gap Closure) | Pending |
 | APPV-09 | Phase 93 | Complete |
 | BLTV-01 | Phase 94 | Pending |
 | BLTV-02 | Phase 94 | Pending |
