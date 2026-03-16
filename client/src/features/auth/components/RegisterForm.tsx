@@ -14,7 +14,8 @@ import { useRegisterMutation } from '@/features/auth/authApi';
 import { getOnboardingCompleted } from '@/hooks/useOnboarding';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
-import { RegisterSchema, RegisterDto } from '@/features/auth/schemas/auth.schema';
+import { RegisterSchema } from '@/features/auth/schemas/auth.schema';
+import type { RegisterDto } from '@/features/auth/schemas/auth.schema';
 
 export default function RegisterForm() {
   const navigate = useNavigate();
