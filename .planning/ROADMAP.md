@@ -19,7 +19,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 98 - Profile Header Auto-Population | 1/1 | Completed | 2026-03-16 |
+| 98 - Profile Header Auto-Population | 1/1 | Complete    | 2026-03-16 |
 
 ---
 
@@ -40,7 +40,7 @@
 5. Pre-populated fields remain editable in ContactHeaderStep form
 6. Loading state shown while profile data fetches, preventing race conditions
 
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 98-01-PLAN.md — Profile fetch useEffect + loading state + tests
