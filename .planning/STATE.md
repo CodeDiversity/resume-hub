@@ -4,10 +4,10 @@ milestone: v3.12
 milestone_name: Form Validation
 current_phase: 90
 current_plan: Not started
-status: defining_requirements
+status: planning
 last_updated: "2026-03-16T00:00:00.000Z"
 progress:
-  total_phases: 1
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -19,13 +19,13 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** v3.12 Form Validation - Defining requirements
+- **Current Focus:** v3.12 Form Validation - Planning
 
 ## Current Position
 
-- **Current Phase:** 90
+- **Current Phase:** 90 - Shared Validation Infrastructure
 - **Current Plan:** Not started
-- **Status:** Defining requirements
+- **Status:** Planning
 - **Progress:** [░░░░░░░░░░] 0%
 
 ## Performance Metrics
@@ -38,28 +38,20 @@ progress:
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 90 | Form Validation | FVAL-01, FVAL-02, FVAL-03, FVAL-04 | Not started |
+| 90 | Shared Validation Infrastructure | FVAL-01, FVAL-02, FVAL-03, FVAL-04, FVAL-05 | Not started |
+| 91 | Authentication Forms | AUTHV-01 to AUTHV-07 | Not started |
+| 92 | Resume Builder Forms | RESMV-01 to RESMV-12 | Not started |
+| 93 | Application Tracking Forms | APPV-01 to APPV-09 | Not started |
+| 94 | Bullet & Profile Forms | BLTV-01 to BLTV-03, PROFV-01 to PROFV-04 | Not started |
 
 ## Accumulated Context
 
 ### Decisions
-- Using environment variables (not external service) for feature flag - native NestJS ConfigModule and Vite infrastructure
-- Two-layer guard pattern: Backend guard + Frontend hook/wrapper
-- VITE_ prefix required for client-side env vars (inlined at build time)
-- 503 Service Unavailable for blocked AI endpoints
-- Frontend fail-closed: only 'true' (case-insensitive) enables, all else disables
-- useSyncExternalStore for React hook compatibility
-- Prisma db push for dev schema sync (migrations out of sync)
-- Resume-owned contact headers: one-time snapshot at creation, independent of user profile updates
-- Resume header email values are validated but preserved as typed rather than normalized
-- Builder workflow uses a dedicated Contact Header step for rendered header content
-- Phone, LinkedIn, and website values normalize on blur inside the builder
-- Builder preview/export treats an explicit `header` prop as authoritative and does not fall back to resume metadata when those header fields are blank
-- Legacy header fallback remains only for callers that omit `header` entirely, preserving public resume behavior until Phase 88 rewires that surface
-- Public resume API returns header fields and deprecated user profile fallback
-- Pass header prop to templates, use name prop as fallback for legacy resumes
-- Clickable links (mailto:, tel:, URLs) handled by resolveTemplateHeader utility
-- [Phase 89]: Used flex-wrap with minWidth:80 for PDF sidebar instead of removing fixed width entirely
+- Using Zod schemas in @resume-hub/shared as single source of truth for validation
+- React Hook Form with zodResolver for client-side validation
+- nestjs-zod for server-side validation using shared schemas
+- MUI helperText for inline error display
+- Form-level submit validation shows all errors (not first only)
 
 ### Todos & Blockers
 - None
@@ -67,7 +59,7 @@ progress:
 ## Session Continuity
 
 - **Last Action:** Milestone v3.11 complete
-- **Next Step:** v3.12 Form Validation - defining requirements
+- **Next Step:** v3.12 Form Validation - planning phases
 
 ## Quick Tasks Completed
 

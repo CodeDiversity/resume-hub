@@ -103,50 +103,50 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | FVAL-01 | Phase 90 | Pending |
 | FVAL-02 | Phase 90 | Pending |
-| AUTHV-01 | Phase 90 | Pending |
-| AUTHV-02 | Phase 90 | Pending |
-| AUTHV-03 | Phase 90 | Pending |
-| AUTHV-04 | Phase 90 | Pending |
-| AUTHV-05 | Phase 90 | Pending |
-| AUTHV-06 | Phase 90 | Pending |
-| AUTHV-07 | Phase 90 | Pending |
-| RESMV-01 | Phase 90 | Pending |
-| RESMV-02 | Phase 90 | Pending |
-| RESMV-03 | Phase 90 | Pending |
-| RESMV-04 | Phase 90 | Pending |
-| RESMV-05 | Phase 90 | Pending |
-| RESMV-06 | Phase 90 | Pending |
-| RESMV-07 | Phase 90 | Pending |
-| RESMV-08 | Phase 90 | Pending |
-| RESMV-09 | Phase 90 | Pending |
-| RESMV-10 | Phase 90 | Pending |
-| RESMV-11 | Phase 90 | Pending |
-| RESMV-12 | Phase 90 | Pending |
-| APPV-01 | Phase 90 | Pending |
-| APPV-02 | Phase 90 | Pending |
-| APPV-03 | Phase 90 | Pending |
-| APPV-04 | Phase 90 | Pending |
-| APPV-05 | Phase 90 | Pending |
-| APPV-06 | Phase 90 | Pending |
-| APPV-07 | Phase 90 | Pending |
-| APPV-08 | Phase 90 | Pending |
-| APPV-09 | Phase 90 | Pending |
-| BLTV-01 | Phase 90 | Pending |
-| BLTV-02 | Phase 90 | Pending |
-| BLTV-03 | Phase 90 | Pending |
-| PROFV-01 | Phase 90 | Pending |
-| PROFV-02 | Phase 90 | Pending |
-| PROFV-03 | Phase 90 | Pending |
-| PROFV-04 | Phase 90 | Pending |
 | FVAL-03 | Phase 90 | Pending |
 | FVAL-04 | Phase 90 | Pending |
 | FVAL-05 | Phase 90 | Pending |
+| AUTHV-01 | Phase 91 | Pending |
+| AUTHV-02 | Phase 91 | Pending |
+| AUTHV-03 | Phase 91 | Pending |
+| AUTHV-04 | Phase 91 | Pending |
+| AUTHV-05 | Phase 91 | Pending |
+| AUTHV-06 | Phase 91 | Pending |
+| AUTHV-07 | Phase 91 | Pending |
+| RESMV-01 | Phase 92 | Pending |
+| RESMV-02 | Phase 92 | Pending |
+| RESMV-03 | Phase 92 | Pending |
+| RESMV-04 | Phase 92 | Pending |
+| RESMV-05 | Phase 92 | Pending |
+| RESMV-06 | Phase 92 | Pending |
+| RESMV-07 | Phase 92 | Pending |
+| RESMV-08 | Phase 92 | Pending |
+| RESMV-09 | Phase 92 | Pending |
+| RESMV-10 | Phase 92 | Pending |
+| RESMV-11 | Phase 92 | Pending |
+| RESMV-12 | Phase 92 | Pending |
+| APPV-01 | Phase 93 | Pending |
+| APPV-02 | Phase 93 | Pending |
+| APPV-03 | Phase 93 | Pending |
+| APPV-04 | Phase 93 | Pending |
+| APPV-05 | Phase 93 | Pending |
+| APPV-06 | Phase 93 | Pending |
+| APPV-07 | Phase 93 | Pending |
+| APPV-08 | Phase 93 | Pending |
+| APPV-09 | Phase 93 | Pending |
+| BLTV-01 | Phase 94 | Pending |
+| BLTV-02 | Phase 94 | Pending |
+| BLTV-03 | Phase 94 | Pending |
+| PROFV-01 | Phase 94 | Pending |
+| PROFV-02 | Phase 94 | Pending |
+| PROFV-03 | Phase 94 | Pending |
+| PROFV-04 | Phase 94 | Pending |
 
 **Coverage:**
 - v1 requirements: 41 total
 - Mapped to phases: 41
-- Unmapped: 0 ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-16*
-*Last updated: 2026-03-16 after v3.12 milestone start*
+*Last updated: 2026-03-16 after v3.12 roadmap created*
