@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.11
 milestone_name: Resume Contact Header
 current_phase: 89
-current_plan: Not started
-status: planning
-last_updated: "2026-03-15T22:22:48.412Z"
+current_plan: 01 complete
+status: completed
+last_updated: "2026-03-16T00:36:37.941Z"
 progress:
   total_phases: 4
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 25
+  completed_phases: 4
+  total_plans: 8
+  completed_plans: 8
+  percent: 100
 ---
 
 # Project State: Resume Hub
@@ -19,14 +19,14 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 88 in progress: PDF and Public Resume Header Rendering
+- **Current Focus:** Phase 89 complete: Header Layout Hardening and Verification
 
 ## Current Position
 
 - **Current Phase:** 89
-- **Current Plan:** Not started
-- **Status:** Ready to plan
-- **Progress:** [███░░░░░░░] 25%
+- **Current Plan:** 01 complete
+- **Status:** Complete
+- **Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -40,8 +40,8 @@ progress:
 |-------|------|--------------|--------|
 | 86 | Resume Header Data Foundation | HEAD-04, FMT-01 | Complete |
 | 87 | Builder Contact Editing and Preview | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | Complete |
-| 88 | PDF and Public Resume Header Rendering | FMT-02, REND-02, REND-03, REND-04 | In Progress |
-| 89 | Header Layout Hardening and Verification | FMT-03 | Pending |
+| 88 | PDF and Public Resume Header Rendering | FMT-02, REND-02, REND-03, REND-04 | Complete |
+| 89 | Header Layout Hardening and Verification | FMT-03 | Complete |
 
 ## Accumulated Context
 
@@ -62,14 +62,15 @@ progress:
 - Public resume API returns header fields and deprecated user profile fallback
 - Pass header prop to templates, use name prop as fallback for legacy resumes
 - Clickable links (mailto:, tel:, URLs) handled by resolveTemplateHeader utility
+- [Phase 89]: Used flex-wrap with minWidth:80 for PDF sidebar instead of removing fixed width entirely
 
 ### Todos & Blockers
 - None
 
 ## Session Continuity
 
-- **Last Action:** Completed Phase 88 plan 01 and wrote `.planning/phases/88-pdf-and-public-resume-header-rendering/88-01-SUMMARY.md`
-- **Next Step:** Continue with Phase 88 plan 02 or discuss remaining plans
+- **Last Action:** Completed Phase 89 plan 01 - fixed long contact value overflow in all resume templates
+- **Next Step:** Phase 89 complete - milestone v3.11 complete
 
 ## Quick Tasks Completed
 
@@ -87,3 +88,4 @@ progress:
 | Phase 87 P01 | 2026-03-15 | Add builder header draft state and Contact Header step | Completed |
 | Phase 87 P02 | 2026-03-15 | Render resume-owned headers in builder preview and export templates | Completed |
 | Phase 88 P01 | 2026-03-15 | Add header fields to public resume API and wire to PDF/HTML template | Completed |
+| Phase 89 P01 | 2026-03-15 | Fix long contact value overflow in all resume templates | Completed |
