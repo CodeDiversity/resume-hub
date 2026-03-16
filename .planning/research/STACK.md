@@ -1,157 +1,128 @@
-# Stack Research
+# Stack Research: Header Auto-Population Feature
 
-**Domain:** Form Validation (Zod + React Hook Form)
-**Researched:** 2026-03-15
+**Domain:** Resume Builder - User Profile Integration
+**Researched:** 2026-03-16
 **Confidence:** HIGH
+
+## Summary
+
+**No new stack additions required.** The existing tech stack already provides all necessary capabilities for auto-populating resume header fields from user profile data. This is purely an integration task using existing patterns.
 
 ## Recommended Stack
 
-### Core Technologies
+### Core Technologies Already in Place
 
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| Zod | 4.3.6 | Schema validation for forms | Already used in shared schemas for API validation; Zod 4 is now stable with improved inference and performance. Aligns with existing backend validation patterns. |
-| React Hook Form | 7.71.2 | Form state management | Industry-standard form library for React; uncontrolled inputs provide better performance than controlled components; integrates with existing MUI components. |
-| @hookform/resolvers | 5.2.2 | Zod integration for React Hook Form | Official resolver桥接Zod schemas to React Hook Form; enables type-safe form validation without duplicating validation logic. |
+| Technology | Version | Purpose | Why It Works for This Feature |
+|------------|---------|---------|------------------------------|
+| React | 19 | UI framework | Handles form state and data mapping |
+| Redux Toolkit | Latest | State management | Manages draft state in resume builder |
+| Material UI | 7 | Component library | ContactHeaderStep uses MUI TextField |
+| React Hook Form | Latest | Form handling | Already used in ProfilePage |
+| Zod | Latest | Validation | Already used for profile schema |
+| NestJS | 11 | Backend | Has /users/me endpoint |
+| Prisma | 6 | ORM | Already connects to PostgreSQL |
 
-### Supporting Libraries
+### Supporting Libraries (Already Available)
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| MUI Form components | Existing (7.3.8) | Form inputs (TextField, Select, etc.) | Already in use; works with React Hook Form via Controller |
-| @hookform/devtools | 7.x | Debug form state | Only during development for debugging complex forms |
+| Library | Purpose | When to Use |
+|---------|---------|-------------|
+| getProfile() service | Fetch user profile from /users/me | Already exists in client/src/services/profile.ts |
+| ProfilePage pattern | Profile data handling | Demonstrates useEffect + getProfile() pattern |
 
-### Development Tools
+## Field Mapping Implementation
 
-| Tool | Purpose | Notes |
-|------|---------|-------|
-| Existing shared Zod schemas | Form validation schemas | Reuse existing schemas from `shared/src/*.schema.ts` |
-| Existing RTK Query mutations | Form submission | Pass `onSubmit` data to existing `useMutation` hooks |
+The feature requires mapping profile fields to resume header fields:
+
+| Profile Field | Header Field | Mapping Logic |
+|---------------|--------------|----------------|
+| fullName | headerDisplayName | Direct map |
+| email | headerEmail | Direct map |
+| phone | headerPhone | Direct map |
+| linkedInUrl | headerLinkedIn | Direct map |
+| portfolioUrl | headerWebsite | Direct map |
+| city + state | headerLocation | Combine: "city, state" (handle null values) |
 
 ## Installation
 
 ```bash
-# Core - Form validation stack
-npm install zod react-hook-form @hookform/resolvers
-
-# MUI is already installed - no changes needed
-# RTK Query is already in use - no changes needed
+# No new packages needed - all dependencies already installed
+# This feature only requires integration code
 ```
+
+## Where Changes Happen
+
+| Component | Change Type | Description |
+|-----------|-------------|-------------|
+| BuildResumeWorkflow.tsx | Integration | Fetch profile on mount, populate initial draft header |
+| Optional: profileToHeader utility | New (optional) | Reusable mapping function for consistency |
 
 ## Alternatives Considered
 
 | Recommended | Alternative | When to Use Alternative |
 |-------------|-------------|-------------------------|
-| React Hook Form + Zod | Yup + React Hook Form | Only if team prefers Yup's API; Zod preferred here for type inference and server/client schema reuse |
-| React Hook Form | Formik | React Hook Form has better performance (uncontrolled inputs) and lighter bundle; Formik considered legacy |
-| New error components | react-hook-form's ErrorMessage component | Use built-in ErrorMessage for simple cases; custom MUI-styled components for consistent UX |
+| Use existing getProfile() | Create new RTK Query endpoint | Not needed - current service works |
+| Client-side mapping | Server-side auto-population on resume create | More complex, less user control |
+| Direct pre-population | User confirmation before applying | Could be added as V2 |
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| Controlled form inputs (useState per field) | Performance overhead; re-renders on every keystroke | React Hook Form's uncontrolled inputs with register/useController |
-| Client-side only validation | Duplicates server validation logic; drift risk | Share Zod schemas between client forms and server API validation |
-| Yup for new schemas | Would require maintaining two validation libraries | Zod already in use; unified schema approach |
-
-## Stack Patterns by Variant
-
-**If forms are simple (1-5 fields):**
-- Use `useForm` with `zodResolver` directly in component
-- Use `errors[field]?.message` for inline errors
-
-**If forms are complex (modal-based, reusable):**
-- Use `FormProvider` pattern to share form context
-- Create reusable form wrapper component with submit handler
-
-**If integrating with RTK Query:**
-- Pass form `onSubmit` handler to RTK Query mutation's `onSubmit`
-- Handle mutation errors by setting form errors programmatically via `setError`
+| Creating new profile API endpoint | Current /users/me works perfectly | Existing getProfile() |
+| RTK Query if not already in use | Simpler to use existing service pattern | Match existing pattern in codebase |
+| Auto-save without user review | User may want different info per resume | Let user edit pre-filled values |
 
 ## Integration with Existing Stack
 
 ### Existing Patterns to Reuse
 
-| Existing | How to Integrate |
-|----------|------------------|
-| Zod schemas in `shared/src/*.schema.ts` | Import and use directly in form `zodResolver` |
-| MUI TextField components | Wrap with `Controller` component from react-hook-form |
-| RTK Query mutations | Call mutation.mutate() in form onSubmit handler |
-| Feature flag system | Apply to conditionally enable/disable validation fields |
+The ProfilePage.tsx already demonstrates the exact pattern needed:
 
-### Controller Pattern for MUI
+1. **Fetch on mount** - useEffect calling getProfile()
+2. **Map to form values** - toFormValues() function converts profile to form shape
+3. **Populate form** - reset() with mapped values
 
 ```typescript
-import { Controller, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { TextField } from '@mui/material';
-import { z } from 'zod';
-import { SomeExistingSchema } from '@/shared/src/some.schema';
-
-const schema = SomeExistingSchema; // Reuse existing Zod schema
-
-function MyForm() {
-  const { control, handleSubmit, formState: { errors } } = useForm({
-    resolver: zodResolver(schema),
-  });
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <Controller
-        name="email"
-        control={control}
-        render={({ field }) => (
-          <TextField
-            {...field}
-            label="Email"
-            error={!!errors.email}
-            helperText={errors.email?.message}
-          />
-        )}
-      />
-    </form>
-  );
-}
-```
-
-### RTK Query Error Handling
-
-```typescript
-import { useUpdateResumeMutation } from '@/features/resumes/resumesApi';
-
-function ResumeForm() {
-  const [updateResume, { error: rtkError }] = useUpdateResumeMutation();
-  const { setError, handleSubmit, formState: { errors } } = useForm({
-    resolver: zodResolver(UpdateResumeSchema),
-  });
-
-  const onSubmit = async (data) => {
-    try {
-      await updateResume(data).unwrap();
-    } catch (err) {
-      // Map server errors to form fields
-      if (err?.status === 400 && err?.data?.fieldErrors) {
-        Object.entries(err.data.fieldErrors).forEach(([field, message]) => {
-          setError(field, { message });
-        });
-      }
-    }
+// From ProfilePage.tsx - reuse this pattern
+useEffect(() => {
+  const loadProfile = async () => {
+    const result = await getProfile();
+    setProfile(result);
+    reset(toFormValues(result));  // Populate form with profile data
   };
-
-  return <form onSubmit={handleSubmit(onSubmit)}>{/* fields */}</form>;
-}
+  loadProfile();
+}, []);
 ```
+
+### Where to Add Profile Data
+
+In BuildResumeWorkflow.tsx, the `toInitialDraft` function currently initializes header from resume:
+
+```typescript
+// Current - starts empty for new resumes
+header: {
+  headerDisplayName: resume?.headerDisplayName,
+  // ... other fields
+},
+```
+
+The change would:
+1. Fetch profile data (new useEffect)
+2. Use profile data when resume has no header values
+3. Still allow user to edit pre-filled values
 
 ## Version Compatibility
 
-| Package A | Compatible With | Notes |
-|-----------|-----------------|-------|
-| Zod 4.3.6 | React Hook Form 7.x via @hookform/resolvers 5.x | Works out of the box |
-| React Hook Form 7.71.2 | MUI 7.x via Controller | Verified pattern |
-| @hookform/resolvers 5.2.2 | Zod 3.x and 4.x | Supports both Zod versions |
-| React 19.x | React Hook Form 7.x | Compatible |
+All existing versions are compatible - this is a read-only integration using existing APIs.
+
+## Sources
+
+- client/src/services/profile.ts — Profile fetching service (getProfile)
+- client/src/pages/ProfilePage.tsx — Existing pattern for profile data handling
+- client/src/features/resumes/components/build-resume/steps/ContactHeaderStep.tsx — Header form component
+- server/src/users/users.controller.ts — Backend /users/me endpoint verification
 
 ---
 
-*Stack research for: Form Validation (Zod + React Hook Form)*
-*Researched: 2026-03-15*
+*Stack research for: Header Auto-Population Feature*
+*Researched: 2026-03-16*

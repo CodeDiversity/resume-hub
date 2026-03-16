@@ -1,140 +1,124 @@
 # Project Research Summary
 
-**Project:** Resume Hub v3.12
-**Domain:** Form Validation (Zod + React Hook Form Integration)
-**Researched:** 2026-03-15
+**Project:** Resume Hub - Header Auto-Population
+**Domain:** Resume Builder - User Profile Integration
+**Researched:** 2026-03-16
 **Confidence:** HIGH
 
 ## Executive Summary
 
-Resume Hub v3.12 focuses on implementing unified Zod-based form validation across the client and server. The project already has the infrastructure in place: the `@resume-hub/shared` package contains Zod schemas used for API types, and the server has `nestjs-zod` installed but unused. The core work involves migrating server DTOs from class-validator to shared Zod schemas and adding Zod-based validation to client forms using React Hook Form.
+The Header Auto-Population feature pre-populates resume builder header fields with user profile data when creating a new resume. This is a low-complexity integration task using existing infrastructure—no new stack dependencies required. The core value is reducing friction for users who create multiple resumes by eliminating repeated contact info entry. The key architectural decision is to populate from profile only for NEW resumes, preserving any existing per-resume headers when editing.
 
-The recommended approach leverages the existing shared package architecture to eliminate validation drift between client and server. By using the same Zod schemas in both layers, the system achieves defense-in-depth validation while maintaining a single source of truth. Key risks include aggressive real-time validation causing poor UX and schema drift between layers - both addressable through the phased implementation approach outlined below.
+Key risks center on data overwriting: auto-population must never overwrite intentionally-different resume-specific contact info. Research identified 3 critical pitfalls (overwriting existing headers, field mapping mismatches, race conditions with async profile loading) and 5 additional pitfalls around form state management and user expectations. The recommended implementation approach uses the existing getProfile() service with a simple mapping function in the toInitialDraft() transformation.
 
 ## Key Findings
 
 ### Recommended Stack
 
-Research confirms the existing technology choices and provides specific version recommendations for v3.12 implementation.
+**No new stack additions required.** The existing tech stack provides all necessary capabilities:
 
-**Core technologies:**
-- **Zod 4.3.6** - Schema validation for forms. Already present in shared package; Zod 4 offers improved inference and performance.
-- **React Hook Form 7.71.2** - Form state management. Industry standard with uncontrolled inputs for better performance.
-- **@hookform/resolvers 5.2.2** - Zod integration. Official bridge enabling type-safe form validation without duplicating logic.
+- **React 19** — UI framework for form handling
+- **Redux Toolkit** — Manages draft state in resume builder
+- **Material UI 7** — ContactHeaderStep uses MUI TextField
+- **React Hook Form** — Already used in ProfilePage
+- **getProfile() service** — Existing endpoint at /users/me (client/src/services/profile.ts)
 
-**Supporting libraries:**
-- MUI TextField components (already installed) - Wrapped with Controller from react-hook-form
-- Existing RTK Query mutations - Pass form data to existing mutation hooks
+Core technologies: React 19, Redux Toolkit, Material UI 7, React Hook Form, NestJS 11 backend
 
 ### Expected Features
 
 **Must have (table stakes):**
-- Required field validation - Prevents empty submissions via Zod `.min(1)` or `.optional()`
-- Email/URL/date format validation - Standard expectations, Zod built-ins
-- Inline error display - MUI error prop + helperText for immediate feedback
-- Form-level submit validation - Blocks invalid submission, shows all errors
+- Fetch profile data via API — Already exists at /users/me
+- Pre-populate header on new resume — Core value proposition
+- Edit pre-filled data — Already works via ContactHeaderStep
+- Handle missing profile fields gracefully — Default to empty strings
+- Combine city + state for location — Format as "City, State"
 
 **Should have (competitive):**
-- Debounced real-time validation (300-500ms) - Modern UX without flashing errors
-- Field-specific validation messages - More helpful than generic errors
-- Cross-field validation - Date ranges, conditional requirements via Zod `.refine()`
+- "Populated from profile" indicator — Builds trust, shows data source
+- Manual "Sync from Profile" button for existing resumes
 
 **Defer (v2+):**
-- Green checkmark visual indicators - Polish feature
-- Auto-save with validation - Complex UX requirements
+- Profile change propagation to existing resumes — Breaks per-resume customization
+- Bulk sync across multiple resumes — Rare use case
 
 ### Architecture Approach
 
-The existing architecture already has the foundation: shared Zod schemas in `@resume-hub/shared` are used by the client for type inference, and the server has nestjs-zod installed. The gap is that client forms use manual validation and server uses class-validator DTOs instead of the shared schemas.
+The integration point is in `BuildResumeWorkflow.tsx` where `toInitialDraft()` transforms profile data into `ResumeBuilderHeader` format.
 
 **Major components:**
-1. **Shared Zod Schemas** (`@resume-hub/shared/forms/`) - Single source of truth for validation rules, imported by both client and server
-2. **React Hook Form Integration** - Zod schemas connected to forms via zodResolver, MUI components wrapped with Controller
-3. **Server Validation Middleware** - nestjs-zod transforms and validates request bodies using shared schemas
+1. **BuildResumeWorkflow** — Orchestrates resume building, initializes draft
+2. **toInitialDraft()** — Transforms Resume + Profile into ResumeBuilderDraft (modify to accept profile)
+3. **ContactHeaderStep** — Renders header form fields (no changes needed)
+4. **getProfile()** — Existing profile fetching service
 
 ### Critical Pitfalls
 
-1. **Client-Only Validation Creates False Sense of Security** - Frontend validation is bypassable; always validate on server with shared schemas
-2. **Validation Schema Drift** - Separate schema locations cause divergence; centralize in shared package
-3. **Real-Time Validation Triggers Too Aggressively** - Validate on blur for initial feedback, debounce on-change (300-500ms)
-4. **Missing Error State Reset** - Clear form errors at start of each submission attempt
-5. **Inconsistent Error Message Formatting** - Create shared FormError component for consistency
+1. **Overwriting Existing Resume Header Data** — Only auto-populate NEW resumes, check for existing data first
+2. **Field Mapping Mismatches** — Create explicit mapper function with transformation logic (especially city+state to location)
+3. **Race Condition with Async Profile Loading** — Use loading state to prevent form interaction until profile data is available
+4. **Form Values Override Confusion** — Use reset() with keepDirtyValues, not defaultValues, to avoid overwriting user edits
+5. **Breaking Per-Resume Customization** — Do NOT auto-update existing resumes when profile changes
 
 ## Implications for Roadmap
 
-Based on research, the following phase structure is recommended:
+Based on research, this feature is straightforward enough to implement in a single phase with well-understood patterns.
 
-### Phase 1: Foundation
-**Rationale:** Shared schemas are the prerequisite for all other work - no validation can be unified without them.
-**Delivers:** New Zod schemas in `@resume-hub/shared/forms/` for jobs, applications, bullets, and common validators
-**Addresses:** Table stakes features - required fields, format validation, inline errors
-**Avoids:** Pitfall #2 (schema drift) - centralizes schemas from the start
+### Phase 1: Profile Header Auto-Population
+**Rationale:** This is a contained integration task with clear scope—no need to split. All dependencies already exist.
+**Delivers:** Resume builder header pre-populates from user profile on new resume creation
+**Addresses:** Fetch profile (existing), pre-populate new resume, edit pre-filled data, handle missing fields
+**Avoids:** Pitfall #1 (overwriting) — only populates for NEW resumes, preserves existing headers
 
-### Phase 2: Server Migration
-**Rationale:** Server validation provides defense-in-depth; migrating first establishes the API contract before client changes.
-**Delivers:** Server DTOs replaced with imports from @shared, nestjs-zod configured for automatic validation
-**Uses:** nestjs-zod, shared Zod schemas
-**Implements:** Backend validation layer with single source of truth
-
-### Phase 3: Client Integration
-**Rationale:** With shared schemas and server validation in place, client forms can now integrate Zod validation.
-**Delivers:** React Hook Form integration with zodResolver, Controller wrappers for MUI components
-**Avoids:** Pitfall #1 (client-only validation) - server already validates
-
-### Phase 4: Polish
-**Rationale:** UX improvements come after core functionality is working.
-**Delivers:** Debounced real-time validation, custom error messages, error reset handling, consistent error display component
-**Avoids:** Pitfalls #3 (aggressive validation), #4 (error reset), #5 (inconsistent formatting)
+### Phase 2: UI Enhancements (Post-Launch)
+**Rationale:** Trust-building features can be added after core functionality validates
+**Delivers:** "Populated from profile" indicator, manual sync button for existing resumes
 
 ### Phase Ordering Rationale
 
-- Foundation first because all subsequent phases depend on shared schemas
-- Server migration before client ensures API contract is stable when client work begins
-- Polish last ensures core functionality is tested before UX refinements
-- This order directly maps to the Pitfall-to-Phase Mapping from research
+- **Single-phase core implementation:** The feature is well-contained with clear integration points in BuildResumeWorkflow.tsx
+- **Existing pattern reuse:** ProfilePage.tsx already demonstrates the exact fetch-and-map pattern needed
+- **Avoids all critical pitfalls by design:** Only populates for new resumes, preserves existing headers
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 3 (Client Integration):** May need research on specific form edge cases (nested forms, array fields)
-- **Phase 4 (Polish):** Debounce timing and cross-field validation patterns may need UX testing
+- **Phase 2 (UI Enhancements):** May need UX research on best indicator placement and copy
 
 Phases with standard patterns (skip research-phase):
-- **Phase 1 (Foundation):** Standard Zod schema patterns, well-documented
-- **Phase 2 (Server Migration):** nestjs-zod has clear documentation
+- **Phase 1 (Core):** Well-documented patterns from ProfilePage, clear integration points
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Versions verified from official sources and existing dependencies |
-| Features | HIGH | Based on codebase analysis of existing forms and standard patterns |
-| Architecture | HIGH | Shared package already exists with Zod schemas; integration patterns standard |
-| Pitfalls | MEDIUM | Established patterns from web dev community, web search unavailable |
+| Stack | HIGH | Confirmed no new dependencies needed; existing services work |
+| Features | HIGH | Clear requirements based on existing codebase patterns |
+| Architecture | HIGH | Detailed integration points identified in existing components |
+| Pitfalls | MEDIUM | Based on documented form library behavior + UX patterns; web search had technical issues |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Specific form edge cases:** Array fields in BulletForm and nested structures may need custom Zod refinement strategies - address during Phase 3 implementation
-- **Server error response format:** Need to verify nestjs-zod error response structure matches frontend expectations - test in Phase 2
+- **Confidence in edge cases:** While the mapping logic is clear, testing with real users would validate edge cases (partial profile data, unusual location formats)
+- **No "profile changed" notification needed:** Research concluded this adds noise without value—existing behavior is correct
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- Zod official documentation (zod.dev) — Schema validation patterns
-- React Hook Form documentation — Form integration patterns
-- Existing codebase: `/shared/package.json` — Zod already present
-- Existing codebase: `/server/package.json` — nestjs-zod installed
+- client/src/services/profile.ts — getProfile endpoint exists
+- client/src/pages/ProfilePage.tsx — Existing pattern to reuse
+- BuildResumeWorkflow.tsx — Integration point identified
+- ContactHeaderStep.tsx — Header form component
 
-### Secondary (HIGH confidence)
-- Existing shared schemas: `/shared/src/resumes.schema.ts` — Zod patterns in use
-- Existing forms: `/client/src/features/auth/components/LoginForm.tsx` — Current validation approach
-- MUI components: TextField error/helperText patterns
+### Secondary (MEDIUM confidence)
+- React Hook Form documentation — defaultValues vs values behavior
+- Redux Toolkit Query — Caching and refetch strategies
 
-### Tertiary (MEDIUM confidence)
-- Stack Overflow / community patterns — Form validation integration with RTK Query (needs verification)
+### Tertiary (LOW confidence)
+- General form UX best practices — Empty state handling, data ownership clarity
 
 ---
-*Research completed: 2026-03-15*
+*Research completed: 2026-03-16*
 *Ready for roadmap: yes*

@@ -1,271 +1,204 @@
-# Architecture: Form Validation with Zod
+# Architecture: Header Auto-Population
 
-**Project:** Resume Hub v3.12
-**Researched:** 2026-03-15
+**Feature:** Pre-populate resume builder header with user profile data
+**Researched:** 2026-03-16
 **Confidence:** HIGH
 
 ## Executive Summary
 
-Resume Hub has a **shared package** (`@resume-hub/shared`) with Zod schemas already in place, but the server still uses class-validator DTOs and the client performs manual validation. This milestone should leverage the existing shared package architecture to implement unified Zod-based validation across both client and server.
+The Header Auto-Population feature fetches the current user's profile data and maps it to the resume header fields when initializing a new resume draft. The integration point is in `BuildResumeWorkflow.tsx` where the `toInitialDraft()` function transforms profile data into the `ResumeBuilderHeader` format.
 
-**Key finding:** The infrastructure for shared validation already exists. The work is in migrating server DTOs to use shared Zod schemas and adding Zod-based form components to the client.
+**Key finding:** The profile fetching infrastructure already exists (`getProfile()` from `services/profile.ts`). The work is in modifying the draft initialization to accept and map profile data to header fields.
 
-## Current Architecture
+## Data Mapping
 
+### Profile Schema (source)
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Client (React)                          │
-│  ┌─────────────────┐    ┌──────────────────────────────────┐  │
-│  │   Forms         │    │       RTK Query API              │  │
-│  │ (manual state   │───▶│  (uses types from @shared)       │  │
-│  │  validation)    │    │                                  │  │
-│  └─────────────────┘    └──────────────────────────────────┘  │
-└────────────────────────────┬────────────────────────────────────┘
-                            │ imports types from
-                            ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    @resume-hub/shared                           │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │ Zod Schemas (resumes.schema.ts, analysis.schema.ts)     │  │
-│  │ - Already exports type: inferred from Zod schemas       │  │
-│  │ - Already has zod as dependency                          │  │
-│  └──────────────────────────────────────────────────────────┘  │
-└────────────────────────────┬────────────────────────────────────┘
-                            │ NOT USED (currently)
-                            ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Server (NestJS)                             │
-│  ┌────────────────────────┐    ┌────────────────────────────┐ │
-│  │  class-validator DTOs  │    │   nestjs-zod installed    │ │
-│  │ (duplicates schemas)    │    │   but not used           │ │
-│  └────────────────────────┘    └────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-## Where Zod Schemas Live
-
-### Current Location: `/shared/src/`
-
-| File | Contents | Used By |
-|------|----------|---------|
-| `resumes.schema.ts` | Resume create/update schemas, ResumeSection | Client (types), NOT server |
-| `analysis.schema.ts` | JobAnalysis schemas | Client (types) |
-| `ai-resume-assistant.schema.ts` | AI assistant schemas | Client (types) |
-| `resume-template-config.ts` | Template config constants | Both |
-| `utils/normalization.ts` | Email/phone normalization | Both |
-
-### Recommended Structure for v3.12
-
-Add new schema files following the existing pattern:
-
-```
-shared/src/
-├── forms/                     # NEW: Form-specific schemas
-│   ├── jobs.schema.ts        # JobForm validation
-│   ├── applications.schema.ts # ApplicationForm validation
-│   ├── bullets.schema.ts      # BulletForm validation
-│   └── common.schema.ts      # Shared: email, phone, url validators
-├── resumes.schema.ts          # Existing
-├── analysis.schema.ts         # Existing
-└── index.ts                   # Export all
-```
-
-## How to Share Between Client and Server
-
-### Option 1: Shared Package (Recommended)
-
-The `@resume-hub/shared` package is already set up as an npm workspace dependency used by both client and server.
-
-**Client usage:**
-```typescript
-// client/src/features/jobs/components/JobForm.tsx
-import { z } from 'zod';
-import { JobFormSchema } from '@shared/forms/jobs.schema';
-
-export function JobForm() {
-  const form = useForm({
-    resolver: zodResolver(JobFormSchema),
-  });
-  // ...
+Profile {
+  fullName: string | null
+  email: string
+  phone: string | null
+  city: string | null
+  state: string | null
+  linkedInUrl: string | null
+  portfolioUrl: string | null
 }
 ```
 
-**Server migration (using nestjs-zod):**
-```typescript
-// server/src/jobs/jobs.dto.ts (REPLACE with shared import)
-import { ZodSchema, zodTransform } from 'nestjs-zod';
-import { JobFormSchema } from '@shared/forms/jobs.schema';
-
-export const CreateJobDto: ZodSchema = JobFormSchema;
-
-@Controller('jobs')
-export class JobsController {
-  @Post()
-  create(@Body() payload: CreateJobDto) { // nestjs-zod transforms automatically
-    // payload is already typed as the inferred Zod type
-  }
+### ResumeBuilderHeader Schema (target)
+```
+ResumeBuilderHeader {
+  headerDisplayName: string | null    <- profile.fullName
+  headerTitle: string | null          <- (NOT IN PROFILE - user input)
+  headerEmail: string | null          <- profile.email
+  headerPhone: string | null          <- profile.phone
+  headerLinkedIn: string | null       <- profile.linkedInUrl
+  headerWebsite: string | null        <- profile.portfolioUrl
+  headerLocation: string | null       <- profile.city + ", " + profile.state
 }
 ```
 
-### Build Configuration
+## Component Boundaries
 
-**Client needs zod as direct dependency** (currently only in shared):
+| Component | Responsibility | Communicates With |
+|-----------|---------------|-------------------|
+| `BuildResumeWorkflow` | Orchestrates resume building, initializes draft | Uses `toInitialDraft()` to create initial state |
+| `toInitialDraft()` | Transforms Resume + Profile into ResumeBuilderDraft | Receives optional Profile, maps to header |
+| `ContactHeaderStep` | Renders header form fields | Receives header + onHeaderChange from draft |
+| `profile.ts` | Fetches user profile via `getProfile()` | Calls `/users/me` endpoint |
 
-```json
-// client/package.json
-{
-  "dependencies": {
-    "zod": "^3.23.8",
-    "@hookform/resolvers": "^5.0.0",
-    "react-hook-form": "^7.56.0"
-  }
-}
+## Data Flow
+
 ```
-
-**Server already has zod and nestjs-zod** - just needs migration.
+[New Resume Flow]
+      |
+      v
+BuildResumeWorkflow loads
+      |
+      v
+Fetch Profile via getProfile() /users/me
+      |
+      v
+toInitialDraft(resume?, jobId?, profile?) -> ResumeBuilderDraft
+      |
+      |--- header populated from profile if empty
+      |
+      v
+Draft passed to useResumeBuilderDraft(initialDraft)
+      |
+      v
+ContactHeaderStep receives draft.header
+      |
+      v
+User edits/accepts pre-filled values
+```
 
 ## Integration Points
 
-### 1. RTK Query API Types (No Changes Needed)
-
-The RTK Query already uses types from `@shared`:
+### 1. Profile Fetching (MODIFY)
+**Location:** `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
+**Action:** Add profile fetching using existing `getProfile()` from `services/profile.ts`
 
 ```typescript
-// client/src/features/resumes/resumesApi.ts
-import type { Resume, CreateResumeDto, UpdateResumeDto } from '@shared/resumes.schema';
+// Fetch profile when creating new resume (no resume prop)
+const { data: profile } = useQuery({
+  queryKey: ['profile'],
+  queryFn: getProfile,
+  enabled: !resume, // Only fetch for new resumes
+});
 ```
 
-When schemas are updated in shared, types automatically propagate to:
-- API mutation inputs
-- Response types
-- Generated hooks
+### 2. Draft Initialization (MODIFY)
+**Location:** `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` - `toInitialDraft()` function (line 262-297)
+**Change:** Accept optional profile parameter and map to header fields
 
-### 2. Server Route Handlers
+```typescript
+const toInitialDraft = (
+  resume?: Resume,
+  initialJobId?: string,
+  profile?: Profile,  // NEW PARAMETER
+): ResumeBuilderDraft => {
+  // ... existing logic ...
 
-Migration path using nestjs-zod:
+  // If no resume header exists, populate from profile
+  const headerFromResume = {
+    headerDisplayName: resume?.headerDisplayName,
+    headerTitle: resume?.headerTitle,
+    headerEmail: resume?.headerEmail,
+    headerPhone: resume?.headerPhone,
+    headerLinkedIn: resume?.headerLinkedIn,
+    headerWebsite: resume?.headerWebsite,
+    headerLocation: resume?.headerLocation,
+  };
 
-| Current | Target |
-|---------|--------|
-| `class-validator` DTOs | Zod schemas from `@shared` |
-| `@Body() dto: DtoClass` | `@Body() payload: ZodSchema` |
-| Manual transform/validate | Automatic with `nestjs-zod` |
+  const header = {
+    headerDisplayName: headerFromResume.headerDisplayName ?? profile?.fullName ?? null,
+    headerTitle: headerFromResume.headerTitle ?? null,
+    headerEmail: headerFromResume.headerEmail ?? profile?.email ?? null,
+    headerPhone: headerFromResume.headerPhone ?? profile?.phone ?? null,
+    headerLinkedIn: headerFromResume.headerLinkedIn ?? profile?.linkedInUrl ?? null,
+    headerWebsite: headerFromResume.headerWebsite ?? profile?.portfolioUrl ?? null,
+    headerLocation: headerFromResume.headerLocation ??
+      (profile?.city && profile?.state ? `${profile.city}, ${profile.state}` :
+       profile?.city ?? profile?.state ?? null),
+  };
 
-### 3. Client Forms
-
-New integration points:
-
-| Form | Schema Location | Notes |
-|------|-----------------|-------|
-| BulletForm | `@shared/forms/bullets.schema.ts` | New schema needed |
-| JobForm | `@shared/forms/jobs.schema.ts` | New schema needed |
-| ApplicationForm | `@shared/forms/applications.schema.ts` | New schema needed |
-| ResumeForm | `@shared/resumes.schema.ts` | Already exists, enhance |
-
-## Data Flow with Zod Validation
-
-```
-User Input
-    │
-    ▼
-┌─────────────────┐
-│ React Form     │ ◀── Zod schema from @shared
-│ (react-hook-   │
-│  form + zod)   │
-└────────┬────────┘
-         │ Validates locally (real-time feedback)
-         │
-    ┌────▼─────┐
-    │ Valid?   │
-    └────┬─────┘
-   Yes   │   No
-    │    ▼
-    │  Show inline errors
-    │  (prevent submission)
-    │
-    ▼
-RTK Query Mutation
-    │
-    ▼
-┌─────────────────┐
-│ Server         │ ◀── Same Zod schema from @shared
-│ (nestjs-zod    │     (re-validates, defense in depth)
-│  middleware)   │
-└────────┬────────┘
-         │
-    ┌────▼─────┐
-    │ Valid?   │
-    └────┬─────┘
-   Yes   │   No
-    │    ▼
-    │  400 Bad Request
-    │
-    ▼
-Database (Prisma)
+  return { header, /* ... */ };
+};
 ```
 
-## Build Order
+### 3. Workflow Component Update (MODIFY)
+**Location:** `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` line 312-315
+**Change:** Pass profile to `toInitialDraft()`
 
-Given the dependencies, this is the recommended implementation order:
-
-### Phase 1: Foundation
-1. **Add zod + react-hook-form to client** - New dependencies
-2. **Build shared/forms/common.schema.ts** - Email, phone, URL validators (used by multiple forms)
-3. **Build shared/forms schema files** - For each form needing validation
-
-### Phase 2: Server Migration
-4. **Update server to use shared Zod schemas** - Replace class-validator DTOs with nestjs-zod
-5. **Add server-side validation tests** - Verify schema coverage
-
-### Phase 3: Client Integration
-6. **Add useZodForm hook or wrapper** - Consistent form handling
-7. **Update BulletForm** - First form to use Zod
-8. **Update remaining forms** - Job, Application, Resume forms
-
-### Phase 4: Polish
-9. **Error message consistency** - Centralize error messages
-10. **Real-time validation** - Enable on-change validation for all forms
+```typescript
+const initialDraft = useMemo(
+  () => toInitialDraft(resume, initialJobId, profile),
+  [resume, initialJobId, profile],
+);
+```
 
 ## Modified vs New Components
 
 ### New Components
-- `shared/src/forms/*.schema.ts` - New Zod schemas
-- `client/src/hooks/useZodForm.ts` - Optional: custom hook for Zod + react-hook-form
+- None required - existing infrastructure is sufficient
 
 ### Modified Components
-- `server/src/*/dtos.ts` - Replace with imports from @shared
-- `server/src/main.ts` - Ensure nestjs-zod pipe is configured
-- `client/src/features/*/components/*Form.tsx` - Add Zod validation
+
+| Component | Change Type | Description |
+|-----------|-------------|-------------|
+| `BuildResumeWorkflow.tsx` | Modify | Add profile query, pass to toInitialDraft |
+| `toInitialDraft()` function | Modify | Accept optional profile, map to header |
 
 ### No Changes Needed
-- RTK Query API definitions (already use shared types)
-- Prisma schema (validation is separate from DB constraints)
 
-## Risk Assessment
+| Component | Reason |
+|-----------|--------|
+| `ContactHeaderStep.tsx` | Already handles header display and onChange |
+| `services/profile.ts` | Already has getProfile() |
+| `builderSlice.ts` | Already handles header updates |
+| Existing resume loading | Uses resume-specific header if present |
 
-| Risk | Mitigation |
-|------|------------|
-| Schema divergence between client/server | Single source of truth in @shared |
-| Server validation redundancy | NestJS Zod transformer handles automatically |
-| Form UX regression | Test real-time validation doesn't block typing |
-| Bundle size increase | Zod is tree-shakeable, only import needed schemas |
+## Build Order
 
-## Confidence Assessment
+1. **Add profile query** - Fetch profile in BuildResumeWorkflow using React Query
+2. **Modify toInitialDraft** - Accept profile parameter, map fields to header
+3. **Pass profile to draft** - Update useMemo dependency
+4. **Test new resume flow** - Verify header auto-populates for new resumes
+5. **Test edit resume flow** - Verify existing resume header preserved (not overwritten)
 
-| Area | Level | Notes |
-|------|-------|-------|
-| Schema location | HIGH | @shared already established |
-| Client integration | HIGH | react-hook-form + zod is standard pattern |
-| Server integration | MEDIUM | nestjs-zod installed but not configured |
-| Type sharing | HIGH | Already working for resumes |
+## Anti-Patterns to Avoid
+
+### Don't Overwrite Existing Resume Headers
+**What:** Always use resume-specific header if it exists, only fall back to profile for new resumes
+**Why:** Users may have resume-specific contact info (e.g., different email per resume)
+**Fix:** Check `!resume` before using profile data as primary source
+
+### Don't Block Resume Editing
+**What:** Profile fetch should not block editing existing resumes
+**Why:** Performance - unnecessary API call when editing existing resume
+**Fix:** Use `enabled: !resume` condition on the query
+
+### Don't Duplicate Validation Logic
+**What:** Don't re-implement field normalization in the mapping layer
+**Why:** ContactHeaderStep already normalizes (phone format, URL, LinkedIn)
+**Fix:** Pass profile data through ContactHeaderStep's onBlur handlers to normalize
+
+## Scalability Considerations
+
+| Concern | At 100 users | At 10K users | At 1M users |
+|---------|--------------|--------------|-------------|
+| Profile API | Single /users/me call | Single /users/me call | Single /users/me call |
+| Cache strategy | React Query default | React Query stale time | React Query + server cache |
+| Performance | <50ms | <50ms | <50ms (cached) |
 
 ## Sources
 
-- Shared package: `/shared/package.json` (zod ^3.23.8 already present)
-- Server: `/server/package.json` (nestjs-zod ^5.1.1 installed)
-- Client types: `/client/src/services/resumes.ts` (imports from @shared)
-- RTK Query: `/client/src/features/resumes/resumesApi.ts` (uses shared types)
-- Server DTOs: `/server/src/resumes/resumes.dto.ts` (class-validator - migration needed)
+- `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` - Workflow orchestration, toInitialDraft function
+- `client/src/features/resumes/components/build-resume/steps/ContactHeaderStep.tsx` - Header form, field handling
+- `client/src/services/profile.ts` - Profile API client, getProfile function
+- `client/src/features/resumes/components/build-resume/types.ts` - ResumeBuilderHeader type definition
 
 ---
-*Architecture research for: Zod-based form validation integration*
-*Researched: 2026-03-15*
+*Architecture research for: Header Auto-Population feature*
+*Researched: 2026-03-16*
