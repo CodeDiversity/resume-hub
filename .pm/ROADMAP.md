@@ -1,6 +1,6 @@
 # Roadmap: Resume Hub
 
-**Last updated:** 2026-03-15
+**Last updated:** 2026-03-16
 
 ## Features
 
@@ -43,6 +43,26 @@ Tasks:
 - [ ] 91-01: Add API endpoint to fetch current user's profile data
 - [ ] 91-02: Modify resume builder header component to accept pre-filled data
 - [ ] 91-03: Wire up the builder flow to pass user data to header form
+
+---
+
+### Feature 92: E2E Testing with Playwright
+**Goal**: Add end-to-end tests for critical user flows to catch integration issues before production
+**Depends on**: Nothing
+**Requirements**: [Horizon 1: E2E Testing]
+**Success Criteria** (what must be TRUE):
+  1. Login flow works end-to-end (register, login, logout)
+  2. Create Resume flow works end-to-end (navigate, fill forms, save)
+  3. Export PDF flow works end-to-end (generate, download)
+  4. Tests run locally via `npm run e2e`
+  5. Tests run on CI for PRs
+
+Tasks:
+- [ ] 92-01: Install and configure Playwright
+- [ ] 92-02: Write E2E tests for Login flow (register, login, logout)
+- [ ] 92-03: Write E2E tests for Create Resume flow
+- [ ] 92-04: Write E2E tests for Export PDF flow
+- [ ] 92-05: Configure CI to run E2E tests on PRs
 
 ---
 
