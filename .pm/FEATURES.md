@@ -1,7 +1,7 @@
 # Features: Resume Hub
 
 **Last synced:** 2026-03-16
-**Feature:** v3.12 Form Validation (complete) | v3.13 Header Auto-Population (next)
+**Feature:** v3.13 Header Auto-Population (complete) | v3.14 E2E Testing (next)
 
 ## Implemented ✅
 
@@ -117,6 +117,13 @@
 - **Server-side Validation** — NestJS ZodValidationPipe for API validation
   - Files: `server/src/decorators/zod-validation.decorator.ts`
 
+### Resume Building (v3.13)
+- **Header Auto-Population** — Pre-populate resume header with user profile data when creating new resumes
+  - Files: `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`, `client/src/features/resumes/components/build-resume/steps/ContactHeaderStep.tsx`
+  - Fetches profile via getProfile() API, maps to header fields (name, email, phone, LinkedIn, website, location)
+  - Shows loading skeletons during fetch
+  - Graceful degradation: empty fields if profile fetch fails
+
 ### Testing
 - **Component Tests** — Vitest tests for key components
 - **Test Coverage** — 60+ test files across features
@@ -132,7 +139,6 @@
 
 ## Not Started ❌
 
-- Feature 91: Header Auto-Population — Pre-populate resume header from user profile
 - Feature 92: E2E Testing with Playwright — Add E2E tests for key user flows
 
 ---
@@ -145,11 +151,12 @@
 
 ---
 
-## Feature 91: Header Auto-Population (Next)
+## Feature 91: Header Auto-Population (Complete ✅)
 - **Feature:** Pre-populate resume builder header from user profile
 - **Goal:** Eliminate duplicate data entry when creating resumes
 - **Scope:** Fetch profile data, map to header fields, handle new vs existing resumes
-- **Status:** Ready for planning
+- **Status:** Implemented in v3.13 (Phase 98)
+- **Verified:** 6/6 truths verified - profile fetch, field mapping, loading state, graceful degradation
 
 ---
 

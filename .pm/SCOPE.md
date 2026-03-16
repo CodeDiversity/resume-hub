@@ -3,7 +3,7 @@
 ## Core Flow
 A developer signs up, adds their work history and skills, creates a resume, pastes a job description to analyze match score, tailors their resume based on gaps, exports as PDF, and tracks the application in a Kanban board. AI features enhance bullet points and resume content but are optional.
 
-## In Scope (v3.12 + Phase 87 Complete)
+## In Scope (v3.13 Complete)
 - ✅ **AI Feature Flag System** — System-wide toggle to enable/disable all AI features
   - Backend: `server/src/feature-flags/`
   - Frontend: `client/src/features/feature-flags/`
@@ -19,6 +19,10 @@ A developer signs up, adds their work history and skills, creates a resume, past
   - Profile forms: `shared/src/forms/profile.schema.ts`
   - Application forms: `client/src/features/applications/components/forms/`
   - Resume builder forms: Work History, Project, Education, Training
+- ✅ **Feature 91: Header Auto-Population** — Pre-populate resume header from user profile when creating new resumes
+  - `BuildResumeWorkflow.tsx` (profile fetch on new resume)
+  - `ContactHeaderStep.tsx` (loading state with skeletons)
+  - Graceful degradation when profile fetch fails
 
 ## Out of Scope
 - OAuth/social login — email + password sufficient for v1
