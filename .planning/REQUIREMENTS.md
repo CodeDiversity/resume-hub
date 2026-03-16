@@ -19,7 +19,7 @@ Requirements for the Resume Contact Header milestone. Each maps to roadmap phase
 
 - [x] **FMT-01**: User-entered email, phone, LinkedIn, and website values are validated and normalized before rendering.
 - [x] **FMT-02**: User sees clickable contact links for supported header fields in rendered resume outputs.
-- [ ] **FMT-03**: User sees header values wrap cleanly without overlap or clipping in supported resume templates.
+- [x] **FMT-03**: User sees header values wrap cleanly without overlap or clipping in supported resume templates.
 
 ### Rendered Outputs
 
@@ -65,7 +65,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HEAD-05 | Phase 87 | Pending |
 | FMT-01 | Phase 86 | Complete |
 | FMT-02 | Phase 88 | Complete |
-| FMT-03 | Phase 89 | Pending |
+| FMT-03 | Phase 89 | Complete |
 | REND-01 | Phase 87 | Pending |
 | REND-02 | Phase 88 | Complete |
 | REND-03 | Phase 88 | Complete |

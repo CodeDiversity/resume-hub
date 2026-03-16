@@ -21,7 +21,7 @@
 | 86 | Resume Header Data Foundation | Add a resume-owned contact header contract, persistence model, and safe validation so rendered headers stop depending on internal metadata or live profile data. | HEAD-04, FMT-01 | 4 |
 | 87 | Builder Contact Editing and Preview | Let users edit the new header fields in the builder and see the saved header in preview. | HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01 | 5 |
 | 88 | PDF and Public Resume Header Rendering | Complete    | 2026-03-15 | 4 |
-| 89 | Header Layout Hardening and Verification | Prove long contact values render cleanly and consistently across supported resume surfaces. | FMT-03 | 4 |
+| 89 | 1/1 | Complete   | 2026-03-16 | 4 |
 
 ## Phase Details
 
@@ -86,7 +86,7 @@
 4. Automated regression coverage exercises the same header fixtures across the supported render surfaces.
 
 **Plans:**
-1/1 plans
+1/1 plans complete
 - [89-01-PLAN.md](./phases/89-header-layout-hardening-and-verification/89-01-PLAN.md) - Fix long contact value overflow in PDF and HTML templates
 
 ## Progress
