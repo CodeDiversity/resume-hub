@@ -97,3 +97,12 @@ Decisions are logged as they're made. Each entry captures the context, rationale
 **Alternatives Considered:**
 - Migrating to different stack — Too costly given existing investment
 - Starting fresh — Not necessary; code quality is good
+
+---
+
+## 2026-03-16 — Retro: Feature 91 (Header Auto-Population)
+**Context:** Post-feature retrospective.
+
+**Lesson:** Small, focused features that leverage existing infrastructure are faster to deliver and pass verification on first try.
+
+**Action:** Continue preferring small, self-contained features with clear success criteria. Always check for existing infrastructure before planning new work.
