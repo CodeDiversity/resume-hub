@@ -4,7 +4,7 @@
 
 ## Features
 
-- [ ] **Feature 90: Form Validation** — Add Zod-based inline validation to all user-facing forms
+- [x] **Feature 90: Form Validation** — Add Zod-based inline validation to all user-facing forms (Partially implemented - needs phone validation)
 
 ---
 
@@ -147,7 +147,7 @@ Moonshots, major architectural shifts, or ideas that need more validation before
 
 | Feature | Progress | Status |
 |---------|----------|--------|
-| 90. Form Validation | 0/TBD | Not started |
+| 90. Form Validation | 0/TBD | Partially Implemented (needs phone validation) |
 | 91. Resume Builder Header Auto-Population | 0/TBD | Not started |
 
 ---
