@@ -1,6 +1,6 @@
 # Stack Research
 
-**Domain:** Resume builder contact-header redesign
+**Domain:** Form Validation (Zod + React Hook Form)
 **Researched:** 2026-03-15
 **Confidence:** HIGH
 
@@ -10,80 +10,148 @@
 
 | Technology | Version | Purpose | Why Recommended |
 |------------|---------|---------|-----------------|
-| Existing React + RTK Query client | Existing repo stack | Builder editing, preview hydration, and shared-view rendering | No new UI stack is needed for a standard resume-header feature; this already owns builder state and public rendering. |
-| Existing Express + Prisma server | Existing repo stack | Persist per-resume contact-header data and return it in resume/public payloads | The repo already stores resume-scoped data here; extending the existing resume contract is lower risk than adding a separate service or profile-merge layer. |
-| `@react-pdf/renderer` | Existing repo dependency | PDF preview/export with clickable contact links | The app already uses this pipeline, and it supports `Link` primitives plus controlled rerendering across preview/download flows. |
+| Zod | 4.3.6 | Schema validation for forms | Already used in shared schemas for API validation; Zod 4 is now stable with improved inference and performance. Aligns with existing backend validation patterns. |
+| React Hook Form | 7.71.2 | Form state management | Industry-standard form library for React; uncontrolled inputs provide better performance than controlled components; integrates with existing MUI components. |
+| @hookform/resolvers | 5.2.2 | Zod integration for React Hook Form | Official resolver桥接Zod schemas to React Hook Form; enables type-safe form validation without duplicating validation logic. |
 
 ### Supporting Libraries
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| Shared Zod resume schemas | Existing repo dependency | Validate one `resume.contact` API shape across client and server | Use for all create/update/read paths so builder, API, and public resume payloads cannot drift. |
-| Native HTML input semantics | Platform | Field-level UX (`type="email"`, `type="url"`, `inputMode="tel"`, `autocomplete`) | Use in the builder form rather than adding a new form library. |
-| URL/contact normalization helpers | Local utility | Build consistent `mailto:`, `tel:`, and normalized `https://` links | Use one shared helper before rendering any contact data in HTML or PDF. |
+| MUI Form components | Existing (7.3.8) | Form inputs (TextField, Select, etc.) | Already in use; works with React Hook Form via Controller |
+| @hookform/devtools | 7.x | Debug form state | Only during development for debugging complex forms |
 
 ### Development Tools
 
 | Tool | Purpose | Notes |
 |------|---------|-------|
-| Existing repo test suites | Validate schema, persistence, builder mapping, and rendering | Add regression coverage instead of introducing new tooling. |
-| Existing lint pipeline | Catch drift across shared types and render layers | Keep the milestone inside current CI gates. |
+| Existing shared Zod schemas | Form validation schemas | Reuse existing schemas from `shared/src/*.schema.ts` |
+| Existing RTK Query mutations | Form submission | Pass `onSubmit` data to existing `useMutation` hooks |
 
 ## Installation
 
 ```bash
-# Core
-# No new packages required for the recommended approach.
+# Core - Form validation stack
+npm install zod react-hook-form @hookform/resolvers
 
-# Supporting
-# Reuse existing shared schema, rendering, and form infrastructure.
-
-# Dev dependencies
-# No additional dev dependencies required.
+# MUI is already installed - no changes needed
+# RTK Query is already in use - no changes needed
 ```
 
 ## Alternatives Considered
 
 | Recommended | Alternative | When to Use Alternative |
 |-------------|-------------|-------------------------|
-| Typed per-resume contact fields on `Resume` | Freeform JSON contact blob | Only use JSON if the contact shape is expected to vary widely in the near term. |
-| Shared normalization utility for all renderers | Surface-specific formatting in each template | Only acceptable if there is a deliberate product reason for HTML and PDF headers to differ. |
-| Resume-owned contact snapshot | Live fallback to `User` profile data | Only use profile fallback if product intent is that editing profile retroactively updates every resume. |
+| React Hook Form + Zod | Yup + React Hook Form | Only if team prefers Yup's API; Zod preferred here for type inference and server/client schema reuse |
+| React Hook Form | Formik | React Hook Form has better performance (uncontrolled inputs) and lighter bundle; Formik considered legacy |
+| New error components | react-hook-form's ErrorMessage component | Use built-in ErrorMessage for simple cases; custom MUI-styled components for consistent UX |
 
 ## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| New form library for this feature | Adds churn with no real benefit for a fixed set of fields | Existing builder form/state approach |
-| HTML-to-PDF/browser print pipeline | Duplicates rendering concerns and diverges from the established PDF path | Existing `@react-pdf/renderer` flow |
-| Separate contact schema per surface | Increases drift risk between builder, PDF, and public resume outputs | One shared resume contact contract + normalization layer |
-| Full-address-by-default modeling | Current resume guidance discourages full street addresses in standard headers | City/state or city/country location fields |
+| Controlled form inputs (useState per field) | Performance overhead; re-renders on every keystroke | React Hook Form's uncontrolled inputs with register/useController |
+| Client-side only validation | Duplicates server validation logic; drift risk | Share Zod schemas between client forms and server API validation |
+| Yup for new schemas | Would require maintaining two validation libraries | Zod already in use; unified schema approach |
 
 ## Stack Patterns by Variant
 
-**If the field set stays fixed:**
-- Use typed nullable columns or a tightly typed object on `Resume`
-- Because the expected header fields are stable and benefit from explicit validation
+**If forms are simple (1-5 fields):**
+- Use `useForm` with `zodResolver` directly in component
+- Use `errors[field]?.message` for inline errors
 
-**If future milestones add custom role-specific links:**
-- Extend the shared contact model deliberately after the fixed core fields ship
-- Because custom/freeform links are a differentiator, not table stakes for this milestone
+**If forms are complex (modal-based, reusable):**
+- Use `FormProvider` pattern to share form context
+- Create reusable form wrapper component with submit handler
+
+**If integrating with RTK Query:**
+- Pass form `onSubmit` handler to RTK Query mutation's `onSubmit`
+- Handle mutation errors by setting form errors programmatically via `setError`
+
+## Integration with Existing Stack
+
+### Existing Patterns to Reuse
+
+| Existing | How to Integrate |
+|----------|------------------|
+| Zod schemas in `shared/src/*.schema.ts` | Import and use directly in form `zodResolver` |
+| MUI TextField components | Wrap with `Controller` component from react-hook-form |
+| RTK Query mutations | Call mutation.mutate() in form onSubmit handler |
+| Feature flag system | Apply to conditionally enable/disable validation fields |
+
+### Controller Pattern for MUI
+
+```typescript
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { TextField } from '@mui/material';
+import { z } from 'zod';
+import { SomeExistingSchema } from '@/shared/src/some.schema';
+
+const schema = SomeExistingSchema; // Reuse existing Zod schema
+
+function MyForm() {
+  const { control, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(schema),
+  });
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Controller
+        name="email"
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="Email"
+            error={!!errors.email}
+            helperText={errors.email?.message}
+          />
+        )}
+      />
+    </form>
+  );
+}
+```
+
+### RTK Query Error Handling
+
+```typescript
+import { useUpdateResumeMutation } from '@/features/resumes/resumesApi';
+
+function ResumeForm() {
+  const [updateResume, { error: rtkError }] = useUpdateResumeMutation();
+  const { setError, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(UpdateResumeSchema),
+  });
+
+  const onSubmit = async (data) => {
+    try {
+      await updateResume(data).unwrap();
+    } catch (err) {
+      // Map server errors to form fields
+      if (err?.status === 400 && err?.data?.fieldErrors) {
+        Object.entries(err.data.fieldErrors).forEach(([field, message]) => {
+          setError(field, { message });
+        });
+      }
+    }
+  };
+
+  return <form onSubmit={handleSubmit(onSubmit)}>{/* fields */}</form>;
+}
+```
 
 ## Version Compatibility
 
 | Package A | Compatible With | Notes |
 |-----------|-----------------|-------|
-| Existing React client | Existing RTK Query/shared schema setup | No stack change required; extend current contracts only. |
-| Existing server Prisma model | Existing resume CRUD endpoints | Add fields through the current migration flow. |
-| `@react-pdf/renderer` | Existing resume PDF components | Supports clickable links and wrapped text for contact items. |
-
-## Sources
-
-- https://react-pdf.org/components — verified clickable PDF link support
-- https://react-pdf.org/advanced — verified existing renderer remains suitable for preview/download updates
-- https://www.prisma.io/docs/orm/prisma-client/special-fields-and-types/working-with-json-fields — used to compare typed fields vs JSON storage tradeoffs
-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete — referenced for native contact-field semantics
+| Zod 4.3.6 | React Hook Form 7.x via @hookform/resolvers 5.x | Works out of the box |
+| React Hook Form 7.71.2 | MUI 7.x via Controller | Verified pattern |
+| @hookform/resolvers 5.2.2 | Zod 3.x and 4.x | Supports both Zod versions |
+| React 19.x | React Hook Form 7.x | Compatible |
 
 ---
-*Stack research for: Resume builder contact-header redesign*
+
+*Stack research for: Form Validation (Zod + React Hook Form)*
 *Researched: 2026-03-15*

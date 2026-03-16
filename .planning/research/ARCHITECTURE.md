@@ -1,172 +1,271 @@
-# Architecture Research
+# Architecture: Form Validation with Zod
 
-**Domain:** Resume builder contact-header redesign
+**Project:** Resume Hub v3.12
 **Researched:** 2026-03-15
 **Confidence:** HIGH
 
-## Standard Architecture
+## Executive Summary
 
-### System Overview
+Resume Hub has a **shared package** (`@resume-hub/shared`) with Zod schemas already in place, but the server still uses class-validator DTOs and the client performs manual validation. This milestone should leverage the existing shared package architecture to implement unified Zod-based validation across both client and server.
 
-```text
-┌─────────────────────────────────────────────────────────────┐
-│                    Builder / Public UI                     │
-├─────────────────────────────────────────────────────────────┤
-│  PersonalInfoStep  ResumePreview  PublicResumeView         │
-│         │                │                │                │
-├─────────┴────────────────┴────────────────┴────────────────┤
-│                Shared Resume Contact Model                 │
-├─────────────────────────────────────────────────────────────┤
-│  Builder draft state  RTK Query payloads  Template props   │
-├─────────────────────────────────────────────────────────────┤
-│                 Express Resume CRUD Layer                  │
-│        ResumesService / public resume payload assembly     │
-├─────────────────────────────────────────────────────────────┤
-│                     Prisma Resume Store                    │
-└─────────────────────────────────────────────────────────────┘
+**Key finding:** The infrastructure for shared validation already exists. The work is in migrating server DTOs to use shared Zod schemas and adding Zod-based form components to the client.
+
+## Current Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        Client (React)                          │
+│  ┌─────────────────┐    ┌──────────────────────────────────┐  │
+│  │   Forms         │    │       RTK Query API              │  │
+│  │ (manual state   │───▶│  (uses types from @shared)       │  │
+│  │  validation)    │    │                                  │  │
+│  └─────────────────┘    └──────────────────────────────────┘  │
+└────────────────────────────┬────────────────────────────────────┘
+                            │ imports types from
+                            ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    @resume-hub/shared                           │
+│  ┌──────────────────────────────────────────────────────────┐  │
+│  │ Zod Schemas (resumes.schema.ts, analysis.schema.ts)     │  │
+│  │ - Already exports type: inferred from Zod schemas       │  │
+│  │ - Already has zod as dependency                          │  │
+│  └──────────────────────────────────────────────────────────┘  │
+└────────────────────────────┬────────────────────────────────────┘
+                            │ NOT USED (currently)
+                            ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    Server (NestJS)                             │
+│  ┌────────────────────────┐    ┌────────────────────────────┐ │
+│  │  class-validator DTOs  │    │   nestjs-zod installed    │ │
+│  │ (duplicates schemas)    │    │   but not used           │ │
+│  └────────────────────────┘    └────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-### Component Responsibilities
+## Where Zod Schemas Live
 
-| Component | Responsibility | Typical Implementation |
-|-----------|----------------|------------------------|
-| Resume contact contract | Own the canonical shape for per-resume header data | Shared schema plus mirrored server DTO updates |
-| Builder contact editor | Let user edit/save the per-resume header fields | Extend existing builder draft state and `PersonalInfoStep` |
-| Contact formatter/presenter | Normalize display text and clickable links across surfaces | Shared helper returning ordered header items |
-| Renderers | Show identical header content in preview, PDF, and public resume | Reuse normalized contact model in HTML and PDF templates |
-| Resume persistence | Save and fetch the contact snapshot with the resume | Prisma model + existing resume service flows |
+### Current Location: `/shared/src/`
 
-## Recommended Project Structure
+| File | Contents | Used By |
+|------|----------|---------|
+| `resumes.schema.ts` | Resume create/update schemas, ResumeSection | Client (types), NOT server |
+| `analysis.schema.ts` | JobAnalysis schemas | Client (types) |
+| `ai-resume-assistant.schema.ts` | AI assistant schemas | Client (types) |
+| `resume-template-config.ts` | Template config constants | Both |
+| `utils/normalization.ts` | Email/phone normalization | Both |
 
-```text
-client/src/features/resumes/
-├── components/build-resume/    # Builder editing workflow and steps
-├── components/templates/       # Public/shared HTML resume templates
-├── components/resume-pdf/      # PDF resume rendering
-├── utils/                      # section mapping, template registry, contact formatting
-└── resumesApi.ts               # Shared resume CRUD client
+### Recommended Structure for v3.12
 
-server/src/resumes/
-├── resumes.controller.ts       # Authenticated CRUD endpoints
-├── public-resumes.controller.ts# Shared/public resume payloads
-├── resumes.service.ts          # Persistence logic
-└── resumes.dto.ts              # DTO validation
+Add new schema files following the existing pattern:
 
+```
 shared/src/
-└── resumes.schema.ts           # Shared resume contract
+├── forms/                     # NEW: Form-specific schemas
+│   ├── jobs.schema.ts        # JobForm validation
+│   ├── applications.schema.ts # ApplicationForm validation
+│   ├── bullets.schema.ts      # BulletForm validation
+│   └── common.schema.ts      # Shared: email, phone, url validators
+├── resumes.schema.ts          # Existing
+├── analysis.schema.ts         # Existing
+└── index.ts                   # Export all
 ```
 
-### Structure Rationale
+## How to Share Between Client and Server
 
-- **Shared schema first:** current architecture already relies on a shared resume contract; extending it first prevents client/server drift.
-- **Formatter in utils:** one contact formatter reduces duplicate link and wrapping logic across HTML/PDF surfaces.
-- **Separate public resume path:** current public/shared resume assembly is distinct and must be updated explicitly rather than assumed to inherit authenticated resume changes.
+### Option 1: Shared Package (Recommended)
 
-## Architectural Patterns
+The `@resume-hub/shared` package is already set up as an npm workspace dependency used by both client and server.
 
-### Pattern 1: Resume-Owned Snapshot
+**Client usage:**
+```typescript
+// client/src/features/jobs/components/JobForm.tsx
+import { z } from 'zod';
+import { JobFormSchema } from '@shared/forms/jobs.schema';
 
-**What:** Store contact-header data directly on the resume rather than deriving it from the live user profile.
-**When to use:** When each resume can intentionally differ and public/shared output must stay stable over time.
-**Trade-offs:** Slightly more data duplication, but dramatically lower coupling and fewer surprise retroactive changes.
-
-### Pattern 2: Shared Contact Normalization
-
-**What:** Build one helper that converts stored contact fields into render-ready items with `displayText` and `href`.
-**When to use:** When multiple renderers need the same ordering, formatting, and link behavior.
-**Trade-offs:** Small upfront abstraction cost, but avoids HTML/PDF/public divergence.
-
-### Pattern 3: Surface-by-Surface Verification
-
-**What:** Treat builder preview, PDF, and public/shared resume as separate integration targets with shared fixtures.
-**When to use:** When one stored model feeds multiple renderers with different layout/link behavior.
-**Trade-offs:** More verification work, but it catches the exact drift this milestone is meant to prevent.
-
-## Data Flow
-
-### Request Flow
-
-```text
-[User edits contact header]
-    ↓
-[Builder step state]
-    ↓
-[RTK Query resume mutation]
-    ↓
-[Express controller / service]
-    ↓
-[Prisma resume persistence]
-    ↓
-[Resume fetch/public payload]
-    ↓
-[Shared contact formatter]
-    ↓
-[Preview / PDF / Public renderers]
+export function JobForm() {
+  const form = useForm({
+    resolver: zodResolver(JobFormSchema),
+  });
+  // ...
+}
 ```
 
-### State Management
+**Server migration (using nestjs-zod):**
+```typescript
+// server/src/jobs/jobs.dto.ts (REPLACE with shared import)
+import { ZodSchema, zodTransform } from 'nestjs-zod';
+import { JobFormSchema } from '@shared/forms/jobs.schema';
 
-```text
-[Stored resume contact fields]
-    ↓ hydrate
-[Builder draft state] <-> [User input changes]
-    ↓ save
-[Resume mutation payload]
-    ↓ refetch/use in renderers
-[Preview, PDF, Public views]
+export const CreateJobDto: ZodSchema = JobFormSchema;
+
+@Controller('jobs')
+export class JobsController {
+  @Post()
+  create(@Body() payload: CreateJobDto) { // nestjs-zod transforms automatically
+    // payload is already typed as the inferred Zod type
+  }
+}
 ```
 
-### Key Data Flows
+### Build Configuration
 
-1. **Edit and save:** user edits contact data in the builder, saves the resume, and receives the stored resume-owned header back.
-2. **Render consistency:** the same saved header data feeds builder preview, PDF export, and public/shared resume output.
-3. **Internal metadata split:** resume name/target job remain available for app organization but do not flow into the rendered header presenter.
+**Client needs zod as direct dependency** (currently only in shared):
 
-## Scaling Considerations
+```json
+// client/package.json
+{
+  "dependencies": {
+    "zod": "^3.23.8",
+    "@hookform/resolvers": "^5.0.0",
+    "react-hook-form": "^7.56.0"
+  }
+}
+```
 
-| Scale | Architecture Adjustments |
-|-------|--------------------------|
-| Current scale | Monolith with shared schema/utilities is sufficient |
-| Higher usage of public resumes | Add stronger regression coverage around caching and public payload invalidation before considering deeper changes |
-| Large template expansion | Consider centralizing the header presenter even further if many template variants emerge |
-
-### Scaling Priorities
-
-1. **First bottleneck:** Renderer drift across templates — fix with a shared contact presenter and fixture-based tests.
-2. **Second bottleneck:** Public payload inconsistency — fix by making public resume assembly explicitly resume-owned.
-
-## Anti-Patterns
-
-### Anti-Pattern 1: Live Profile Merge
-
-**What people do:** Render resume header from a mix of resume data and current user profile fields.
-**Why it's wrong:** One profile edit silently changes old resumes and shared links.
-**Do this instead:** Save a per-resume contact snapshot and render from that snapshot only.
-
-### Anti-Pattern 2: Renderer-Specific Header Logic
-
-**What people do:** Format links/order/visibility separately in each template.
-**Why it's wrong:** Preview, PDF, and public outputs stop matching.
-**Do this instead:** Normalize once, then feed all renderers from the same ordered header model.
+**Server already has zod and nestjs-zod** - just needs migration.
 
 ## Integration Points
 
-### Internal Boundaries
+### 1. RTK Query API Types (No Changes Needed)
 
-| Boundary | Communication | Notes |
-|----------|---------------|-------|
-| Shared schema ↔ server DTOs | API contract | Both need updates because this repo keeps separate DTO definitions. |
-| Resume service ↔ Prisma model | Direct persistence | Add contact fields and return them from create/update/read flows. |
-| Builder draft ↔ section mapping | Direct state serialization | Existing builder workflow needs new draft fields and payload mapping. |
-| Public payload ↔ public UI | API payload | Public resume assembly currently bypasses the shared resume shape and must be corrected. |
-| Contact formatter ↔ HTML/PDF templates | Direct prop usage | Shared formatter should own item ordering and link normalization. |
+The RTK Query already uses types from `@shared`:
+
+```typescript
+// client/src/features/resumes/resumesApi.ts
+import type { Resume, CreateResumeDto, UpdateResumeDto } from '@shared/resumes.schema';
+```
+
+When schemas are updated in shared, types automatically propagate to:
+- API mutation inputs
+- Response types
+- Generated hooks
+
+### 2. Server Route Handlers
+
+Migration path using nestjs-zod:
+
+| Current | Target |
+|---------|--------|
+| `class-validator` DTOs | Zod schemas from `@shared` |
+| `@Body() dto: DtoClass` | `@Body() payload: ZodSchema` |
+| Manual transform/validate | Automatic with `nestjs-zod` |
+
+### 3. Client Forms
+
+New integration points:
+
+| Form | Schema Location | Notes |
+|------|-----------------|-------|
+| BulletForm | `@shared/forms/bullets.schema.ts` | New schema needed |
+| JobForm | `@shared/forms/jobs.schema.ts` | New schema needed |
+| ApplicationForm | `@shared/forms/applications.schema.ts` | New schema needed |
+| ResumeForm | `@shared/resumes.schema.ts` | Already exists, enhance |
+
+## Data Flow with Zod Validation
+
+```
+User Input
+    │
+    ▼
+┌─────────────────┐
+│ React Form     │ ◀── Zod schema from @shared
+│ (react-hook-   │
+│  form + zod)   │
+└────────┬────────┘
+         │ Validates locally (real-time feedback)
+         │
+    ┌────▼─────┐
+    │ Valid?   │
+    └────┬─────┘
+   Yes   │   No
+    │    ▼
+    │  Show inline errors
+    │  (prevent submission)
+    │
+    ▼
+RTK Query Mutation
+    │
+    ▼
+┌─────────────────┐
+│ Server         │ ◀── Same Zod schema from @shared
+│ (nestjs-zod    │     (re-validates, defense in depth)
+│  middleware)   │
+└────────┬────────┘
+         │
+    ┌────▼─────┐
+    │ Valid?   │
+    └────┬─────┘
+   Yes   │   No
+    │    ▼
+    │  400 Bad Request
+    │
+    ▼
+Database (Prisma)
+```
+
+## Build Order
+
+Given the dependencies, this is the recommended implementation order:
+
+### Phase 1: Foundation
+1. **Add zod + react-hook-form to client** - New dependencies
+2. **Build shared/forms/common.schema.ts** - Email, phone, URL validators (used by multiple forms)
+3. **Build shared/forms schema files** - For each form needing validation
+
+### Phase 2: Server Migration
+4. **Update server to use shared Zod schemas** - Replace class-validator DTOs with nestjs-zod
+5. **Add server-side validation tests** - Verify schema coverage
+
+### Phase 3: Client Integration
+6. **Add useZodForm hook or wrapper** - Consistent form handling
+7. **Update BulletForm** - First form to use Zod
+8. **Update remaining forms** - Job, Application, Resume forms
+
+### Phase 4: Polish
+9. **Error message consistency** - Centralize error messages
+10. **Real-time validation** - Enable on-change validation for all forms
+
+## Modified vs New Components
+
+### New Components
+- `shared/src/forms/*.schema.ts` - New Zod schemas
+- `client/src/hooks/useZodForm.ts` - Optional: custom hook for Zod + react-hook-form
+
+### Modified Components
+- `server/src/*/dtos.ts` - Replace with imports from @shared
+- `server/src/main.ts` - Ensure nestjs-zod pipe is configured
+- `client/src/features/*/components/*Form.tsx` - Add Zod validation
+
+### No Changes Needed
+- RTK Query API definitions (already use shared types)
+- Prisma schema (validation is separate from DB constraints)
+
+## Risk Assessment
+
+| Risk | Mitigation |
+|------|------------|
+| Schema divergence between client/server | Single source of truth in @shared |
+| Server validation redundancy | NestJS Zod transformer handles automatically |
+| Form UX regression | Test real-time validation doesn't block typing |
+| Bundle size increase | Zod is tree-shakeable, only import needed schemas |
+
+## Confidence Assessment
+
+| Area | Level | Notes |
+|------|-------|-------|
+| Schema location | HIGH | @shared already established |
+| Client integration | HIGH | react-hook-form + zod is standard pattern |
+| Server integration | MEDIUM | nestjs-zod installed but not configured |
+| Type sharing | HIGH | Already working for resumes |
 
 ## Sources
 
-- Local code references identified in current repo analysis
-- https://react-pdf.org/components — PDF link/render support
-- https://react-pdf.org/advanced — rerender and wrapping behavior
+- Shared package: `/shared/package.json` (zod ^3.23.8 already present)
+- Server: `/server/package.json` (nestjs-zod ^5.1.1 installed)
+- Client types: `/client/src/services/resumes.ts` (imports from @shared)
+- RTK Query: `/client/src/features/resumes/resumesApi.ts` (uses shared types)
+- Server DTOs: `/server/src/resumes/resumes.dto.ts` (class-validator - migration needed)
 
 ---
-*Architecture research for: Resume builder contact-header redesign*
+*Architecture research for: Zod-based form validation integration*
 *Researched: 2026-03-15*
