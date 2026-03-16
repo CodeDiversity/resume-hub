@@ -33,6 +33,7 @@
 - Font family selection
 - Real-time PDF preview
 - PDF export with @react-pdf/renderer
+- **Header Auto-Population** — Pre-populates contact header from user profile when creating new resumes (Feature 91)
 
 ### Next (Upcoming) 🚀
 - [AI content suggestions]
