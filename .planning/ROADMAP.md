@@ -199,6 +199,16 @@ Plans:
 **Plans:** 1/1 plans complete
 - [ ] 96-01-PLAN.md — Wire applicationId to InterviewForm defaultValues
 
+### Phase 97: Phone format validation
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 96
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 97 to break down)
+
 ---
 
 *Generated: 2026-03-16*
