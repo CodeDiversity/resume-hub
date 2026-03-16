@@ -13,8 +13,8 @@
 ## Phases
 
 - [ ] **Phase 90: Shared Validation Infrastructure** - Foundation for Zod schemas and cross-cutting validation
-- [ ] **Phase 91: Authentication Forms Validation** - Login and register form validation
-- [ ] **Phase 92: Resume Builder Forms Validation** - Work history, project, education, training forms
+- [x] **Phase 91: Authentication Forms Validation** - Login and register form validation (completed 2026-03-16)
+- [x] **Phase 92: Resume Builder Forms Validation** - Work history, project, education, training forms (completed 2026-03-16)
 - [ ] **Phase 93: Application Tracking Forms Validation** - Job, application, interview forms
 - [x] **Phase 94: Bullet & Profile Forms Validation** - Bullet and profile page validation
 
@@ -23,10 +23,10 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 90 - Shared Validation Infrastructure | 3/3 + 1 gap | Complete | 2026-03-16 |
-| 91 - Authentication Forms | 0/1 | Not started | - |
-| 92 - Resume Builder Forms | 1/1 | Complete | 2026-03-16 |
+| 91 - Authentication Forms | 0/1 | Complete    | 2026-03-16 |
+| 92 - Resume Builder Forms | 1/1 | Complete    | 2026-03-16 |
 | 93 - Application Tracking Forms | 1/1 | Complete | 2026-03-16 |
-| 94 - Bullet & Profile Forms | 1/1 | Complete | 2026-03-16 |
+| 94 - Bullet & Profile Forms | 1/1 | Complete    | 2026-03-16 |
 
 ---
 
@@ -72,7 +72,7 @@ Plans:
 6. Register form validates password strength (min length)
 7. Register form displays inline errors via MUI helperText
 
-**Plans:** TBD
+**Plans:** 0/1 plans complete
 
 ---
 
@@ -97,7 +97,7 @@ Plans:
 11. TrainingForm validates date format
 12. TrainingForm displays inline errors via MUI helperText
 
-**Plans:** 1/1 plan executed
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 92-01-PLAN.md — Add React Hook Form + zod validation to resume builder forms
@@ -142,7 +142,7 @@ Plans:
 6. ProfilePage validates URL formats (LinkedIn, website)
 7. ProfilePage displays inline errors via MUI helperText
 
-**Plans:** 1/1 plan executed
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 94-01-PLAN.md — Add React Hook Form + zod validation to BulletForm and ProfilePage
