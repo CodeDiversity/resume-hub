@@ -22,7 +22,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 90 - Shared Validation Infrastructure | 3/3 | Complete | 2026-03-16 |
+| 90 - Shared Validation Infrastructure | 3/3 + 1 gap | In progress | - |
 | 91 - Authentication Forms | 0/1 | Not started | - |
 | 92 - Resume Builder Forms | 0/1 | Not started | - |
 | 93 - Application Tracking Forms | 0/1 | Not started | - |
@@ -46,12 +46,13 @@
 4. Form shows all validation errors on submit (not just first error)
 5. Server returns structured validation errors that map to form fields
 
-**Plans:** 3/3 plans executed
+**Plans:** 3/3 plans executed + 1 gap closure plan
 
 Plans:
-- [ ] 90-01-PLAN.md — Create shared auth Zod schemas and install client dependencies
-- [ ] 90-02-PLAN.md — Migrate server auth endpoints to use ZodValidationPipe
-- [ ] 90-03-PLAN.md — Implement React Hook Form in Login/Register forms
+- [x] 90-01-PLAN.md — Create shared auth Zod schemas and install client dependencies
+- [x] 90-02-PLAN.md — Migrate server auth endpoints to use ZodValidationPipe
+- [x] 90-03-PLAN.md — Implement React Hook Form in Login/Register forms
+- [ ] 90-04-PLAN.md — GAP CLOSURE: Fix validation mode and use shared schemas
 
 ---
 
