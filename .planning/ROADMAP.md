@@ -22,7 +22,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 90 - Shared Validation Infrastructure | 1/3 | In Progress|  |
+| 90 - Shared Validation Infrastructure | 3/3 | Complete | 2026-03-16 |
 | 91 - Authentication Forms | 0/1 | Not started | - |
 | 92 - Resume Builder Forms | 0/1 | Not started | - |
 | 93 - Application Tracking Forms | 0/1 | Not started | - |
@@ -46,7 +46,7 @@
 4. Form shows all validation errors on submit (not just first error)
 5. Server returns structured validation errors that map to form fields
 
-**Plans:** 1/3 plans executed
+**Plans:** 3/3 plans executed
 
 Plans:
 - [ ] 90-01-PLAN.md — Create shared auth Zod schemas and install client dependencies

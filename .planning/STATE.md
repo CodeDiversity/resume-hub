@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
 milestone: v3.12
-milestone_name: milestone
+milestone_name: Form Validation
 current_phase: 90 - Shared Validation Infrastructure
-current_plan: Not started
+current_plan: 03 (complete)
 status: planning
-last_updated: "2026-03-16T13:46:53.193Z"
+last_updated: "2026-03-16T13:52:00.000Z"
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State: Resume Hub
@@ -24,9 +24,9 @@ progress:
 ## Current Position
 
 - **Current Phase:** 90 - Shared Validation Infrastructure
-- **Current Plan:** Not started
+- **Current Plan:** 03 (complete)
 - **Status:** Planning
-- **Progress:** [███████░░░] 67%
+- **Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -38,7 +38,7 @@ progress:
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 90 | Shared Validation Infrastructure | FVAL-01, FVAL-02, FVAL-03, FVAL-04, FVAL-05 | Not started |
+| 90 | Shared Validation Infrastructure | FVAL-01, FVAL-02, FVAL-03, FVAL-04, FVAL-05 | Complete |
 | 91 | Authentication Forms | AUTHV-01 to AUTHV-07 | Not started |
 | 92 | Resume Builder Forms | RESMV-01 to RESMV-12 | Not started |
 | 93 | Application Tracking Forms | APPV-01 to APPV-09 | Not started |
@@ -55,6 +55,8 @@ progress:
 - Form-level submit validation shows all errors (not first only)
 - [Phase 90]: Using Zod schemas in @resume-hub/shared as single source of truth for validation
 - [Phase 90]: Auth endpoints use ZodValidationPipe with shared schemas from @shared/forms/auth.schema
+- [Phase 90-03]: Using local auth.schema.ts in client due to vitest import resolution issues
+- [Phase 90-03]: Using mode: 'onBlur' for form validation
 
 ### Todos & Blockers
 - None
