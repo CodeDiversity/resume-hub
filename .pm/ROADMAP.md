@@ -5,6 +5,7 @@
 ## Features
 
 - [x] **Feature 90: Form Validation** — Add Zod-based inline validation to all user-facing forms (Partially implemented - needs phone validation)
+- [ ] **Feature 92: E2E Testing with Playwright** — Add E2E tests for key user flows
 
 ---
 
@@ -64,6 +65,14 @@ Quick wins and high-impact improvements.
 - **Why:** Users will submit invalid data and need clear feedback. Currently no inline validation exists on any forms.
 - **Impact:** High · **Effort:** M
 - **Details:** Add Zod-based inline validation to all forms: Login, Register, Job Form, Bullet Form, Application Form, Work History Form, Project Form, Skills Form, Education Form, Training Form
+- **Depends on:** None
+
+---
+
+### E2E Testing with Playwright
+- **Why:** Catch edge cases and bugs in critical user flows before they reach production. Unit tests miss integration issues.
+- **Impact:** Medium · **Effort:** S
+- **Details:** Add Playwright for E2E testing. Cover 3 key flows: Login, Create Resume, Export PDF. Run locally (`npm run e2e`) and on CI for PRs.
 - **Depends on:** None
 
 ---
@@ -149,6 +158,7 @@ Moonshots, major architectural shifts, or ideas that need more validation before
 |---------|----------|--------|
 | 90. Form Validation | 0/TBD | Partially Implemented (needs phone validation) |
 | 91. Resume Builder Header Auto-Population | 0/TBD | Not started |
+| 92. E2E Testing with Playwright | 0/TBD | Not started |
 
 ---
 

@@ -68,6 +68,25 @@ Decisions are logged as they're made. Each entry captures the context, rationale
 
 ---
 
+## 2026-03-16 — Feature Discussion: E2E Testing with Playwright
+**Context:** Discussed adding Playwright for E2E testing to catch edge cases in critical user flows.
+
+**Decision:** Added to Horizon 1 as Feature 92.
+
+**Rationale:**
+- Unit tests miss integration issues between frontend and backend
+- 3 key flows (Login, Create Resume, Export PDF) cover the core user journey
+- Can run locally during development and on CI for PRs
+- Low maintenance if scoped to just 3 flows
+- Gives confidence when making changes to core flows
+
+**Alternatives Considered:**
+- Discard — No, catching bugs before they reach users is valuable
+- Full E2E suite — Too much maintenance, stick to minimum viable
+- CI only — User wants local + CI for dev workflow
+
+---
+
 ## 2026-03-15 — Project Initialized
 **Context:** Starting PM tracking for existing Resume Hub project.
 
