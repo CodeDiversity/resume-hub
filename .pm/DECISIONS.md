@@ -4,6 +4,52 @@ Decisions are logged as they're made. Each entry captures the context, rationale
 
 ---
 
+## 2026-03-15 — Feature Discussion: Monetization & Payment System
+**Context:** Discussed adding free/paid tiers with payment integration to cover hosting costs and generate revenue.
+
+**Decision:** Added to Horizon 4 (Long-Term) — revisit after v1 launch.
+
+**Rationale:**
+- Hosting costs are manageable: ~$30-50/mo for full stack (Vercel free, Railway ~$5, Supabase free, Groq API $5-20)
+- Can launch for free initially, break even with 3-6 users at $9.99 one-time
+- Building a full payment platform before launch is premature — don't know what users will pay for yet
+- Better to ship, get users, then add monetization based on actual usage data
+
+**Pricing Options Identified:**
+- Simple one-time "Pro" unlock (e.g., $9.99 for advanced templates + AI)
+- Stripe with subscription tiers (more complex)
+- Gumroad/Lemon Sqoosh for simple digital goods
+
+**Key Insight:** Revenue model should follow product-market fit, not precede it. Ship first, monetize later.
+
+**Alternatives Considered:**
+- Add to Horizon 1-2 — No, blocks launch and adds unnecessary complexity
+- Build subscription platform now — Too early, need user data first
+
+---
+
+## 2026-03-15 — Feature Discussion: Admin UI
+**Context:** Discussed adding admin dashboard for NLP database updates and user management.
+
+**Decision:** Added to Horizon 4 (Long-Term).
+
+**Rationale:** Admin UI is internal maintenance convenience, not user-facing value. NLP taxonomy can be updated via code deploys for now. Users don't see or care about this feature. Better to ship user-facing features first (Form Validation, Templates, Cover Letters, ATS Simulator) before building admin tooling. Can revisit post-MVP.
+
+**Alternatives Considered:**
+- Horizon 1-2 — No, blocks real user features
+- Discard — Maybe revisit later
+
+---
+
+## 2026-03-15 — Roadmap Created
+**Context:** Post-v3.10, planning next features.
+
+**Decision:** Prioritized 3 Horizon 1 features (Form Validation, Templates, Cover Letter), 1 Horizon 2 feature (ATS Simulator), and captured 3 Horizon 4 long-term ideas (Interview Prep, Salary Tool, Market Analytics).
+
+**Rationale:** Based on current capabilities, deferred scope, competitor analysis (Kickresume, Teal, Rezi), and user needs. Form validation is critical quality (Phase 8 incomplete). Templates and cover letters are quick wins. ATS scoring differentiates from competitors.
+
+---
+
 ## 2026-03-15 — Project Initialized
 **Context:** Starting PM tracking for existing Resume Hub project.
 
