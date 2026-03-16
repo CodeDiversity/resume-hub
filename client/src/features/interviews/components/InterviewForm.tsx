@@ -81,6 +81,7 @@ export function InterviewForm({
   onClose,
   onSubmit,
   interview,
+  applicationId,
 }: InterviewFormProps) {
   if (!open) {
     return null;
@@ -95,6 +96,7 @@ export function InterviewForm({
         onClose={onClose}
         onSubmit={onSubmit}
         interview={interview}
+        applicationId={applicationId}
       />
     </LocalizationProvider>
   );
@@ -104,12 +106,14 @@ interface InterviewFormDialogProps {
   onClose: () => void;
   onSubmit: (data: CreateInterviewDto | UpdateInterviewDto) => void;
   interview?: Interview;
+  applicationId: string;
 }
 
 function InterviewFormDialog({
   onClose,
   onSubmit,
   interview,
+  applicationId,
 }: InterviewFormDialogProps) {
   const isEditMode = !!interview;
 
@@ -124,7 +128,7 @@ function InterviewFormDialog({
     resolver: zodResolver(InterviewSchema),
     mode: 'onBlur',
     defaultValues: {
-      applicationId: '',
+      applicationId: applicationId || '',
       type: InterviewTypes.PHONE,
       interviewer: '',
       interviewerEmail: '',
@@ -149,7 +153,7 @@ function InterviewFormDialog({
       });
     } else {
       reset({
-        applicationId: '',
+        applicationId: applicationId || '',
         type: InterviewTypes.PHONE,
         interviewer: '',
         interviewerEmail: '',
@@ -158,7 +162,7 @@ function InterviewFormDialog({
         notes: '',
       });
     }
-  }, [interview, reset]);
+  }, [interview, reset, applicationId]);
 
   const handleDateChange = (newValue: Dayjs | null) => {
     setValue('scheduledDate', newValue?.toISOString() || '');
