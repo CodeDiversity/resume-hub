@@ -17,7 +17,7 @@
 - [x] **Phase 92: Resume Builder Forms Validation** - Work history, project, education, training forms (completed 2026-03-16)
 - [x] **Phase 93: Application Tracking Forms Validation** - Job, application, interview forms
 - [x] **Phase 94: Bullet & Profile Forms Validation** - Bullet and profile page validation
-- [ ] **Phase 95: Phase 91 Verification** - Verify auth form validation (gap closure)
+- [x] **Phase 95: Phase 91 Verification** - Verify auth form validation (gap closure) (completed 2026-03-16)
 - [x] **Phase 96: InterviewForm ApplicationId Wiring** - Wire applicationId to form (gap closure)
 
 ## Progress
@@ -29,8 +29,8 @@
 | 92 - Resume Builder Forms | 1/1 | Complete    | 2026-03-16 |
 | 93 - Application Tracking Forms | 1/1 | Complete | 2026-03-16 |
 | 94 - Bullet & Profile Forms | 1/1 | Complete    | 2026-03-16 |
-| 95 - Phase 91 Verification | 1/1 | Complete | 2026-03-16 |
-| 96 - InterviewForm ApplicationId Wiring | 1/1 | In Progress | - |
+| 95 - Phase 91 Verification | 1/1 | Complete    | 2026-03-16 |
+| 96 - InterviewForm ApplicationId Wiring | 1/1 | Complete    | 2026-03-16 |
 
 ---
 
@@ -173,7 +173,7 @@ Plans:
 6. Register form validates password strength (min length)
 7. Register form displays inline errors via MUI helperText
 
-**Plans:** 1/1 plans
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 95-01-PLAN.md — Verify auth form validation (run tests, add missing tests, create VERIFICATION.md)
@@ -196,7 +196,7 @@ Plans:
 2. applicationId is used in form defaultValues when creating new interview
 3. Form submits with correct applicationId value
 
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 - [ ] 96-01-PLAN.md — Wire applicationId to InterviewForm defaultValues
 
 ---
