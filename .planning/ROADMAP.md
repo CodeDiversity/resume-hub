@@ -29,6 +29,7 @@
 | 92 - Resume Builder Forms | 1/1 | Complete    | 2026-03-16 |
 | 93 - Application Tracking Forms | 1/1 | Complete | 2026-03-16 |
 | 94 - Bullet & Profile Forms | 1/1 | Complete    | 2026-03-16 |
+| 95 - Phase 91 Verification | 1/1 | Planned | - |
 | 96 - InterviewForm ApplicationId Wiring | 1/1 | In Progress | - |
 
 ---
@@ -172,6 +173,11 @@ Plans:
 6. Register form validates password strength (min length)
 7. Register form displays inline errors via MUI helperText
 
+**Plans:** 1/1 plans
+
+Plans:
+- [ ] 95-01-PLAN.md — Verify auth form validation (run tests, add missing tests, create VERIFICATION.md)
+
 ---
 
 ### Phase 96: InterviewForm ApplicationId Wiring
@@ -196,4 +202,4 @@ Plans:
 ---
 
 *Generated: 2026-03-16*
-*Next: `/gsd:plan-phase 95`*
+*Next: `/gsd:execute-phase 95`*
