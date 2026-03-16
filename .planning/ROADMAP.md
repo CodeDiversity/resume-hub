@@ -32,7 +32,7 @@
 | 94 - Bullet & Profile Forms | 1/1 | Complete    | 2026-03-16 |
 | 95 - Phase 91 Verification | 1/1 | Complete    | 2026-03-16 |
 | 96 - InterviewForm ApplicationId Wiring | 1/1 | Complete    | 2026-03-16 |
-| 97 - Phone Format Validation | 1/1 | Complete | 2026-03-16 |
+| 97 - Phone Format Validation | 1/1 | Complete    | 2026-03-16 |
 
 ---
 
@@ -206,7 +206,7 @@ Plans:
 **Goal:** Add phone format validation to ProfileSchema using libphonenumber-js
 **Requirements:** PROFV-05
 **Depends on:** Phase 96
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 97-01-PLAN.md — Add phone validation to ProfileSchema and tests
