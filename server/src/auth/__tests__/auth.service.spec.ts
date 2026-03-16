@@ -67,6 +67,7 @@ describe('AuthService', () => {
       const result = await service.register({
         email: 'test@example.com',
         password: 'password123',
+        confirmPassword: 'password123',
       });
 
       expect(result).toHaveProperty('access_token', 'mock-jwt-token');
@@ -81,6 +82,7 @@ describe('AuthService', () => {
         service.register({
           email: 'test@example.com',
           password: 'password123',
+          confirmPassword: 'password123',
         }),
       ).rejects.toThrow(ConflictException);
 
