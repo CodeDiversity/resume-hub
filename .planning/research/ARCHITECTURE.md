@@ -1,204 +1,381 @@
-# Architecture: Header Auto-Population
+# Architecture: E2E Testing with Playwright
 
-**Feature:** Pre-populate resume builder header with user profile data
+**Domain:** End-to-End Testing Integration
 **Researched:** 2026-03-16
 **Confidence:** HIGH
 
 ## Executive Summary
 
-The Header Auto-Population feature fetches the current user's profile data and maps it to the resume header fields when initializing a new resume draft. The integration point is in `BuildResumeWorkflow.tsx` where the `toInitialDraft()` function transforms profile data into the `ResumeBuilderHeader` format.
+Playwright E2E testing integrates with this React + Express/NestJS monorepo by running the full application stack (client + server) and testing through the browser. The client already has Playwright installed (`@playwright/test` v1.57.0) with a visual testing configuration. For E2E testing, the key changes needed are:
 
-**Key finding:** The profile fetching infrastructure already exists (`getProfile()` from `services/profile.ts`). The work is in modifying the draft initialization to accept and map profile data to header fields.
+1. **New Playwright config** for E2E (separate from visual tests)
+2. **webServer configuration** to run both backend and frontend
+3. **Test database setup** with isolated test environment
+4. **Auth state management** via storageState
+5. **CI pipeline updates** to run E2E tests
 
-## Data Mapping
+**Key finding:** The existing `playwright.visual.config.ts` runs only the Vite preview server. E2E tests require both NestJS server (port 3000) and Vite dev server running simultaneously.
 
-### Profile Schema (source)
+## System Overview
+
 ```
-Profile {
-  fullName: string | null
-  email: string
-  phone: string | null
-  city: string | null
-  state: string | null
-  linkedInUrl: string | null
-  portfolioUrl: string | null
+┌─────────────────────────────────────────────────────────────┐
+│                      Playwright Test Runner                  │
+├─────────────────────────────────────────────────────────────┤
+│  ┌──────────────────┐  ┌──────────────────┐                  │
+│  │   Test Files     │  │   Test Utils    │                  │
+│  │  (e2e/*.spec.ts) │  │ (auth, fixtures) │                  │
+│  └────────┬─────────┘  └────────┬─────────┘                  │
+│           │                     │                             │
+│           └──────────┬──────────┘                             │
+│                      │                                        │
+├──────────────────────┼────────────────────────────────────────┤
+│              Playwright Config                               │
+│  - webServer (backend + frontend)                           │
+│  - baseURL: http://127.0.0.1:5173                           │
+│  - databaseURL (test database)                              │
+├─────────────────────────────────────────────────────────────┤
+│                    Browser (Chromium)                         │
+└─────────────────────────────────────────────────────────────┘
+                      │
+          ┌───────────┴───────────┐
+          │                       │
+          v                       v
+┌─────────────────────┐   ┌─────────────────────┐
+│   Vite Dev Server  │   │  NestJS Server     │
+│   (port 5173)      │   │  (port 3000)       │
+│   React Frontend   │   │  Express API       │
+└─────────────────────┘   └─────────────────────┘
+                                  │
+                                  v
+                         ┌─────────────────────┐
+                         │  Test Database      │
+                         │  (PostgreSQL)       │
+                         └─────────────────────┘
+```
+
+## Component Responsibilities
+
+| Component | Responsibility | Implementation |
+|-----------|----------------|----------------|
+| **Playwright Config** | Test runner settings, webServer startup, browser options | `playwright.e2e.config.ts` in client/ |
+| **Test Files** | E2E test scenarios in BDD style | `client/tests/e2e/*.spec.ts` |
+| **Auth Fixtures** | Login/register helpers, session management | `client/tests/e2e/fixtures/auth.ts` |
+| **Database Setup** | Test database creation, seeding, teardown | `client/tests/e2e/setup/database.ts` |
+| **CI Pipeline** | Automated test execution on PRs | `.github/workflows/e2e.yml` (new) |
+
+## Recommended Project Structure
+
+```
+client/
+├── playwright.e2e.config.ts     # NEW: E2E test configuration
+├── playwright.visual.config.ts  # Existing: Visual tests
+├── tests/
+│   ├── e2e/                     # NEW: E2E tests
+│   │   ├── login.spec.ts       # Login flow tests
+│   │   ├── create-resume.spec.ts
+│   │   ├── export-pdf.spec.ts
+│   │   ├── fixtures/
+│   │   │   ├── auth.ts         # Auth helpers
+│   │   │   └── database.ts     # DB helpers
+│   │   └── setup/
+│   │       ├── global-setup.ts # Before all tests
+│   │       └── global-teardown.ts
+│   └── visual/                 # Existing: Visual tests
+```
+
+### Structure Rationale
+
+- **`playwright.e2e.config.ts`:** Separate config from visual tests to keep concerns distinct
+- **`tests/e2e/`:** Co-located with client for shared access to env vars and build tools
+- **`fixtures/`:** Reusable test helpers (auth, database) following Playwright conventions
+- **`setup/`:** Global setup/teardown for test environment initialization
+
+## Architectural Patterns
+
+### Pattern 1: webServer Configuration
+
+**What:** Configure Playwright to start/stop the application servers automatically
+**When to use:** Always for E2E tests - ensures consistent test environment
+**Trade-offs:** Slower test startup vs. reliable environment
+
+```typescript
+// client/playwright.e2e.config.ts
+webServer: [
+  {
+    command: 'cd ../server && npm run start:dev',
+    port: 3000,
+    timeout: 120_000,
+    reuseExistingServer: !process.env.CI,
+  },
+  {
+    command: 'npm run dev -- --port 5173',
+    port: 5173,
+    timeout: 120_000,
+    reuseExistingServer: !process.env.CI,
+  },
+],
+```
+
+### Pattern 2: Test Database Isolation
+
+**What:** Use separate test database to avoid polluting development data
+**When to use:** Required for any tests that modify data
+**Trade-offs:** Additional setup complexity vs. test reliability
+
+```typescript
+// In global-setup.ts
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient({
+  datasources: {
+    db: {
+      url: process.env.TEST_DATABASE_URL ||
+        'postgresql://user:pass@localhost:5432/resume-hub-test',
+    },
+  },
+});
+
+async function globalSetup() {
+  // Reset database before tests
+  await prisma.$executeRaw`TRUNCATE TABLE "User" CASCADE`;
+  await prisma.$executeRaw`TRUNCATE TABLE "Resume" CASCADE`;
+  // ... other tables
 }
 ```
 
-### ResumeBuilderHeader Schema (target)
-```
-ResumeBuilderHeader {
-  headerDisplayName: string | null    <- profile.fullName
-  headerTitle: string | null          <- (NOT IN PROFILE - user input)
-  headerEmail: string | null          <- profile.email
-  headerPhone: string | null          <- profile.phone
-  headerLinkedIn: string | null       <- profile.linkedInUrl
-  headerWebsite: string | null        <- profile.portfolioUrl
-  headerLocation: string | null       <- profile.city + ", " + profile.state
-}
-```
+### Pattern 3: Auth State Reuse
 
-## Component Boundaries
+**What:** Save authenticated browser state to avoid re-login in each test
+**When to use:** Any test requiring authenticated user
+**Trade-offs:** Stale auth state vs. faster tests
 
-| Component | Responsibility | Communicates With |
-|-----------|---------------|-------------------|
-| `BuildResumeWorkflow` | Orchestrates resume building, initializes draft | Uses `toInitialDraft()` to create initial state |
-| `toInitialDraft()` | Transforms Resume + Profile into ResumeBuilderDraft | Receives optional Profile, maps to header |
-| `ContactHeaderStep` | Renders header form fields | Receives header + onHeaderChange from draft |
-| `profile.ts` | Fetches user profile via `getProfile()` | Calls `/users/me` endpoint |
+```typescript
+// In fixtures/auth.ts
+import { test as base } from '@playwright/test';
+
+export const test = base.extend({
+  authenticatedPage: async ({ page }, use }) => {
+    // Check if we have stored auth
+    const storageState = process.env.CI
+      ? undefined
+      : path.join(__dirname, '../.auth/user.json');
+
+    if (storageState) {
+      await page.goto('/');
+      await page.addInitScript({ path: storageState });
+    } else {
+      // Perform login
+      await page.goto('/login');
+      await page.fill('[name="email"]', 'test@example.com');
+      await page.fill('[name="password"]', 'password123');
+      await page.click('[type="submit"]');
+    }
+
+    await use(page);
+  },
+});
+```
 
 ## Data Flow
 
+### Test Execution Flow
+
 ```
-[New Resume Flow]
-      |
-      v
-BuildResumeWorkflow loads
-      |
-      v
-Fetch Profile via getProfile() /users/me
-      |
-      v
-toInitialDraft(resume?, jobId?, profile?) -> ResumeBuilderDraft
-      |
-      |--- header populated from profile if empty
-      |
-      v
-Draft passed to useResumeBuilderDraft(initialDraft)
-      |
-      v
-ContactHeaderStep receives draft.header
-      |
-      v
-User edits/accepts pre-filled values
+npm run e2e
+    │
+    ▼
+Playwright reads playwright.e2e.config.ts
+    │
+    ▼
+globalSetup() runs
+    │   - Connect to test database
+    │   - Reset/truncate tables
+    │   - Seed required data
+    │
+    ▼
+webServer starts (server on 3000, client on 5173)
+    │
+    ▼
+Test files execute in parallel
+    │   ├── login.spec.ts → /login → API /auth/login
+    │   ├── create-resume.spec.ts → /resumes/new → API /resumes
+    │   └── export-pdf.spec.ts → /resumes/:id/export → API /resumes/:id/pdf
+    │
+    ▼
+globalTeardown() runs (optional cleanup)
+    │
+    ▼
+webServer stops (in CI) or stays running (local dev)
+```
+
+### Auth Flow for Tests
+
+```
+Test starts
+    │
+    ├── Has stored .auth/user.json?
+    │   ├── YES → Load cookies/localStorage → Skip login
+    │   └── NO → Perform login flow
+    │       │
+    │       ├── POST /auth/login with credentials
+    │       ├── Server sets auth cookie (HttpOnly)
+    │       ├── Client stores user in localStorage
+    │       └── Save state to .auth/user.json
+    │
+    ▼
+Authenticated - run test assertions
 ```
 
 ## Integration Points
 
-### 1. Profile Fetching (MODIFY)
-**Location:** `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx`
-**Action:** Add profile fetching using existing `getProfile()` from `services/profile.ts`
+### External Services
 
-```typescript
-// Fetch profile when creating new resume (no resume prop)
-const { data: profile } = useQuery({
-  queryKey: ['profile'],
-  queryFn: getProfile,
-  enabled: !resume, // Only fetch for new resumes
-});
-```
+| Service | Integration Pattern | Notes |
+|---------|---------------------|-------|
+| **PostgreSQL** | Separate test database via TEST_DATABASE_URL env | Must be accessible from CI |
+| **Ollama** | AI features disabled via AI_ENABLED=false for tests | Avoids external dependency |
 
-### 2. Draft Initialization (MODIFY)
-**Location:** `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` - `toInitialDraft()` function (line 262-297)
-**Change:** Accept optional profile parameter and map to header fields
+### Internal Boundaries
 
-```typescript
-const toInitialDraft = (
-  resume?: Resume,
-  initialJobId?: string,
-  profile?: Profile,  // NEW PARAMETER
-): ResumeBuilderDraft => {
-  // ... existing logic ...
-
-  // If no resume header exists, populate from profile
-  const headerFromResume = {
-    headerDisplayName: resume?.headerDisplayName,
-    headerTitle: resume?.headerTitle,
-    headerEmail: resume?.headerEmail,
-    headerPhone: resume?.headerPhone,
-    headerLinkedIn: resume?.headerLinkedIn,
-    headerWebsite: resume?.headerWebsite,
-    headerLocation: resume?.headerLocation,
-  };
-
-  const header = {
-    headerDisplayName: headerFromResume.headerDisplayName ?? profile?.fullName ?? null,
-    headerTitle: headerFromResume.headerTitle ?? null,
-    headerEmail: headerFromResume.headerEmail ?? profile?.email ?? null,
-    headerPhone: headerFromResume.headerPhone ?? profile?.phone ?? null,
-    headerLinkedIn: headerFromResume.headerLinkedIn ?? profile?.linkedInUrl ?? null,
-    headerWebsite: headerFromResume.headerWebsite ?? profile?.portfolioUrl ?? null,
-    headerLocation: headerFromResume.headerLocation ??
-      (profile?.city && profile?.state ? `${profile.city}, ${profile.state}` :
-       profile?.city ?? profile?.state ?? null),
-  };
-
-  return { header, /* ... */ };
-};
-```
-
-### 3. Workflow Component Update (MODIFY)
-**Location:** `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` line 312-315
-**Change:** Pass profile to `toInitialDraft()`
-
-```typescript
-const initialDraft = useMemo(
-  () => toInitialDraft(resume, initialJobId, profile),
-  [resume, initialJobId, profile],
-);
-```
-
-## Modified vs New Components
-
-### New Components
-- None required - existing infrastructure is sufficient
-
-### Modified Components
-
-| Component | Change Type | Description |
-|-----------|-------------|-------------|
-| `BuildResumeWorkflow.tsx` | Modify | Add profile query, pass to toInitialDraft |
-| `toInitialDraft()` function | Modify | Accept optional profile, map to header |
-
-### No Changes Needed
-
-| Component | Reason |
-|-----------|--------|
-| `ContactHeaderStep.tsx` | Already handles header display and onChange |
-| `services/profile.ts` | Already has getProfile() |
-| `builderSlice.ts` | Already handles header updates |
-| Existing resume loading | Uses resume-specific header if present |
+| Boundary | Communication | Notes |
+|----------|---------------|-------|
+| Client (5173) ↔ Server (3000) | HTTP REST API | Tests hit real API, not mocked |
+| Test DB ↔ Server | Prisma | Test DB must match schema |
 
 ## Build Order
 
-1. **Add profile query** - Fetch profile in BuildResumeWorkflow using React Query
-2. **Modify toInitialDraft** - Accept profile parameter, map fields to header
-3. **Pass profile to draft** - Update useMemo dependency
-4. **Test new resume flow** - Verify header auto-populates for new resumes
-5. **Test edit resume flow** - Verify existing resume header preserved (not overwritten)
+### Phase 1: Configuration (Day 1)
 
-## Anti-Patterns to Avoid
+1. Create `playwright.e2e.config.ts` with webServer for both services
+2. Add TEST_DATABASE_URL to `.env.example`
+3. Create `tests/e2e/` directory structure
+4. Add `npm run e2e` script to root `package.json`
 
-### Don't Overwrite Existing Resume Headers
-**What:** Always use resume-specific header if it exists, only fall back to profile for new resumes
-**Why:** Users may have resume-specific contact info (e.g., different email per resume)
-**Fix:** Check `!resume` before using profile data as primary source
+### Phase 2: Infrastructure (Day 2)
 
-### Don't Block Resume Editing
-**What:** Profile fetch should not block editing existing resumes
-**Why:** Performance - unnecessary API call when editing existing resume
-**Fix:** Use `enabled: !resume` condition on the query
+1. Create `global-setup.ts` for test database reset
+2. Set up auth fixtures with reusable login helper
+3. Add `.auth/` to `.gitignore`
 
-### Don't Duplicate Validation Logic
-**What:** Don't re-implement field normalization in the mapping layer
-**Why:** ContactHeaderStep already normalizes (phone format, URL, LinkedIn)
-**Fix:** Pass profile data through ContactHeaderStep's onBlur handlers to normalize
+### Phase 3: Test Implementation (Day 3-4)
 
-## Scalability Considerations
+1. Write login E2E tests
+2. Write create resume E2E tests
+3. Write export PDF E2E tests
+4. Verify all tests pass locally
 
-| Concern | At 100 users | At 10K users | At 1M users |
-|---------|--------------|--------------|-------------|
-| Profile API | Single /users/me call | Single /users/me call | Single /users/me call |
-| Cache strategy | React Query default | React Query stale time | React Query + server cache |
-| Performance | <50ms | <50ms | <50ms (cached) |
+### Phase 4: CI Integration (Day 5)
+
+1. Create `.github/workflows/e2e.yml`
+2. Add E2E step to existing PR pipeline
+3. Configure test database service in GitHub Actions
+
+## Anti-Patterns
+
+### Anti-Pattern 1: Using Same Database as Development
+
+**What:** Running E2E tests against the development database
+**Why:** Tests modify data, causing pollution and potential data loss
+**Do this instead:** Use TEST_DATABASE_URL with separate test database
+
+### Anti-Pattern 2: Mocking Backend API
+
+**What:** Using MSW or similar to mock API responses in E2E tests
+**Why:** Defeats the purpose of E2E - you're not testing the real integration
+**Do this instead:** Test against real server, use test database for data isolation
+
+### Anti-Pattern 3: Running Tests Against Preview Build
+
+**What:** Using `npm run preview` (production build) instead of `npm run dev`
+**Why:** Misses dev-specific behaviors (HMR, different env vars)
+**Do this instead:** Run against dev server for accurate E2E coverage
+
+## CI Pipeline Configuration
+
+### GitHub Actions Workflow
+
+```yaml
+name: E2E Tests
+on:
+  pull_request:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: resume-hub-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install client dependencies
+        run: cd client && npm ci
+
+      - name: Install server dependencies
+        run: cd server && npm ci
+
+      - name: Setup Prisma
+        run: |
+          cd server
+          npx prisma generate
+          npx prisma db push --accept-data-loss
+
+      - name: Run E2E tests
+        env:
+          TEST_DATABASE_URL: postgresql://test:test@localhost:5432/resume-hub-test
+          CI: true
+        run: npm run e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: client/playwright-report/
+```
+
+## Scaling Considerations
+
+| Scale | Architecture Adjustments |
+|-------|--------------------------|
+| 0-100 tests | Single worker, sequential feature tests |
+| 100-500 tests | Parallel workers (4-8), shard by feature |
+| 500+ tests | Multiple shards, focus on critical paths only |
+
+### Scaling Priorities
+
+1. **First optimization:** Parallel test execution (`workers: 4`)
+2. **Second optimization:** Auth state reuse (skip login between tests)
+3. **Third optimization:** Sharded CI runs for large test suites
 
 ## Sources
 
-- `client/src/features/resumes/components/build-resume/BuildResumeWorkflow.tsx` - Workflow orchestration, toInitialDraft function
-- `client/src/features/resumes/components/build-resume/steps/ContactHeaderStep.tsx` - Header form, field handling
-- `client/src/services/profile.ts` - Profile API client, getProfile function
-- `client/src/features/resumes/components/build-resume/types.ts` - ResumeBuilderHeader type definition
+- [Playwright Test Configuration](https://playwright.dev/docs/test-configuration) - webServer, use options
+- [Playwright Authentication](https://playwright.dev/docs/auth) - storageState, auth reuse
+- [Playwright CI](https://playwright.dev/docs/ci) - GitHub Actions, workers configuration
+- Existing `client/playwright.visual.config.ts` - Current Playwright setup
+- Existing `.github/workflows/pr-pipeline.yml` - Current CI pipeline
 
 ---
-*Architecture research for: Header Auto-Population feature*
+*Architecture research for: E2E Testing with Playwright*
 *Researched: 2026-03-16*

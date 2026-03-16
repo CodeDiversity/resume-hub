@@ -1,237 +1,360 @@
-# Domain Pitfalls: Profile-to-Resume Auto-Population
+# Pitfalls Research
 
-**Feature:** Header Auto-Population from User Profile
-**Context:** Adding auto-population to existing Resume Hub app
+**Domain:** E2E Testing with Playwright (React/Express Application)
 **Researched:** 2026-03-16
-**Confidence:** MEDIUM — Based on documented form library behavior + general UX patterns
-
----
+**Confidence:** HIGH
 
 ## Critical Pitfalls
 
-### Pitfall 1: Overwriting Existing Resume Header Data
+### Pitfall 1: Brittle Selectors (CSS/XPath)
 
-**What goes wrong:** Auto-population blindly overwrites any existing resume header data that the user may have intentionally set differently.
-
-**Why it happens:** Treating every new resume as a fresh fill-from-profile without checking if header data already exists.
-
-**Consequences:**
-- User loses customizations they made for specific resumes
-- Different resumes may need different contact info (e.g., using a different phone number for privacy)
-- Erosion of trust when user-entered data disappears
-
-**Prevention:**
-- Only auto-populate when creating a NEW resume, not when editing existing ones
-- Check if resume header fields already have values before applying profile data
-- Provide clear UI indication when data came from profile vs. was manually entered
-
-**Detection:** User complaints about resume-specific contact info being reset or missing
-
----
-
-### Pitfall 2: Field Mapping Mismatches
-
-**What goes wrong:** Profile fields don't cleanly map to resume header fields, causing unexpected behavior or empty data.
+**What goes wrong:**
+Tests fail when developers refactor CSS classes, change button styles, or modify DOM structure. Tests target implementation details like `.button-icon-123` instead of user-visible behavior.
 
 **Why it happens:**
-- Profile has `city` + `state` separately, resume header expects combined `headerLocation`
-- Profile may have `linkedInUrl`, resume expects `headerLinkedIn`
-- Null/undefined in profile results in empty fields with no indication
+Developers use browser dev tools to copy selectors, which produce the most direct path to elements. This is fast but fragile — any UI refactor breaks tests.
 
-**Consequences:**
-- Location field shows empty or partial data
-- Users must re-enter information that should have been pulled
-- Confusion about which source (profile vs. manual) provides what data
+**How to avoid:**
+Use Playwright's built-in locators in priority order:
+1. `getByRole` — for buttons, links, form elements (accessibility-aware)
+2. `getByLabel` — for form inputs (associates label with input)
+3. `getByText` — for static content, headings
+4. `getByTestId` — add `data-testid` attributes as fallback
 
-**Prevention:**
-- Create explicit mapper function with transformation logic:
-  ```typescript
-  const mapProfileToHeader = (profile: Profile): Partial<ResumeHeader> => ({
-    headerDisplayName: profile.fullName || '',
-    headerEmail: profile.email || '',
-    headerPhone: profile.phone || '',
-    headerLinkedIn: profile.linkedInUrl || '',
-    headerWebsite: profile.portfolioUrl || '',
-    headerLocation: [profile.city, profile.state].filter(Boolean).join(', ') || '',
-  })
-  ```
-- Add validation to ensure required fields exist in profile before auto-populating
-- Show warning UI when profile data is incomplete
+Example:
+```typescript
+// Bad
+await page.locator('button.buttonIcon.episode-actions-later').click();
 
-**Detection:** Empty location fields, missing LinkedIn/website in rendered resumes
+// Good
+await page.getByRole('button', { name: 'Save Resume' }).click();
+await page.getByLabel('Email').fill('test@example.com');
+```
+
+**Warning signs:**
+- Selector contains digits or hashes (`button-123`, `#main-content`)
+- Selector depends on CSS classes that could change
+- Test fails after any UI change unrelated to tested functionality
+
+**Phase to address:** Phase 1 — Test Setup (define locator strategy upfront)
 
 ---
 
-### Pitfall 3: Race Condition with Async Profile Loading
+### Pitfall 2: Test Coupling (Shared State Between Tests)
 
-**What goes wrong:** Resume form initializes before profile data loads, resulting in empty fields that never get populated.
+**What goes wrong:**
+Tests depend on execution order or share database state. Test B passes only if Test A ran first and left data behind. Parallel test execution fails. Tests fail randomly depending on which order they run.
 
 **Why it happens:**
-- Profile API call is slower than resume form initialization
-- Component renders before `useEffect` or async handler completes
-- Using `defaultValues` that gets set once but profile arrives later
+Creating test data via UI in each test is slow. Developers take shortcuts by creating data once and reusing it, or by skipping cleanup.
 
-**Consequences:**
-- Users see empty fields despite profile having data
-- Form submission uses empty values instead of profile data
-- Confusing UX when some fields populate and others don't
+**How to avoid:**
+- Each test creates its own data (via API or UI)
+- Use Playwright's `storageState` for authentication but isolate data per test
+- Reset database state between tests or use test-specific accounts
+- Enable parallel execution early (`test.describe.configure({ mode: 'parallel' })`)
 
-**Prevention:**
-- Use loading state to prevent form interaction until profile data is available
-- Consider skeleton loaders or disabled state during data fetch
-- For React Hook Form: use `reset()` with profile data AFTER it arrives, not `defaultValues` alone
-- Ensure profile query uses proper caching so reloads are fast
+**Warning signs:**
+- Tests fail when run in different order
+- `test.afterEach` cleanup doesn't help
+- Using `test.skip` to hide flaky tests
+- Test output shows "duplicate key" database errors
 
-**Detection:** Reports of empty header fields despite having profile data; inconsistent behavior on reload
-
----
-
-## Moderate Pitfalls
-
-### Pitfall 4: Form Values Override Confusion
-
-**What goes wrong:** In React Hook Form, passing `values` prop overrides `defaultValues` unexpectedly, causing profile data to overwrite user's current form state.
-
-**Why it happens:** Not understanding React Hook Form's behavior where `values` takes precedence over `defaultValues` unless `resetOptions: { keepDefaultValues: true }` is set.
-
-**Consequences:**
-- User edits form, then profile refreshes, their edits get overwritten
-- Data loss when form re-renders with new profile data
-
-**Prevention:**
-- Use `defaultValues` for initial population only
-- If you need to update after initial load, use `reset()` with `{ keepDirtyValues: true }` option
-- Understand the difference between `defaultValues` (initial), `values` (controlled override), and `reset()` (replace state)
-
-**Detection:** User edits disappearing after profile data refreshes; form state feels unstable
+**Phase to address:** Phase 1 — Test Setup (architect for isolation from start)
 
 ---
 
-### Pitfall 5: Breaking Per-Resume Customization
+### Pitfall 3: Authentication State Expiration
 
-**What goes wrong:** Auto-population creates expectation that profile and resume should always stay in sync, but resume headers are intentionally per-resume.
+**What goes wrong:**
+Tests pass for days/weeks, then suddenly fail. Authentication cookies expire, session tokens become invalid, or stored auth state becomes stale. Debugging reveals "not logged in" errors.
 
 **Why it happens:**
-- User updates profile, expects all resumes to reflect change
-- User edits one resume header, expects it to sync back to profile
-- No clear mental model of profile vs. per-resume ownership
+Tests reuse stored authentication state (`playwright/.auth/user.json`) created once during setup. This state has a lifetime, but the expiration isn't tracked.
 
-**Consequences:**
-- Users confused about which changes propagate where
-- Feature feels incomplete or broken
-- Support burden increases
+**How to avoid:**
+- Use `globalSetup` to handle auth with fresh sessions
+- Store auth state with clear expiration markers
+- Include auth refresh in setup or use `storageState` with checks
+- Add CI pipeline health checks that detect auth issues early
 
-**Prevention:**
-- Clear UI labeling: "Copied from profile" vs "Resume-specific"
-- Explicit user action required to re-sync from profile (button click, not automatic)
-- Do NOT auto-update existing resumes when profile changes — only new resumes get auto-population
-- Document the behavior: profile is a "template" for new resumes, not a live sync
+```typescript
+// global-setup.ts
+import { chromium } from '@playwright/test';
 
-**Detection:** Users expecting profile updates to propagate to existing resumes
+export async function globalSetup() {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.goto('http://localhost:3000/login');
+  await page.fill('[name="email"]', 'test@example.com');
+  await page.fill('[name="password"]', 'password');
+  await page.click('button[type="submit"]');
+  await page.context().storageState({ path: 'playwright/.auth/user.json' });
+  await browser.close();
+}
+```
+
+**Warning signs:**
+- Tests pass locally but fail on CI
+- Auth-related tests fail after a weekend
+- Setup project needs to run manually to "fix" tests
+
+**Phase to address:** Phase 1 — Test Setup (build robust auth handling upfront)
 
 ---
 
-### Pitfall 6: Stale Cache Usage
+### Pitfall 4: No Waiting for Async State (React Hydration/Rendering)
 
-**What goes wrong:** Using cached profile data that is outdated, causing resume to have old information.
+**What goes wrong:**
+Tests check for elements immediately after clicking, but React hasn't updated the DOM yet. Tests report "element not found" or "assertion failed" intermittently. Tests pass locally but fail on slower CI runners.
 
 **Why it happens:**
-- Relying on default RTK Query cache without proper invalidation
-- Profile was updated but cached version is still served
-- No cache-and-fetch behavior for fresh data
+React is a single-page application. Navigation, state updates, and rendering are asynchronous. Tests run faster than React's render cycle.
 
-**Consequences:**
-- Resume has outdated contact info
-- User doesn't realize profile wasn't updated everywhere
-- PDF exports contain wrong data
+**How to avoid:**
+- Use web-first assertions (`expect(locator).toBeVisible()`) — these auto-wait
+- Avoid manual assertions like `expect(await page.getByText('x').isVisible()).toBe(true)`
+- Add explicit waits only for non-assertion scenarios
+- Increase `expect` timeout for slow renders: `expect.configure({ timeout: 10000 })`
 
-**Prevention:**
-- Configure RTK Query to refetch on mount for this specific query
-- Use `refetchOnMountOrArgChange: true` for profile when entering resume builder
-- Add "refresh from profile" button for manual reload
-- Clear relevant cache entries when profile is updated
+```typescript
+// Bad
+const isVisible = await page.getByText('Resume saved').isVisible();
+expect(isVisible).toBe(true);
 
-**Detection:** Exported PDFs have old phone/email; profile shows newer data than resume
+// Good
+await expect(page.getByText('Resume saved')).toBeVisible();
+```
 
----
+**Warning signs:**
+- Tests pass in browser but fail in headless mode
+- Flaky failures on CI but not local
+- "Timeout exceeded" errors in test output
 
-## Minor Pitfalls
-
-### Pitfall 7: Missing Empty-State Handling
-
-**What goes wrong:** No graceful handling when profile fields are empty, leaving users without guidance.
-
-**Why it happens:** Assuming profile always has complete data.
-
-**Consequences:**
-- Empty fields with no explanation
-- User doesn't know they need to fill profile first
-- Poor UX when profile is incomplete
-
-**Prevention:**
-- Show placeholder text: "Add to profile to auto-fill"
-- Provide direct link to complete profile
-- Detect incomplete profile and show inline prompt
-
-**Detection:** Empty header fields with no call-to-action
+**Phase to address:** Phase 1 — Test Setup (configure timeouts and use web-first assertions)
 
 ---
 
-### Pitfall 8: Title Field Has No Source
+### Pitfall 5: Hardcoded URLs Instead of baseURL
 
-**What goes wrong:** Resume header has `headerTitle` (job target), but profile has no corresponding field.
+**What goes wrong:**
+Tests work in development but fail when running against different environments (staging, CI). Tests load full URLs instead of relative paths, causing unnecessary full page reloads.
 
 **Why it happens:**
-- Profile stores: fullName, email, phone, city, state, linkedInUrl, portfolioUrl
-- Resume header needs: headerDisplayName, headerTitle, headerEmail, headerPhone, headerLinkedIn, headerWebsite, headerLocation
-- `headerTitle` (job target) has no profile source
+Developers copy URLs from browser address bar or use absolute paths for "clarity."
 
-**Consequences:**
-- Users expect auto-population but field remains empty
-- Appears as incomplete feature implementation
+**How to avoid:**
+Set `baseURL` in config:
+```typescript
+export default defineConfig({
+  use: {
+    baseURL: 'http://localhost:3000',
+  },
+});
+```
+Then use relative paths in tests:
+```typescript
+await page.goto('/dashboard');  // goes to http://localhost:3000/dashboard
+```
 
-**Prevention:**
-- Acknowledge this field cannot be auto-populated from current profile schema
-- Leave blank with placeholder: "Enter job title"
-- Consider this for future profile schema enhancement
-- Document clearly in UI that job title is resume-specific
+**Warning signs:**
+- Tests contain strings like `localhost:3000` or full URLs
+- Navigation doesn't reuse browser context
+- Different baseURL requires changing many tests
 
-**Detection:** Confusion about why title isn't filled; users expecting profile to provide job target
-
----
-
-## Phase-Specific Warnings
-
-| Phase / Topic | Likely Pitfall | Mitigation |
-|---------------|---------------|------------|
-| New resume creation | Pitfall #1: Overwriting existing headers | Only auto-populate NEW resumes, check for existing data first |
-| Form initialization | Pitfall #3: Race condition | Use loading states, ensure profile loads before form renders |
-| Profile data mapping | Pitfall #2: Field mismatch | Explicit mapper function, handle city+state combination |
-| Form state management | Pitfall #4: Values override | Use reset() with keepDirtyValues, understand defaultValues vs values |
-| User education | Pitfall #5: Sync expectations | Clear UI labels, document template-vs-sync behavior |
-| Data freshness | Pitfall #6: Stale cache | Configure refetchOnMount, add manual refresh button |
+**Phase to address:** Phase 1 — Test Configuration
 
 ---
 
-## Field Mapping Reference
+### Pitfall 6: Misconfigured test runner options
 
-| Profile Field | Resume Header Field | Transformation |
-|---------------|---------------------|-----------------|
-| `fullName` | `headerDisplayName` | Direct copy |
-| `email` | `headerEmail` | Direct copy |
-| `phone` | `headerPhone` | Direct copy |
-| `linkedInUrl` | `headerLinkedIn` | Direct copy |
-| `portfolioUrl` | `headerWebsite` | Direct copy |
-| `city` + `state` | `headerLocation` | Join with ", " |
-| N/A | `headerTitle` | Cannot populate (no source) |
+**What goes wrong:**
+Tests timeout unexpectedly, retries don't work, parallelism causes conflicts. Configuration doesn't apply correctly because options are placed in wrong location.
+
+**Why it happens:**
+Playwright docs specify that options like `retries`, `timeout`, `workers` are "top-level" and should NOT be in the `use` section. Developers assume all config goes under `use`.
+
+**How to avoid:**
+Place runner options at root level:
+```typescript
+export default defineConfig({
+  // Top-level options
+  timeout: 30000,
+  retries: 2,
+  workers: process.env.CI ? 1 : undefined,
+
+  use: {
+    // use-specific options
+    baseURL: 'http://localhost:3000',
+    trace: 'on-first-retry',
+  },
+});
+```
+
+**Warning signs:**
+- Tests don't retry on failure
+- Timeouts feel inconsistent
+- Parallelism issues in CI but not local
+
+**Phase to address:** Phase 1 — Test Configuration
+
+---
+
+### Pitfall 7: Not accounting for webServer/port conflicts
+
+**What goes wrong:**
+Tests fail with "port already in use" or "connection refused" errors. Backend doesn't start before tests run. Tests try to connect to wrong port.
+
+**Why it happens:**
+Existing dev server runs on same port, or backend Express server hasn't started yet, or frontend and backend ports conflict.
+
+**How to avoid:**
+Configure `webServer` in Playwright config:
+```typescript
+export default defineConfig({
+  webServer: {
+    command: 'npm run dev',  // or 'npm run start' for production build
+    url: 'http://localhost:3000',
+    timeout: 120 * 1000,
+    reuseExistingServer: !process.env.CI,
+  },
+});
+```
+
+**Warning signs:**
+- "EADDRINUSE" errors in test output
+- Tests fail on first run but pass on retry
+- Need to manually start servers before tests
+
+**Phase to address:** Phase 1 — Test Setup (define webServer configuration)
+
+---
+
+### Pitfall 8: Checking auth state into version control
+
+**What goes wrong:**
+Sensitive cookies and session tokens stored in `playwright/.auth/user.json` get committed to git. Credentials exposed in repository history. Other developers use stale auth state.
+
+**Why it happens:**
+Developers create auth setup once, forget to add to `.gitignore`, or don't realize the security implications.
+
+**How to avoid:**
+Add to `.gitignore`:
+```
+playwright/.auth/
+```
+
+Configure in `playwright.config.ts`:
+```typescript
+export default defineConfig({
+  globalSetup: require.resolve('./global-setup'),
+});
+```
+
+**Warning signs:**
+- Auth files appear in `git status`
+- Credentials visible in repo
+- Tests fail for others but work for creator
+
+**Phase to address:** Phase 1 — Test Setup (add .gitignore entries)
+
+---
+
+## Technical Debt Patterns
+
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Using UI for login | Avoids setup complexity | Slow tests, fragile auth | Never — use storageState |
+| Single assertion per test | Fast to write | Misses integration issues | Only for separate unit-like flows |
+| Hardcoded test data | Easy setup | Data conflicts, hard to maintain | Only for static reference data |
+| Skipping browser projects | Faster local runs | Cross-browser bugs missed | Only during initial development |
+| `test.only` for debugging | Runs single test | Forgotten in codebase | Always remove after debugging |
+
+---
+
+## Integration Gotchas
+
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Express backend | Not waiting for server startup | Use `webServer` with timeout |
+| React frontend | Not waiting for hydration | Use web-first assertions |
+| Database | Not cleaning up between tests | Use `test.afterEach` or database reset |
+| File uploads | Not handling async upload | Wait for upload indicator |
+| PDF generation | Checking PDF immediately | Wait for download or success message |
+
+---
+
+## Performance Traps
+
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| No parallelism | Test suite takes 30+ min | Configure `workers` and parallel mode | At ~20+ tests |
+| Heavy fixture setup | Each test takes 10+ sec | Reuse browser context, use API for data | At ~50+ tests |
+| No test splitting | CI timeout on large suite | Use sharding: `--shard=1/3` | At ~100+ tests |
+| Screenshot on every failure | Disk space fills up | Limit `screenshot: 'only-on-failure'` | After many failed runs |
+
+---
+
+## Security Mistakes
+
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| Hardcoded credentials in tests | Exposed in repo, logs | Use environment variables |
+| Auth state in git | Session hijacking | Add to `.gitignore` |
+| Test admin accounts | Privilege escalation | Use least-privilege accounts |
+| Real API keys in tests | Quota theft, rate limits | Use mock services |
+
+---
+
+## "Looks Done But Isn't" Checklist
+
+- [ ] **Tests:** Use `getByRole` / `getByLabel` instead of CSS/XPath — verify selector strategy
+- [ ] **Auth:** `globalSetup` created and `storageState` configured — verify auth works on fresh checkout
+- [ ] **Isolation:** Each test creates own data — verify tests pass in parallel
+- [ ] **Configuration:** `baseURL` set, runner options at top-level — verify no hardcoded URLs
+- [ ] **webServer:** Configured with `reuseExistingServer` — verify works with existing dev server
+- [ ] **Timeouts:** `expect` timeouts increased for slow React renders — verify no race conditions
+- [ ] **CI:** Pipeline configured with `forbidOnly` and appropriate retries — verify tests catch `test.only`
+- [ ] **Git:** `.auth` folder in `.gitignore` — verify no credentials in commits
+
+---
+
+## Recovery Strategies
+
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| Broken auth | MEDIUM | Re-run setup script, update config to regenerate |
+| Brittle selectors | HIGH | Audit all selectors, migrate to `getBy*` locators |
+| Test coupling | HIGH | Refactor each test to create own data |
+| Port conflicts | LOW | Kill existing processes, adjust webServer config |
+| Timeouts on CI | LOW | Increase timeout values in config |
+
+---
+
+## Pitfall-to-Phase Mapping
+
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Brittle selectors | Phase 1: Test Setup | Code review of locator strategy |
+| Test coupling | Phase 1: Test Setup | Run tests in parallel, verify isolation |
+| Auth expiration | Phase 1: Test Setup | CI pipeline health check |
+| Async waiting | Phase 1: Test Configuration | Use web-first assertions |
+| Hardcoded URLs | Phase 1: Test Configuration | Grep for 'localhost' in test files |
+| Runner misconfig | Phase 1: Test Configuration | Verify retries, workers settings |
+| Port conflicts | Phase 1: Test Setup | Test against running dev server |
+| Auth in git | Phase 1: Test Setup | Verify `.gitignore` entries |
 
 ---
 
 ## Sources
 
-- React Hook Form Documentation — defaultValues vs values behavior, reset options
-- Redux Toolkit Query — caching and refetch strategies
-- General form UX best practices — empty state handling, data ownership clarity
-- Context7 WebFetch: React Hook Form useForm documentation
+- Playwright Documentation: Test Configuration
+- Playwright Documentation: Best Practices
+- Playwright Documentation: Authentication
+- Playwright Documentation: WebServer Configuration
+- Cypress Best Practices (general E2E patterns apply)
 
-**Confidence:** MEDIUM — Based on documented form library behavior + general UX patterns for profile-data features. Web search had technical issues limiting external verification.
+---
+
+*Pitfalls research for: E2E Testing with Playwright*
+*Researched: 2026-03-16*
