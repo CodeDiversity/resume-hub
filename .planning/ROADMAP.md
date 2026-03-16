@@ -17,7 +17,8 @@
 <details>
 <summary>v3.14 E2E Testing — In Progress</summary>
 
-- [ ] Phase 99: Test Infrastructure Setup (0/1 plans) — pending
+- [ ] Phase 99: Test Infrastructure Setup (1/1 plans) — pending
+  - [ ] 99-01-PLAN.md — Playwright E2E config, fixtures, npm scripts, .env.example
 - [ ] Phase 100: Authentication Tests (0/1 plans) — pending
 - [ ] Phase 101: Resume & Export Tests (0/1 plans) — pending
 
