@@ -19,6 +19,7 @@
 - [x] **Phase 94: Bullet & Profile Forms Validation** - Bullet and profile page validation
 - [x] **Phase 95: Phase 91 Verification** - Verify auth form validation (gap closure) (completed 2026-03-16)
 - [x] **Phase 96: InterviewForm ApplicationId Wiring** - Wire applicationId to form (gap closure)
+- [ ] **Phase 97: Phone Format Validation** - Phone number validation with libphonenumber-js
 
 ## Progress
 
@@ -31,6 +32,7 @@
 | 94 - Bullet & Profile Forms | 1/1 | Complete    | 2026-03-16 |
 | 95 - Phase 91 Verification | 1/1 | Complete    | 2026-03-16 |
 | 96 - InterviewForm ApplicationId Wiring | 1/1 | Complete    | 2026-03-16 |
+| 97 - Phone Format Validation | 0/1 | Planned | - |
 
 ---
 
@@ -197,19 +199,19 @@ Plans:
 3. Form submits with correct applicationId value
 
 **Plans:** 1/1 plans complete
-- [ ] 96-01-PLAN.md — Wire applicationId to InterviewForm defaultValues
+- [x] 96-01-PLAN.md — Wire applicationId to InterviewForm defaultValues
 
-### Phase 97: Phone format validation
+### Phase 97: Phone Format Validation
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** Add phone format validation to ProfileSchema using libphonenumber-js
+**Requirements:** PROFV-05
 **Depends on:** Phase 96
-**Plans:** 0 plans
+**Plans:** 1 plan
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 97 to break down)
+- [ ] 97-01-PLAN.md — Add phone validation to ProfileSchema and tests
 
 ---
 
 *Generated: 2026-03-16*
-*Next: `/gsd:execute-phase 95`*
+*Next: `/gsd:execute-phase 97`*
