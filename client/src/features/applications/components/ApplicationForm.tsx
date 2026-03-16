@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
   Dialog,
   DialogTitle,
@@ -12,14 +15,26 @@ import {
   MenuItem,
   Box,
   Typography,
-} from "@mui/material";
-import { useGetJobsQuery } from "@/features/jobs/jobsApi";
-import { useGetResumesQuery } from "@/features/resumes/resumesApi";
+} from '@mui/material';
+import { useGetJobsQuery } from '@/features/jobs/jobsApi';
+import { useGetResumesQuery } from '@/features/resumes/resumesApi';
 import type {
   CreateApplicationDto,
   UpdateApplicationDto,
   Application,
-} from "@/services/applications";
+} from '@/services/applications';
+
+const ApplicationSchema = z.object({
+  jobId: z.string().min(1, 'Job is required'),
+  resumeId: z.string().optional(),
+  stage: z.enum(['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'], {
+    errorMap: () => ({ message: 'Stage is required' }),
+  }),
+  notes: z.string().optional(),
+  appliedDate: z.string().min(1, 'Applied date is required'),
+});
+
+type ApplicationFormData = z.infer<typeof ApplicationSchema>;
 
 interface ApplicationFormProps {
   open: boolean;
@@ -29,11 +44,11 @@ interface ApplicationFormProps {
 }
 
 const STAGES = [
-  "APPLIED",
-  "INTERVIEW",
-  "OFFER",
-  "REJECTED",
-  "GHOSTED",
+  'APPLIED',
+  'INTERVIEW',
+  'OFFER',
+  'REJECTED',
+  'GHOSTED',
 ] as const;
 
 export function ApplicationForm({
@@ -46,7 +61,7 @@ export function ApplicationForm({
     return null;
   }
 
-  const formKey = application?.id ?? "new";
+  const formKey = application?.id ?? 'new';
 
   return (
     <ApplicationFormDialog
@@ -71,72 +86,70 @@ function ApplicationFormDialog({
 }: ApplicationFormDialogProps) {
   const { data: jobs = [] } = useGetJobsQuery();
   const { data: resumes = [] } = useGetResumesQuery();
-  const [jobId, setJobId] = useState(() => application?.jobId ?? "");
-  const [resumeId, setResumeId] = useState(() => application?.resumeId ?? "");
-  const [stage, setStage] = useState<string>(
-    () => application?.stage ?? "APPLIED",
-  );
-  const [notes, setNotes] = useState(() => application?.notes ?? "");
-  const [appliedDate, setAppliedDate] = useState(
-    () =>
-      application?.appliedDate.split("T")[0] ??
-      new Date().toISOString().split("T")[0],
-  );
-  const [errors, setErrors] = useState<{
-    jobId?: string;
-    appliedDate?: string;
-  }>({});
 
-  const validate = (): boolean => {
-    const newErrors: typeof errors = {};
-    if (!jobId.trim()) {
-      newErrors.jobId = "Job is required";
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ApplicationFormData>({
+    resolver: zodResolver(ApplicationSchema),
+    mode: 'onBlur',
+    defaultValues: {
+      jobId: '',
+      resumeId: '',
+      stage: 'APPLIED',
+      notes: '',
+      appliedDate: new Date().toISOString().split('T')[0],
+    },
+  });
+
+  useEffect(() => {
+    if (application) {
+      reset({
+        jobId: application.jobId,
+        resumeId: application.resumeId || '',
+        stage: application.stage,
+        notes: application.notes || '',
+        appliedDate: application.appliedDate.split('T')[0],
+      });
+    } else {
+      reset({
+        jobId: '',
+        resumeId: '',
+        stage: 'APPLIED',
+        notes: '',
+        appliedDate: new Date().toISOString().split('T')[0],
+      });
     }
-    if (!appliedDate.trim()) {
-      newErrors.appliedDate = "Applied date is required";
-    }
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  }, [application, reset]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-
-    const data = application
-      ? {
-          jobId,
-          resumeId: resumeId || undefined,
-          stage: stage as Application["stage"],
-          notes,
-          appliedDate,
-        }
-      : {
-          jobId,
-          resumeId: resumeId || undefined,
-          stage: stage as Application["stage"],
-          notes,
-          appliedDate,
-        };
-
-    onSubmit(data);
+  const onFormSubmit = (data: ApplicationFormData) => {
+    const submitData: CreateApplicationDto | UpdateApplicationDto = {
+      jobId: data.jobId,
+      resumeId: data.resumeId || undefined,
+      stage: data.stage,
+      notes: data.notes || undefined,
+      appliedDate: data.appliedDate,
+    };
+    onSubmit(submitData);
     onClose();
   };
 
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
-        {application ? "Edit Application" : "Add Application"}
+        {application ? 'Edit Application' : 'Add Application'}
       </DialogTitle>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit(onFormSubmit)}>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
             <FormControl fullWidth required error={!!errors.jobId}>
               <InputLabel>Job</InputLabel>
               <Select
-                value={jobId}
+                {...register('jobId')}
                 label="Job"
-                onChange={(e) => setJobId(e.target.value)}
+                defaultValue=""
               >
                 {jobs.map((job) => (
                   <MenuItem key={job.id} value={job.id}>
@@ -146,7 +159,7 @@ function ApplicationFormDialog({
               </Select>
               {errors.jobId && (
                 <Typography color="error" variant="caption">
-                  {errors.jobId}
+                  {errors.jobId.message}
                 </Typography>
               )}
             </FormControl>
@@ -154,9 +167,9 @@ function ApplicationFormDialog({
             <FormControl fullWidth>
               <InputLabel>Resume (optional)</InputLabel>
               <Select
-                value={resumeId}
+                {...register('resumeId')}
                 label="Resume (optional)"
-                onChange={(e) => setResumeId(e.target.value)}
+                defaultValue=""
               >
                 <MenuItem value="">No specific resume</MenuItem>
                 {resumes.map((resume) => (
@@ -167,12 +180,12 @@ function ApplicationFormDialog({
               </Select>
             </FormControl>
 
-            <FormControl fullWidth required>
+            <FormControl fullWidth required error={!!errors.stage}>
               <InputLabel>Stage</InputLabel>
               <Select
-                value={stage}
+                {...register('stage')}
                 label="Stage"
-                onChange={(e) => setStage(e.target.value)}
+                defaultValue="APPLIED"
               >
                 {STAGES.map((s) => (
                   <MenuItem key={s} value={s}>
@@ -180,26 +193,29 @@ function ApplicationFormDialog({
                   </MenuItem>
                 ))}
               </Select>
+              {errors.stage && (
+                <Typography color="error" variant="caption">
+                  {errors.stage.message}
+                </Typography>
+              )}
             </FormControl>
 
             <TextField
               label="Applied Date"
               type="date"
-              value={appliedDate}
-              onChange={(e) => setAppliedDate(e.target.value)}
+              {...register('appliedDate')}
               InputLabelProps={{ shrink: true }}
               fullWidth
               required
               error={!!errors.appliedDate}
-              helperText={errors.appliedDate || ""}
+              helperText={errors.appliedDate?.message}
             />
 
             <TextField
               label="Notes"
               multiline
               rows={4}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              {...register('notes')}
               fullWidth
             />
           </Box>
@@ -207,7 +223,7 @@ function ApplicationFormDialog({
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="contained">
-            {application ? "Update" : "Add"}
+            {application ? 'Update' : 'Add'}
           </Button>
         </DialogActions>
       </form>
