@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
 milestone: v3.12
-milestone_name: Form Validation
-current_phase: 90
+milestone_name: milestone
+current_phase: 90 - Shared Validation Infrastructure
 current_plan: Not started
 status: planning
-last_updated: "2026-03-16T00:00:00.000Z"
+last_updated: "2026-03-16T13:46:53.193Z"
 progress:
   total_phases: 5
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_plans: 3
+  completed_plans: 2
+  percent: 67
 ---
 
 # Project State: Resume Hub
@@ -26,7 +26,7 @@ progress:
 - **Current Phase:** 90 - Shared Validation Infrastructure
 - **Current Plan:** Not started
 - **Status:** Planning
-- **Progress:** [░░░░░░░░░░] 0%
+- **Progress:** [███████░░░] 67%
 
 ## Performance Metrics
 
@@ -43,6 +43,7 @@ progress:
 | 92 | Resume Builder Forms | RESMV-01 to RESMV-12 | Not started |
 | 93 | Application Tracking Forms | APPV-01 to APPV-09 | Not started |
 | 94 | Bullet & Profile Forms | BLTV-01 to BLTV-03, PROFV-01 to PROFV-04 | Not started |
+| Phase 90 P01 | 5 | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -52,6 +53,8 @@ progress:
 - nestjs-zod for server-side validation using shared schemas
 - MUI helperText for inline error display
 - Form-level submit validation shows all errors (not first only)
+- [Phase 90]: Using Zod schemas in @resume-hub/shared as single source of truth for validation
+- [Phase 90]: Auth endpoints use ZodValidationPipe with shared schemas from @shared/forms/auth.schema
 
 ### Todos & Blockers
 - None

@@ -9,8 +9,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Shared Validation
 
-- [ ] **FVAL-01**: Zod validation schemas exist in @resume-hub/shared for all validated forms
-- [ ] **FVAL-02**: Server uses shared Zod schemas for API validation instead of class-validator DTOs
+- [x] **FVAL-01**: Zod validation schemas exist in @resume-hub/shared for all validated forms
+- [x] **FVAL-02**: Server uses shared Zod schemas for API validation instead of class-validator DTOs
 
 ### Authentication Forms
 
@@ -101,8 +101,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FVAL-01 | Phase 90 | Pending |
-| FVAL-02 | Phase 90 | Pending |
+| FVAL-01 | Phase 90 | Complete |
+| FVAL-02 | Phase 90 | Complete |
 | FVAL-03 | Phase 90 | Pending |
 | FVAL-04 | Phase 90 | Pending |
 | FVAL-05 | Phase 90 | Pending |
