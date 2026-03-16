@@ -15,10 +15,10 @@
 - [x] **Phase 90: Shared Validation Infrastructure** - Foundation for Zod schemas and cross-cutting validation
 - [x] **Phase 91: Authentication Forms Validation** - Login and register form validation (completed 2026-03-16)
 - [x] **Phase 92: Resume Builder Forms Validation** - Work history, project, education, training forms (completed 2026-03-16)
-- [ ] **Phase 93: Application Tracking Forms Validation** - Job, application, interview forms
+- [x] **Phase 93: Application Tracking Forms Validation** - Job, application, interview forms
 - [x] **Phase 94: Bullet & Profile Forms Validation** - Bullet and profile page validation
 - [ ] **Phase 95: Phase 91 Verification** - Verify auth form validation (gap closure)
-- [ ] **Phase 96: InterviewForm ApplicationId Wiring** - Wire applicationId to form (gap closure)
+- [x] **Phase 96: InterviewForm ApplicationId Wiring** - Wire applicationId to form (gap closure)
 
 ## Progress
 
@@ -29,6 +29,7 @@
 | 92 - Resume Builder Forms | 1/1 | Complete    | 2026-03-16 |
 | 93 - Application Tracking Forms | 1/1 | Complete | 2026-03-16 |
 | 94 - Bullet & Profile Forms | 1/1 | Complete    | 2026-03-16 |
+| 96 - InterviewForm ApplicationId Wiring | 1/1 | In Progress | - |
 
 ---
 
@@ -188,6 +189,9 @@ Plans:
 1. InterviewForm accepts applicationId prop
 2. applicationId is used in form defaultValues when creating new interview
 3. Form submits with correct applicationId value
+
+**Plans:** 1 plan
+- [ ] 96-01-PLAN.md — Wire applicationId to InterviewForm defaultValues
 
 ---
 
