@@ -16,7 +16,7 @@
 - [ ] **Phase 91: Authentication Forms Validation** - Login and register form validation
 - [ ] **Phase 92: Resume Builder Forms Validation** - Work history, project, education, training forms
 - [ ] **Phase 93: Application Tracking Forms Validation** - Job, application, interview forms
-- [ ] **Phase 94: Bullet & Profile Forms Validation** - Bullet and profile page validation
+- [x] **Phase 94: Bullet & Profile Forms Validation** - Bullet and profile page validation
 
 ## Progress
 
@@ -26,7 +26,7 @@
 | 91 - Authentication Forms | 0/1 | Not started | - |
 | 92 - Resume Builder Forms | 1/1 | Complete | 2026-03-16 |
 | 93 - Application Tracking Forms | 1/1 | Complete | 2026-03-16 |
-| 94 - Bullet & Profile Forms | 0/1 | Not started | - |
+| 94 - Bullet & Profile Forms | 1/1 | Complete | 2026-03-16 |
 
 ---
 
@@ -142,7 +142,10 @@ Plans:
 6. ProfilePage validates URL formats (LinkedIn, website)
 7. ProfilePage displays inline errors via MUI helperText
 
-**Plans:** TBD
+**Plans:** 1/1 plan executed
+
+Plans:
+- [x] 94-01-PLAN.md — Add React Hook Form + zod validation to BulletForm and ProfilePage
 
 ---
 
