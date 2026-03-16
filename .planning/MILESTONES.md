@@ -1,5 +1,14 @@
 # Milestones
 
+## v3.13 Header Auto-Population (Shipped: 2026-03-16)
+
+**Phases completed:** 1 phases, 1 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v3.11 Resume Contact Header (Shipped: 2026-03-16)
 
 **Phases completed:** 4 phases, 8 plans, 2 tasks

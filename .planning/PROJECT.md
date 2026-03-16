@@ -8,16 +8,23 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.13 (Planning)
+## Current Milestone: (Planning Next)
 
-**Goal:** Pre-populate resume builder header fields with user profile data to eliminate duplicate data entry
-
-**Target features:**
-- [ ] Fetch current user's profile data via API
-- [ ] Pre-populate resume builder header with user name/email
-- [ ] Allow users to edit pre-filled data
+No active milestone - v3.13 shipped. Use `/gsd:new-milestone` to start the next milestone.
 
 ## Validated (Shipped)
+
+### v3.13 Header Auto-Population
+
+- ✓ HEADAP-01: New resume creation fetches user profile data via getProfile() API — v3.13
+- ✓ HEADAP-02: Resume header fields pre-populate from profile data — v3.13
+- ✓ HEADAP-03: Auto-population only occurs for NEW resumes — v3.13
+- ✓ HEADAP-04: Empty/missing profile fields default to empty string — v3.13
+- ✓ HEADAP-05: Users can edit pre-populated fields in ContactHeaderStep — v3.13
+- ✓ HEADAP-06: Loading state shown while profile data fetches — v3.13
+
+**Known gaps (tech debt):**
+- Nyquist validation not complete (optional)
 
 ### v3.11 Resume Contact Header
 
@@ -111,9 +118,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 11 releases (v3.1 through v3.11) in 5 days.
+Project has shipped 12 releases (v3.1 through v3.13) in 5 days.
 Tech stack: React, RTK Query, Prisma, Express.
 All core application, interview, resume, dashboard, profile, AI rewrite, and bullet management features are now complete.
+v3.13 Header Auto-Population shipped - new resumes now pre-populate header fields from user profile data.
 v3.11 Resume Contact Header shipped - users can now edit per-resume contact headers that render consistently across all surfaces.
 
 ---
@@ -134,5 +142,4 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 
 ---
 
-*Last updated: 2026-03-16 after v3.12 milestone complete*
-*Last updated: 2026-03-16 after v3.13 started*
+*Last updated: 2026-03-16 after v3.13 milestone complete*
