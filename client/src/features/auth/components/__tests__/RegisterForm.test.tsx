@@ -132,4 +132,20 @@ describe("RegisterForm", () => {
       screen.getByText(/password must be at least 6 characters/i),
     ).toBeInTheDocument();
   });
+
+  it("should show error for invalid email format", async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<RegisterForm />);
+
+    const emailInput = screen.getByLabelText(/email/i);
+    const passwordInputs = screen.getAllByLabelText(/password/i);
+    const submitButton = screen.getByRole("button", { name: /create account/i });
+
+    await user.type(emailInput, "invalid-email");
+    await user.type(passwordInputs[0], "password123");
+    await user.type(passwordInputs[1], "password123");
+    await user.click(submitButton);
+
+    expect(screen.getByText(/invalid email format/i)).toBeInTheDocument();
+  });
 });
