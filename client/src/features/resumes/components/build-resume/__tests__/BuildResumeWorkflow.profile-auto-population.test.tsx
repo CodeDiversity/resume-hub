@@ -1,14 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import React from "react";
 
 import BuildResumeWorkflow from "@/features/resumes/components/build-resume/BuildResumeWorkflow";
-import builderReducer from "@/features/resumes/redux/builderSlice";
+import builderReducer, { setStep } from "@/features/resumes/redux/builderSlice";
 import uiReducer from "@/features/ui/uiSlice";
-import * as useFeatureFlagModule from "@/features/feature-flags/useFeatureFlag";
 
 // Mock the feature flags module
 vi.mock("@/features/feature-flags/useFeatureFlag", () => ({
@@ -25,12 +24,13 @@ const createBulletMutationMock = vi.fn(() => ({
 }));
 const linkBulletMutationMock = vi.fn();
 
-const createTestStore = () =>
+const createTestStore = (preloadedState?: { builder: Partial<ReturnType<typeof builderReducer>> }) =>
   configureStore({
     reducer: {
       builder: builderReducer,
       ui: uiReducer,
     },
+    preloadedState,
   });
 
 vi.mock("@/services/workHistory", () => ({
@@ -61,13 +61,9 @@ vi.mock("@/features/resumes/components/WorkHistorySelector", () => ({
   default: ({
     selectedBulletIds,
     onSelectionChange,
-    highlightedBulletId,
-    expandedWorkHistoryId,
   }: {
     selectedBulletIds: string[];
     onSelectionChange: (ids: string[]) => void;
-    highlightedBulletId?: string;
-    expandedWorkHistoryId?: string;
   }) => (
     <div>
       <div>WorkHistorySelectorCount:{selectedBulletIds.length}</div>
@@ -123,8 +119,10 @@ vi.mock("@/services/profile", () => ({
   getProfile: vi.fn(),
 }));
 
+import type { Profile } from "@/services/profile";
+
 // Test profile data for mocking
-const mockProfileData = {
+const mockProfileData: Profile = {
   id: "user-1",
   email: "taylor@example.com",
   fullName: "Taylor Smith",
@@ -157,6 +155,13 @@ function renderWithProviders(ui: React.ReactElement) {
   };
 }
 
+// Helper to navigate to contact-header step
+function navigateToContactHeaderStep(store: ReturnType<typeof createTestStore>) {
+  act(() => {
+    store.dispatch(setStep("contact-header"));
+  });
+}
+
 describe("BuildResumeWorkflow profile auto-population", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -178,11 +183,14 @@ describe("BuildResumeWorkflow profile auto-population", () => {
     const { getProfile } = await import("@/services/profile");
     vi.mocked(getProfile).mockResolvedValue(mockProfileData);
 
-    renderWithProviders(<BuildResumeWorkflow />);
+    const { store } = renderWithProviders(<BuildResumeWorkflow />);
 
     await waitFor(() => {
       expect(getProfile).toHaveBeenCalled();
     });
+
+    // Navigate to contact-header step to see the form
+    navigateToContactHeaderStep(store);
 
     // Wait for the draft to be updated with profile data
     await waitFor(() => {
@@ -226,7 +234,7 @@ describe("BuildResumeWorkflow profile auto-population", () => {
   it("missing profile fields default to empty string - HEADAP-04", async () => {
     const { getProfile } = await import("@/services/profile");
     // Profile with some missing fields
-    const partialProfile = {
+    const partialProfile: Profile = {
       id: "user-1",
       email: "taylor@example.com",
       fullName: null, // missing
@@ -236,13 +244,16 @@ describe("BuildResumeWorkflow profile auto-population", () => {
       linkedInUrl: null, // missing
       portfolioUrl: null, // missing
     };
-    vi.mocked(getProfile).mockResolvedValue(partialProfile as any);
+    vi.mocked(getProfile).mockResolvedValue(partialProfile);
 
-    renderWithProviders(<BuildResumeWorkflow />);
+    const { store } = renderWithProviders(<BuildResumeWorkflow />);
 
     await waitFor(() => {
       expect(getProfile).toHaveBeenCalled();
     });
+
+    // Navigate to contact-header step
+    navigateToContactHeaderStep(store);
 
     // Missing fields should default to empty string, not null
     await waitFor(() => {
@@ -263,24 +274,28 @@ describe("BuildResumeWorkflow profile auto-population", () => {
     });
     vi.mocked(getProfile).mockReturnValue(profilePromise);
 
-    const { container } = renderWithProviders(<BuildResumeWorkflow />);
+    const { store, container } = renderWithProviders(<BuildResumeWorkflow />);
 
-    // Initially, skeleton loaders should be visible (isProfileLoading = true)
-    // The ContactHeaderStep should show Skeleton components when loading
-    // We need to wait a tick for the effect to trigger
-    await new Promise(resolve => setTimeout(resolve, 0));
+    // Wait for the effect to trigger and set loading to true
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    // Navigate to contact-header step to see the loading state
+    navigateToContactHeaderStep(store);
 
     // Check for skeleton elements (MUI Skeleton renders as div with MuiSkeleton class)
+    // Initially loading should be true, so skeletons should be visible
     const skeletons = container.querySelectorAll('.MuiSkeleton-root');
     expect(skeletons.length).toBeGreaterThan(0);
 
     // Now resolve the profile
-    resolveProfile!(mockProfileData);
-
-    await waitFor(() => {
-      // After loading, skeletons should be gone
-      const skeletonsAfter = container.querySelectorAll('.MuiSkeleton-root');
-      expect(skeletonsAfter.length).toBe(0);
+    await act(async () => {
+      resolveProfile!(mockProfileData);
+      // Wait for the promise to settle and state to update
+      await new Promise(resolve => setTimeout(resolve, 50));
     });
+
+    // After loading, skeletons should be gone
+    const skeletonsAfter = container.querySelectorAll('.MuiSkeleton-root');
+    expect(skeletonsAfter.length).toBe(0);
   });
 });

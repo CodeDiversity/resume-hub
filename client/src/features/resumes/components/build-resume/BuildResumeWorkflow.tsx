@@ -13,6 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import BoltIcon from "@mui/icons-material/Bolt";
+import { getProfile } from "@/services/profile";
 import { pdf, Document } from "@react-pdf/renderer";
 
 import {
@@ -375,6 +376,10 @@ export default function BuildResumeWorkflow({
     message: string;
   } | null>(null);
 
+  // Profile loading state for auto-population (HEADAP-01, HEADAP-02, HEADAP-03, HEADAP-04, HEADAP-06)
+  const [isProfileLoading, setIsProfileLoading] = useState(false);
+  const profileFetchedRef = useRef(false);
+
   // AI Rewrite dialog state
   const [aiRewriteDialogOpen, setAiRewriteDialogOpen] = useState(false);
   const [aiRewriteBulletId, setAiRewriteBulletId] = useState<string | null>(null);
@@ -419,6 +424,30 @@ export default function BuildResumeWorkflow({
     draft.selections.skillIds,
     draft.selections.projectIds,
   ]);
+
+  // Profile auto-population for new resumes (HEADAP-01, HEADAP-02, HEADAP-04, HEADAP-06)
+  useEffect(() => {
+    if (resume === undefined && !profileFetchedRef.current) {
+      profileFetchedRef.current = true;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsProfileLoading(true);
+      getProfile()
+        .then((profile) => {
+          actions.updateHeader({
+            headerDisplayName: profile.fullName ?? '',
+            headerEmail: profile.email ?? '',
+            headerPhone: profile.phone ?? '',
+            headerLinkedIn: profile.linkedInUrl ?? '',
+            headerWebsite: profile.portfolioUrl ?? '',
+            headerLocation: [profile.city, profile.state].filter(Boolean).join(', ') || '',
+          });
+        })
+        .catch(() => {
+          // Graceful degradation: render form with empty fields
+        })
+        .finally(() => setIsProfileLoading(false));
+    }
+  }, [resume, actions]);
 
   // Auto-check matching skills when job is selected
   const previousJobIdRef = useRef<string | null | undefined>(null);
@@ -892,6 +921,7 @@ export default function BuildResumeWorkflow({
               <ContactHeaderStep
                 header={draft.header}
                 onHeaderChange={actions.updateHeader}
+                isProfileLoading={isProfileLoading}
               />
             )}
 

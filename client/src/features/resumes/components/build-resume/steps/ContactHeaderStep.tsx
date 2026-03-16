@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Box, Stack, TextField, Typography } from '@mui/material';
+import { Box, Skeleton, Stack, TextField, Typography } from '@mui/material';
 import type { ResumeBuilderHeader } from '@/features/resumes/components/build-resume/types';
 
 interface ContactHeaderStepProps {
   header: ResumeBuilderHeader;
   onHeaderChange: (header: Partial<ResumeBuilderHeader>) => void;
+  isProfileLoading?: boolean;
 }
 
 type HeaderFieldKey = keyof ResumeBuilderHeader;
@@ -103,6 +104,7 @@ function normalizeLinkedIn(value: string) {
 export default function ContactHeaderStep({
   header,
   onHeaderChange,
+  isProfileLoading = false,
 }: ContactHeaderStepProps) {
   const [errors, setErrors] = useState<Partial<Record<HeaderFieldKey, string>>>({});
 
@@ -162,7 +164,18 @@ export default function ContactHeaderStep({
         Edit the contact information that appears in the rendered resume header for this resume only.
       </Typography>
 
-      <Stack spacing={2.5}>
+      {isProfileLoading ? (
+        <Stack spacing={2.5}>
+          <Skeleton variant="text" width="30%" height={24} />
+          <Skeleton variant="rectangular" height={56} />
+          <Skeleton variant="rectangular" height={56} />
+          <Skeleton variant="rectangular" height={56} />
+          <Skeleton variant="rectangular" height={56} />
+          <Skeleton variant="rectangular" height={56} />
+          <Skeleton variant="rectangular" height={56} />
+        </Stack>
+      ) : (
+        <Stack spacing={2.5}>
         <TextField
           label="Full Name"
           value={fieldValues.headerDisplayName}
@@ -221,6 +234,7 @@ export default function ContactHeaderStep({
           fullWidth
         />
       </Stack>
+      )}
     </Box>
   );
 }
