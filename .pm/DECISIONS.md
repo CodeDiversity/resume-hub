@@ -50,6 +50,24 @@ Decisions are logged as they're made. Each entry captures the context, rationale
 
 ---
 
+## 2026-03-16 — Feature Discussion: Resume Builder Header Auto-Population
+**Context:** Discussed adding default/pre-populated data to resume builder header fields instead of empty forms.
+
+**Decision:** Added to Horizon 1 as Feature 91 (after Form Validation).
+
+**Rationale:**
+- Users already type their name and email during registration
+- Having to re-type the same info in the resume builder is duplicate work and bad UX
+- Low effort, high impact — removes friction we created
+- Pairs well with Form Validation work since touching same forms
+- Quick win to improve user experience
+
+**Alternatives Considered:**
+- Discard — No, this is a real friction point
+- Add before Form Validation — No, build validation foundation first
+
+---
+
 ## 2026-03-15 — Project Initialized
 **Context:** Starting PM tracking for existing Resume Hub project.
 

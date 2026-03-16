@@ -29,6 +29,21 @@ Tasks:
 
 ---
 
+### Feature 91: Resume Builder Header Auto-Population
+**Goal**: Pre-populate resume builder header fields with user data already known from registration/profile
+**Depends on**: Feature 90 (Form Validation)
+**Success Criteria** (what must be TRUE):
+  1. Resume builder header pre-fills name and email from user account data
+  2. Users can edit pre-filled data if needed
+  3. No duplicate data entry for info already in user's profile
+
+Tasks:
+- [ ] 91-01: Add API endpoint to fetch current user's profile data
+- [ ] 91-02: Modify resume builder header component to accept pre-filled data
+- [ ] 91-03: Wire up the builder flow to pass user data to header form
+
+---
+
 ## Current State
 A comprehensive resume building and job application tracking app for developers. Helps devs manage their work history, build tailored resumes, track applications, and analyze job descriptions for keyword matching. Currently at v3.10 with AI feature flag system.
 
@@ -133,6 +148,7 @@ Moonshots, major architectural shifts, or ideas that need more validation before
 | Feature | Progress | Status |
 |---------|----------|--------|
 | 90. Form Validation | 0/TBD | Not started |
+| 91. Resume Builder Header Auto-Population | 0/TBD | Not started |
 
 ---
 

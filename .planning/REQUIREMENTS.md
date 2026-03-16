@@ -64,8 +64,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Cross-Cutting
 
-- [ ] **FVAL-03**: Form errors clear when user starts typing in the field
-- [ ] **FVAL-04**: Form shows all validation errors on submit (not just first error)
+- [x] **FVAL-03**: Form errors clear when user starts typing in the field
+- [x] **FVAL-04**: Form shows all validation errors on submit (not just first error)
 - [x] **FVAL-05**: Server returns structured validation errors that map to form fields
 
 ## v2 Requirements
@@ -103,8 +103,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | FVAL-01 | Phase 90 | Complete |
 | FVAL-02 | Phase 90 | Complete |
-| FVAL-03 | Phase 90 | Pending |
-| FVAL-04 | Phase 90 | Pending |
+| FVAL-03 | Phase 90 | Complete |
+| FVAL-04 | Phase 90 | Complete |
 | FVAL-05 | Phase 90 | Complete |
 | AUTHV-01 | Phase 91 | Pending |
 | AUTHV-02 | Phase 91 | Pending |
