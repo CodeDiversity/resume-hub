@@ -22,6 +22,9 @@ import {
   Edit as EditIcon,
   ErrorOutline as UnsavedIcon,
 } from '@mui/icons-material';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { ProfileSchema, type ProfileDto } from '@shared/forms/profile.schema';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
 import { getProfile, updateProfile, type Profile, type UpdateProfileDto } from '@/services/profile';
@@ -67,21 +70,7 @@ function SkeletonProfile() {
   );
 }
 
-interface ProfileFormState {
-  fullName: string;
-  email: string;
-  phone: string;
-  city: string;
-  state: string;
-  linkedInUrl: string;
-  portfolioUrl: string;
-}
-
-type ProfileFormField = keyof ProfileFormState;
-type FormErrors = Partial<Record<ProfileFormField, string>>;
-type TouchedFields = Partial<Record<ProfileFormField, boolean>>;
-
-const emptyFormState: ProfileFormState = {
+const emptyFormValues: ProfileDto = {
   fullName: '',
   email: '',
   phone: '',
@@ -91,7 +80,7 @@ const emptyFormState: ProfileFormState = {
   portfolioUrl: '',
 };
 
-function toFormState(profile: Profile): ProfileFormState {
+function toFormValues(profile: Profile): ProfileDto {
   return {
     fullName: profile.fullName ?? '',
     email: profile.email,
@@ -108,65 +97,14 @@ function cleanOptionalText(value: string): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function canonicalizeUrl(url: URL): string {
-  const trimmedPath = url.pathname === '/' ? '' : url.pathname.replace(/\/+$/, '');
-  return `${url.protocol}//${url.host}${trimmedPath}${url.search}${url.hash}`;
-}
-
-function normalizeUrlValue(rawValue: string, field: 'linkedInUrl' | 'portfolioUrl'): { normalized: string; error: string | null } {
-  const trimmed = rawValue.trim();
-  if (!trimmed) {
-    return { normalized: '', error: null };
-  }
-
-  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-
-  try {
-    const parsed = new URL(candidate);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return {
-        normalized: rawValue,
-        error: field === 'linkedInUrl' ? 'Enter a valid LinkedIn URL' : 'Enter a valid portfolio URL',
-      };
-    }
-
-    return { normalized: canonicalizeUrl(parsed), error: null };
-  } catch {
-    return {
-      normalized: rawValue,
-      error: field === 'linkedInUrl' ? 'Enter a valid LinkedIn URL' : 'Enter a valid portfolio URL',
-    };
-  }
-}
-
-function buildUpdatePayload(form: ProfileFormState): { payload: UpdateProfileDto; errors: FormErrors; normalizedUrls: Pick<ProfileFormState, 'linkedInUrl' | 'portfolioUrl'> } {
-  const linkedInResult = normalizeUrlValue(form.linkedInUrl, 'linkedInUrl');
-  const portfolioResult = normalizeUrlValue(form.portfolioUrl, 'portfolioUrl');
-  const errors: FormErrors = {};
-
-  if (linkedInResult.error) {
-    errors.linkedInUrl = linkedInResult.error;
-  }
-  if (portfolioResult.error) {
-    errors.portfolioUrl = portfolioResult.error;
-  }
-
-  const normalizedUrls = {
-    linkedInUrl: linkedInResult.normalized,
-    portfolioUrl: portfolioResult.normalized,
-  };
-
+function buildUpdatePayload(form: ProfileDto): UpdateProfileDto {
   return {
-    payload: {
-      fullName: cleanOptionalText(form.fullName),
-      phone: cleanOptionalText(form.phone),
-      city: cleanOptionalText(form.city),
-      state: cleanOptionalText(form.state),
-      linkedInUrl: cleanOptionalText(linkedInResult.normalized),
-      portfolioUrl: cleanOptionalText(portfolioResult.normalized),
-    },
-    errors,
-    normalizedUrls,
+    fullName: cleanOptionalText(form.fullName),
+    phone: cleanOptionalText(form.phone ?? ''),
+    city: cleanOptionalText(form.city ?? ''),
+    state: cleanOptionalText(form.state ?? ''),
+    linkedInUrl: cleanOptionalText(form.linkedInUrl ?? ''),
+    portfolioUrl: cleanOptionalText(form.portfolioUrl ?? ''),
   };
 }
 
@@ -175,19 +113,29 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [formState, setFormState] = useState<ProfileFormState>(emptyFormState);
   const [editMode, setEditMode] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [formErrors, setFormErrors] = useState<FormErrors>({});
-  const [touched, setTouched] = useState<TouchedFields>({});
   const [saveSuccessMessage, setSaveSuccessMessage] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
   const bypassNextBlockedNavigation = useRef(false);
 
-  const initialFormState = useMemo(() => (profile ? toFormState(profile) : emptyFormState), [profile]);
-  const isDirty = editMode && JSON.stringify(formState) !== JSON.stringify(initialFormState);
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors, isDirty: formIsDirty },
+  } = useForm<ProfileDto>({
+    resolver: zodResolver(ProfileSchema),
+    defaultValues: emptyFormValues,
+    mode: 'onBlur',
+  });
+
+  const formValues = watch();
+  const initialFormValues = useMemo(() => (profile ? toFormValues(profile) : emptyFormValues), [profile]);
+  const isDirty = editMode && JSON.stringify(formValues) !== JSON.stringify(initialFormValues);
 
   useEffect(() => {
     if (isDirty && saveStatus === 'saved') {
@@ -202,7 +150,7 @@ export default function ProfilePage() {
       const result = await getProfile();
       setProfile(result);
       if (result) {
-        setFormState(toFormState(result));
+        reset(toFormValues(result));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load profile');
@@ -298,46 +246,21 @@ export default function ProfilePage() {
     return () => document.removeEventListener('click', handleDocumentClick, true);
   }, [isDirty]);
 
-  const handleFieldChange = (field: ProfileFormField, value: string) => {
-    setSaveSuccessMessage(null);
-    setSaveStatus('idle');
-    setFormState((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleFieldBlur = (field: ProfileFormField) => {
-    setTouched((prev) => ({ ...prev, [field]: true }));
-
-    if (field !== 'linkedInUrl' && field !== 'portfolioUrl') {
-      return;
-    }
-
-    const validation = normalizeUrlValue(formState[field], field);
-    setFormErrors((prev) => ({
-      ...prev,
-      [field]: validation.error ?? undefined,
-    }));
-
-    if (!validation.error && validation.normalized !== formState[field]) {
-      setFormState((prev) => ({ ...prev, [field]: validation.normalized }));
-    }
-  };
-
   const handleStartEditing = () => {
     setSaveSuccessMessage(null);
-    setFormErrors({});
-    setTouched({});
+    if (profile) {
+      reset(toFormValues(profile));
+    }
     setEditMode(true);
   };
 
   const handleCancel = () => {
-    if (isDirty) {
+    if (isDirty || formIsDirty) {
       setPendingNavigation(null);
       setDiscardDialogOpen(true);
       return;
     }
 
-    setFormErrors({});
-    setTouched({});
     setEditMode(false);
   };
 
@@ -346,9 +269,7 @@ export default function ProfilePage() {
       return;
     }
 
-    setFormState(toFormState(profile));
-    setFormErrors({});
-    setTouched({});
+    reset(toFormValues(profile));
     setDiscardDialogOpen(false);
     setEditMode(false);
 
@@ -356,39 +277,18 @@ export default function ProfilePage() {
     setPendingNavigation(null);
   };
 
-  const handleSave = async () => {
+  const onSubmit = async (data: ProfileDto) => {
     if (!profile) {
-      return;
-    }
-
-    const allTouched: TouchedFields = {
-      fullName: true,
-      phone: true,
-      city: true,
-      state: true,
-      linkedInUrl: true,
-      portfolioUrl: true,
-    };
-    setTouched(allTouched);
-
-    const { payload, errors, normalizedUrls } = buildUpdatePayload(formState);
-    setFormState((prev) => ({
-      ...prev,
-      linkedInUrl: normalizedUrls.linkedInUrl,
-      portfolioUrl: normalizedUrls.portfolioUrl,
-    }));
-    setFormErrors(errors);
-
-    if (Object.keys(errors).length > 0) {
       return;
     }
 
     try {
       setSaving(true);
       setSaveStatus('saving');
+      const payload = buildUpdatePayload(data);
       const updated = await updateProfile(payload);
       setProfile(updated);
-      setFormState(toFormState(updated));
+      reset(toFormValues(updated));
       setEditMode(false);
       setSaveStatus('saved');
       setSaveSuccessMessage('Profile saved successfully');
@@ -398,7 +298,7 @@ export default function ProfilePage() {
           severity: 'success',
         }),
       );
-      
+
       setTimeout(() => {
         setSaveStatus((prev) => (prev === 'saved' ? 'idle' : prev));
       }, 3000);
@@ -524,7 +424,7 @@ export default function ProfilePage() {
             {!editMode ? (
               <ProfileReadOnlyView profile={profile} />
             ) : (
-              <Stack spacing={4}>
+              <Stack component="form" onSubmit={handleSubmit(onSubmit)} spacing={4}>
                 <Grid container spacing={{ xs: 3, md: 6 }}>
                   <Grid size={{ xs: 12, md: 7 }}>
                     <Stack spacing={4}>
@@ -538,29 +438,47 @@ export default function ProfilePage() {
                           Identity
                         </Typography>
                         <Stack spacing={3}>
-                          <TextField
-                            label="Full Name"
-                            placeholder="e.g. John Doe"
-                            value={formState.fullName}
-                            onChange={(event) => handleFieldChange('fullName', event.target.value)}
-                            onBlur={() => handleFieldBlur('fullName')}
-                            fullWidth
+                          <Controller
+                            name="fullName"
+                            control={control}
+                            render={({ field }) => (
+                              <TextField
+                                {...field}
+                                label="Full Name"
+                                placeholder="e.g. John Doe"
+                                error={!!errors.fullName}
+                                helperText={errors.fullName?.message}
+                                fullWidth
+                              />
+                            )}
                           />
-                          <TextField
-                            label="Email Address"
-                            placeholder="e.g. john@example.com"
-                            value={formState.email}
-                            fullWidth
-                            disabled
-                            helperText="Email cannot be changed"
+                          <Controller
+                            name="email"
+                            control={control}
+                            render={({ field }) => (
+                              <TextField
+                                {...field}
+                                label="Email Address"
+                                placeholder="e.g. john@example.com"
+                                fullWidth
+                                disabled
+                                helperText="Email cannot be changed"
+                              />
+                            )}
                           />
-                          <TextField
-                            label="Phone Number"
-                            placeholder="e.g. +1 555-0123"
-                            value={formState.phone}
-                            onChange={(event) => handleFieldChange('phone', event.target.value)}
-                            onBlur={() => handleFieldBlur('phone')}
-                            fullWidth
+                          <Controller
+                            name="phone"
+                            control={control}
+                            render={({ field }) => (
+                              <TextField
+                                {...field}
+                                label="Phone Number"
+                                placeholder="e.g. +1 555-0123"
+                                error={!!errors.phone}
+                                helperText={errors.phone?.message}
+                                fullWidth
+                              />
+                            )}
                           />
                         </Stack>
                       </Box>
@@ -580,23 +498,35 @@ export default function ProfilePage() {
                         </Typography>
                         <Grid container spacing={2}>
                           <Grid size={{ xs: 12, sm: 8 }}>
-                            <TextField
-                              label="City"
-                              placeholder="e.g. San Francisco"
-                              value={formState.city}
-                              onChange={(event) => handleFieldChange('city', event.target.value)}
-                              onBlur={() => handleFieldBlur('city')}
-                              fullWidth
+                            <Controller
+                              name="city"
+                              control={control}
+                              render={({ field }) => (
+                                <TextField
+                                  {...field}
+                                  label="City"
+                                  placeholder="e.g. San Francisco"
+                                  error={!!errors.city}
+                                  helperText={errors.city?.message}
+                                  fullWidth
+                                />
+                              )}
                             />
                           </Grid>
                           <Grid size={{ xs: 12, sm: 4 }}>
-                            <TextField
-                              label="State"
-                              placeholder="e.g. CA"
-                              value={formState.state}
-                              onChange={(event) => handleFieldChange('state', event.target.value)}
-                              onBlur={() => handleFieldBlur('state')}
-                              fullWidth
+                            <Controller
+                              name="state"
+                              control={control}
+                              render={({ field }) => (
+                                <TextField
+                                  {...field}
+                                  label="State"
+                                  placeholder="e.g. CA"
+                                  error={!!errors.state}
+                                  helperText={errors.state?.message}
+                                  fullWidth
+                                />
+                              )}
                             />
                           </Grid>
                         </Grid>
@@ -612,25 +542,33 @@ export default function ProfilePage() {
                           Professional Links
                         </Typography>
                         <Stack spacing={3}>
-                          <TextField
-                            label="LinkedIn URL"
-                            placeholder="https://linkedin.com/in/username"
-                            value={formState.linkedInUrl}
-                            onChange={(event) => handleFieldChange('linkedInUrl', event.target.value)}
-                            onBlur={() => handleFieldBlur('linkedInUrl')}
-                            error={Boolean(touched.linkedInUrl && formErrors.linkedInUrl)}
-                            helperText={touched.linkedInUrl ? formErrors.linkedInUrl : ''}
-                            fullWidth
+                          <Controller
+                            name="linkedInUrl"
+                            control={control}
+                            render={({ field }) => (
+                              <TextField
+                                {...field}
+                                label="LinkedIn URL"
+                                placeholder="https://linkedin.com/in/username"
+                                error={!!errors.linkedInUrl}
+                                helperText={errors.linkedInUrl?.message}
+                                fullWidth
+                              />
+                            )}
                           />
-                          <TextField
-                            label="Portfolio URL"
-                            placeholder="https://yourportfolio.com"
-                            value={formState.portfolioUrl}
-                            onChange={(event) => handleFieldChange('portfolioUrl', event.target.value)}
-                            onBlur={() => handleFieldBlur('portfolioUrl')}
-                            error={Boolean(touched.portfolioUrl && formErrors.portfolioUrl)}
-                            helperText={touched.portfolioUrl ? formErrors.portfolioUrl : ''}
-                            fullWidth
+                          <Controller
+                            name="portfolioUrl"
+                            control={control}
+                            render={({ field }) => (
+                              <TextField
+                                {...field}
+                                label="Portfolio URL"
+                                placeholder="https://yourportfolio.com"
+                                error={!!errors.portfolioUrl}
+                                helperText={errors.portfolioUrl?.message}
+                                fullWidth
+                              />
+                            )}
                           />
                         </Stack>
                       </Box>
@@ -662,8 +600,8 @@ export default function ProfilePage() {
                     Cancel
                   </Button>
                   <Button
+                    type="submit"
                     variant="contained"
-                    onClick={handleSave}
                     disabled={saving}
                     sx={{
                       borderRadius: 2,
