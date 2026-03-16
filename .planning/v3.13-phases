@@ -1,0 +1,22 @@
+# v3.13 Phases
+
+## Phase 98: Profile Header Auto-Population
+**Status:** Completed
+
+### Summary
+Implemented profile header auto-population for new resume creation using getProfile() API with MUI skeleton loading state.
+
+### Requirements
+- HEADAP-01: Fetches profile when resume is undefined (new resume)
+- HEADAP-02: Populates header fields from profile data
+- HEADAP-03: Does NOT fetch profile when resume is defined (existing resume)
+- HEADAP-04: Missing profile fields default to empty string
+- HEADAP-05: Pre-populated fields remain editable
+- HEADAP-06: Shows loading skeleton while fetching
+
+### Plans
+- 98-01: Profile fetch useEffect + loading state + tests
+
+---
+
+*Phase completed: 2026-03-16*

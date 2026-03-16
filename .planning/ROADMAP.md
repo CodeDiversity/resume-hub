@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- [v3.13: Header Auto-Population](#) (Planning)
+- [v3.13: Header Auto-Population](v3.13-ROADMAP.md) (Completed 2026-03-16)
 - [v3.12: Form Validation](milestones/v3.12-ROADMAP.md) (2026-03-16)
 - [v3.11: Resume Contact Header](milestones/v3.11-ROADMAP.md) (2026-03-16)
 - [v3.10: AI Feature Flag](milestones/v3.10-ROADMAP.md) (2026-03-15)
@@ -13,13 +13,13 @@
 
 ## Phases
 
-- [ ] **Phase 98: Profile Header Auto-Population** - Pre-populate resume header from user profile on new resume creation
+- [x] **Phase 98: Profile Header Auto-Population** - Pre-populate resume header from user profile on new resume creation
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 98 - Profile Header Auto-Population | 1/1 | Planned | - |
+| 98 - Profile Header Auto-Population | 1/1 | Completed | 2026-03-16 |
 
 ---
 
