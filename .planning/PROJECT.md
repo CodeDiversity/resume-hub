@@ -8,29 +8,24 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.11 Resume Contact Header
+## Current Milestone: v3.12 (Planning)
 
-**Goal:** Replace the rendered resume header with actual resume contact information and make it editable as a dedicated builder section.
-
-**Target features:**
-- New builder section for per-resume header/contact details
-- Rendered resume header shows name, optional professional title, phone, LinkedIn, email, location, and website
-- Resume name and job being applied for remain internal metadata, not rendered in the resume header
-- Header displays consistently across builder preview, PDF export, and public/shared resume views
-
-## Current State
-
-**Last shipped:** v3.10 AI Feature Flag — 2026-03-15
-
-## Active Requirements
-
-- [ ] User can edit per-resume resume header details in a dedicated builder section
-- [ ] Rendered resume header shows standard contact information instead of internal resume metadata
-- [ ] Resume header supports name, optional professional title, phone, LinkedIn, email, location, and website
-- [ ] Resume name and job-applied-for remain available for internal organization but are not rendered in resume output
-- [ ] Header content renders consistently in builder preview, PDF export, and public/shared resume views
+**Next milestone in planning phase.**
 
 ## Validated (Shipped)
+
+### v3.11 Resume Contact Header
+
+- ✓ HEAD-04: Resume name and target job as internal metadata — v3.11
+- ✓ FMT-01: Email, phone, LinkedIn, website validation and normalization — v3.11
+- ✓ FMT-02: Clickable contact links in PDF and HTML outputs — v3.11
+- ✓ FMT-03: Header values wrap cleanly without overlap/clipping — v3.11
+- ✓ REND-02: PDF export uses saved resume-owned header — v3.11
+- ✓ REND-03: Public view uses saved resume-owned header — v3.11
+- ✓ REND-04: Public API returns resume-owned header fields — v3.11
+
+**Known gaps (tech debt):**
+- HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01: Phase 87 verification missing
 
 ### v3.10 AI Feature Flag
 
@@ -111,10 +106,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 9 releases (v3.1 through v3.9) in 4 days.
+Project has shipped 11 releases (v3.1 through v3.11) in 5 days.
 Tech stack: React, RTK Query, Prisma, Express.
 All core application, interview, resume, dashboard, profile, AI rewrite, and bullet management features are now complete.
-Phase 79 (AI-07, AI-11) requires verification before full closure.
+v3.11 Resume Contact Header shipped - users can now edit per-resume contact headers that render consistently across all surfaces.
 
 ---
 
@@ -134,4 +129,4 @@ Phase 79 (AI-07, AI-11) requires verification before full closure.
 
 ---
 
-*Last updated: 2026-03-15 after starting v3.11 milestone*
+*Last updated: 2026-03-16 after v3.11 milestone complete*
