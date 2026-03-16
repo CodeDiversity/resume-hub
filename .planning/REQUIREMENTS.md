@@ -7,11 +7,11 @@
 
 ### Infrastructure (E2E)
 
-- [ ] **E2E-01**: Playwright E2E config file (`playwright.e2e.config.ts`) with webServer for client and backend
-- [ ] **E2E-02**: Test fixtures for authentication (storageState helper)
-- [ ] **E2E-03**: Test fixtures for database setup/teardown
-- [ ] **E2E-04**: npm scripts added: `test:e2e`, `test:e2e:ui`, `test:e2e:headed`
-- [ ] **E2E-05**: TEST_DATABASE_URL environment variable documented in `.env.example`
+- [x] **E2E-01**: Playwright E2E config file (`playwright.e2e.config.ts`) with webServer for client and backend
+- [x] **E2E-02**: Test fixtures for authentication (storageState helper)
+- [x] **E2E-03**: Test fixtures for database setup/teardown
+- [x] **E2E-04**: npm scripts added: `test:e2e`, `test:e2e:ui`, `test:e2e:headed`
+- [x] **E2E-05**: TEST_DATABASE_URL environment variable documented in `.env.example`
 
 ### Authentication (AUTH)
 
@@ -57,11 +57,11 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| E2E-01 | Phase 99 | Pending |
-| E2E-02 | Phase 99 | Pending |
-| E2E-03 | Phase 99 | Pending |
-| E2E-04 | Phase 99 | Pending |
-| E2E-05 | Phase 99 | Pending |
+| E2E-01 | Phase 99 | Complete |
+| E2E-02 | Phase 99 | Complete |
+| E2E-03 | Phase 99 | Complete |
+| E2E-04 | Phase 99 | Complete |
+| E2E-05 | Phase 99 | Complete |
 | AUTH-01 | Phase 100 | Pending |
 | AUTH-02 | Phase 100 | Pending |
 | AUTH-03 | Phase 100 | Pending |
