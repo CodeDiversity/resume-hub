@@ -14,8 +14,8 @@ import { useRegisterMutation } from '@/features/auth/authApi';
 import { getOnboardingCompleted } from '@/hooks/useOnboarding';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
-import { RegisterSchema } from '@/features/auth/schemas/auth.schema';
-import type { RegisterDto } from '@/features/auth/schemas/auth.schema';
+import { RegisterSchema } from '@shared/forms/auth.schema';
+import type { RegisterDto } from '@shared/forms/auth.schema';
 
 export default function RegisterForm() {
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ export default function RegisterForm() {
     formState: { errors },
   } = useForm<RegisterDto>({
     resolver: zodResolver(RegisterSchema),
-    mode: 'onBlur',
+    mode: 'all',
   });
 
   const onSubmit = async (data: RegisterDto) => {

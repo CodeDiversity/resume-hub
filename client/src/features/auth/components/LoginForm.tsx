@@ -14,8 +14,8 @@ import { useLoginMutation } from '@/features/auth/authApi';
 import { getOnboardingCompleted } from '@/hooks/useOnboarding';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
-import { LoginSchema } from '@/features/auth/schemas/auth.schema';
-import type { LoginDto } from '@/features/auth/schemas/auth.schema';
+import { LoginSchema } from '@shared/forms/auth.schema';
+import type { LoginDto } from '@shared/forms/auth.schema';
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ export default function LoginForm() {
     formState: { errors },
   } = useForm<LoginDto>({
     resolver: zodResolver(LoginSchema),
-    mode: 'onBlur',
+    mode: 'all',
   });
 
   const onSubmit = async (data: LoginDto) => {
