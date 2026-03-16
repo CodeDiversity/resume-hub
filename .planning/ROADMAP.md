@@ -1,7 +1,8 @@
 # Roadmap: Resume Hub
 
-## Completed Milestones
+## Milestones
 
+- [v3.12: Form Validation](#) (Planning)
 - [v3.11: Resume Contact Header](milestones/v3.11-ROADMAP.md) (2026-03-16)
 - [v3.10: AI Feature Flag](milestones/v3.10-ROADMAP.md) (2026-03-15)
 - [v3.9: Global AI Bullet Rewrites](milestones/3.9-ROADMAP.md) (2026-03-14)
@@ -9,21 +10,132 @@
 - [v3.7: Profile UX Refresh](milestones/v3.7-ROADMAP.md) (2026-03-13)
 - [v3.6: Multiple Resume Templates](milestones/v3.6-ROADMAP.md) (2026-03-12)
 
-## Next Milestone: v3.12 (Planning)
+## Phases
 
-*Use `/gsd:new-milestone` to start planning the next milestone.*
+- [ ] **Phase 90: Shared Validation Infrastructure** - Foundation for Zod schemas and cross-cutting validation
+- [ ] **Phase 91: Authentication Forms Validation** - Login and register form validation
+- [ ] **Phase 92: Resume Builder Forms Validation** - Work history, project, education, training forms
+- [ ] **Phase 93: Application Tracking Forms Validation** - Job, application, interview forms
+- [ ] **Phase 94: Bullet & Profile Forms Validation** - Bullet and profile page validation
 
 ## Progress
 
-| Phase | Milestone | Status |
-|-------|-----------|--------|
-| 1-74 | v1.0 - v3.6 | Complete |
-| 75-77 | v3.7 Profile UX Refresh | Complete |
-| 78 | v3.8 AI & Resume Enhancement | Complete |
-| 79-81 | v3.9 Global AI Bullet Rewrites | Complete |
-| 82-85 | v3.10 AI Feature Flag | Complete |
-| 86-89 | v3.11 Resume Contact Header | Complete |
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 90 - Shared Validation Infrastructure | 0/1 | Not started | - |
+| 91 - Authentication Forms | 0/1 | Not started | - |
+| 92 - Resume Builder Forms | 0/1 | Not started | - |
+| 93 - Application Tracking Forms | 0/1 | Not started | - |
+| 94 - Bullet & Profile Forms | 0/1 | Not started | - |
 
 ---
 
-*Start next milestone with `/gsd:new-milestone`*
+## Phase Details
+
+### Phase 90: Shared Validation Infrastructure
+**Goal:** Create shared Zod validation schemas and infrastructure for all forms
+
+**Depends on:** Nothing (first phase)
+
+**Requirements:** FVAL-01, FVAL-02, FVAL-03, FVAL-04, FVAL-05
+
+**Success Criteria** (what must be TRUE):
+1. Zod validation schemas exist in @resume-hub/shared for all validated forms
+2. Server uses shared Zod schemas for API validation instead of class-validator DTOs
+3. Form errors clear when user starts typing in the field
+4. Form shows all validation errors on submit (not just first error)
+5. Server returns structured validation errors that map to form fields
+
+**Plans:** TBD
+
+---
+
+### Phase 91: Authentication Forms Validation
+**Goal:** Users see inline validation errors on login and register forms
+
+**Depends on:** Phase 90
+
+**Requirements:** AUTHV-01, AUTHV-02, AUTHV-03, AUTHV-04, AUTHV-05, AUTHV-06, AUTHV-07
+
+**Success Criteria** (what must be TRUE):
+1. Login form validates required fields (email, password) before submission
+2. Login form validates email format
+3. Login form displays inline errors via MUI helperText
+4. Register form validates required fields before submission
+5. Register form validates email format
+6. Register form validates password strength (min length)
+7. Register form displays inline errors via MUI helperText
+
+**Plans:** TBD
+
+---
+
+### Phase 92: Resume Builder Forms Validation
+**Goal:** Users see inline validation errors on all resume builder forms
+
+**Depends on:** Phase 90
+
+**Requirements:** RESMV-01, RESMV-02, RESMV-03, RESMV-04, RESMV-05, RESMV-06, RESMV-07, RESMV-08, RESMV-09, RESMV-10, RESMV-11, RESMV-12
+
+**Success Criteria** (what must be TRUE):
+1. WorkHistoryForm validates required fields (company, title, startDate) before submission
+2. WorkHistoryForm validates date format and logical range (end >= start)
+3. WorkHistoryForm displays inline errors via MUI helperText
+4. ProjectForm validates required fields (name, description) before submission
+5. ProjectForm validates date format and logical range
+6. ProjectForm displays inline errors via MUI helperText
+7. EducationForm validates required fields (institution, degree, fieldOfStudy) before submission
+8. EducationForm validates date format and logical range
+9. EducationForm displays inline errors via MUI helperText
+10. TrainingForm validates required fields (name, provider) before submission
+11. TrainingForm validates date format
+12. TrainingForm displays inline errors via MUI helperText
+
+**Plans:** TBD
+
+---
+
+### Phase 93: Application Tracking Forms Validation
+**Goal:** Users see inline validation errors on job, application, and interview forms
+
+**Depends on:** Phase 90
+
+**Requirements:** APPV-01, APPV-02, APPV-03, APPV-04, APPV-05, APPV-06, APPV-07, APPV-08, APPV-09
+
+**Success Criteria** (what must be TRUE):
+1. JobForm validates required fields (company, title, applicationDate) before submission
+2. JobForm validates URL format for job posting link
+3. JobForm displays inline errors via MUI helperText
+4. ApplicationForm validates required fields (jobId, resumeId, stage) before submission
+5. ApplicationForm validates date format
+6. ApplicationForm displays inline errors via MUI helperText
+7. InterviewForm validates required fields (applicationId, date, type) before submission
+8. InterviewForm validates date format
+9. InterviewForm displays inline errors via MUI helperText
+
+**Plans:** TBD
+
+---
+
+### Phase 94: Bullet & Profile Forms Validation
+**Goal:** Users see inline validation errors on bullet and profile forms
+
+**Depends on:** Phase 90
+
+**Requirements:** BLTV-01, BLTV-02, BLTV-03, PROFV-01, PROFV-02, PROFV-03, PROFV-04
+
+**Success Criteria** (what must be TRUE):
+1. BulletForm validates required fields (content) before submission
+2. BulletForm validates content length limits
+3. BulletForm displays inline errors via MUI helperText
+4. ProfilePage validates required fields (displayName) before submission
+5. ProfilePage validates email format
+6. ProfilePage validates URL formats (LinkedIn, website)
+7. ProfilePage displays inline errors via MUI helperText
+
+**Plans:** TBD
+
+---
+
+*Generated: 2026-03-16*
+*Next: `/gsd:plan-phase 90`*

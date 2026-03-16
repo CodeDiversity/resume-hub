@@ -2,6 +2,33 @@
 
 **Last updated:** 2026-03-15
 
+## Features
+
+- [ ] **Feature 90: Form Validation** — Add Zod-based inline validation to all user-facing forms
+
+---
+
+## Feature Details
+
+### Feature 90: Form Validation
+**Goal**: Add Zod-based inline validation to all user-facing forms to prevent invalid data submission and provide clear error feedback
+**Depends on**: Nothing
+**Requirements**: [Form Validation from Horizon 1]
+**Success Criteria** (what must be TRUE):
+  1. All forms display inline validation errors when users submit invalid data
+  2. Users cannot submit forms without filling required fields
+  3. Form validation provides real-time feedback as users type
+  4. Invalid email, phone, and URL formats are caught before submission
+
+Tasks:
+- [ ] 90-01: Install and configure Zod for form validation
+- [ ] 90-02: Add validation schemas for Login and Register forms
+- [ ] 90-03: Add validation schemas for Work History, Project, Skills, Education, Training forms
+- [ ] 90-04: Add validation schemas for Job Form, Bullet Form, Application Form
+- [ ] 90-05: Add inline error display components to all validated forms
+
+---
+
 ## Current State
 A comprehensive resume building and job application tracking app for developers. Helps devs manage their work history, build tailored resumes, track applications, and analyze job descriptions for keyword matching. Currently at v3.10 with AI feature flag system.
 
@@ -98,6 +125,14 @@ Moonshots, major architectural shifts, or ideas that need more validation before
 - Email Integration — High effort, requires OAuth, email parsing is messy
 - Application Outreach Automation — Too spammy, better as separate product
 - Template Marketplace — Revenue model complexity, better to curate first
+
+---
+
+## Progress
+
+| Feature | Progress | Status |
+|---------|----------|--------|
+| 90. Form Validation | 0/TBD | Not started |
 
 ---
 

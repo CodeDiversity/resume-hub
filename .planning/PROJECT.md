@@ -10,7 +10,13 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Current Milestone: v3.12 (Planning)
 
-**Next milestone in planning phase.**
+**Goal:** Add Zod-based inline validation to all user-facing forms to prevent invalid data submission and provide clear error feedback
+
+**Target features:**
+- [ ] Form validation with Zod schemas for all forms
+- [ ] Inline error display on invalid input
+- [ ] Real-time validation feedback as users type
+- [ ] Required field enforcement
 
 ## Validated (Shipped)
 
@@ -130,3 +136,4 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 ---
 
 *Last updated: 2026-03-16 after v3.11 milestone complete*
+*Last updated: 2026-03-16 after v3.12 started*

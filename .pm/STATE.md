@@ -1,6 +1,6 @@
 # PM State
 
-**Phase:** 87 (Phase 87: Builder Contact Editing and Preview)
+**Feature:** 90 (Form Validation)
 **Created:** 2026-03-15
 **Last Synced:** 2026-03-15
 **Current Branch:** ai-integration
@@ -13,11 +13,13 @@
 ## Scope Progress
 - ✅ v3.10: AI Feature Flag System (Phases 82-85)
 - ✅ Phase 87: Builder Contact Editing and Preview
+- ✅ Phase 89: v3.11 milestone complete
+- 🔄 Feature 90: Form Validation (next)
 
 ## Latest Feature Added
-- **Contact Header Step** — New builder step for editing resume contact fields (Full Name, Professional Title, Email, Phone, LinkedIn, Website, Location)
-  - Files: `client/src/features/resumes/components/build-resume/steps/ContactHeaderStep.tsx`
-  - Integration: `BuildResumeWorkflow.tsx`, `builderSlice.ts`, `templateHeader.ts`
+- **Feature 90: Form Validation** — Add Zod-based inline validation to all user-facing forms
+  - Scope: Login, Register, Job Form, Bullet Form, Application Form, Work History Form, Project Form, Skills Form, Education Form, Training Form
+  - Depends on: Nothing
 
 ## Next Action
-Ready for next phase (Phase 88 or beyond).
+Ready to plan Feature 90. Run `/gsd:plan-phase` to create the execution plan.

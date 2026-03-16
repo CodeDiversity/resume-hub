@@ -132,6 +132,15 @@
 
 ---
 
+## Feature 90: Form Validation (Next)
+- **Feature:** Add Zod-based inline validation to all user-facing forms
+- **Goal:** Prevent invalid data submission and provide clear error feedback
+- **Scope:** Login, Register, Job Form, Bullet Form, Application Form, Work History Form, Project Form, Skills Form, Education Form, Training Form
+- **Depends on:** Nothing
+- **Status:** Not started
+
+---
+
 ## Unplanned (Bonus)
 
 - **Lead Tracking** — Lead management functionality
