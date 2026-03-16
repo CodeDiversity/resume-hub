@@ -48,7 +48,7 @@ const ModernHeader: React.FC<{
             </Text>
           )}
         </View>
-        <View style={{ width: 120 }}>
+        <View style={[tw('flex-wrap'), { minWidth: 80 }]}>
           {contacts.map((contact, index) => (
             <View
               key={index}

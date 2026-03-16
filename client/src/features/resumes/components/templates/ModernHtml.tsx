@@ -56,6 +56,8 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
     contact: {
       fontSize: '14px',
       opacity: 0.9,
+      wordBreak: 'break-word',
+      overflowWrap: 'break-word',
     },
     jobTitle: {
       fontSize: '16px',

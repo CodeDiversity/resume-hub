@@ -68,6 +68,8 @@ export const ClassicHtml: React.FC<ClassicHtmlProps> = ({
     contact: {
       fontSize: '14px',
       color: '#4a4a4a',
+      wordBreak: 'break-word',
+      overflowWrap: 'break-word',
     },
     metaLabel: {
       fontSize: '11px',

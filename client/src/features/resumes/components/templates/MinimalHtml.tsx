@@ -67,6 +67,8 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
     contact: {
       fontSize: '14px',
       color: '#666666',
+      wordBreak: 'break-word',
+      overflowWrap: 'break-word',
     },
     eyebrow: {
       fontSize: '11px',
