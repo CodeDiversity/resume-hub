@@ -62,15 +62,15 @@
 | E2E-03 | Phase 99 | Pending |
 | E2E-04 | Phase 99 | Pending |
 | E2E-05 | Phase 99 | Pending |
-| AUTH-01 | Phase 99 | Pending |
-| AUTH-02 | Phase 99 | Pending |
-| AUTH-03 | Phase 99 | Pending |
-| AUTH-04 | Phase 99 | Pending |
-| AUTH-05 | Phase 99 | Pending |
-| RES-01 | Phase 99 | Pending |
-| RES-02 | Phase 99 | Pending |
-| EXP-01 | Phase 99 | Pending |
-| EXP-02 | Phase 99 | Pending |
+| AUTH-01 | Phase 100 | Pending |
+| AUTH-02 | Phase 100 | Pending |
+| AUTH-03 | Phase 100 | Pending |
+| AUTH-04 | Phase 100 | Pending |
+| AUTH-05 | Phase 100 | Pending |
+| RES-01 | Phase 101 | Pending |
+| RES-02 | Phase 101 | Pending |
+| EXP-01 | Phase 101 | Pending |
+| EXP-02 | Phase 101 | Pending |
 
 **Coverage:**
 - v1 requirements: 14 total
@@ -78,5 +78,6 @@
 - Unmapped: 0 ✓
 
 ---
+
 *Requirements defined: 2026-03-16*
-*Last updated: 2026-03-16 after v3.14 milestone started*
+*Last updated: 2026-03-16 after roadmap created*

@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [v3.14: E2E Testing](v3.14-ROADMAP.md) (In Progress)
 - [v3.13: Header Auto-Population](v3.13-ROADMAP.md) (Shipped 2026-03-16)
 - [v3.12: Form Validation](milestones/v3.12-ROADMAP.md) (2026-03-16)
 - [v3.11: Resume Contact Header](milestones/v3.11-ROADMAP.md) (2026-03-16)
@@ -12,6 +13,15 @@
 - [v3.6: Multiple Resume Templates](milestones/v3.6-ROADMAP.md) (2026-03-12)
 
 ## Phases
+
+<details>
+<summary>v3.14 E2E Testing — In Progress</summary>
+
+- [ ] Phase 99: Test Infrastructure Setup (0/1 plans) — pending
+- [ ] Phase 100: Authentication Tests (0/1 plans) — pending
+- [ ] Phase 101: Resume & Export Tests (0/1 plans) — pending
+
+</details>
 
 <details>
 <summary>✅ v3.13 Header Auto-Population — SHIPPED 2026-03-16</summary>
