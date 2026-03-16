@@ -1,59 +1,82 @@
-# Requirements: Resume Hub v3.13
+# Requirements: Resume Hub v3.14
 
 **Defined:** 2026-03-16
 **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
 ## v1 Requirements
 
-Requirements for initial release. Each maps to roadmap phases.
+### Infrastructure (E2E)
 
-### Profile Header Auto-Population
+- [ ] **E2E-01**: Playwright E2E config file (`playwright.e2e.config.ts`) with webServer for client and backend
+- [ ] **E2E-02**: Test fixtures for authentication (storageState helper)
+- [ ] **E2E-03**: Test fixtures for database setup/teardown
+- [ ] **E2E-04**: npm scripts added: `test:e2e`, `test:e2e:ui`, `test:e2e:headed`
+- [ ] **E2E-05**: TEST_DATABASE_URL environment variable documented in `.env.example`
 
-- [x] **HEADAP-01**: New resume creation fetches user profile data via getProfile() API
-- [x] **HEADAP-02**: Resume header fields pre-populate from profile data (fullName → headerDisplayName, email → headerEmail, phone → headerPhone, linkedInUrl → headerLinkedIn, portfolioUrl → headerWebsite, city+state → headerLocation)
-- [x] **HEADAP-03**: Auto-population only occurs for NEW resumes (resume === null), not for editing existing resumes
-- [x] **HEADAP-04**: Empty/missing profile fields default to empty string in header
-- [x] **HEADAP-05**: Users can edit pre-populated fields in ContactHeaderStep
-- [x] **HEADAP-06**: Loading state shown while profile data fetches (prevents race condition)
+### Authentication (AUTH)
+
+- [ ] **AUTH-01**: User can register with email and password
+- [ ] **AUTH-02**: User receives confirmation after successful registration
+- [ ] **AUTH-03**: User can login with valid credentials
+- [ ] **AUTH-04**: User sees error message with invalid credentials
+- [ ] **AUTH-05**: User can logout and session is terminated
+
+### Resume (RES)
+
+- [ ] **RES-01**: User can create a new resume through the builder wizard
+- [ ] **RES-02**: Created resume appears in user's resume list
+
+### Export (EXP)
+
+- [ ] **EXP-01**: User can export resume as PDF
+- [ ] **EXP-02**: PDF download is triggered successfully
 
 ## v2 Requirements
 
-Deferred to future release. Tracked but not in current roadmap.
+### Resume (RES)
 
-### UI Enhancements
+- **RES-03**: User can edit an existing resume
+- **RES-04**: User can delete a resume with confirmation
 
-- **HEADAP-07**: "Populated from profile" indicator shown on ContactHeaderStep
-- [ ] **HEADAP-08**: "Sync from Profile" button for existing resumes
-- **HEADAP-09**: Profile change detection for users who update profile after creating resume
+### CI Integration
+
+- **CI-01**: GitHub Actions workflow runs E2E tests on PRs
+- **CI-02**: Test database service configured in CI
 
 ## Out of Scope
 
-Explicitly excluded. Documented to prevent scope creep.
-
 | Feature | Reason |
 |---------|--------|
-| Auto-update existing resumes when profile changes | Breaks per-resume customization that users intentionally set |
-| Profile-resume sync relationship | One-time pre-population, not ongoing synchronization |
-| Bulk sync across multiple resumes | Rare use case, defer to v2+ |
+| CI Integration | Deferred to v3.15 - user requested skip |
+| Edit Resume flow | Lower priority, core flows covered |
+| Delete Resume flow | Lower priority, core flows covered |
+| Multi-browser testing | Chrome-only for v3.14 |
+| Visual regression testing | Already exists in `tests/visual/` |
 
 ## Traceability
 
-Which phases cover which requirements. Updated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| HEADAP-01 | Phase 98 | Complete |
-| HEADAP-02 | Phase 98 | Complete |
-| HEADAP-03 | Phase 98 | Complete |
-| HEADAP-04 | Phase 98 | Complete |
-| HEADAP-05 | Phase 98 | Complete |
-| HEADAP-06 | Phase 98 | Complete |
+| E2E-01 | Phase 99 | Pending |
+| E2E-02 | Phase 99 | Pending |
+| E2E-03 | Phase 99 | Pending |
+| E2E-04 | Phase 99 | Pending |
+| E2E-05 | Phase 99 | Pending |
+| AUTH-01 | Phase 99 | Pending |
+| AUTH-02 | Phase 99 | Pending |
+| AUTH-03 | Phase 99 | Pending |
+| AUTH-04 | Phase 99 | Pending |
+| AUTH-05 | Phase 99 | Pending |
+| RES-01 | Phase 99 | Pending |
+| RES-02 | Phase 99 | Pending |
+| EXP-01 | Phase 99 | Pending |
+| EXP-02 | Phase 99 | Pending |
 
 **Coverage:**
-- v1 requirements: 6 total
-- Mapped to phases: 6
+- v1 requirements: 14 total
+- Mapped to phases: 14
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-16*
-*Last updated: 2026-03-16 after v3.13 requirements created*
+*Last updated: 2026-03-16 after v3.14 milestone started*
