@@ -24,7 +24,6 @@ import {
   InterviewTypes,
   type Interview,
   type InterviewType,
-  type InterviewOutcome,
   type CreateInterviewDto,
   type UpdateInterviewDto,
 } from '@/features/interviews/types';
