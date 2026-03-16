@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Box,
   Button,
@@ -13,52 +14,25 @@ import { useLoginMutation } from '@/features/auth/authApi';
 import { getOnboardingCompleted } from '@/hooks/useOnboarding';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
+import { LoginSchema, LoginDto } from '@shared/forms/auth.schema';
 
 export default function LoginForm() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [login, { isLoading, error }] = useLoginMutation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [localError, setLocalError] = useState<string | null>(null);
-  const [emailError, setEmailError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
 
-  const validateEmail = (value: string): string => {
-    if (!value.trim()) return 'Email is required';
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(value)) return 'Invalid email format';
-    return '';
-  };
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginDto>({
+    resolver: zodResolver(LoginSchema),
+    mode: 'onBlur',
+  });
 
-  const validatePassword = (value: string): string => {
-    if (!value) return 'Password is required';
-    return '';
-  };
-
-  const handleEmailBlur = () => {
-    setEmailError(validateEmail(email));
-  };
-
-  const handlePasswordBlur = () => {
-    setPasswordError(validatePassword(password));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLocalError(null);
-
-    const emailValidation = validateEmail(email);
-    const passwordValidation = validatePassword(password);
-    setEmailError(emailValidation);
-    setPasswordError(passwordValidation);
-
-    if (emailValidation || passwordValidation) {
-      return;
-    }
-
+  const onSubmit = async (data: LoginDto) => {
     try {
-      await login({ email, password }).unwrap();
+      await login(data).unwrap();
       dispatch(showSnackbar({ message: 'Login successful!', severity: 'success' }));
       // Check onboarding status and redirect accordingly
       const storedUser = localStorage.getItem('auth_user');
@@ -70,7 +44,10 @@ export default function LoginForm() {
         navigate('/dashboard');
       }
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Login failed');
+      dispatch(showSnackbar({
+        message: err instanceof Error ? err.message : 'Login failed',
+        severity: 'error'
+      }));
     }
   };
 
@@ -80,23 +57,21 @@ export default function LoginForm() {
         Sign In
       </Typography>
 
-      {(error || localError) && (
+      {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error ? (error as Error)?.message || 'Login failed' : localError}
+          {(error as Error)?.message || 'Login failed'}
         </Alert>
       )}
 
-      <Box component="form" onSubmit={handleSubmit}>
+      <Box component="form" onSubmit={handleSubmit(onSubmit)}>
         <TextField
           label="Email"
           type="email"
           fullWidth
           required
-          value={email}
-          onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
-          onBlur={handleEmailBlur}
-          error={!!emailError}
-          helperText={emailError}
+          {...register('email')}
+          error={!!errors.email}
+          helperText={errors.email?.message}
           margin="normal"
           autoComplete="email"
         />
@@ -106,11 +81,9 @@ export default function LoginForm() {
           type="password"
           fullWidth
           required
-          value={password}
-          onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError(''); }}
-          onBlur={handlePasswordBlur}
-          error={!!passwordError}
-          helperText={passwordError}
+          {...register('password')}
+          error={!!errors.password}
+          helperText={errors.password?.message}
           margin="normal"
           autoComplete="current-password"
         />
