@@ -39,15 +39,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Application Tracking Forms
 
-- [ ] **APPV-01**: JobForm validates required fields (company, title, applicationDate)
-- [ ] **APPV-02**: JobForm validates URL format for job posting link
-- [ ] **APPV-03**: JobForm displays inline errors via MUI helperText
-- [ ] **APPV-04**: ApplicationForm validates required fields (jobId, resumeId, stage)
-- [ ] **APPV-05**: ApplicationForm validates date format
-- [ ] **APPV-06**: ApplicationForm displays inline errors via MUI helperText
-- [ ] **APPV-07**: InterviewForm validates required fields (applicationId, date, type)
-- [ ] **APPV-08**: InterviewForm validates date format
-- [ ] **APPV-09**: InterviewForm displays inline errors via MUI helperText
+- [x] **APPV-01**: JobForm validates required fields (company, title, applicationDate)
+- [x] **APPV-02**: JobForm validates URL format for job posting link
+- [x] **APPV-03**: JobForm displays inline errors via MUI helperText
+- [x] **APPV-04**: ApplicationForm validates required fields (jobId, resumeId, stage)
+- [x] **APPV-05**: ApplicationForm validates date format
+- [x] **APPV-06**: ApplicationForm displays inline errors via MUI helperText
+- [x] **APPV-07**: InterviewForm validates required fields (applicationId, date, type)
+- [x] **APPV-08**: InterviewForm validates date format
+- [x] **APPV-09**: InterviewForm displays inline errors via MUI helperText
 
 ### Bullet Forms
 
@@ -66,7 +66,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **FVAL-03**: Form errors clear when user starts typing in the field
 - [ ] **FVAL-04**: Form shows all validation errors on submit (not just first error)
-- [ ] **FVAL-05**: Server returns structured validation errors that map to form fields
+- [x] **FVAL-05**: Server returns structured validation errors that map to form fields
 
 ## v2 Requirements
 
@@ -105,7 +105,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FVAL-02 | Phase 90 | Complete |
 | FVAL-03 | Phase 90 | Pending |
 | FVAL-04 | Phase 90 | Pending |
-| FVAL-05 | Phase 90 | Pending |
+| FVAL-05 | Phase 90 | Complete |
 | AUTHV-01 | Phase 91 | Pending |
 | AUTHV-02 | Phase 91 | Pending |
 | AUTHV-03 | Phase 91 | Pending |
@@ -125,15 +125,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RESMV-10 | Phase 92 | Pending |
 | RESMV-11 | Phase 92 | Pending |
 | RESMV-12 | Phase 92 | Pending |
-| APPV-01 | Phase 93 | Pending |
-| APPV-02 | Phase 93 | Pending |
-| APPV-03 | Phase 93 | Pending |
-| APPV-04 | Phase 93 | Pending |
-| APPV-05 | Phase 93 | Pending |
-| APPV-06 | Phase 93 | Pending |
-| APPV-07 | Phase 93 | Pending |
-| APPV-08 | Phase 93 | Pending |
-| APPV-09 | Phase 93 | Pending |
+| APPV-01 | Phase 93 | Complete |
+| APPV-02 | Phase 93 | Complete |
+| APPV-03 | Phase 93 | Complete |
+| APPV-04 | Phase 93 | Complete |
+| APPV-05 | Phase 93 | Complete |
+| APPV-06 | Phase 93 | Complete |
+| APPV-07 | Phase 93 | Complete |
+| APPV-08 | Phase 93 | Complete |
+| APPV-09 | Phase 93 | Complete |
 | BLTV-01 | Phase 94 | Pending |
 | BLTV-02 | Phase 94 | Pending |
 | BLTV-03 | Phase 94 | Pending |
