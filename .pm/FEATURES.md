@@ -1,7 +1,7 @@
 # Features: Resume Hub
 
-**Last synced:** 2026-03-15
-**Phase:** v3.10 AI Feature Flag (complete)
+**Last synced:** 2026-03-16
+**Feature:** v3.12 Form Validation (complete) | v3.13 Header Auto-Population (next)
 
 ## Implemented ✅
 
@@ -109,6 +109,14 @@
 - **Feature Flag System** — System-wide toggle for AI features
   - Files: `server/src/feature-flags/`, `client/src/features/feature-flags/`
 
+### Form Validation (v3.12)
+- **Zod-based Validation** — Inline validation on all forms using Zod schemas
+  - Files: `shared/src/forms/auth.schema.ts`, `shared/src/forms/profile.schema.ts`, `shared/src/forms/application.schema.ts`
+- **Client-side Validation** — React Hook Form with zodResolver for real-time feedback
+  - Files: All form components in `client/src/features/*/components/forms/`
+- **Server-side Validation** — NestJS ZodValidationPipe for API validation
+  - Files: `server/src/decorators/zod-validation.decorator.ts`
+
 ### Testing
 - **Component Tests** — Vitest tests for key components
 - **Test Coverage** — 60+ test files across features
@@ -118,25 +126,37 @@
 
 ## Partially Implemented ⚠️
 
-### Form Validation
-- **Inline Validation** — Form field validation with error messages
-  - Status: NOT STARTED - Phase 8 pending
-  - No zod validation found in codebase
-  - Need to add validation to: Login, Register, Job Form, Bullet Form, Application Form, Work History Form, Project Form, Skills Form, Education Form, Training Form
+*(None)*
 
 ---
 
 ## Not Started ❌
 
-- Form Validation (Phase 8) — Add inline validation to all forms
+- Feature 91: Header Auto-Population — Pre-populate resume header from user profile
+- Feature 92: E2E Testing with Playwright — Add E2E tests for key user flows
 
 ---
 
-## Feature 90: Form Validation (Next)
+## Feature 90: Form Validation (Complete ✅)
 - **Feature:** Add Zod-based inline validation to all user-facing forms
 - **Goal:** Prevent invalid data submission and provide clear error feedback
 - **Scope:** Login, Register, Job Form, Bullet Form, Application Form, Work History Form, Project Form, Skills Form, Education Form, Training Form
-- **Depends on:** Nothing
+- **Status:** Implemented in v3.12
+
+---
+
+## Feature 91: Header Auto-Population (Next)
+- **Feature:** Pre-populate resume builder header from user profile
+- **Goal:** Eliminate duplicate data entry when creating resumes
+- **Scope:** Fetch profile data, map to header fields, handle new vs existing resumes
+- **Status:** Ready for planning
+
+---
+
+## Feature 92: E2E Testing (Future)
+- **Feature:** Add Playwright E2E tests for key user flows
+- **Goal:** Catch integration issues before production
+- **Scope:** Login, Create Resume, Export PDF flows
 - **Status:** Not started
 
 ---
