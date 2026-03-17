@@ -8,9 +8,16 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: Planning next milestone
+## Current Milestone: v4.0 One-Paste Job Import
 
-**Goal:** Awaiting requirements for next release.
+**Goal:** Let users paste a job description once and have Resume Hub prefill the job/application form while extracting skills and keywords for resume tailoring
+
+**Target features:**
+- One-paste job import entry point in application creation flow
+- Deterministic parsing for structured fields (company, title, location, salary)
+- Keyword and skill extraction for resume tailoring
+- Optional AI-assisted extraction behind existing feature flag
+- Form prefill with confidence-aware fallbacks
 
 ## Validated (Shipped)
 
@@ -163,4 +170,4 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 
 ---
 
-*Last updated: 2026-03-17 after v3.14 milestone complete*
+*Last updated: 2026-03-17 after v4.0 milestone started*

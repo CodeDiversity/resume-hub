@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.14
-milestone_name: milestone
-current_phase: 101
-current_plan: Not started
-status: completed
-last_updated: "2026-03-17T16:22:37.438Z"
-last_activity: 2026-03-17 — Completed Phase 100-01 Authentication Tests (5 E2E tests)
+milestone: v4.0
+milestone_name: One-Paste Job Import
+current_phase: Not started
+current_plan: —
+status: defining_requirements
+last_updated: "2026-03-17T16:30:00.000Z"
+last_activity: 2026-03-17 — Started v4.0 One-Paste Job Import milestone
 progress:
-  total_phases: 13
-  completed_phases: 12
-  total_plans: 15
-  completed_plans: 15
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State: Resume Hub
@@ -25,8 +25,8 @@ progress:
 
 - **Current Phase:** —
 - **Current Plan:** —
-- **Status:** Milestone complete
-- **Last activity:** 2026-03-17 — Completed v3.14 E2E Testing milestone (9 E2E tests)
+- **Status:** Defining requirements
+- **Last activity:** 2026-03-17 — Started v4.0 One-Paste Job Import milestone
 
 ## Performance Metrics
 
@@ -38,10 +38,9 @@ progress:
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 99 | Test Infrastructure Setup | E2E-01, E2E-02, E2E-03, E2E-04, E2E-05 | Complete |
-| 100 | Authentication Tests | AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05 | Complete |
-| 101 | Resume & Export Tests | RES-01, RES-02, EXP-01, EXP-02 | Pending |
-| Phase 101 P01 | 3 | 4 tasks | 1 files |
+| 102 | One-Paste Job Import | JIMP-01 through JIMP-05 | Pending |
+
+*Phase numbering continues from v3.14 (Phase 101)*
 
 ## Accumulated Context
 
@@ -84,31 +83,9 @@ progress:
 
 ## Session Continuity
 
-- **Last Action:** Completed Phase 100-01 Authentication Tests (5 E2E tests: register, login, logout, error flows)
-- **Next Step:** Phase 101 Resume & Export Tests
+- **Last Action:** Started v4.0 One-Paste Job Import milestone
+- **Next Step:** Research phase for job import parsing
 
 ## Quick Tasks Completed
 
-| # | Date | Task | Status |
-| --- | --- | --- | --- |
-| 27 | 2026-03-12 | Fix resume PDF bullet alignment and refresh classic/modern/minimal templates | Completed |
-| Phase 78 P01 | 2026-03-13 | AI Ollama service and API endpoint | Completed |
-| Phase 78 P02 | 2026-03-13 | Authenticated rewrite endpoint | Completed |
-| Phase 78 P03 | 2026-03-13 | Builder integration with reversible rewrites | Completed |
-| 28 | 2026-03-14 | Fix `WorkHistorySelector` test setup and clear hook lint violations | Completed |
-| 29 | 2026-03-14 | Fix PDF bullet text wrapping (enable wrap={true}, indent width, padding) | Completed |
-| 30 | 2026-03-14 | Fix overlapping bullets in resume PDF and preview templates | Completed |
-| Phase 80 P03 | 4 | 2 tasks | 2 files |
-| Phase 87 P00 | 2026-03-15 | Add scaffold tests for Contact Header step and template header rendering | Completed |
-| Phase 87 P01 | 2026-03-15 | Add builder header draft state and Contact Header step | Completed |
-| Phase 87 P02 | 2026-03-15 | Render resume-owned headers in builder preview and export templates | Completed |
-| Phase 88 P01 | 2026-03-15 | Add header fields to public resume API and wire to PDF/HTML template | Completed |
-| Phase 89 P01 | 2026-03-15 | Fix long contact value overflow in all resume templates | Completed |
-| Phase 93 P01 | 2026-03-16 | Application Tracking Forms Validation (JobForm, ApplicationForm, InterviewForm) | Completed |
-| 31 | 2026-03-16 | Fix auth.service.spec.ts TypeScript errors - missing confirmPassword field | Completed |
-| Phase 95 P01 | 2026-03-16 | Phase 91 auth form validation verification | Completed |
-| Phase 96 P01 | 2026-03-16 | Wire applicationId prop to InterviewForm defaultValues | Completed |
-| Phase 97 P01 | 2026-03-16 | Add phone format validation to ProfileSchema using libphonenumber-js | Completed |
-| Phase 98 P01 | 2026-03-16 | Profile header auto-population for new resumes (getProfile() fetch, loading state) | Completed |
-| 32 | 2026-03-16 | Fix the linting issues when npm run lint is ran | Completed |
-| Phase 100 P01 | 2026-03-17 | E2E Authentication Tests (AUTH-01 through AUTH-05) | Completed |
+*Starting fresh for v4.0 One-Paste Job Import milestone*
