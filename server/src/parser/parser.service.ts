@@ -98,19 +98,29 @@ export class ParserService {
       return { value: titlePrefixMatch[1].trim(), confidence: 'HIGH' };
     }
 
-    // Pattern 2: First non-empty line (often the title)
-    if (lines.length > 0 && lines[0].length >= 3 && lines[0].length <= 150) {
-      const firstLine = lines[0];
-      // Skip lines that look like company names, locations, or dates
-      if (!/^(at|remote|hybrid|onsite|from|apply|salary|description|qualification)/i.test(firstLine)) {
-        return { value: firstLine, confidence: 'MEDIUM' };
+    // Pattern 2: Look for role/position keywords - most reliable for job descriptions
+    // Order matters: more specific patterns first (e.g., full-stack engineer before engineer)
+    const rolePatterns = [
+      /(?:senior|junior|lead|principal|staff|intern)?\s*full[-\s]?stack\s+engineer/i,
+      /(?:senior|junior|lead|principal|staff|intern)?\s*software\s+engineer/i,
+      /(?:senior|junior|lead|principal|staff|intern)?\s*(?:full[-\s]?stack|front[-\s]?end|back[-\s]?end|full[-\s]?stack)/i,
+      /(?:senior|junior|lead|principal|staff|intern)?\s*(?:developer|designer|manager|analyst|architect|consultant|specialist|coordinator|director|vp|head|engineer|technician)\b/i,
+    ];
+
+    for (const pattern of rolePatterns) {
+      const match = text.match(pattern);
+      if (match) {
+        return { value: match[0].trim(), confidence: 'MEDIUM' };
       }
     }
 
-    // Pattern 3: Look for role/position keywords in text
-    const roleMatch = text.match(/(?:senior|junior|lead|principal|staff)?\s*(?:software\s*engineer|developer|designer|manager|analyst|architect|consultant|specialist|coordinator|director|vp|head)\b/i);
-    if (roleMatch) {
-      return { value: roleMatch[0], confidence: 'MEDIUM' };
+    // Pattern 3: First non-empty line only if it's short (under 80 chars) and looks like a title
+    if (lines.length > 0 && lines[0].length >= 3 && lines[0].length <= 80) {
+      const firstLine = lines[0];
+      // Skip lines that look like company names, locations, or dates
+      if (!/^(at|remote|hybrid|onsite|from|apply|salary|description|qualification|we're|about|hiring|join|who|the|our|your)/i.test(firstLine)) {
+        return { value: firstLine, confidence: 'MEDIUM' };
+      }
     }
 
     // No extraction - LOW confidence returns empty string (QUAL-03)
