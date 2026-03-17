@@ -4,10 +4,15 @@ import { defineConfig, devices } from '@playwright/test';
  * E2E Test Configuration
  *
  * Runs tests against a full-stack environment with both client and server.
- * - Server runs on port 3000
+ * - Server runs on port 3001 (configured in server/.env)
  * - Client runs on port 5173
  * - Tests authenticate via storageState helper
  * - Tests have isolated database state via TEST_DATABASE_URL
+ *
+ * Note: webServer is disabled - start servers manually before running tests:
+ *   cd server && npm run start:dev &
+ *   cd client && npm run dev &
+ *   npm run test:e2e
  */
 export default defineConfig({
   testDir: './client/tests/e2e',
@@ -30,18 +35,4 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
-  webServer: [
-    {
-      command: 'cd server && npm run start:dev',
-      url: 'http://localhost:3000',
-      reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
-    },
-    {
-      command: 'cd client && npm run dev',
-      url: 'http://localhost:5173',
-      reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
-    },
-  ],
 });
