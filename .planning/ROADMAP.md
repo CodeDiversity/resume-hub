@@ -18,9 +18,9 @@
 <details>
 <summary>v4.0 One-Paste Job Import — In Progress</summary>
 
-- [ ] Phase 102: Core Job Import (4 plans) — pending
-  - [ ] 102-01-PLAN.md — Server-side extraction with sanitization
-  - [ ] 102-02-PLAN.md — Import modal UI with confidence badges
+- [ ] Phase 102: Core Job Import (2/4 plans) — in progress
+  - [x] 102-01-PLAN.md — Server-side extraction with sanitization
+  - [x] 102-02-PLAN.md — Import modal UI with confidence badges
   - [ ] 102-03-PLAN.md — Keyword extraction and text preservation
   - [ ] 102-04-PLAN.md — Jobs page integration
 - [ ] Phase 103: AI-Assisted Extraction (0/- plans) — pending
