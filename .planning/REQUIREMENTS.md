@@ -23,13 +23,13 @@
 
 ### Resume (RES)
 
-- [ ] **RES-01**: User can create a new resume through the builder wizard
-- [ ] **RES-02**: Created resume appears in user's resume list
+- [x] **RES-01**: User can create a new resume through the builder wizard
+- [x] **RES-02**: Created resume appears in user's resume list
 
 ### Export (EXP)
 
-- [ ] **EXP-01**: User can export resume as PDF
-- [ ] **EXP-02**: PDF download is triggered successfully
+- [x] **EXP-01**: User can export resume as PDF
+- [x] **EXP-02**: PDF download is triggered successfully
 
 ## v2 Requirements
 
@@ -67,10 +67,10 @@
 | AUTH-03 | Phase 100 | Complete |
 | AUTH-04 | Phase 100 | Complete |
 | AUTH-05 | Phase 100 | Complete |
-| RES-01 | Phase 101 | Pending |
-| RES-02 | Phase 101 | Pending |
-| EXP-01 | Phase 101 | Pending |
-| EXP-02 | Phase 101 | Pending |
+| RES-01 | Phase 101 | Complete |
+| RES-02 | Phase 101 | Complete |
+| EXP-01 | Phase 101 | Complete |
+| EXP-02 | Phase 101 | Complete |
 
 **Coverage:**
 - v1 requirements: 14 total

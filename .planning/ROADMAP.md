@@ -21,7 +21,7 @@
   - [x] 99-01-PLAN.md — Playwright E2E config, fixtures, npm scripts, .env.example
 - [x] Phase 100: Authentication Tests (1/1 plans) — completed 2026-03-17
   - [x] 100-01-PLAN.md — auth.spec.ts with 5 E2E test cases
-- [ ] Phase 101: Resume & Export Tests (1/1 plans) — pending
+- [x] Phase 101: Resume & Export Tests (1/1 plans) — pending (completed 2026-03-17)
   - [x] 101-01-PLAN.md — resume.spec.ts with 4 E2E tests (RES-01, RES-02, EXP-01, EXP-02)
 
 </details>
