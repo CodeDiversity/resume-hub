@@ -9,7 +9,7 @@
 - [v3.11: Resume Contact Header](milestones/v3.11-ROADMAP.md) (2026-03-16)
 - [v3.10: AI Feature Flag](milestones/v3.10-ROADMAP.md) (2026-03-15)
 - [v3.9: Global AI Bullet Rewrites](milestones/3.9-ROADMAP.md) (2026-03-14)
-- [v3.8: AI & Resume Enhancement](milestones/v3.8-ROADMAP.md) (2026-03-13)
+- [v3.8: AI & Resume Enhancement](milestones/3.8-ROADMAP.md) (2026-03-13)
 - [v3.7: Profile UX Refresh](milestones/v3.7-ROADMAP.md) (2026-03-13)
 - [v3.6: Multiple Resume Templates](milestones/v3.6-ROADMAP.md) (2026-03-12)
 
@@ -18,7 +18,11 @@
 <details>
 <summary>v4.0 One-Paste Job Import — In Progress</summary>
 
-- [ ] Phase 102: Core Job Import (0/- plans) — pending
+- [ ] Phase 102: Core Job Import (4 plans) — pending
+  - [ ] 102-01-PLAN.md — Server-side extraction with sanitization
+  - [ ] 102-02-PLAN.md — Import modal UI with confidence badges
+  - [ ] 102-03-PLAN.md — Keyword extraction and text preservation
+  - [ ] 102-04-PLAN.md — Jobs page integration
 - [ ] Phase 103: AI-Assisted Extraction (0/- plans) — pending
 - [ ] Phase 104: Job Form Integration (0/- plans) — pending
 
