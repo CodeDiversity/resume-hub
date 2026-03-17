@@ -3,7 +3,7 @@
 ## Core Flow
 A developer signs up, adds their work history and skills, creates a resume, pastes a job description to analyze match score, tailors their resume based on gaps, exports as PDF, and tracks the application in a Kanban board. AI features enhance bullet points and resume content but are optional.
 
-## In Scope (v3.14 Complete)
+## In Scope (v4.0 Next)
 - ✅ **AI Feature Flag System** — System-wide toggle to enable/disable all AI features
   - Backend: `server/src/feature-flags/`
   - Frontend: `client/src/features/feature-flags/`
@@ -29,6 +29,11 @@ A developer signs up, adds their work history and skills, creates a resume, past
   - `client/tests/e2e/resume.spec.ts` — 4 resume tests (create, list, export PDF)
   - Test fixtures for auth and database setup
   - npm scripts: `test:e2e`, `test:e2e:ui`, `test:e2e:headed`
+- ❌ **Feature 93: One-Paste Job Import** — Parse job description to prefill application fields
+  - In GSD planning: Phase 102-104 (v4.0)
+  - UI: JobImportDialog component for paste + preview
+  - Backend: POST /jobs/parse endpoint
+  - Parsing: wink-nlp + regex for deterministic extraction
 
 ## Out of Scope
 - OAuth/social login — email + password sufficient for v1

@@ -1,7 +1,7 @@
 # Features: Resume Hub
 
 **Last synced:** 2026-03-17
-**Feature:** 92 (E2E Testing - complete)
+**Feature:** 93 (One-Paste Job Import - in progress)
 
 ## Implemented ✅
 
@@ -142,7 +142,8 @@
 
 ## Not Started ❌
 
-- Feature 93: Additional Resume Templates — More template options (Developer, Executive, Academic)
+- Feature 93: One-Paste Job Import — Currently in GSD planning (v4.0, Phases 102-104)
+- Feature 94+: Additional Resume Templates — More template options (Developer, Executive, Academic)
 
 ---
 
@@ -169,6 +170,8 @@
 - **Scope:** Authentication, Resume creation, PDF export flows
 - **Status:** Implemented in v3.14 (Phases 99-101)
 - **Verified:** 14/14 requirements satisfied (AUTH-01 through EXP-02)
+- **Files:** `playwright.e2e.config.ts`, `client/tests/e2e/auth.spec.ts`, `client/tests/e2e/resume.spec.ts`
+- **CI:** Deferred to v3.15
 
 ---
 

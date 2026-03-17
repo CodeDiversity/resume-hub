@@ -1,14 +1,15 @@
 # PM State
 
-**Feature:** 93 (Additional Resume Templates)
+**Feature:** 93 (One-Paste Job Import)
 **Created:** 2026-03-15
 **Last Synced:** 2026-03-17
 **Current Branch:** ai-integration
+**GSD Milestone:** v4.0 One-Paste Job Import (Phases 102-104)
 
 ## Feature Summary
-- ✅ Implemented: 30 (+ E2E Testing v3.14)
+- ✅ Implemented: 30 (+ v3.14 E2E Testing)
 - ⚠️ Partial: 0
-- ❌ Not Started: 1
+- ❌ Not Started: 2 (Job Import, Additional Templates)
 
 ## Scope Progress
 - ✅ v3.10: AI Feature Flag System (Phases 82-85)
@@ -17,14 +18,19 @@
 - ✅ v3.12: Form Validation (complete)
 - ✅ v3.13: Header Auto-Population (Phase 98 - COMPLETE)
 - ✅ v3.14: E2E Testing with Playwright (Phases 99-101 - COMPLETE)
-- ⏳ Feature 93: Additional Resume Templates (future)
+- ⏳ v4.0: One-Paste Job Import (Phase 102-104 - IN PROGRESS)
+- ❌ Feature 94+: Additional Resume Templates (future)
 
 ## Latest Feature Added
-- **Feature 92: E2E Testing with Playwright** — Playwright test infrastructure and test coverage
-  - Goal: Catch integration issues before production
-  - Status: ✅ IMPLEMENTED & VERIFIED (14/14 requirements)
-  - Verified: 2026-03-17
+- **Feature 93: One-Paste Job Import** — Parse job description to prefill application fields
+  - Goal: Paste job description → extract structured fields + keywords for tailoring
+  - Status: 🏗️ IN GSD PLANNING (Phase 102-104)
+  - Features: Deterministic parsing, optional AI enhancement behind flag, form prefill
+
+## GSD Alignment
+- GSD Phase 102: Core Job Import (deterministic parsing + review UI)
+- GSD Phase 103: AI-Assisted Extraction (optional AI behind feature flag)
+- GSD Phase 104: Job Form Integration (prefill + keyword integration)
 
 ## Next Action
-Feature 92 is complete. Feature 93 (Additional Resume Templates) is next on the roadmap.
-Run `/gsd:plan-phase` or `/gsd:discuss-phase` to start execution.
+v4.0 One-Paste Job Import is in GSD planning. Run `/gsd:discuss-phase 102` to gather context or `/gsd:plan-phase 102` to start execution.
