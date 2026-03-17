@@ -18,7 +18,7 @@ import {
   Typography,
   Alert,
 } from '@mui/material';
-import { extractJobFields, type ExtractJobResponse, type ConfidenceLevel } from '@/features/jobs/services/jobImport';
+import { extractJobFields, type ExtractJobResponse } from '@/features/jobs/services/jobImport';
 import { ConfidenceBadge } from '@/features/jobs/components/ConfidenceBadge';
 import type { CreateJobDto, RemoteStatus } from '@/services/jobs';
 
@@ -86,7 +86,7 @@ export function JobImportModal({ open, onClose, onSave }: JobImportModalProps) {
       });
 
       setStep('review');
-    } catch (e) {
+    } catch {
       setError('Failed to extract fields. Please try again.');
     } finally {
       setIsExtracting(false);

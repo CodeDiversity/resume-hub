@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Alert, Button } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ContentPasteIcon from '@mui/icons-material/ContentPaste';
 import JobList from '@/features/jobs/components/JobList';
 import JobForm from '@/features/jobs/components/JobForm';
+import { JobImportModal } from '@/features/jobs/components/JobImportModal';
 import { useGetJobsQuery, useCreateJobMutation, useUpdateJobMutation, useDeleteJobMutation } from '@/features/jobs/jobsApi';
 import type { Job, CreateJobDto, UpdateJobDto } from '@/services/jobs';
 import { useAppDispatch } from '@/app/hooks';
@@ -18,6 +20,7 @@ export default function JobsPage() {
   const [deleteJob] = useDeleteJobMutation();
 
   const [formOpen, setFormOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
 
   const handleAddNew = () => {
@@ -60,6 +63,16 @@ export default function JobsPage() {
     }
   };
 
+  const handleImport = async (jobData: CreateJobDto) => {
+    try {
+      await createJob(jobData).unwrap();
+      dispatch(showSnackbar({ message: 'Job imported successfully', severity: 'success' }));
+      setImportModalOpen(false);
+    } catch {
+      dispatch(showSnackbar({ message: 'Failed to import job', severity: 'error' }));
+    }
+  };
+
   return (
     <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
@@ -70,9 +83,16 @@ export default function JobsPage() {
         >
           Back
         </Button>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 600, flexGrow: 1 }}>
           Jobs
         </Typography>
+        <Button
+          startIcon={<ContentPasteIcon />}
+          onClick={() => setImportModalOpen(true)}
+          variant="outlined"
+        >
+          Import from Description
+        </Button>
       </Box>
 
       {error && (
@@ -96,6 +116,12 @@ export default function JobsPage() {
         onClose={() => setFormOpen(false)}
         onSubmit={handleSubmit}
         job={editingJob}
+      />
+
+      <JobImportModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onSave={handleImport}
       />
     </Box>
   );
