@@ -8,9 +8,16 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: (Planning Next)
+## Current Milestone: v3.14 E2E Testing
 
-No active milestone - v3.13 shipped. Use `/gsd:new-milestone` to start the next milestone.
+**Goal:** Add end-to-end tests for critical user flows to catch integration issues before production.
+
+**Target features:**
+- E2E tests for Login flow (register, login, logout)
+- E2E tests for Create Resume flow
+- E2E tests for Export PDF flow
+- Local test execution via `npm run e2e`
+- CI integration for PRs
 
 ## Validated (Shipped)
 
@@ -143,3 +150,5 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 ---
 
 *Last updated: 2026-03-16 after v3.13 milestone complete*
+
+*Last updated: 2026-03-16 after v3.14 milestone started*

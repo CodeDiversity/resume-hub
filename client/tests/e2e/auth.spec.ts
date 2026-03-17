@@ -11,6 +11,7 @@ import { test as authTest, createAuthState, type AuthFixtures } from './fixtures
  * - AUTH-04: Login with invalid credentials (error handling)
  * - AUTH-05: Logout and session termination
  */
+const BASE_URL = process.env.BASE_URL || 'http://localhost:5173';
 const test = base.extend<AuthFixtures>({});
 
 export { test, expect };
@@ -21,7 +22,7 @@ test.describe('Authentication', () => {
     const password = 'SecurePassword123!';
 
     // Navigate to registration page
-    await page.goto('/register');
+    await page.goto(`${BASE_URL}/register`);
 
     // Fill registration form
     await page.fill('input[name="email"]', uniqueEmail);
@@ -40,7 +41,7 @@ test.describe('Authentication', () => {
     const password = 'SecurePassword123!';
 
     // Navigate to registration page
-    await page.goto('/register');
+    await page.goto(`${BASE_URL}/register`);
 
     // Fill registration form
     await page.fill('input[name="email"]', uniqueEmail);
@@ -63,7 +64,7 @@ test.describe('Authentication', () => {
     const uniqueEmail = `test+${Date.now()}@example.com`;
     const password = 'SecurePassword123!';
 
-    await page.goto('/register');
+    await page.goto(`${BASE_URL}/register`);
     await page.fill('input[name="email"]', uniqueEmail);
     await page.fill('input[name="password"]', password);
     await page.fill('input[name="confirmPassword"]', password);
@@ -71,7 +72,7 @@ test.describe('Authentication', () => {
     await page.waitForURL(/\/(dashboard|onboarding)/, { timeout: 10000 });
 
     // Now test login with valid credentials
-    await page.goto('/login');
+    await page.goto(`${BASE_URL}/login`);
     await page.fill('input[name="email"]', uniqueEmail);
     await page.fill('input[name="password"]', password);
     await page.click('button[type="submit"]');
@@ -82,7 +83,7 @@ test.describe('Authentication', () => {
 
   test('AUTH-04: Login with invalid credentials shows error', async ({ page }) => {
     // Navigate to login page
-    await page.goto('/login');
+    await page.goto(`${BASE_URL}/login`);
 
     // Fill with invalid credentials
     await page.fill('input[name="email"]', 'nonexistent@example.com');
@@ -104,7 +105,7 @@ test.describe('Authentication', () => {
     const uniqueEmail = `test+${Date.now()}@example.com`;
     const password = 'SecurePassword123!';
 
-    await page.goto('/register');
+    await page.goto(`${BASE_URL}/register`);
     await page.fill('input[name="email"]', uniqueEmail);
     await page.fill('input[name="password"]', password);
     await page.fill('input[name="confirmPassword"]', password);
@@ -117,12 +118,12 @@ test.describe('Authentication', () => {
     await logoutButton.click();
 
     // Should redirect to login page
-    await page.waitForURL('/login', { timeout: 10000 });
+    await page.waitForURL(`${BASE_URL}/login`, { timeout: 10000 });
 
     // Try to access protected route (dashboard)
-    await page.goto('/dashboard');
+    await page.goto(`${BASE_URL}/dashboard`);
 
     // Should be redirected back to login (session terminated)
-    await page.waitForURL('/login', { timeout: 10000 });
+    await page.waitForURL(`${BASE_URL}/login`, { timeout: 10000 });
   });
 });
