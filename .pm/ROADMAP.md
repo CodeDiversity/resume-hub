@@ -6,7 +6,7 @@
 
 - [x] **Feature 90: Form Validation** — Add Zod-based inline validation to all user-facing forms (Implemented)
 - [x] **Feature 91: Resume Builder Header Auto-Population** — Pre-populate header with user profile data (Implemented v3.13)
-- [ ] **Feature 92: E2E Testing with Playwright** — Add E2E tests for key user flows
+- [x] **Feature 92: E2E Testing with Playwright** — Add E2E tests for key user flows (Partially Implemented - CI deferred to v3.15)
 - [ ] **Feature 93: One-Paste Job Import** — Parse a pasted job description to prefill application fields and extract tailoring signals
 
 ---

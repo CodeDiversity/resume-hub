@@ -4,6 +4,25 @@ Decisions are logged as they're made. Each entry captures the context, rationale
 
 ---
 
+## 2026-03-16 — Feature Discussion: One-Paste Job Import
+**Context:** Discussed reducing the time and copy/paste effort required to enter a target job before building a tailored resume.
+
+**Decision:** Added to Horizon 1 as Feature 93. Browser extension capture deferred.
+
+**Rationale:**
+- The pain point is in the core flow: users already paste job descriptions, then re-enter the same information elsewhere
+- A paste-once import improves the existing workflow without adding a second product surface
+- The feature should not depend on AI to work; deterministic parsing must handle the baseline flow
+- AI can improve extraction quality when available behind the existing feature flag, but cannot be required
+- A browser extension is higher maintenance and premature before validating that the simpler import flow is insufficient
+
+**Alternatives Considered:**
+- Browser extension now — No, adds auth, distribution, and site-maintenance complexity before launch
+- Full job-board/URL import — No, too broad for the problem being solved
+- Discard — No, this is meaningful friction in the main product loop
+
+---
+
 ## 2026-03-15 — Feature Discussion: Monetization & Payment System
 **Context:** Discussed adding free/paid tiers with payment integration to cover hosting costs and generate revenue.
 
