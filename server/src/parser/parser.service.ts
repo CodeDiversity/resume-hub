@@ -169,32 +169,35 @@ export class ParserService {
    * Extract location using multiple patterns
    */
   private extractLocation(text: string): ExtractionResult {
+    // Only search in first 2000 chars where location is typically mentioned
+    const searchText = text.slice(0, 2000);
+
     // Pattern 1: "Location:" prefix
-    const locationPrefixMatch = text.match(/location[\s:]+([^\n]+)/i);
+    const locationPrefixMatch = searchText.match(/location[\s:]+([^\n]+)/i);
     if (locationPrefixMatch && locationPrefixMatch[1]?.trim().length >= 2) {
       return { value: locationPrefixMatch[1].trim(), confidence: 'HIGH' };
     }
 
-    // Pattern 2: City, State format
-    const cityStateMatch = text.match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*),\s*([A-Z]{2})(?:\s+\d{5})?/);
-    if (cityStateMatch) {
+    // Pattern 2: City, State format (only in first 2000 chars)
+    const cityStateMatch = searchText.match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*),\s*([A-Z]{2})(?:\s+\d{5})?/);
+    if (cityStateMatch && cityStateMatch[1].length >= 2) {
       return { value: `${cityStateMatch[1]}, ${cityStateMatch[2]}`, confidence: 'HIGH' };
     }
 
     // Pattern 3: Remote/Hybrid mentions (location is "Remote" or "Hybrid")
-    if (/^\s*(?:fully\s+)?remote\s*$/i.test(text) || text.includes('100% remote') || text.includes('fully remote')) {
+    if (/^\s*(?:fully\s+)?remote\s*$/i.test(searchText) || searchText.includes('100% remote') || searchText.includes('fully remote')) {
       return { value: 'Remote', confidence: 'HIGH' };
     }
 
     // Pattern 4: Look for location near "in [City]" or "based in"
-    const basedInMatch = text.match(/(?:based\s+in|located\s+in|located\s+at)[\s:]+([^\n,]+)/i);
+    const basedInMatch = searchText.match(/(?:based\s+in|located\s+in|located\s+at)[\s:]+([^\n,]+)/i);
     if (basedInMatch && basedInMatch[1]?.trim().length >= 2) {
       return { value: basedInMatch[1].trim(), confidence: 'MEDIUM' };
     }
 
-    // Pattern 5: Common city names
+    // Pattern 5: Common city names (only in first 2000 chars)
     const commonCities = /\b(San Francisco|New York|Los Angeles|Chicago|Boston|Seattle|Austin|Denver|Boulder|Portland|Atlanta|Miami|Dallas|Houston|Phoenix|Philadelphia)\b/i;
-    const cityMatch = text.match(commonCities);
+    const cityMatch = searchText.match(commonCities);
     if (cityMatch) {
       return { value: cityMatch[1], confidence: 'MEDIUM' };
     }
