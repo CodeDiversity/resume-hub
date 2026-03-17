@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: One-Paste Job Import
 current_phase: 102
-current_plan: —
-status: planning
-last_updated: "2026-03-17T17:15:00.000Z"
-last_activity: 2026-03-17 — Phase 102 context gathered
+current_plan: 02
+status: executing
+last_updated: "2026-03-17T20:04:03.000Z"
+last_activity: 2026-03-17 — Completed 102-01: extraction endpoint
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 4
+  completed_plans: 1
 ---
 
 # Project State: Resume Hub
@@ -24,9 +24,9 @@ progress:
 ## Current Position
 
 - **Current Phase:** 102 (Core Job Import)
-- **Current Plan:** —
-- **Status:** Context gathered
-- **Last activity:** 2026-03-17 — Phase 102 context gathered (import entry, review UI, confidence badges, core fields)
+- **Current Plan:** 02 (4 total: 01 extraction, 02 review UI, 03 review endpoint, 04 job form)
+- **Status:** Plan 01 completed
+- **Last activity:** 2026-03-17 — Completed 102-01: extraction endpoint
 
 ## Performance Metrics
 
@@ -81,6 +81,9 @@ progress:
 - [Phase 100-01]: Updated server port from 3000 to 3001 to match server/.env
 - [Phase 101]: Used getByLabel for MUI controlled input selector instead of name attribute
 - [v4.0]: Job import parsing will use deterministic regex-based extraction first, with optional AI-assisted extraction behind existing AI_ENABLED feature flag
+- [102-01]: Public endpoint (no auth) for job extraction - enables client modal to call without user context
+- [102-01]: ZodValidationPipe with @UsePipes decorator following existing patterns in resumes.controller.ts
+- [102-01]: KeywordMatch mapping uses existing parser/types.ts fields with default score of 1
 
 ### Roadmap Evolution
 - Phase 97 added: Phone format validation
@@ -91,14 +94,15 @@ progress:
 - Phase 100: Authentication Tests (register, login, logout, error flows) - COMPLETED
 - Phase 101: Resume & Export Tests (create resume, list resume, export PDF) - COMPLETED
 - v4.0 started: One-Paste Job Import (Phases 102-104)
+- Phase 102-01 completed: Core extraction endpoint with DOMPurify sanitization and confidence scoring
 
 ### Todos & Blockers
 - None
 
 ## Session Continuity
 
-- **Last Action:** Roadmap created for v4.0 One-Paste Job Import
-- **Next Step:** Start Phase 102 - Core Job Import
+- **Last Action:** Completed 102-01: extraction endpoint with DOMPurify sanitization
+- **Next Step:** Start 102-02: review UI modal
 
 ## Quick Tasks Completed
 
@@ -108,3 +112,4 @@ progress:
 - Updated main ROADMAP.md with v4.0 milestone reference
 - Updated STATE.md with phase structure (102-104)
 - Validated 14/14 requirements mapped
+- Completed 102-01: extraction endpoint (3 tasks, 6 min)
