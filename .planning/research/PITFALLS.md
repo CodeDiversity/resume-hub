@@ -1,321 +1,397 @@
-# Pitfalls Research
+# Pitfalls Research: One-Paste Job Import
 
-**Domain:** E2E Testing with Playwright (React/Express Application)
-**Researched:** 2026-03-16
+**Domain:** Job Description Parsing and Import Feature
+**Researched:** 2026-03-17
 **Confidence:** HIGH
+
+## Overview
+
+Feature 93 adds one-paste job import to Resume Hub. Users paste a full job description and the system extracts company, title, location, salary, and keywords for resume tailoring. The feature must work with deterministic parsing by default and optionally use AI behind the existing feature flag.
+
+This research identifies pitfalls specific to job description parsing, field extraction, and integration with existing application forms.
+
+---
 
 ## Critical Pitfalls
 
-### Pitfall 1: Brittle Selectors (CSS/XPath)
+### Pitfall 1: False Confidence in Extracted Fields
 
 **What goes wrong:**
-Tests fail when developers refactor CSS classes, change button styles, or modify DOM structure. Tests target implementation details like `.button-icon-123` instead of user-visible behavior.
+The parser extracts fields with high confidence but gets them wrong. "Google" could be the company, the hiring manager, or just a comparison ("like Google"). The system pre-fills incorrect data and users don't notice until later.
 
 **Why it happens:**
-Developers use browser dev tools to copy selectors, which produce the most direct path to elements. This is fast but fragile — any UI refactor breaks tests.
+Job descriptions are unstructured text. Company names, job titles, and locations appear in many formats with no standard schema. Deterministic regex patterns match superficially similar text without understanding context.
 
-**How to avoid:**
-Use Playwright's built-in locators in priority order:
-1. `getByRole` — for buttons, links, form elements (accessibility-aware)
-2. `getByLabel` — for form inputs (associates label with input)
-3. `getByText` — for static content, headings
-4. `getByTestId` — add `data-testid` attributes as fallback
+**Consequences:**
+- User submits application with wrong company name
+- Resume tailoring uses wrong keywords
+- Trust erosion — users disable the feature
 
-Example:
-```typescript
-// Bad
-await page.locator('button.buttonIcon.episode-actions-later').click();
-
-// Good
-await page.getByRole('button', { name: 'Save Resume' }).click();
-await page.getByLabel('Email').fill('test@example.com');
-```
-
-**Warning signs:**
-- Selector contains digits or hashes (`button-123`, `#main-content`)
-- Selector depends on CSS classes that could change
-- Test fails after any UI change unrelated to tested functionality
-
-**Phase to address:** Phase 1 — Test Setup (define locator strategy upfront)
-
----
-
-### Pitfall 2: Test Coupling (Shared State Between Tests)
-
-**What goes wrong:**
-Tests depend on execution order or share database state. Test B passes only if Test A ran first and left data behind. Parallel test execution fails. Tests fail randomly depending on which order they run.
-
-**Why it happens:**
-Creating test data via UI in each test is slow. Developers take shortcuts by creating data once and reusing it, or by skipping cleanup.
-
-**How to avoid:**
-- Each test creates its own data (via API or UI)
-- Use Playwright's `storageState` for authentication but isolate data per test
-- Reset database state between tests or use test-specific accounts
-- Enable parallel execution early (`test.describe.configure({ mode: 'parallel' })`)
-
-**Warning signs:**
-- Tests fail when run in different order
-- `test.afterEach` cleanup doesn't help
-- Using `test.skip` to hide flaky tests
-- Test output shows "duplicate key" database errors
-
-**Phase to address:** Phase 1 — Test Setup (architect for isolation from start)
-
----
-
-### Pitfall 3: Authentication State Expiration
-
-**What goes wrong:**
-Tests pass for days/weeks, then suddenly fail. Authentication cookies expire, session tokens become invalid, or stored auth state becomes stale. Debugging reveals "not logged in" errors.
-
-**Why it happens:**
-Tests reuse stored authentication state (`playwright/.auth/user.json`) created once during setup. This state has a lifetime, but the expiration isn't tracked.
-
-**How to avoid:**
-- Use `globalSetup` to handle auth with fresh sessions
-- Store auth state with clear expiration markers
-- Include auth refresh in setup or use `storageState` with checks
-- Add CI pipeline health checks that detect auth issues early
+**Prevention:**
+1. Always show confidence indicators (high/medium/low) next to each extracted field
+2. Require user confirmation for extracted values, don't auto-submit
+3. Add "Not found" or "Review needed" states, not just extracted values
+4. Log extraction accuracy to improve patterns over time
 
 ```typescript
-// global-setup.ts
-import { chromium } from '@playwright/test';
-
-export async function globalSetup() {
-  const browser = await chromium.launch();
-  const page = await browser.newPage();
-  await page.goto('http://localhost:3000/login');
-  await page.fill('[name="email"]', 'test@example.com');
-  await page.fill('[name="password"]', 'password');
-  await page.click('button[type="submit"]');
-  await page.context().storageState({ path: 'playwright/.auth/user.json' });
-  await browser.close();
+interface ExtractedField<T> {
+  value: T | null;
+  confidence: 'high' | 'medium' | 'low';
+  source: string; // e.g., "line 3", "header section"
 }
 ```
 
 **Warning signs:**
-- Tests pass locally but fail on CI
-- Auth-related tests fail after a weekend
-- Setup project needs to run manually to "fix" tests
+- All extracted fields show "high" confidence
+- No "unknown" or "not found" states handled
+- Users report "it got it wrong" without knowing which fields
 
-**Phase to address:** Phase 1 — Test Setup (build robust auth handling upfront)
+**Phase to address:** Phase 2 — Deterministic Parsing Implementation
 
 ---
 
-### Pitfall 4: No Waiting for Async State (React Hydration/Rendering)
+### Pitfall 2: Not Sanitizing HTML/Formatting from Pasted Text
 
 **What goes wrong:**
-Tests check for elements immediately after clicking, but React hasn't updated the DOM yet. Tests report "element not found" or "assertion failed" intermittently. Tests pass locally but fail on slower CI runners.
+Users copy from job boards (LinkedIn, Indeed) which include HTML, rich text formatting, or special characters. The parser chokes on `<br>`, `&nbsp;`, bullet characters, or Unicode artifacts. Extracted fields contain HTML fragments or garbled text.
 
 **Why it happens:**
-React is a single-page application. Navigation, state updates, and rendering are asynchronous. Tests run faster than React's render cycle.
+Copy-paste transfers rich text, not plain text. Job boards use complex HTML structures. Parsers assume clean plain text input.
 
-**How to avoid:**
-- Use web-first assertions (`expect(locator).toBeVisible()`) — these auto-wait
-- Avoid manual assertions like `expect(await page.getByText('x').isVisible()).toBe(true)`
-- Add explicit waits only for non-assertion scenarios
-- Increase `expect` timeout for slow renders: `expect.configure({ timeout: 10000 })`
+**Consequences:**
+- Extracted company name includes `<a href="...">` tags
+- Skills list contains HTML entities like `&amp;`
+- Display errors when rendered in forms
+
+**Prevention:**
+1. Sanitize input on paste — strip HTML, normalize whitespace, remove control characters
+2. Handle common job board formats specifically (LinkedIn, Indeed have known structures)
+3. Test with real pastes from major job boards, not just hand-crafted test data
 
 ```typescript
-// Bad
-const isVisible = await page.getByText('Resume saved').isVisible();
-expect(isVisible).toBe(true);
-
-// Good
-await expect(page.getByText('Resume saved')).toBeVisible();
+function sanitizeJobDescription(input: string): string {
+  return input
+    .replace(/<[^>]*>/g, '') // Strip HTML tags
+    .replace(/&[a-z]+;/gi, ' ') // Replace HTML entities
+    .replace(/\s+/g, ' ') // Normalize whitespace
+    .trim();
+}
 ```
 
 **Warning signs:**
-- Tests pass in browser but fail in headless mode
-- Flaky failures on CI but not local
-- "Timeout exceeded" errors in test output
+- Tests use only plain text job descriptions
+- No handling of bullet characters (•, -, *)
+- Special characters render incorrectly in form
 
-**Phase to address:** Phase 1 — Test Setup (configure timeouts and use web-first assertions)
+**Phase to address:** Phase 1 — Import Entry Point
 
 ---
 
-### Pitfall 5: Hardcoded URLs Instead of baseURL
+### Pitfall 3: Overwriting User-Entered Data Without Warning
 
 **What goes wrong:**
-Tests work in development but fail when running against different environments (staging, CI). Tests load full URLs instead of relative paths, causing unnecessary full page reloads.
+User already filled in part of the job/application form, then uses the import feature. The import overwrites their existing entries without confirmation. User loses manually entered data.
 
 **Why it happens:**
-Developers copy URLs from browser address bar or use absolute paths for "clarity."
+Import flow assumes empty form. Doesn't check for existing values before pre-filling. No merge strategy implemented.
 
-**How to avoid:**
-Set `baseURL` in config:
+**Consequences:**
+- User loses carefully researched salary info
+- Manually entered notes disappear
+- Frustrated users avoid the feature
+
+**Prevention:**
+1. Detect existing form data before importing
+2. Show merge dialog: "Keep existing", "Replace with imported", "Review each field"
+3. Clearly highlight fields that will be overwritten
+4. Provide undo/rollback after import
+
 ```typescript
-export default defineConfig({
-  use: {
-    baseURL: 'http://localhost:3000',
-  },
-});
-```
-Then use relative paths in tests:
-```typescript
-await page.goto('/dashboard');  // goes to http://localhost:3000/dashboard
+interface ImportConflict {
+  field: string;
+  existingValue: string;
+  importedValue: string;
+  resolution: 'keep' | 'replace' | 'review';
+}
 ```
 
 **Warning signs:**
-- Tests contain strings like `localhost:3000` or full URLs
-- Navigation doesn't reuse browser context
-- Different baseURL requires changing many tests
+- Import tested only on fresh/empty forms
+- No warning dialogs implemented
+- Users report lost data after import
 
-**Phase to address:** Phase 1 — Test Configuration
+**Phase to address:** Phase 4 — Form Prefill with Fallbacks
 
 ---
 
-### Pitfall 6: Misconfigured test runner options
+### Pitfall 4: No Graceful Fallback When Parsing Fails
 
 **What goes wrong:**
-Tests timeout unexpectedly, retries don't work, parallelism causes conflicts. Configuration doesn't apply correctly because options are placed in wrong location.
+User pastes a job description in an unusual format. Parser extracts nothing useful. The UI shows generic error or empty state with no guidance. User thinks feature is broken.
 
 **Why it happens:**
-Playwright docs specify that options like `retries`, `timeout`, `workers` are "top-level" and should NOT be in the `use` section. Developers assume all config goes under `use`.
+Error handling treats "no extraction" as success (empty fields). No differentiation between "nothing to extract" and "couldn't parse." No helpful error messages.
 
-**How to avoid:**
-Place runner options at root level:
+**Consequences:**
+- Users abandon feature for unusual job postings
+- Perceived as unreliable
+
+**Prevention:**
+1. Differentiate "extraction failed" from "field not found"
+2. Show partial results — if title extracted but not company, show what's available
+3. Provide tips: "Try pasting the job title and company from the header"
+4. Allow manual entry after failed import without losing pasted text
+
+**Warning signs:**
+- All failures show same error message
+- No partial extraction displayed
+- No helpful guidance for retry
+
+**Phase to address:** Phase 2 — Deterministic Parsing
+
+---
+
+### Pitfall 5: Skills Extraction Mismatch with User Profile
+
+**What goes wrong:**
+Parser extracts "React" and "TypeScript" as required skills, but user's profile has "ReactJS" and "TS" with different naming. Resume tailoring can't match. Keywords don't sync with user's skill list.
+
+**Why it happens:**
+No normalization between extracted skills and user skill taxonomy. Case differences, abbreviations, and synonyms break matching.
+
+**Consequences:**
+- Resume tailoring shows "no matching keywords" despite having relevant skills
+- User has to manually map extracted skills to their profile
+
+**Prevention:**
+1. Create skill normalization map (React → ReactJS, TS → TypeScript)
+2. Allow user to map extracted skills to their existing profile
+3. Show extracted skills with normalized suggestions
+4. Store original extracted skills separately for future improvement
+
 ```typescript
-export default defineConfig({
-  // Top-level options
-  timeout: 30000,
-  retries: 2,
-  workers: process.env.CI ? 1 : undefined,
-
-  use: {
-    // use-specific options
-    baseURL: 'http://localhost:3000',
-    trace: 'on-first-retry',
-  },
-});
+const SKILL_ALIASES: Record<string, string[]> = {
+  'react': ['reactjs', 'react.js'],
+  'typescript': ['ts', 'ts/js'],
+  'javascript': ['js', 'ecmascript'],
+};
 ```
 
 **Warning signs:**
-- Tests don't retry on failure
-- Timeouts feel inconsistent
-- Parallelism issues in CI but not local
+- Resume tailoring always shows zero matches after import
+- User skills and extracted skills never overlap
+- No skill mapping UI exists
 
-**Phase to address:** Phase 1 — Test Configuration
+**Phase to address:** Phase 3 — Keyword/Skill Extraction
 
 ---
 
-### Pitfall 7: Not accounting for webServer/port conflicts
+## Moderate Pitfalls
+
+### Pitfall 6: Location and Salary Extraction Are Unreliable
 
 **What goes wrong:**
-Tests fail with "port already in use" or "connection refused" errors. Backend doesn't start before tests run. Tests try to connect to wrong port.
+Parser fails to extract location (remote/hybrid/onsite variations) or salary (ranges, negotiable, bonuses). User expects these fields and is disappointed when empty.
 
 **Why it happens:**
-Existing dev server runs on same port, or backend Express server hasn't started yet, or frontend and backend ports conflict.
+Locations have too many formats ("Remote", "San Francisco, CA", "Greater NYC", "Hybrid - Austin"). Salaries appear as "$120k-$150k", "DOE", "competitive", or hidden in benefits sections.
 
-**How to avoid:**
-Configure `webServer` in Playwright config:
-```typescript
-export default defineConfig({
-  webServer: {
-    command: 'npm run dev',  // or 'npm run start' for production build
-    url: 'http://localhost:3000',
-    timeout: 120 * 1000,
-    reuseExistingServer: !process.env.CI,
-  },
-});
-```
+**Prevention:**
+1. Acknowledge these are "best effort" fields
+2. Flag confidence as "low" by default
+3. Provide common location format suggestions
+4. Extract salary range as text, not structured (let user convert)
 
 **Warning signs:**
-- "EADDRINUSE" errors in test output
-- Tests fail on first run but pass on retry
-- Need to manually start servers before tests
+- Parser tested on clean salary lines only
+- No handling of "remote", "hybrid", "onsite"
+- Regex patterns fail on common formats
 
-**Phase to address:** Phase 1 — Test Setup (define webServer configuration)
+**Phase to address:** Phase 2 — Deterministic Parsing
 
 ---
 
-### Pitfall 8: Checking auth state into version control
+### Pitfall 7: Multi-Job Paste Handling Missing
 
 **What goes wrong:**
-Sensitive cookies and session tokens stored in `playwright/.auth/user.json` get committed to git. Credentials exposed in repository history. Other developers use stale auth state.
+User pastes an entire job listing page with multiple positions. Parser extracts garbage — mixing titles, companies, and requirements. No detection that multiple jobs exist.
 
 **Why it happens:**
-Developers create auth setup once, forget to add to `.gitignore`, or don't realize the security implications.
+No validation for paste length or structure. Parser assumes single job. No warning for suspiciously long input.
 
-**How to avoid:**
-Add to `.gitignore`:
-```
-playwright/.auth/
-```
-
-Configure in `playwright.config.ts`:
-```typescript
-export default defineConfig({
-  globalSetup: require.resolve('./global-setup'),
-});
-```
+**Prevention:**
+1. Warn if paste exceeds reasonable job description length (>5000 chars)
+2. Detect multiple job markers ("Position 1:", "Role #2")
+3. Show "Multiple jobs detected — import first position only?"
 
 **Warning signs:**
-- Auth files appear in `git status`
-- Credentials visible in repo
-- Tests fail for others but work for creator
+- No input length validation
+- Very long pastes don't produce errors
+- No multi-job detection logic
 
-**Phase to address:** Phase 1 — Test Setup (add .gitignore entries)
-
----
-
-## Technical Debt Patterns
-
-| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|----------------|-----------------|
-| Using UI for login | Avoids setup complexity | Slow tests, fragile auth | Never — use storageState |
-| Single assertion per test | Fast to write | Misses integration issues | Only for separate unit-like flows |
-| Hardcoded test data | Easy setup | Data conflicts, hard to maintain | Only for static reference data |
-| Skipping browser projects | Faster local runs | Cross-browser bugs missed | Only during initial development |
-| `test.only` for debugging | Runs single test | Forgotten in codebase | Always remove after debugging |
+**Phase to address:** Phase 1 — Import Entry Point
 
 ---
 
-## Integration Gotchas
+### Pitfall 8: Form Field Mapping Doesn't Match Existing Forms
 
-| Integration | Common Mistake | Correct Approach |
-|-------------|----------------|------------------|
-| Express backend | Not waiting for server startup | Use `webServer` with timeout |
-| React frontend | Not waiting for hydration | Use web-first assertions |
-| Database | Not cleaning up between tests | Use `test.afterEach` or database reset |
-| File uploads | Not handling async upload | Wait for upload indicator |
-| PDF generation | Checking PDF immediately | Wait for download or success message |
+**What goes wrong:**
+Import extracts data but form fields have different names or structure. Prefill fails silently or maps to wrong fields. Required fields aren't satisfied.
 
----
+**Why it happens:**
+Import feature built independently from job/application form schemas. No shared field definitions. Mismatch between extracted keys and form field keys.
 
-## Performance Traps
+**Prevention:**
+1. Define shared field schema between import and forms
+2. Map each extracted field explicitly to form fields
+3. Log unmapped extractions for debugging
+4. Test import with real form in different states
 
-| Trap | Symptoms | Prevention | When It Breaks |
-|------|----------|------------|----------------|
-| No parallelism | Test suite takes 30+ min | Configure `workers` and parallel mode | At ~20+ tests |
-| Heavy fixture setup | Each test takes 10+ sec | Reuse browser context, use API for data | At ~50+ tests |
-| No test splitting | CI timeout on large suite | Use sharding: `--shard=1/3` | At ~100+ tests |
-| Screenshot on every failure | Disk space fills up | Limit `screenshot: 'only-on-failure'` | After many failed runs |
+**Warning signs:**
+- Import tested in isolation, not end-to-end with forms
+- Field names don't match between components
+- No validation that required fields are filled
 
----
-
-## Security Mistakes
-
-| Mistake | Risk | Prevention |
-|---------|------|------------|
-| Hardcoded credentials in tests | Exposed in repo, logs | Use environment variables |
-| Auth state in git | Session hijacking | Add to `.gitignore` |
-| Test admin accounts | Privilege escalation | Use least-privilege accounts |
-| Real API keys in tests | Quota theft, rate limits | Use mock services |
+**Phase to address:** Phase 4 — Form Prefill Implementation
 
 ---
 
-## "Looks Done But Isn't" Checklist
+### Pitfall 9: AI Mode vs Deterministic Mode Confusion
 
-- [ ] **Tests:** Use `getByRole` / `getByLabel` instead of CSS/XPath — verify selector strategy
-- [ ] **Auth:** `globalSetup` created and `storageState` configured — verify auth works on fresh checkout
-- [ ] **Isolation:** Each test creates own data — verify tests pass in parallel
-- [ ] **Configuration:** `baseURL` set, runner options at top-level — verify no hardcoded URLs
-- [ ] **webServer:** Configured with `reuseExistingServer` — verify works with existing dev server
-- [ ] **Timeouts:** `expect` timeouts increased for slow React renders — verify no race conditions
-- [ ] **CI:** Pipeline configured with `forbidOnly` and appropriate retries — verify tests catch `test.only`
-- [ ] **Git:** `.auth` folder in `.gitignore` — verify no credentials in commits
+**What goes wrong:**
+Feature flag is off but users expect AI extraction. Feature flag is on but AI doesn't improve results. Users don't understand why results differ between modes.
+
+**Why it happens:**
+No UI indication of which mode is active. Deterministic results look "broken" compared to AI. No explanation of what each mode does.
+
+**Prevention:**
+1. Show clear indicator: "Basic extraction" vs "AI-enhanced extraction"
+2. Document what deterministic parsing handles vs where AI helps
+3. When AI is disabled, show deterministic results with explanation
+4. Don't promise AI quality when flag is off
+
+**Warning signs:**
+- No mode indicator in UI
+- Users expect AI results when flag is off
+- Deterministic results not shown as fallback
+
+**Phase to address:** Phase 3 — AI-Assisted Extraction
+
+---
+
+### Pitfall 10: No Test Coverage for Edge Cases
+
+**What goes wrong:**
+Parser works on sample job descriptions but fails on real edge cases. Tests only cover happy path. Real users encounter crashes or empty results.
+
+**Why it happens:**
+Test suite uses clean, well-formatted job descriptions. No edge case testing (empty paste, non-English, garbage text, binary data).
+
+**Prevention:**
+Test these edge cases:
+- Empty paste
+- Whitespace-only paste
+- Non-English text
+- Binary/garbage characters
+- Very short text (<20 chars)
+- Very long text (>10000 chars)
+- HTML source code pasted
+- JSON/API response pasted
+
+**Warning signs:**
+- All tests use realistic-looking job descriptions
+- No tests for invalid input
+- Error handling not verified
+
+**Phase to address:** Phase 5 — Validation and Tests
+
+---
+
+## Minor Pitfalls
+
+### Pitfall 11: Paste Event Interferes with Normal Form Behavior
+
+**What goes wrong:**
+User tries to paste into individual fields but paste triggers import dialog. Normal form behavior broken. User can't use standard paste shortcuts.
+
+**Why it happens:**
+Paste event listener on wrong element or too broad. Captures all pastes instead of only the import textarea.
+
+**Prevention:**
+1. Only listen for paste on dedicated import textarea
+2. Don't intercept paste on other form fields
+3. Provide explicit "Import" button, not auto-trigger
+
+**Warning signs:**
+- Global paste handler
+- No dedicated import textarea
+- Ctrl+V always triggers import
+
+**Phase to address:** Phase 1 — Import Entry Point
+
+---
+
+### Pitfall 12: Import Doesn't Preserve Original Paste for Reuse
+
+**What goes wrong:**
+User imports job description, makes changes, then realizes they need to re-parse. Original paste is lost. User must re-copy from source.
+
+**Why it happens:**
+Original text not stored after parsing. Each import is a fresh operation.
+
+**Prevention:**
+1. Store original pasted text with the job/application record
+2. Allow re-parsing with same or different mode
+3. Show "Reparse" option in edit view
+
+**Warning signs:**
+- No storage of original job description
+- Can't re-parse after initial import
+- User must re-copy from source
+
+**Phase to address:** Phase 4 — Form Prefill Implementation
+
+---
+
+### Pitfall 13: No Undo/Redo After Import
+
+**What goes wrong:**
+User imports, sees wrong values, wants to revert. No undo. User loses imported data. Frustrating UX.
+
+**Prevention:**
+1. Implement undo stack for form changes
+2. Show "Revert import" option
+3. Keep extracted data available for reference
+
+**Warning signs:**
+- No undo functionality in form
+- Users can't recover from bad import
+
+**Phase to address:** Phase 4 — Form Prefill Implementation
+
+---
+
+## Phase-Specific Warning Signs
+
+| Phase | Likely Pitfall | Prevention Approach |
+|-------|----------------|---------------------|
+| 1: Import Entry Point | HTML in paste, paste event conflicts, multi-job paste | Sanitize input, dedicated textarea, length validation |
+| 2: Deterministic Parsing | False confidence, location/salary failures | Confidence indicators, best-effort labeling |
+| 3: AI Extraction | Mode confusion, skills mismatch | Clear mode indicator, skill normalization |
+| 4: Form Prefill | Overwriting user data, field mapping | Merge dialog, shared schema, unmapped field logging |
+| 5: Validation/Tests | Edge cases missing | Comprehensive test suite with invalid inputs |
+
+---
+
+## Integration Pitfalls with Existing Application Forms
+
+| Integration Issue | What Happens | Prevention |
+|------------------|--------------|-------------|
+| Form field mismatch | Import maps to wrong field | Shared schema, explicit mapping |
+| Required fields not satisfied | Form won't submit after import | Post-import validation |
+| Form validation rejects import | Import values fail validation | Sanitize to match form schema |
+| User loses form state | Import clears manual changes | Detect existing data, merge dialog |
+| Form submit clears import data | Data lost on submit | Store import data separately |
 
 ---
 
@@ -323,38 +399,22 @@ export default defineConfig({
 
 | Pitfall | Recovery Cost | Recovery Steps |
 |---------|---------------|----------------|
-| Broken auth | MEDIUM | Re-run setup script, update config to regenerate |
-| Brittle selectors | HIGH | Audit all selectors, migrate to `getBy*` locators |
-| Test coupling | HIGH | Refactor each test to create own data |
-| Port conflicts | LOW | Kill existing processes, adjust webServer config |
-| Timeouts on CI | LOW | Increase timeout values in config |
-
----
-
-## Pitfall-to-Phase Mapping
-
-| Pitfall | Prevention Phase | Verification |
-|---------|------------------|--------------|
-| Brittle selectors | Phase 1: Test Setup | Code review of locator strategy |
-| Test coupling | Phase 1: Test Setup | Run tests in parallel, verify isolation |
-| Auth expiration | Phase 1: Test Setup | CI pipeline health check |
-| Async waiting | Phase 1: Test Configuration | Use web-first assertions |
-| Hardcoded URLs | Phase 1: Test Configuration | Grep for 'localhost' in test files |
-| Runner misconfig | Phase 1: Test Configuration | Verify retries, workers settings |
-| Port conflicts | Phase 1: Test Setup | Test against running dev server |
-| Auth in git | Phase 1: Test Setup | Verify `.gitignore` entries |
+| False confidence | MEDIUM | Add confidence indicators, require confirmation |
+| HTML in paste | LOW | Add sanitization function, re-test |
+| Data overwrite | HIGH | Add merge dialog, rollback capability |
+| Skills mismatch | MEDIUM | Build normalization map, add mapping UI |
+| Field mapping | MEDIUM | Audit form schema, add logging |
+| Edge case crashes | LOW | Add error boundaries, comprehensive tests |
 
 ---
 
 ## Sources
 
-- Playwright Documentation: Test Configuration
-- Playwright Documentation: Best Practices
-- Playwright Documentation: Authentication
-- Playwright Documentation: WebServer Configuration
-- Cypress Best Practices (general E2E patterns apply)
+- Job description parsing patterns from common ATS systems (Lever, Greenhouse)
+- Skill extraction approaches from resume parsing literature
+- Confidence scoring practices from information extraction research
 
 ---
 
-*Pitfalls research for: E2E Testing with Playwright*
-*Researched: 2026-03-16*
+*Pitfalls research for: One-Paste Job Import (Feature 93)*
+*Researched: 2026-03-17*

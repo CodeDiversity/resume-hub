@@ -1,381 +1,388 @@
-# Architecture: E2E Testing with Playwright
+# Architecture Research: One-Paste Job Import
 
-**Domain:** End-to-End Testing Integration
-**Researched:** 2026-03-16
+**Domain:** Job Description Parsing Integration
+**Researched:** 2026-03-17
 **Confidence:** HIGH
 
 ## Executive Summary
 
-Playwright E2E testing integrates with this React + Express/NestJS monorepo by running the full application stack (client + server) and testing through the browser. The client already has Playwright installed (`@playwright/test` v1.57.0) with a visual testing configuration. For E2E testing, the key changes needed are:
+One-Paste Job Import integrates with the existing Resume Hub architecture by extending the existing Jobs module. The feature adds a new parsing endpoint that extracts structured fields (company, title, location) and keywords from raw job description text, then pre-fills the existing JobForm and ApplicationForm components with the extracted data. The implementation reuses the existing ParserService for keyword extraction, adds a new parse endpoint behind the existing AI feature flag system, and introduces a client-side import dialog component.
 
-1. **New Playwright config** for E2E (separate from visual tests)
-2. **webServer configuration** to run both backend and frontend
-3. **Test database setup** with isolated test environment
-4. **Auth state management** via storageState
-5. **CI pipeline updates** to run E2E tests
+## Existing Architecture Analysis
 
-**Key finding:** The existing `playwright.visual.config.ts` runs only the Vite preview server. E2E tests require both NestJS server (port 3000) and Vite dev server running simultaneously.
-
-## System Overview
+### Current Job/Application Flow
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                      Playwright Test Runner                  │
-├─────────────────────────────────────────────────────────────┤
-│  ┌──────────────────┐  ┌──────────────────┐                  │
-│  │   Test Files     │  │   Test Utils    │                  │
-│  │  (e2e/*.spec.ts) │  │ (auth, fixtures) │                  │
-│  └────────┬─────────┘  └────────┬─────────┘                  │
-│           │                     │                             │
-│           └──────────┬──────────┘                             │
-│                      │                                        │
-├──────────────────────┼────────────────────────────────────────┤
-│              Playwright Config                               │
-│  - webServer (backend + frontend)                           │
-│  - baseURL: http://127.0.0.1:5173                           │
-│  - databaseURL (test database)                              │
-├─────────────────────────────────────────────────────────────┤
-│                    Browser (Chromium)                         │
-└─────────────────────────────────────────────────────────────┘
-                      │
-          ┌───────────┴───────────┐
-          │                       │
-          v                       v
-┌─────────────────────┐   ┌─────────────────────┐
-│   Vite Dev Server  │   │  NestJS Server     │
-│   (port 5173)      │   │  (port 3000)       │
-│   React Frontend   │   │  Express API       │
-└─────────────────────┘   └─────────────────────┘
-                                  │
-                                  v
-                         ┌─────────────────────┐
-                         │  Test Database      │
-                         │  (PostgreSQL)       │
-                         └─────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                         EXISTING FLOW                                 │
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                       │
+│  [JobForm] ──POST──> [JobsController] ──> [JobsService] ──> [Prisma]│
+│       │                                            │                  │
+│       │                                      [ParserService]         │
+│       │                                    (extractKeywords)          │
+│       │                                            │                  │
+│       └────────────────<───────────────────────────┘                  │
+│                                                                       │
+│  [ApplicationForm] ──POST──> [ApplicationsController]                 │
+│       │                              │                                │
+│       │                         [Job Select]                          │
+│       └────────────────<────────────┘                                │
+│                                                                       │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
-## Component Responsibilities
+### Existing Components to Reuse
 
-| Component | Responsibility | Implementation |
-|-----------|----------------|----------------|
-| **Playwright Config** | Test runner settings, webServer startup, browser options | `playwright.e2e.config.ts` in client/ |
-| **Test Files** | E2E test scenarios in BDD style | `client/tests/e2e/*.spec.ts` |
-| **Auth Fixtures** | Login/register helpers, session management | `client/tests/e2e/fixtures/auth.ts` |
-| **Database Setup** | Test database creation, seeding, teardown | `client/tests/e2e/setup/database.ts` |
-| **CI Pipeline** | Automated test execution on PRs | `.github/workflows/e2e.yml` (new) |
+| Component | Location | Reuse Strategy |
+|------------|----------|----------------|
+| JobsController | `server/src/jobs/jobs.controller.ts` | Add new parse endpoint |
+| JobsService | `server/src/jobs/jobs.service.ts` | Add parse method using existing ParserService |
+| ParserService | `server/src/parser/parser.service.ts` | Already has extractKeywords() - extend for structured extraction |
+| JobForm | `client/src/features/jobs/components/JobForm.tsx` | Add prefill support via reset() |
+| ApplicationForm | `client/src/features/applications/components/ApplicationForm.tsx` | Add pre-selected jobId support |
+| Feature Flag | `server/src/common/guards/ai-enabled.guard.ts` | Protect AI-enhanced parsing |
+| Feature Flag Hook | `client/src/features/feature-flags/useFeatureFlag.ts` | Control UI rendering |
 
-## Recommended Project Structure
+### Current Data Model (Prisma Schema)
 
-```
-client/
-├── playwright.e2e.config.ts     # NEW: E2E test configuration
-├── playwright.visual.config.ts  # Existing: Visual tests
-├── tests/
-│   ├── e2e/                     # NEW: E2E tests
-│   │   ├── login.spec.ts       # Login flow tests
-│   │   ├── create-resume.spec.ts
-│   │   ├── export-pdf.spec.ts
-│   │   ├── fixtures/
-│   │   │   ├── auth.ts         # Auth helpers
-│   │   │   └── database.ts     # DB helpers
-│   │   └── setup/
-│   │       ├── global-setup.ts # Before all tests
-│   │       └── global-teardown.ts
-│   └── visual/                 # Existing: Visual tests
-```
+```prisma
+model Job {
+  id             String      @id @default(cuid())
+  company        String
+  title          String
+  location       String?
+  remoteStatus   RemoteStatus @default(ONSITE)
+  jobDescription String?     @db.Text
+  jobUrl         String?
+  dateFound      DateTime    @default(now())
+  keywords       Json?
+  userId         String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
-### Structure Rationale
+  applications   Application[]
+}
 
-- **`playwright.e2e.config.ts`:** Separate config from visual tests to keep concerns distinct
-- **`tests/e2e/`:** Co-located with client for shared access to env vars and build tools
-- **`fixtures/`:** Reusable test helpers (auth, database) following Playwright conventions
-- **`setup/`:** Global setup/teardown for test environment initialization
-
-## Architectural Patterns
-
-### Pattern 1: webServer Configuration
-
-**What:** Configure Playwright to start/stop the application servers automatically
-**When to use:** Always for E2E tests - ensures consistent test environment
-**Trade-offs:** Slower test startup vs. reliable environment
-
-```typescript
-// client/playwright.e2e.config.ts
-webServer: [
-  {
-    command: 'cd ../server && npm run start:dev',
-    port: 3000,
-    timeout: 120_000,
-    reuseExistingServer: !process.env.CI,
-  },
-  {
-    command: 'npm run dev -- --port 5173',
-    port: 5173,
-    timeout: 120_000,
-    reuseExistingServer: !process.env.CI,
-  },
-],
-```
-
-### Pattern 2: Test Database Isolation
-
-**What:** Use separate test database to avoid polluting development data
-**When to use:** Required for any tests that modify data
-**Trade-offs:** Additional setup complexity vs. test reliability
-
-```typescript
-// In global-setup.ts
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient({
-  datasources: {
-    db: {
-      url: process.env.TEST_DATABASE_URL ||
-        'postgresql://user:pass@localhost:5432/resume-hub-test',
-    },
-  },
-});
-
-async function globalSetup() {
-  // Reset database before tests
-  await prisma.$executeRaw`TRUNCATE TABLE "User" CASCADE`;
-  await prisma.$executeRaw`TRUNCATE TABLE "Resume" CASCADE`;
-  // ... other tables
+model Application {
+  id           String        @id @default(cuid())
+  jobId        String
+  job          Job           @relation(fields: [jobId], references: [id])
+  resumeId     String?
+  stage        ApplicationStage @default(APPLIED)
+  notes        String?       @db.Text
+  appliedDate  DateTime
 }
 ```
 
-### Pattern 3: Auth State Reuse
+---
 
-**What:** Save authenticated browser state to avoid re-login in each test
-**When to use:** Any test requiring authenticated user
-**Trade-offs:** Stale auth state vs. faster tests
+## Recommended Architecture
 
-```typescript
-// In fixtures/auth.ts
-import { test as base } from '@playwright/test';
+### System Overview
 
-export const test = base.extend({
-  authenticatedPage: async ({ page }, use }) => {
-    // Check if we have stored auth
-    const storageState = process.env.CI
-      ? undefined
-      : path.join(__dirname, '../.auth/user.json');
-
-    if (storageState) {
-      await page.goto('/');
-      await page.addInitScript({ path: storageState });
-    } else {
-      // Perform login
-      await page.goto('/login');
-      await page.fill('[name="email"]', 'test@example.com');
-      await page.fill('[name="password"]', 'password123');
-      await page.click('[type="submit"]');
-    }
-
-    await use(page);
-  },
-});
 ```
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      ONE-PASTE JOB IMPORT FLOW                            │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  ┌─────────────┐    ┌──────────────────┐    ┌───────────────────┐     │
+│  │ Paste JD    │    │ Parse Endpoint   │    │ JobForm Prefill   │     │
+│  │ Dialog      │───>│ POST /jobs/parse  │───>│ (confidence-based)│     │
+│  └─────────────┘    └──────────────────┘    └───────────────────┘     │
+│        │                     │                          │               │
+│        │              ┌──────┴──────┐            ┌──────┴──────┐        │
+│        │              │             │            │              │        │
+│        │        ┌────▼────┐   ┌───▼────┐   ┌───▼────┐  ┌────▼────┐    │
+│        │        │Determin │   │ AI     │   │Keyword │  │Existing │    │
+│        │        │ Parser  │   │Parser  │   │Extract │  │JobForm  │    │
+│        │        └─────────┘   └────────┘   └────────┘  └─────────┘    │
+│        │                                                │               │
+│        │                                       ┌────────┴────────┐      │
+│        │                                       │ApplicationForm │      │
+│        │                                       │(job pre-select)│      │
+│        │                                       └────────────────┘      │
+│        │                                                         │
+│        └─────────────────────<──────────────────────────────────────┘
+│                      (Form submission)                                 │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### New Components
+
+| Component | Type | Purpose |
+|-----------|------|---------|
+| JobDescriptionParser | Service (server) | Core parsing logic - deterministic + AI fallbacks |
+| parse-job.dto | DTO (server) | Request validation for parse endpoint |
+| ParsedJobResponse | Type (server) | Typed response with confidence scores |
+| JobImportDialog | Component (client) | Modal for paste + preview + confirm |
+| useJobImport | Hook (client) | State management for import flow |
+
+### Modified Components
+
+| Component | Modification |
+|-----------|--------------|
+| JobsController | Add POST `/jobs/parse` endpoint |
+| JobsService | Add `parseJobDescription()` method |
+| ParserService | Add structured field extraction methods |
+| JobForm | Accept optional `initialData` prop for prefill |
+| ApplicationForm | Accept optional `preselectedJobId` prop |
+| jobsApi | Add parseJobDescription RTK Query endpoint |
+
+---
 
 ## Data Flow
 
-### Test Execution Flow
+### Parse and Import Flow
 
 ```
-npm run e2e
-    │
-    ▼
-Playwright reads playwright.e2e.config.ts
-    │
-    ▼
-globalSetup() runs
-    │   - Connect to test database
-    │   - Reset/truncate tables
-    │   - Seed required data
-    │
-    ▼
-webServer starts (server on 3000, client on 5173)
-    │
-    ▼
-Test files execute in parallel
-    │   ├── login.spec.ts → /login → API /auth/login
-    │   ├── create-resume.spec.ts → /resumes/new → API /resumes
-    │   └── export-pdf.spec.ts → /resumes/:id/export → API /resumes/:id/pdf
-    │
-    ▼
-globalTeardown() runs (optional cleanup)
-    │
-    ▼
-webServer stops (in CI) or stays running (local dev)
+1. User clicks "Import Job" button
+       ↓
+2. JobImportDialog opens with textarea
+       ↓
+3. User pastes job description
+       ↓
+4. Client calls POST /jobs/parse (with AI_ENABLED check)
+       ↓
+5. Server parses:
+   a. Deterministic extraction (regex patterns for company, title, location)
+   b. If AI enabled + confidence low → AI extraction
+   c. Keyword extraction (existing ParserService.extractKeywords)
+       ↓
+6. Server returns ParsedJobResponse:
+   { title, company, location, remoteStatus?, jobDescription, keywords, confidence }
+       ↓
+7. Client displays preview with editable fields
+       ↓
+8. User reviews/edits and clicks "Create Job"
+       ↓
+9. Job created via existing POST /jobs endpoint
+       ↓
+10. Optional: Prompt to create Application with this job
 ```
 
-### Auth Flow for Tests
+### Confidence-Aware Fallback Strategy
+
+| Confidence Level | Field Behavior |
+|------------------|-----------------|
+| HIGH (>90%) | Pre-fill, user can edit |
+| MEDIUM (70-90%) | Pre-fill with visual indicator, user must confirm |
+| LOW (<70%) | Show empty field with suggestion |
+
+---
+
+## API Design
+
+### New Endpoint: POST /jobs/parse
+
+**Request:**
+```typescript
+// POST /jobs/parse
+{
+  jobDescription: string;  // Raw pasted text
+  useAI?: boolean;         // Optional: force deterministic only
+}
+```
+
+**Response:**
+```typescript
+// 200 OK
+{
+  title: {
+    value: string;
+    confidence: number;    // 0-1
+  };
+  company: {
+    value: string;
+    confidence: number;
+  };
+  location: {
+    value: string;
+    confidence: number;
+  };
+  remoteStatus?: {
+    value: 'REMOTE' | 'HYBRID' | 'ONSITE';
+    confidence: number;
+  };
+  salaryRange?: {
+    value: { min: number; max: number; currency: string };
+    confidence: number;
+  };
+  keywords: Array<{
+    canonicalId: string;
+    displayName: string;
+    score: number;
+  }>;
+  rawText: string;  // Original input preserved
+}
+```
+
+### Existing Endpoints (Unchanged)
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| POST | /jobs | Create job (used after parse) |
+| GET | /jobs | List user's jobs |
+| GET | /jobs/:id | Get single job |
+| PATCH | /jobs/:id | Update job |
+| DELETE | /jobs/:id | Delete job |
+
+---
+
+## Project Structure
+
+### Server Additions
 
 ```
-Test starts
-    │
-    ├── Has stored .auth/user.json?
-    │   ├── YES → Load cookies/localStorage → Skip login
-    │   └── NO → Perform login flow
-    │       │
-    │       ├── POST /auth/login with credentials
-    │       ├── Server sets auth cookie (HttpOnly)
-    │       ├── Client stores user in localStorage
-    │       └── Save state to .auth/user.json
-    │
-    ▼
-Authenticated - run test assertions
+server/src/jobs/
+├── jobs.controller.ts      # ADD: parse endpoint
+├── jobs.service.ts         # ADD: parseJobDescription()
+├── dto/
+│   ├── parse-job.dto.ts    # NEW
+│   └── ...
+├── types/
+│   └── parsed-job.types.ts # NEW
 ```
 
-## Integration Points
+### Client Additions
 
-### External Services
+```
+client/src/features/jobs/
+├── components/
+│   ├── JobImportDialog.tsx  # NEW: Main import modal
+│   ├── ParsedPreview.tsx   # NEW: Editable preview
+│   └── ...
+├── hooks/
+│   └── useJobImport.ts     # NEW: Import state management
+└── jobsApi.ts              # ADD: parseJobDescription endpoint
+```
 
-| Service | Integration Pattern | Notes |
-|---------|---------------------|-------|
-| **PostgreSQL** | Separate test database via TEST_DATABASE_URL env | Must be accessible from CI |
-| **Ollama** | AI features disabled via AI_ENABLED=false for tests | Avoids external dependency |
+---
 
-### Internal Boundaries
+## Feature Flag Integration
 
-| Boundary | Communication | Notes |
-|----------|---------------|-------|
-| Client (5173) ↔ Server (3000) | HTTP REST API | Tests hit real API, not mocked |
-| Test DB ↔ Server | Prisma | Test DB must match schema |
+The existing AI feature flag system controls the enhanced parsing:
 
-## Build Order
+| Flag | Server Guard | Client Hook | Behavior |
+|------|--------------|-------------|----------|
+| AI_ENABLED=false | AiEnabledGuard | useAiEnabled() | Deterministic parsing only |
+| AI_ENABLED=true | Passes | useAiEnabled()=true | Deterministic + AI fallback |
 
-### Phase 1: Configuration (Day 1)
+**Implementation Pattern:**
+```typescript
+// Server - JobsController
+@Post('parse')
+@UseGuards(JwtAuthGuard)
+@UseGuards(AiEnabledGuard)  // Only if AI parsing requested
+async parse(@Body() parseJobDto: ParseJobDto) {
+  return this.jobsService.parseJobDescription(
+    parseJobDto.jobDescription,
+    parseJobDto.useAI ?? true
+  );
+}
 
-1. Create `playwright.e2e.config.ts` with webServer for both services
-2. Add TEST_DATABASE_URL to `.env.example`
-3. Create `tests/e2e/` directory structure
-4. Add `npm run e2e` script to root `package.json`
+// Alternative: Two endpoints
+@Post('parse/deterministic')  // No guard needed
+@Post('parse/enhanced')       // @UseGuards(AiEnabledGuard)
+```
 
-### Phase 2: Infrastructure (Day 2)
+---
 
-1. Create `global-setup.ts` for test database reset
-2. Set up auth fixtures with reusable login helper
-3. Add `.auth/` to `.gitignore`
+## Build Order (Dependency-Aware)
 
-### Phase 3: Test Implementation (Day 3-4)
+### Phase 1: Core Parsing (Backend)
+1. **Create ParseJobDto** - Request validation
+2. **Add parseJobDescription to JobsService** - Core logic
+3. **Add parse endpoint to JobsController** - API exposure
+4. **Add jobsApi endpoint** - RTK Query integration
 
-1. Write login E2E tests
-2. Write create resume E2E tests
-3. Write export PDF E2E tests
-4. Verify all tests pass locally
+**Dependency:** Uses existing ParserService, no frontend changes
 
-### Phase 4: CI Integration (Day 5)
+### Phase 2: Import Dialog (Frontend)
+1. **Create JobImportDialog component** - Modal with textarea
+2. **Add useJobImport hook** - State management
+3. **Add parse button to Jobs list** - Entry point
 
-1. Create `.github/workflows/e2e.yml`
-2. Add E2E step to existing PR pipeline
-3. Configure test database service in GitHub Actions
+**Dependency:** Requires jobsApi.parseJobDescription from Phase 1
+
+### Phase 3: Form Integration
+1. **Modify JobForm to accept initialData** - Prefill support
+2. **Integrate JobImportDialog → JobForm flow** - Connect import to creation
+3. **Modify ApplicationForm for preselectedJobId** - Optional app creation
+
+**Dependency:** Requires JobImportDialog from Phase 2
+
+### Phase 4: Enhancement
+1. **Add AI parsing behind feature flag** - Confidence boost
+2. **Add confidence indicators UI** - Visual feedback
+3. **Add keyword highlighting** - Resume tailoring prep
+
+**Dependency:** Requires base flow from Phase 3
+
+---
 
 ## Anti-Patterns
 
-### Anti-Pattern 1: Using Same Database as Development
+### Anti-Pattern 1: Client-Side Parsing
 
-**What:** Running E2E tests against the development database
-**Why:** Tests modify data, causing pollution and potential data loss
-**Do this instead:** Use TEST_DATABASE_URL with separate test database
+**What:** Doing parsing logic in browser JavaScript
+**Why:** Duplicates server capability, inconsistent results, no AI access
+**Instead:** Use server endpoint, consistent parsing logic
 
-### Anti-Pattern 2: Mocking Backend API
+### Anti-Pattern 2: Replacing Existing Job Creation
 
-**What:** Using MSW or similar to mock API responses in E2E tests
-**Why:** Defeats the purpose of E2E - you're not testing the real integration
-**Do this instead:** Test against real server, use test database for data isolation
+**What:** Creating a separate import-only job creation flow
+**Why:** Duplicates code, diverges from existing JobForm validation
+**Instead:** Parse → prefill existing JobForm → submit via existing endpoint
 
-### Anti-Pattern 3: Running Tests Against Preview Build
+### Anti-Pattern 3: Storing Raw Text Without Keywords
 
-**What:** Using `npm run preview` (production build) instead of `npm run dev`
-**Why:** Misses dev-specific behaviors (HMR, different env vars)
-**Do this instead:** Run against dev server for accurate E2E coverage
+**What:** Saving jobDescription without extracting keywords
+**Why:** Keywords needed for resume tailoring analysis
+**Instead:** Always extract keywords on parse, store with job
 
-## CI Pipeline Configuration
+### Anti-Pattern 4: Blocking UI During Parse
 
-### GitHub Actions Workflow
+**What:** Synchronous parse blocking the main thread
+**Why:** Long job descriptions freeze UI
+**Instead:** Async endpoint with loading state in UI
 
-```yaml
-name: E2E Tests
-on:
-  pull_request:
-
-jobs:
-  e2e:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: test
-          POSTGRES_PASSWORD: test
-          POSTGRES_DB: resume-hub-test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install client dependencies
-        run: cd client && npm ci
-
-      - name: Install server dependencies
-        run: cd server && npm ci
-
-      - name: Setup Prisma
-        run: |
-          cd server
-          npx prisma generate
-          npx prisma db push --accept-data-loss
-
-      - name: Run E2E tests
-        env:
-          TEST_DATABASE_URL: postgresql://test:test@localhost:5432/resume-hub-test
-          CI: true
-        run: npm run e2e
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: playwright-report
-          path: client/playwright-report/
-```
+---
 
 ## Scaling Considerations
 
-| Scale | Architecture Adjustments |
-|-------|--------------------------|
-| 0-100 tests | Single worker, sequential feature tests |
-| 100-500 tests | Parallel workers (4-8), shard by feature |
-| 500+ tests | Multiple shards, focus on critical paths only |
+| Scale | Considerations |
+|-------|----------------|
+| 0-1k users | Current architecture sufficient |
+| 1k-100k | Add caching for common job descriptions (hash lookup) |
+| 100k+ | Consider async job for heavy parsing, queue system |
 
-### Scaling Priorities
+**First bottleneck:** Parse endpoint latency with long job descriptions
+**Mitigation:** Add request timeout, show progress for descriptions >10KB
 
-1. **First optimization:** Parallel test execution (`workers: 4`)
-2. **Second optimization:** Auth state reuse (skip login between tests)
-3. **Third optimization:** Sharded CI runs for large test suites
+---
+
+## Confidence Assessment
+
+| Area | Confidence | Reason |
+|------|------------|--------|
+| Integration Points | HIGH | Existing codebase clearly documented |
+| API Design | HIGH | Follows existing NestJS patterns |
+| Component Structure | HIGH | Matches existing feature module patterns |
+| Build Order | MEDIUM | Estimated based on dependencies |
+| Feature Flag | HIGH | Already implemented and tested |
+
+---
 
 ## Sources
 
-- [Playwright Test Configuration](https://playwright.dev/docs/test-configuration) - webServer, use options
-- [Playwright Authentication](https://playwright.dev/docs/auth) - storageState, auth reuse
-- [Playwright CI](https://playwright.dev/docs/ci) - GitHub Actions, workers configuration
-- Existing `client/playwright.visual.config.ts` - Current Playwright setup
-- Existing `.github/workflows/pr-pipeline.yml` - Current CI pipeline
+- Existing codebase: `server/src/jobs/`, `client/src/features/jobs/`
+- Existing ParserService: `server/src/parser/parser.service.ts`
+- Feature flag implementation: `server/src/common/guards/ai-enabled.guard.ts`
+- JobForm: `client/src/features/jobs/components/JobForm.tsx`
+- ApplicationForm: `client/src/features/applications/components/ApplicationForm.tsx`
 
 ---
-*Architecture research for: E2E Testing with Playwright*
-*Researched: 2026-03-16*
+
+*Architecture research for: One-Paste Job Import*
+*Researched: 2026-03-17*

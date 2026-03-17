@@ -1,222 +1,196 @@
-# Stack Research: E2E Testing with Playwright
+# Stack Research: One-Paste Job Import
 
-**Domain:** End-to-End Testing for Web Applications
-**Researched:** 2026-03-16
+**Domain:** Job Description Parsing, Structured Field Extraction, Keyword/Skill Extraction
+**Researched:** 2026-03-17
 **Confidence:** HIGH
 
 ## Executive Summary
 
-Resume Hub already has Playwright installed (`@playwright/test@^1.57.0`) but is configured only for visual regression testing. For E2E testing, the project needs:
+**No new npm packages are required for the MVP.** The existing infrastructure (wink-nlp 2.4.0 + wink-eng-lite-web-model + custom NLP resources) can handle all required parsing tasks:
 
-1. **Separate E2E test configuration** - to avoid conflicts with visual tests
-2. **webServer setup** - to start both client and server before tests run
-3. **Test fixtures** - for authentication and database setup
-4. **CI integration scripts** - for automated test execution
-
-The existing Playwright installation is sufficient; no new packages are required.
+- Regex patterns for structured fields (salary formats, location patterns)
+- wink-nlp's built-in Named Entity Recognition (NER) for company, location, person detection
+- Existing parser engine's `extractKeywords()` method for skill extraction
+- Custom NLP resources (synonyms, implied skills, phrase lexicon) already cover tech domain
 
 ## Recommended Stack
 
-### Core Technologies
+### Core Technologies (Already Installed)
 
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| `@playwright/test` | ^1.58.2 | Test runner and assertion library | Already installed in project; supports E2E workflows natively |
-| Chromium (browser) | pre-installed | Target browser for E2E tests | Already cached in `~/Library/Cache/ms-playwright/` |
-| Vite dev server | ^7.3.1 (existing) | Serves client for E2E tests | Already in project dependencies |
-| NestJS server | ^11.1.14 (existing) | Backend API for E2E tests | Already in server dependencies |
+| Technology | Version | Purpose | Why Installed |
+|------------|---------|---------|---------------|
+| wink-nlp | 2.4.0 | NLP pipeline with tokenization, NER, sentence detection | Already in project |
+| wink-eng-lite-web-model | 1.8.1 | English language model for wink-nlp | Already in project |
+| Custom NLP resources | — | Synonyms, implied skills, phrase lexicon for tech skills | Already implemented |
 
-### Supporting Libraries
+### No New Packages Required
+
+| Category | Recommended | Alternative | Why Not |
+|----------|-------------|-------------|---------|
+| NLP Library | wink-nlp (existing) | compromise | Redundant; adds bundle size for no benefit |
+| Skill Extraction | extractKeywords() (existing) | skill-extractor | skill-extractor v0.0.28 is abandoned; existing method works |
+| Keyword Extraction | keyword-extractor | keyword-extractor v0.0.28 | Outdated; regex + wink-nlp sufficient |
+| Stopword Removal | (not needed initially) | stopword v3.1.5 | Add only if keyword noise becomes problematic |
+
+### Optional Enhancement (Only If Needed)
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| `@playwright/test` | ^1.58.2 | Core E2E testing | Required - update from current ^1.57.0 |
-| `dotenv` | ^16.4.0 | Environment variable loading | When tests need .env configuration |
-| `sqlite3` | (existing via Prisma) | Test database | Already available via Prisma |
+| stopword | 3.1.5 | Remove common words for cleaner keyword extraction | Only if keyword extraction produces too much noise |
 
-### Configuration Files
+## Structured Field Extraction Strategy
 
-| File | Purpose | Notes |
-|------|---------|-------|
-| `playwright.e2e.config.ts` | Dedicated E2E test configuration | Separate from visual config |
-| `tests/e2e/` | E2E test directory | Create alongside existing `tests/visual/` |
-| `tests/e2e/fixtures/` | Test fixtures | For auth, database setup |
-| `playwright.auth.ts` | Authentication utilities | Shared auth logic for E2E tests |
+### Fields to Extract
 
-## Installation
+| Field | Method | Expected Confidence |
+|-------|--------|---------------------|
+| Company name | wink-nlp NER (organization entity) + heuristic patterns | Medium |
+| Job title | Regex patterns for title formats + wink-nlp POS tagging | Medium-High |
+| Location | Regex for location patterns + wink-nlp NER (location entity) | Medium |
+| Salary | Regex for common salary formats | High (when present) |
+| Skills/Keywords | Existing `extractKeywords()` method | High |
 
-### Option 1: Upgrade Existing Installation (Recommended)
-
-```bash
-# Upgrade Playwright to latest version
-cd client
-npm install -D @playwright/test@^1.58.2
-```
-
-### Option 2: Create E2E Configuration
-
-```bash
-# No new packages needed - existing installation is sufficient
-# Just create configuration files
-
-# Create E2E test directory
-mkdir -p client/tests/e2e
-
-# Create playwright.e2e.config.ts
-```
-
-### E2E Configuration Example
+### Regex Patterns for Structured Fields
 
 ```typescript
-// client/playwright.e2e.config.ts
-import { defineConfig, devices } from '@playwright/test';
+// Salary patterns - captures common formats
+const salaryPatterns = [
+  /\$[\d,]+k?\s*-\s*\$[\d,]+k?/gi,           // $80k - $120k
+  /\$[\d,]+(?:\s*-\s*\$[\d,]+)?/gi,          // $80,000 or $80,000 - $120,000
+  /[\d,]+(?:\s*-\s*[\d,]+)?\s*(?:k|kk)?/gi,  // 80k or 80k-120k
+  /(?:salary|compensation|range)[:\s]*\$[\d,]+/gi
+];
 
-export default defineConfig({
-  testDir: './tests/e2e',
-  fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: [
-    ['html', { outputFolder: 'playwright-report' }],
-    ['list'],
-  ],
-  timeout: 30_000,
-  expect: {
-    timeout: 5_000,
-  },
-  use: {
-    baseURL: 'http://127.0.0.1:5173',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-  },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-  ],
-  webServer: [
-    {
-      command: 'npm run server',
-      url: 'http://127.0.0.1:3000/api',
-      reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
-    },
-    {
-      command: 'npm run client',
-      url: 'http://127.0.0.1:5173',
-      reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
-    },
-  ],
-});
+// Location patterns
+const locationPatterns = [
+  /(?:in|at|located\s+(?:in|at))\s+([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*)/g,
+  /(?:remote|hybrid|on-site|onsite|fully\s+remote)/gi
+];
+
+// Job title patterns
+const titlePatterns = [
+  /(senior|junior|lead|principal|staff|entry(?:\s*level)?)\s+(?:\w+\s+){0,3}\w+/gi,
+  /(?:\w+\s+){0,3}(?:engineer|developer|manager|analyst|designer|specialist|architect)/gi
+];
 ```
 
-### Package.json Scripts
+### wink-nlp Integration for NER
 
-```json
-{
-  "scripts": {
-    "test:e2e": "playwright test -c playwright.e2e.config.ts",
-    "test:e2e:ui": "playwright test -c playwright.e2e.config.ts --ui",
-    "test:e2e:headed": "playwright test -c playwright.e2e.config.ts --headed"
-  }
+```typescript
+import winkNLP from 'wink-nlp';
+import model from 'wink-eng-lite-web-model';
+
+const nlp = winkNLP(model);
+
+// Extract entities
+const doc = nlp.readDoc(jobDescription);
+
+// Organization (company)
+doc.entities().filter(its.type === 'organization').out(its.value);
+
+// Location
+doc.entities().filter(its.type === 'location').out(its.value);
+
+// Person (for hiring manager)
+doc.entities().filter(its.type === 'person').out(its.value);
+```
+
+## Integration with Existing Parser Engine
+
+### Existing Methods (Already Available)
+
+```typescript
+// parser.service.ts already has:
+extractKeywords(text: string): KeywordMatch[]
+extractResponsibilities(text: string): string[]
+analyzeJobDescription(jobDescription: string, profile: UserProfile, library?: BulletLibrary): KeywordAnalysis
+```
+
+### New Methods Needed
+
+```typescript
+// Suggested additions to parser.service.ts
+interface StructuredFields {
+  company?: string;
+  title?: string;
+  location?: string;
+  salary?: string;
+  confidence: {
+    company: 'high' | 'medium' | 'low';
+    title: 'high' | 'medium' | 'low';
+    location: 'high' | 'medium' | 'low';
+    salary: 'high' | 'medium' | 'low';
+  };
+}
+
+extractStructuredFields(text: string): StructuredFields;
+```
+
+### Integration with Existing NLP Resources
+
+The project already has:
+- **Synonyms** — Map variations to canonical skill names
+- **Implied Skills** — Extract skills from context (e.g., "AWS" implies cloud infrastructure)
+- **Phrase Lexicon** — Match role phrases and technical concepts
+
+These can be reused for job description analysis without modification.
+
+## AI Enhancement Path
+
+When AI is enabled (existing `AI_ENABLED` flag):
+
+1. **Current infrastructure:** Ollama integration exists for bullet rewrites
+2. **For Job Import:** Could extend to extract structured fields via LLM prompt
+3. **No new packages needed:** Reuse existing Ollama client
+
+```typescript
+// Example: AI-enhanced extraction (behind feature flag)
+async function extractWithAI(jobDescription: string): Promise<StructuredFields> {
+  // Use existing Ollama client
+  const response = await this.ollamaClient.generate({
+    model: 'llama3',
+    prompt: `Extract company, title, location, salary from this job description: ${jobDescription}`
+  });
+  // Parse response into StructuredFields
 }
 ```
 
-## Alternatives Considered
+## Installation
 
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|-------------------------|
-| Playwright | Cypress | If team prefers Cypress's API style; but Playwright has better parallelization and debugging |
-| Playwright | Selenium | Avoid - older architecture, slower execution |
-| Single webServer array | Sequential start scripts | Not needed - Playwright handles parallel server startup |
-| Custom auth fixtures | Third-party auth libraries | Not needed - Playwright's built-in storageState is sufficient |
+**No new packages required for MVP.**
 
-## What NOT to Use
+If stopword is later needed (only if keyword extraction proves too noisy):
 
-| Avoid | Why | Use Instead |
-|-------|-----|-------------|
-| Same config for visual + E2E | Different test patterns, baseURLs, and webServer configs | Separate `playwright.e2e.config.ts` |
-| Test database pointing to production | Data corruption risk | Use Prisma with test database URL |
-| Hardcoded credentials in tests | Security risk | Use environment variables or fixtures |
-| `test.only` in committed code | Breaks CI pipelines | Remove before commit; use `grep` to check |
-
-## Integration Points
-
-### With Existing Visual Testing
-
-The existing visual config (`playwright.visual.config.ts`) and new E2E config should coexist:
-
-```
-client/
-  playwright.config.ts        # Points to visual config (existing)
-  playwright.visual.config.ts # Visual tests only (existing)
-  playwright.e2e.config.ts   # NEW: E2E tests only
-  tests/
-    visual/                  # Existing visual tests
-      phase30-*.spec.ts
-    e2e/                     # NEW: E2E tests
-      login.spec.ts
-      create-resume.spec.ts
-      export-pdf.spec.ts
-```
-
-### With Existing Vitest Unit Tests
-
-| Concern | E2E Approach | Integration |
-|---------|---------------|-------------|
-| Database | Use Prisma with test database | Set `DATABASE_URL` to test DB in webServer config |
-| API mocking | Use Playwright's `request` fixture | Pre-create test data via API calls |
-| Auth | Use `storageState` fixture | Login once, share state across tests |
-| Environment | Use `.env.test` file | Load via `dotenv` in config |
-
-### CI Integration
-
-```yaml
-# .github/workflows/e2e.yml
-name: E2E Tests
-
-on: [pull_request]
-
-jobs:
-  e2e:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: npm ci
-      - run: cd client && npm ci
-      - run: cd server && npm ci
-      - run: cd client && npx playwright install --with-deps
-      - run: cd client && npm run test:e2e
-        env:
-          CI: true
-          DATABASE_URL: postgresql://...
+```bash
+cd server && npm install stopword@3.1.5
 ```
 
 ## Version Compatibility
 
-| Package | Current | Latest | Recommendation |
-|---------|---------|--------|----------------|
-| `@playwright/test` | ^1.57.0 | 1.58.2 | Upgrade to ^1.58.2 for latest fixes |
-| Chromium | cached | latest | Already installed; no action needed |
-| Vite | ^7.3.1 | ^7.3.x | Already compatible |
-| Node.js | ^20.x | 20.x+ | Ensure CI uses Node 20+ |
+| Package | Current | Latest | Status |
+|---------|---------|--------|--------|
+| wink-nlp | 2.4.0 | 2.4.x | Current |
+| wink-eng-lite-web-model | 1.8.1 | 1.8.x | Current |
+| Node.js | 22.x | 22.x+ | Compatible |
+| NestJS | 11.x | 11.x | Compatible |
+
+## What NOT to Add
+
+| Avoid | Why | Use Instead |
+|-------|-----|-------------|
+| compromise | Redundant with wink-nlp | wink-nlp (existing) |
+| skill-extractor | Abandoned (v0.0.28), no NER | extractKeywords() (existing) |
+| keyword-extractor | Outdated, limited | Regex + wink-nlp |
+| New NLP models | Bundle size, complexity | wink-eng-lite-web-model (existing) |
 
 ## Sources
 
-- [Playwright Test Configuration](https://playwright.dev/docs/test-configuration) — webServer, testDir, baseURL options
-- [Playwright Authentication](https://playwright.dev/docs/auth) — storageState, cookie persistence
-- [Playwright API Testing](https://playwright.dev/docs/api-testing) — request context, API/UI coordination
-- [Playwright Fixtures](https://playwright.dev/docs/test-fixtures) — test.extend(), hooks
-- npm registry — verified @playwright/test@1.58.2 is latest stable
+- [wink-nlp Documentation](https://winkjs.org/wink-nlp/) — NER capabilities confirmed via web fetch
+- [npm: wink-nlp](https://www.npmjs.com/package/wink-nlp) — v2.4.0 verified
+- [npm: stopword](https://www.npmjs.com/package/stopword) — v3.1.5 available (optional)
+- [Existing parser infrastructure](/server/src/parser/) — wink-nlp + custom resources already integrated
 
 ---
 
-*Stack research for: E2E Testing with Playwright*
-*Researched: 2026-03-16*
+*Stack research for: One-Paste Job Import (Feature 93)*
+*Researched: 2026-03-17*

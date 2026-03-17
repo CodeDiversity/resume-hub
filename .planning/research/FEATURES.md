@@ -1,260 +1,194 @@
-# E2E Test Research: Playwright Testing for Resume Hub
+# Feature Research
 
-**Domain:** End-to-End Testing with Playwright
-**Researched:** 2026-03-16
-**Confidence:** HIGH (Playwright 1.57.0 already installed, config exists)
+**Domain:** Job Application Tracking - One-Paste Job Import
+**Researched:** 2026-03-17
+**Confidence:** HIGH (based on existing codebase analysis)
 
-## Test Landscape
+## Feature Landscape
 
-### Table Stakes (Critical User Flows)
+### Table Stakes (Users Expect These)
 
-Tests users assume pass. Broken tests = broken app perception.
+Features users assume exist. Missing these = product feels incomplete.
 
-| Test Scenario | Why Critical | Complexity | Notes |
-|--------------|---------------|------------|-------|
-| User Registration flow | New users cannot join without it | LOW | Form validation, API call, redirect to dashboard |
-| User Login flow | Existing users cannot access app | LOW | Credentials validation, session creation, redirect |
-| User Logout flow | Users need to end session securely | LOW | Clear session, redirect to landing |
-| Create New Resume flow | Core value prop - users cannot build resumes | MEDIUM | Multi-step wizard, form validation, save |
-| Resume PDF Export | Users need tangible output | MEDIUM | Download triggers, file format validation |
-| Dashboard loads after login | Entry point for authenticated users | LOW | Data fetching, rendering |
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| **One-paste text input** | Users already copy/paste job descriptions manually; a dedicated input removes friction | LOW | Single textarea for pasting full job description |
+| **Structured field extraction** | Manual entry of title, company, location is repetitive; users expect auto-fill | MEDIUM | Deterministic regex/pattern matching for common formats |
+| **Form prefill with imported values** | After import, users expect fields populated without re-typing | LOW | Wire existing JobForm to accept initial values |
+| **User review before save** | Extraction is never 100% accurate; users must verify imported data | LOW | Existing JobForm already supports editing |
+| **Fallback to empty on low confidence** | Don't guess incorrectly; show empty when uncertain | LOW | Return undefined/null for uncertain extractions |
+| **Preserve original job description** | Job description text should still be saved for later analysis | LOW | Store full text in jobDescription field |
 
-### Differentiators (High-Value Integration Tests)
+### Differentiators (Competitive Advantage)
 
-Tests that catch integration issues between components.
+Features that set the product apart. Not required, but valuable.
 
-| Test Scenario | Value Proposition | Complexity | Notes |
-|--------------|-------------------|------------|-------|
-| Resume pre-populates from profile | Header Auto-Population (v3.13) | MEDIUM | API fetch, field mapping, form population |
-| Edit existing resume | Resume management | MEDIUM | Load draft, modify, save |
-| Delete resume with confirmation | Data cleanup | MEDIUM | Modal, confirmation, API call |
-| Application tracking flow | Job management (v3.3+) | HIGH | Multi-step, status updates |
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| **AI-assisted extraction behind feature flag** | Higher accuracy extraction when AI enabled; no dependency when disabled | MEDIUM | Reuse existing AI infrastructure from v3.10 |
+| **Keyword/skill extraction for resume tailoring** | Extracted skills feed directly into resume tailoring workflow | MEDIUM | Reuse existing parser.extractKeywords() from parser.service.ts |
+| **Confidence indicators on parsed fields** | Visual cues help users know what to verify (e.g., "85% confident") | LOW | New UI component showing extraction confidence |
+| **Seamless "Import then Apply" flow** | Import job, create application in one streamlined flow | MEDIUM | New combined dialog or wizard step |
+| **Partial extraction handling** | Extract what's possible, leave rest for user; no all-or-nothing | LOW | Already handled by returning undefined for uncertain values |
 
-### Anti-Features (Tests to Skip for v3.14)
+### Anti-Features (Commonly Requested, Often Problematic)
 
-Tests that seem valuable but add noise without catching real bugs.
+Features that seem good but create problems.
 
-| Test Area | Why Skip | Alternative |
-|-----------|----------|-------------|
-| Visual regression tests | Already have visual tests in /tests/visual | Focus on functional E2E only |
-| Performance benchmarks | Needs different tooling | Add later with Lighthouse CI |
-| Accessibility audit | Already have axe in vitest | Focus on user flow tests |
-| Multi-browser matrix | Chrome only for v3.14 | Add Firefox/Safari after MVP |
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| **URL scraping from job board links** | Saves typing, seems like a big win | Complex (different site structures, auth requirements, rate limiting) | Keep as manual paste; consider v2 |
+| **Auto-create job without review** | Faster workflow, fewer clicks | Users distrust auto-creation; errors cause frustration | Always require review step |
+| **Import to application directly (skip job)** | Fewer steps seems better | Job tracking is core feature; skipping loses data | Require job creation first |
+| **Real-time extraction as user types** | Appears impressive | Performance hit on large descriptions; unnecessary | Extract on button click only |
+| **Fully automatic field mapping** | Avoids manual work | Never 100% accurate; silent failures are worse than explicit ones | Confidence-aware with user review |
 
-## Test Dependencies
+## Feature Dependencies
 
 ```
-[User Registration]
-    └──requires──> [User Login]
-                       └──requires──> [Create Resume]
-                                           └──requires──> [Export PDF]
+[One-Paste Import Entry Point]
+    └──requires──> [Job Description Parser Service]
+                       └──requires──> [Field Extraction (Deterministic)]
+                                         └──enhances──> [AI Extraction (Optional)]
+                                                               └──requires──> [Feature Flag Check]
 
-[Dashboard loads] ──depends on──> [User is authenticated]
-[Resume builds] ──depends on──> [User has profile data]
+[Form Prefill]
+    └──requires──> [Existing JobForm Component]
+
+[Keyword Extraction for Tailoring]
+    └──requires──> [Existing parser.extractKeywords()]
+
+[Review Before Save]
+    └──requires──> [Existing JobForm validation]
+
+[Job + Application Combined Flow]
+    └──requires──> [Job Creation Flow]
+    └──requires──> [Application Creation Flow]
 ```
 
 ### Dependency Notes
 
-- **Registration must work before login tests:** Login requires existing user
-- **Authentication required for all protected routes:** Middleware blocks unauthenticated access
-- **Profile data needed for header pre-population:** Tests should handle empty profile gracefully
-- **Resume must exist before export:** Export requires saved resume ID
+- **One-Paste Import Entry Point requires Job Description Parser Service:** The parsing logic must exist before building the UI
+- **Form Prefill requires Existing JobForm Component:** The form already accepts `job` prop for editing; same mechanism works for prefill
+- **Keyword Extraction for Tailoring requires Existing parser.extractKeywords():** Server already has this method; just need to call it during import
+- **AI Extraction requires Feature Flag Check:** Reuse v3.10 AI_ENABLED flag to conditionally call AI path
+- **Job + Application Combined Flow requires both creation flows:** Must have job creation working first; application is downstream
 
-## MVP Test Suite (v3.14)
+## MVP Definition
 
-### P1 - Must Have
+### Launch With (v4.0)
 
-Critical path tests that must pass before release.
+Minimum viable product — what's needed to validate the concept.
 
-1. **Auth-Flow-01: User Registration**
-   - Navigate to /register
-   - Fill form with valid email, password, confirm password
-   - Submit and verify redirect to dashboard
-   - Verify user appears in database
+- [ ] **One-paste textarea input** — Single place to paste full job description
+- [ ] **Deterministic field extraction** — Regex/pattern matching for title, company, location
+- [ ] **Form prefill with imported values** — JobForm shows extracted values for review
+- [ ] **Confidence-aware fallbacks** — Empty field when extraction uncertain (not guessed)
+- [ ] **Preserve original description** — Full text saved to jobDescription field
+- [ ] **Feature flag for AI enhancement** — Conditional AI path behind existing flag
 
-2. **Auth-Flow-02: User Login**
-   - Navigate to /login
-   - Enter registered credentials
-   - Submit and verify redirect to dashboard
-   - Verify session cookie/token set
+### Add After Validation (v4.x)
 
-3. **Auth-Flow-03: User Logout**
-   - Login first (prerequisite)
-   - Click logout button/link
-   - Verify redirect to landing page
-   - Verify session cleared
+Features to add once core is working.
 
-4. **Resume-Create-01: New Resume Creation**
-   - Login (prerequisite)
-   - Navigate to /resumes/build
-   - Complete ContactHeaderStep (name, email, phone)
-   - Complete WorkHistoryStep (add at least one job)
-   - Complete SkillsStep (add at least one skill)
-   - Save resume
-   - Verify resume appears in dashboard
+- [ ] **Keyword/skills extraction** — Extract skills from job description for resume tailoring
+- [ ] **Combined "Import + Apply" flow** — Import job and create application in one flow
+- [ ] **Confidence indicators UI** — Visual markers on fields showing extraction confidence
 
-5. **Resume-Export-01: PDF Export**
-   - Login (prerequisite)
-   - Create or use existing resume
-   - Click export/download button
-   - Verify PDF file downloads
-   - Verify PDF contains expected content
+### Future Consideration (v5+)
 
-### P2 - Should Have
+Features to defer until product-market fit is established.
 
-Important integration tests.
+- [ ] **URL scraping** — Fetch and parse job description from URL (requires per-site adapters)
+- [ ] **Duplicate job detection** — Warn if similar job already exists
+- [ ] **Import history** — Track previously imported jobs for quick re-use
 
-6. **Auth-Flow-04: Registration Validation**
-   - Submit empty form - verify error messages
-   - Submit mismatched passwords - verify error
-   - Submit existing email - verify error
+## Feature Prioritization Matrix
 
-7. **Auth-Flow-05: Login Validation**
-   - Submit wrong password - verify error
-   - Submit non-existent email - verify error
-   - Submit empty fields - verify error
+| Feature | User Value | Implementation Cost | Priority |
+|---------|------------|---------------------|----------|
+| One-paste textarea input | HIGH | LOW | P1 |
+| Deterministic field extraction | HIGH | MEDIUM | P1 |
+| Form prefill with review | HIGH | LOW | P1 |
+| Confidence-aware fallbacks | MEDIUM | LOW | P1 |
+| Feature flag for AI | MEDIUM | MEDIUM | P1 |
+| Keyword extraction for tailoring | MEDIUM | MEDIUM | P2 |
+| Combined import+apply flow | MEDIUM | MEDIUM | P2 |
+| Confidence indicator UI | LOW | LOW | P2 |
+| URL scraping | LOW | HIGH | P3 |
 
-8. **Resume-Create-02: Resume Header Pre-population**
-   - Login with user who has profile data
-   - Navigate to /resumes/build (new resume)
-   - Verify header fields pre-populated from profile
+**Priority key:**
+- P1: Must have for launch
+- P2: Should have, add when possible
+- P3: Nice to have, future consideration
 
-9. **Resume-Edit-01: Edit Existing Resume**
-   - Login (prerequisite)
-   - Go to dashboard
-   - Click on existing resume
-   - Modify a field
-   - Save
-   - Verify changes persisted
+## Integration with Existing Application Forms
 
-10. **Resume-Delete-01: Delete Resume**
-    - Login (prerequisite)
-    - Go to dashboard with existing resume
-    - Click delete
-    - Confirm in modal
-    - Verify resume removed from list
+### JobForm Fields (Target for Prefill)
 
-### P3 - Nice to Have
+From `/client/src/features/jobs/components/JobForm.tsx`:
 
-Tests to add after core flows verified.
+| Field | Extraction Method | Confidence Signal |
+|-------|------------------|-------------------|
+| title | Look for "Job Title", "Position", "Role" headers; first line of description | HIGH if pattern matched |
+| company | Look for "Company", "Employer", about section | MEDIUM |
+| location | Look for "Location", "City", address patterns | MEDIUM |
+| remoteStatus | Look for "remote", "hybrid", "on-site" keywords | HIGH if keyword found |
+| jobUrl | Extract from pasted text if URL pattern found | HIGH if URL format |
+| jobDescription | Full pasted text | ALWAYS (preserve entire input) |
+| dateFound | Default to today's date | N/A (always set) |
 
-11. **Dashboard-01: Dashboard Loads**
-    - Login
-    - Verify dashboard loads with stats
-    - Verify recent resumes appear
+### ApplicationForm Integration
 
-12. **App-Track-01: Create Application**
-    - Login
-    - Navigate to /applications
-    - Create new application with resume
-    - Verify application appears in list
+From `/client/src/features/applications/components/ApplicationForm.tsx`:
 
-## Test Implementation Structure
+| Field | Integration Approach | Notes |
+|-------|----------------------|-------|
+| jobId | Create job first, then select in application form | Must be created in sequence |
+| resumeId | User selects manually | No auto-detection possible |
+| stage | Default to "APPLIED" | Hardcoded default |
+| notes | User adds manually | Not part of import |
+| appliedDate | Default to today's date | Hardcoded default |
 
-```
-client/
-  tests/
-    e2e/
-      auth.spec.ts          # Auth flow tests
-      resume-create.spec.ts # Resume creation tests
-      resume-export.spec.ts # PDF export tests
-      resume-edit.spec.ts   # Resume management tests
-      dashboard.spec.ts     # Dashboard tests
-      applications.spec.ts # Application tracking
-    visual/                 # Existing visual tests
-```
+### Parser Service Integration
 
-### Recommended Config Updates
+Existing service at `/server/src/parser/parser.service.ts`:
 
-Current config (`playwright.config.ts`) points to `tests/visual/`. For E2E tests, create:
+| Method | Usage in Import | Reuse |
+|--------|----------------|-------|
+| extractKeywords(text) | Extract skills from job description for tailoring | YES - existing method |
+| extractResponsibilities(text) | Extract bullet points for resume tailoring | YES - existing method |
+| analyzeJobDescription(text, profile, library) | Full analysis for match scoring | YES - existing method |
 
-1. **Separate E2E config** or update testDir to include both:
-   ```typescript
-   // Option: Separate e2e config
-   testDir: './tests/e2e',
-   use: {
-     baseURL: 'http://127.0.0.1:4173',
-     // ... existing config
-   },
-   webServer: {
-     command: 'npm run dev -- --host 127.0.0.1 --port 4173',
-     // ... existing config
-   }
-   ```
+### Feature Flag Integration
 
-2. **Add npm script:**
-   ```json
-   "test:e2e": "playwright test",
-   "test:e2e:headed": "playwright test --headed"
-   ```
+From v3.10 AI Feature Flag:
 
-## Test Patterns to Follow
+| Flag | Usage | Reuse |
+|------|-------|-------|
+| AI_ENABLED (server) | Control whether AI extraction endpoint is available | YES |
+| VITE_AI_ENABLED (client) | Show/hide AI enhancement UI elements | YES |
+| useAiEnabled() hook | Client-side flag check | YES |
+| AiFlagWrapper component | Conditional rendering | YES |
 
-### Page Object Pattern
-```typescript
-// Example: tests/e2e/pages/LoginPage.ts
-import { Page } from '@playwright/test';
+## Competitor Feature Analysis
 
-export class LoginPage {
-  constructor(private page: Page) {}
-
-  async navigate() {
-    await this.page.goto('/login');
-  }
-
-  async login(email: string, password: string) {
-    await this.page.fill('[data-testid=email-input]', email);
-    await this.page.fill('[data-testid=password-input]', password);
-    await this.page.click('[data-testid=login-button]');
-  }
-}
-```
-
-### Test Fixture for Auth
-```typescript
-// tests/e2e/fixtures/auth.ts
-import { test as base } from '@playwright/test';
-
-export const test = base.extend({
-  // Create authenticated page for each test
-});
-```
-
-### Selective Execution
-```bash
-# Run only auth tests
-npm run e2e -- --grep "auth"
-
-# Run only critical tests
-npm run e2e -- --grep "Auth-Flow-0[1-3]|Resume-Create-0[1-5]"
-```
-
-## Priority Matrix
-
-| Test Scenario | User Value | Implementation Cost | Priority |
-|--------------|------------|---------------------|----------|
-| User Registration | HIGH | LOW | P1 |
-| User Login | HIGH | LOW | P1 |
-| User Logout | HIGH | LOW | P1 |
-| Create Resume | HIGH | MEDIUM | P1 |
-| Export PDF | HIGH | MEDIUM | P1 |
-| Registration Validation | MEDIUM | LOW | P2 |
-| Login Validation | MEDIUM | LOW | P2 |
-| Header Pre-population | HIGH | MEDIUM | P2 |
-| Edit Resume | HIGH | MEDIUM | P2 |
-| Delete Resume | MEDIUM | MEDIUM | P2 |
-| Dashboard Loads | LOW | LOW | P3 |
-| Application Tracking | MEDIUM | HIGH | P3 |
+| Feature | Kickresume | Teal | Rezi | Our Approach |
+|---------|------------|------|------|--------------|
+| Job import | Resume import only | Yes - URL + paste | Paste only | Paste + optional AI |
+| Auto-fill fields | Via LinkedIn import | Yes | Yes | Yes - deterministic + AI |
+| Skills extraction | Yes | Yes | Yes | Yes - reuse existing parser |
+| AI enhancement | Yes | Yes | Yes | Behind feature flag |
+| Review before save | Yes | Yes | Yes | Via existing JobForm |
+| Application linking | No | Yes | No | Yes - via ApplicationForm |
 
 ## Sources
 
-- Existing Playwright config: `client/playwright.config.ts`
-- Playwright installed: `@playwright/test` v1.57.0
-- Test scripts: `test:visual`, `test:visual:update` in package.json
-- Routes defined in: `client/src/routes.tsx`
-- Project context: `.planning/PROJECT.md` (v3.14 E2E Testing milestone)
+- Existing codebase analysis: JobForm.tsx, ApplicationForm.tsx, parser.service.ts, parser-engine.service.ts
+- Feature 93 definition from .pm/ROADMAP.md
+- v3.10 AI Feature Flag implementation for conditional AI behavior
 
 ---
 
-*E2E Test Research for: Resume Hub v3.14*
-*Researched: 2026-03-16*
+*Feature research for: One-Paste Job Import*
+*Researched: 2026-03-17*
