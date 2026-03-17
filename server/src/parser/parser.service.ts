@@ -8,7 +8,11 @@ import {
   BulletLibrary,
 } from './types';
 import { ParserEngineService } from './parser-engine.service';
-import * as DOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
+
+// Create DOMPurify with jsdom
+const window = new JSDOM('').window;
+const DOMPurify = require('dompurify')(window);
 import { ExtractJobResponse, ConfidenceLevel, KeywordMatch as KeywordMatchType } from './dto/extract-job.dto';
 
 interface ExtractionResult {

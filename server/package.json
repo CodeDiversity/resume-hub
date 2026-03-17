@@ -38,6 +38,7 @@
     "compression": "^1.8.1",
     "dompurify": "^3.3.3",
     "helmet": "^8.1.0",
+    "jsdom": "^29.0.0",
     "libphonenumber-js": "^1.12.40",
     "nanoid": "^3.3.8",
     "nestjs-zod": "^5.1.1",
