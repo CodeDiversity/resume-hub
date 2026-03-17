@@ -1,5 +1,14 @@
 # Milestones
 
+## 3.14 E2E Testing (Shipped: 2026-03-17)
+
+**Phases completed:** 13 phases, 15 plans, 3 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v3.13 Header Auto-Population (Shipped: 2026-03-16)
 
 **Phases completed:** 1 phases, 1 plans, 0 tasks

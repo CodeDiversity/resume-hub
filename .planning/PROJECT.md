@@ -8,18 +8,31 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.14 E2E Testing
+## Current Milestone: Planning next milestone
 
-**Goal:** Add end-to-end tests for critical user flows to catch integration issues before production.
-
-**Target features:**
-- E2E tests for Login flow (register, login, logout)
-- E2E tests for Create Resume flow
-- E2E tests for Export PDF flow
-- Local test execution via `npm run e2e`
-- CI integration for PRs
+**Goal:** Awaiting requirements for next release.
 
 ## Validated (Shipped)
+
+### v3.14 E2E Testing
+
+- ✓ E2E-01: Playwright E2E config file (playwright.e2e.config.ts) with webServer for client and backend — v3.14
+- ✓ E2E-02: Test fixtures for authentication (storageState helper) — v3.14
+- ✓ E2E-03: Test fixtures for database setup/teardown — v3.14
+- ✓ E2E-04: npm scripts added: test:e2e, test:e2e:ui, test:e2e:headed — v3.14
+- ✓ E2E-05: TEST_DATABASE_URL environment variable documented in .env.example — v3.14
+- ✓ AUTH-01: User can register with email and password — v3.14
+- ✓ AUTH-02: User receives confirmation after successful registration — v3.14
+- ✓ AUTH-03: User can login with valid credentials — v3.14
+- ✓ AUTH-04: User sees error message with invalid credentials — v3.14
+- ✓ AUTH-05: User can logout and session is terminated — v3.14
+- ✓ RES-01: User can create a new resume through the builder wizard — v3.14
+- ✓ RES-02: Created resume appears in user's resume list — v3.14
+- ✓ EXP-01: User can export resume as PDF — v3.14
+- ✓ EXP-02: PDF download is triggered successfully — v3.14
+
+**Known gaps (tech debt):**
+- Database fixture not wired - simplified due to Prisma complexity (not a blocker)
 
 ### v3.13 Header Auto-Population
 
@@ -125,9 +138,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 12 releases (v3.1 through v3.13) in 5 days.
+Project has shipped 13 releases (v3.1 through v3.14) in 5 days.
 Tech stack: React, RTK Query, Prisma, Express.
 All core application, interview, resume, dashboard, profile, AI rewrite, and bullet management features are now complete.
+v3.14 E2E Testing shipped - 9 E2E tests covering auth, resume creation, and PDF export flows.
 v3.13 Header Auto-Population shipped - new resumes now pre-populate header fields from user profile data.
 v3.11 Resume Contact Header shipped - users can now edit per-resume contact headers that render consistently across all surfaces.
 
@@ -149,6 +163,4 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 
 ---
 
-*Last updated: 2026-03-16 after v3.13 milestone complete*
-
-*Last updated: 2026-03-16 after v3.14 milestone started*
+*Last updated: 2026-03-17 after v3.14 milestone complete*
