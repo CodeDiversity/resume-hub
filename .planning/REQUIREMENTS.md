@@ -11,10 +11,10 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 - [ ] **JIMP-01**: User can paste a full job description into a single textarea input
 - [ ] **JIMP-02**: System extracts structured fields (job title, company name, location, remote status) from pasted text using deterministic parsing
-- [ ] **JIMP-03**: System extracts keywords and skills from pasted text for resume tailoring
+- [x] **JIMP-03**: System extracts keywords and skills from pasted text for resume tailoring
 - [ ] **JIMP-04**: Extracted fields are presented in a review UI before saving, with confidence-aware indicators
 - [ ] **JIMP-05**: User can edit any extracted field before saving the job
-- [ ] **JIMP-06**: Original job description text is preserved in the job record
+- [x] **JIMP-06**: Original job description text is preserved in the job record
 - [ ] **JIMP-07**: When AI features are enabled (AI_ENABLED=true), AI-assisted extraction is available as an option
 - [ ] **JIMP-08**: When AI features are disabled, only deterministic parsing is available and works fully
 - [ ] **JIMP-09**: Job import is accessible from the job creation flow via an "Import from Description" option
@@ -59,10 +59,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | JIMP-01 | Phase 102 | Pending |
 | JIMP-02 | Phase 102 | Pending |
-| JIMP-03 | Phase 102 | Pending |
+| JIMP-03 | Phase 102 | Complete |
 | JIMP-04 | Phase 102 | Pending |
 | JIMP-05 | Phase 102 | Pending |
-| JIMP-06 | Phase 102 | Pending |
+| JIMP-06 | Phase 102 | Complete |
 | JIMP-07 | Phase 103 | Pending |
 | JIMP-08 | Phase 102 | Pending |
 | JIMP-09 | Phase 102 | Pending |
