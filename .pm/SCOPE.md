@@ -3,7 +3,7 @@
 ## Core Flow
 A developer signs up, adds their work history and skills, creates a resume, pastes a job description to analyze match score, tailors their resume based on gaps, exports as PDF, and tracks the application in a Kanban board. AI features enhance bullet points and resume content but are optional.
 
-## In Scope (v3.13 Complete)
+## In Scope (v3.14 Complete)
 - ✅ **AI Feature Flag System** — System-wide toggle to enable/disable all AI features
   - Backend: `server/src/feature-flags/`
   - Frontend: `client/src/features/feature-flags/`
@@ -23,6 +23,12 @@ A developer signs up, adds their work history and skills, creates a resume, past
   - `BuildResumeWorkflow.tsx` (profile fetch on new resume)
   - `ContactHeaderStep.tsx` (loading state with skeletons)
   - Graceful degradation when profile fetch fails
+- ✅ **Feature 92: E2E Testing with Playwright** — End-to-end test infrastructure and test coverage
+  - `playwright.e2e.config.ts` — Playwright config with webServer support
+  - `client/tests/e2e/auth.spec.ts` — 5 auth tests (register, login, logout, errors)
+  - `client/tests/e2e/resume.spec.ts` — 4 resume tests (create, list, export PDF)
+  - Test fixtures for auth and database setup
+  - npm scripts: `test:e2e`, `test:e2e:ui`, `test:e2e:headed`
 
 ## Out of Scope
 - OAuth/social login — email + password sufficient for v1

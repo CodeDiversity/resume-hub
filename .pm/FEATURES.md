@@ -1,7 +1,7 @@
 # Features: Resume Hub
 
-**Last synced:** 2026-03-16
-**Feature:** v3.13 Header Auto-Population (complete) | v3.14 E2E Testing (next)
+**Last synced:** 2026-03-17
+**Feature:** 92 (E2E Testing - complete)
 
 ## Implemented ✅
 
@@ -128,6 +128,9 @@
 - **Component Tests** — Vitest tests for key components
 - **Test Coverage** — 60+ test files across features
   - Files: `**/*.test.tsx`
+- **E2E Testing (v3.14)** — Playwright test suite for critical user flows
+  - Files: `playwright.e2e.config.ts`, `client/tests/e2e/auth.spec.ts`, `client/tests/e2e/resume.spec.ts`
+  - Coverage: Registration, Login, Logout, Create Resume, List Resume, Export PDF
 
 ---
 
@@ -139,7 +142,7 @@
 
 ## Not Started ❌
 
-- Feature 92: E2E Testing with Playwright — Add E2E tests for key user flows
+- Feature 93: Additional Resume Templates — More template options (Developer, Executive, Academic)
 
 ---
 
@@ -160,11 +163,12 @@
 
 ---
 
-## Feature 92: E2E Testing (Future)
+## Feature 92: E2E Testing (Complete ✅)
 - **Feature:** Add Playwright E2E tests for key user flows
 - **Goal:** Catch integration issues before production
-- **Scope:** Login, Create Resume, Export PDF flows
-- **Status:** Not started
+- **Scope:** Authentication, Resume creation, PDF export flows
+- **Status:** Implemented in v3.14 (Phases 99-101)
+- **Verified:** 14/14 requirements satisfied (AUTH-01 through EXP-02)
 
 ---
 
