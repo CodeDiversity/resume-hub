@@ -92,13 +92,7 @@ export class ParserService {
   private extractTitle(text: string): ExtractionResult {
     const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
 
-    // Pattern 1: "Job Title:" or "Position:" prefix
-    const titlePrefixMatch = text.match(/(?:job\s*title|position|role|title)[\s:]+([^\n]+)/i);
-    if (titlePrefixMatch && titlePrefixMatch[1]?.trim().length >= 3) {
-      return { value: titlePrefixMatch[1].trim(), confidence: 'HIGH' };
-    }
-
-    // Pattern 2: Look for role/position keywords - most reliable for job descriptions
+    // Pattern 1: Look for role/position keywords - most reliable for job descriptions
     // Order matters: more specific patterns first (e.g., full-stack engineer before engineer)
     const rolePatterns = [
       /(?:senior|junior|lead|principal|staff|intern)?\s*full[-\s]?stack\s+engineer/i,
@@ -114,11 +108,19 @@ export class ParserService {
       }
     }
 
-    // Pattern 3: First non-empty line only if it's short (under 80 chars) and looks like a title
-    if (lines.length > 0 && lines[0].length >= 3 && lines[0].length <= 80) {
+    // Pattern 2: "Job Title:" or "Position:" prefix (only at line start, not in body text)
+    for (const line of lines.slice(0, 5)) {
+      const titlePrefixMatch = line.match(/^(?:job\s*title|position)[\s:]+([^\n]+)/i);
+      if (titlePrefixMatch && titlePrefixMatch[1]?.trim().length >= 3) {
+        return { value: titlePrefixMatch[1].trim(), confidence: 'HIGH' };
+      }
+    }
+
+    // Pattern 3: First non-empty line only if it's short (under 60 chars) and looks like a title
+    if (lines.length > 0 && lines[0].length >= 3 && lines[0].length <= 60) {
       const firstLine = lines[0];
       // Skip lines that look like company names, locations, or dates
-      if (!/^(at|remote|hybrid|onsite|from|apply|salary|description|qualification|we're|about|hiring|join|who|the|our|your)/i.test(firstLine)) {
+      if (!/^(at|remote|hybrid|onsite|from|apply|salary|description|qualification|we're|about|hiring|join|who|the|our|your|job)/i.test(firstLine)) {
         return { value: firstLine, confidence: 'MEDIUM' };
       }
     }
