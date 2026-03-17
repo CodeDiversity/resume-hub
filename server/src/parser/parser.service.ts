@@ -8,6 +8,13 @@ import {
   BulletLibrary,
 } from './types';
 import { ParserEngineService } from './parser-engine.service';
+import * as DOMPurify from 'dompurify';
+import { ExtractJobResponse, ConfidenceLevel, KeywordMatch as KeywordMatchType } from './dto/extract-job.dto';
+
+interface ExtractionResult {
+  value: string;
+  confidence: ConfidenceLevel;
+}
 
 @Injectable()
 export class ParserService {
@@ -44,5 +51,164 @@ export class ParserService {
 
   analyzeJobDescription(jobDescription: string, profile: UserProfile, library?: BulletLibrary): KeywordAnalysis {
     return this.parserEngineService.analyzeJobDescription(jobDescription, profile, library);
+  }
+
+  /**
+   * Extract structured job fields from raw job description text.
+   * Sanitizes input before parsing and returns confidence levels for each field.
+   */
+  extractJobFields(rawText: string): ExtractJobResponse {
+    // Sanitize input before any parsing (QUAL-01)
+    const sanitizedText = DOMPurify.sanitize(rawText, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
+
+    const title = this.extractTitle(sanitizedText);
+    const company = this.extractCompany(sanitizedText);
+    const location = this.extractLocation(sanitizedText);
+    const remoteStatus = this.extractRemoteStatus(sanitizedText);
+
+    // Keywords extracted using existing method
+    const keywords: KeywordMatchType[] = this.extractKeywords(sanitizedText).map(k => ({
+      keyword: k.text,
+      canonicalId: k.canonicalId,
+      score: 1, // Default score since original type doesn't have score
+    }));
+
+    return {
+      title,
+      company,
+      location,
+      remoteStatus,
+      keywords,
+    };
+  }
+
+  /**
+   * Extract job title using multiple patterns
+   */
+  private extractTitle(text: string): ExtractionResult {
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+
+    // Pattern 1: "Job Title:" or "Position:" prefix
+    const titlePrefixMatch = text.match(/(?:job\s*title|position|role|title)[\s:]+([^\n]+)/i);
+    if (titlePrefixMatch && titlePrefixMatch[1]?.trim().length >= 3) {
+      return { value: titlePrefixMatch[1].trim(), confidence: 'HIGH' };
+    }
+
+    // Pattern 2: First non-empty line (often the title)
+    if (lines.length > 0 && lines[0].length >= 3 && lines[0].length <= 150) {
+      const firstLine = lines[0];
+      // Skip lines that look like company names, locations, or dates
+      if (!/^(at|remote|hybrid|onsite|from|apply|salary|description|qualification)/i.test(firstLine)) {
+        return { value: firstLine, confidence: 'MEDIUM' };
+      }
+    }
+
+    // Pattern 3: Look for role/position keywords in text
+    const roleMatch = text.match(/(?:senior|junior|lead|principal|staff)?\s*(?:software\s*engineer|developer|designer|manager|analyst|architect|consultant|specialist|coordinator|director|vp|head)\b/i);
+    if (roleMatch) {
+      return { value: roleMatch[0], confidence: 'MEDIUM' };
+    }
+
+    // No extraction - LOW confidence returns empty string (QUAL-03)
+    return { value: '', confidence: 'LOW' };
+  }
+
+  /**
+   * Extract company name using multiple patterns
+   */
+  private extractCompany(text: string): ExtractionResult {
+    // Pattern 1: "Company:" prefix
+    const companyPrefixMatch = text.match(/company[\s:]+([^\n]+)/i);
+    if (companyPrefixMatch && companyPrefixMatch[1]?.trim().length >= 2) {
+      return { value: companyPrefixMatch[1].trim(), confidence: 'HIGH' };
+    }
+
+    // Pattern 2: "at [Company]" or "at [Company]," pattern
+    const atMatch = text.match(/(?:at|from|with|join)\s+([A-Z][A-Za-z0-9\s&.,]+?)(?:\s+(?:in|at|remote|hybrid|onsite|company)|,|\.|$)/i);
+    if (atMatch && atMatch[1]?.trim().length >= 2) {
+      const company = atMatch[1].trim();
+      // Filter out common non-company words
+      if (!/^(the|this|our|your|a|an|we|us|apply|remote|hybrid|onsite|team|company)/i.test(company)) {
+        return { value: company, confidence: 'MEDIUM' };
+      }
+    }
+
+    // Pattern 3: Look for employer names near job title
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (lines.length > 1) {
+      const secondLine = lines[1];
+      // If second line looks like a company (2-100 chars, starts with capital)
+      if (secondLine.length >= 2 && secondLine.length <= 100 && /^[A-Z]/.test(secondLine)) {
+        if (!/^(remote|hybrid|onsite|location|salary|description|requirement)/i.test(secondLine)) {
+          return { value: secondLine, confidence: 'MEDIUM' };
+        }
+      }
+    }
+
+    // No extraction - LOW confidence returns empty string (QUAL-03)
+    return { value: '', confidence: 'LOW' };
+  }
+
+  /**
+   * Extract location using multiple patterns
+   */
+  private extractLocation(text: string): ExtractionResult {
+    // Pattern 1: "Location:" prefix
+    const locationPrefixMatch = text.match(/location[\s:]+([^\n]+)/i);
+    if (locationPrefixMatch && locationPrefixMatch[1]?.trim().length >= 2) {
+      return { value: locationPrefixMatch[1].trim(), confidence: 'HIGH' };
+    }
+
+    // Pattern 2: City, State format
+    const cityStateMatch = text.match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*),\s*([A-Z]{2})(?:\s+\d{5})?/);
+    if (cityStateMatch) {
+      return { value: `${cityStateMatch[1]}, ${cityStateMatch[2]}`, confidence: 'HIGH' };
+    }
+
+    // Pattern 3: Remote/Hybrid mentions (location is "Remote" or "Hybrid")
+    if (/^\s*(?:fully\s+)?remote\s*$/i.test(text) || text.includes('100% remote') || text.includes('fully remote')) {
+      return { value: 'Remote', confidence: 'HIGH' };
+    }
+
+    // Pattern 4: Look for location near "in [City]" or "based in"
+    const basedInMatch = text.match(/(?:based\s+in|located\s+in|located\s+at)[\s:]+([^\n,]+)/i);
+    if (basedInMatch && basedInMatch[1]?.trim().length >= 2) {
+      return { value: basedInMatch[1].trim(), confidence: 'MEDIUM' };
+    }
+
+    // Pattern 5: Common city names
+    const commonCities = /\b(San Francisco|New York|Los Angeles|Chicago|Boston|Seattle|Austin|Denver|Boulder|Portland|Atlanta|Miami|Dallas|Houston|Phoenix|Philadelphia)\b/i;
+    const cityMatch = text.match(commonCities);
+    if (cityMatch) {
+      return { value: cityMatch[1], confidence: 'MEDIUM' };
+    }
+
+    // No extraction - LOW confidence returns empty string (QUAL-03)
+    return { value: '', confidence: 'LOW' };
+  }
+
+  /**
+   * Extract remote status (REMOTE/HYBRID/ONSITE)
+   */
+  private extractRemoteStatus(text: string): ExtractionResult {
+    const lowerText = text.toLowerCase();
+
+    // 100% remote, fully remote, remote only
+    if (lowerText.includes('100% remote') || lowerText.includes('fully remote') || lowerText.includes('remote only') || lowerText.includes('can work remotely')) {
+      return { value: 'REMOTE', confidence: 'HIGH' };
+    }
+
+    // Hybrid patterns
+    if (lowerText.includes('hybrid') || lowerText.includes('partially remote') || lowerText.includes('2-3 days') || lowerText.includes('3 days')) {
+      return { value: 'HYBRID', confidence: 'HIGH' };
+    }
+
+    // Onsite patterns
+    if (lowerText.includes('onsite') || lowerText.includes('on-site') || lowerText.includes('in-person') || lowerText.includes('office based') || lowerText.includes('on site')) {
+      return { value: 'ONSITE', confidence: 'HIGH' };
+    }
+
+    // Default to ONSITE if no remote mention found
+    return { value: 'ONSITE', confidence: 'LOW' };
   }
 }
