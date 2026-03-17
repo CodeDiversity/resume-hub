@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- [v4.0: One-Paste Job Import](v4.0-ROADMAP.md) (In Progress)
 - [v3.14: E2E Testing](milestones/3.14-ROADMAP.md) (Shipped 2026-03-17)
 - [v3.13: Header Auto-Population](v3.13-ROADMAP.md) (Shipped 2026-03-16)
 - [v3.12: Form Validation](milestones/v3.12-ROADMAP.md) (2026-03-16)
@@ -14,7 +15,33 @@
 
 ## Phases
 
-*No active phases - milestone v3.14 shipped*
+<details>
+<summary>v4.0 One-Paste Job Import — In Progress</summary>
+
+- [ ] Phase 102: Core Job Import (0/- plans) — pending
+- [ ] Phase 103: AI-Assisted Extraction (0/- plans) — pending
+- [ ] Phase 104: Job Form Integration (0/- plans) — pending
+
+</details>
+
+<details>
+<summary>✅ v3.14 E2E Testing — SHIPPED 2026-03-17</summary>
+
+- [x] Phase 99: Test Infrastructure Setup (1/1 plans) — completed 2026-03-16
+  - [x] 99-01-PLAN.md — Playwright E2E config, fixtures, npm scripts, .env.example
+- [x] Phase 100: Authentication Tests (1/1 plans) — completed 2026-03-17
+  - [x] 100-01-PLAN.md — auth.spec.ts with 5 E2E test cases
+- [x] Phase 101: Resume & Export Tests (1/1 plans) — completed 2026-03-17
+  - [x] 101-01-PLAN.md — resume.spec.ts with 4 E2E tests (RES-01, RES-02, EXP-01, EXP-02)
+
+</details>
+
+<details>
+<summary>✅ v3.13 Header Auto-Population — SHIPPED 2026-03-16</summary>
+
+- [x] Phase 98: Profile Header Auto-Population (1/1 plans) — completed 2026-03-16
+
+</details>
 
 ---
 

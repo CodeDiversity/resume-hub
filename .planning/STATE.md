@@ -4,11 +4,11 @@ milestone: v4.0
 milestone_name: One-Paste Job Import
 current_phase: Not started
 current_plan: —
-status: defining_requirements
-last_updated: "2026-03-17T16:30:00.000Z"
-last_activity: 2026-03-17 — Started v4.0 One-Paste Job Import milestone
+status: planning
+last_updated: "2026-03-17T17:00:00.000Z"
+last_activity: 2026-03-17 — Roadmap created for v4.0 One-Paste Job Import
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -19,28 +19,40 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Planning next milestone
+- **Current Focus:** Planning v4.0 One-Paste Job Import
 
 ## Current Position
 
 - **Current Phase:** —
 - **Current Plan:** —
-- **Status:** Defining requirements
-- **Last activity:** 2026-03-17 — Started v4.0 One-Paste Job Import milestone
+- **Status:** Roadmap defined (3 phases)
+- **Last activity:** 2026-03-17 — Roadmap created for v4.0 One-Paste Job Import
 
 ## Performance Metrics
 
 - **Velocity:** 1 plan / 8 min (v3.10 baseline)
 - **Quality:** 100% requirements verified in previous milestone
-- **Last Milestone:** v3.13 Header Auto-Population (2026-03-16)
+- **Last Milestone:** v3.14 E2E Testing (2026-03-17)
 
 ## Phase Structure
 
-| Phase | Goal | Requirements | Status |
-|-------|------|--------------|--------|
-| 102 | One-Paste Job Import | JIMP-01 through JIMP-05 | Pending |
+| Phase | Goal | Requirements | Success Criteria | Status |
+|-------|------|--------------|-----------------|--------|
+| 102 | Core Job Import - Deterministic parsing and review UI | 11 | 10 | Pending |
+| 103 | AI-Assisted Extraction - Optional AI behind feature flag | 1 | 3 | Pending |
+| 104 | Job Form Integration - Prefill and keyword integration | 2 | 4 | Pending |
 
 *Phase numbering continues from v3.14 (Phase 101)*
+
+## Requirements Coverage
+
+| Category | Requirements | Phase |
+|----------|--------------|-------|
+| Job Import | JIMP-01 through JIMP-09 | 102, 103 |
+| Integration | INT-01, INT-02 | 104 |
+| Quality | QUAL-01 through QUAL-03 | 102 |
+
+**Total:** 14 requirements mapped to 3 phases
 
 ## Accumulated Context
 
@@ -68,6 +80,7 @@ progress:
 - [Phase 100-01]: Disabled playwright webServer - manual server start required
 - [Phase 100-01]: Updated server port from 3000 to 3001 to match server/.env
 - [Phase 101]: Used getByLabel for MUI controlled input selector instead of name attribute
+- [v4.0]: Job import parsing will use deterministic regex-based extraction first, with optional AI-assisted extraction behind existing AI_ENABLED feature flag
 
 ### Roadmap Evolution
 - Phase 97 added: Phone format validation
@@ -76,16 +89,22 @@ progress:
 - v3.14 started: E2E Testing with Playwright (Phases 99-101)
 - Phase 99: Test Infrastructure Setup (E2E config, fixtures, scripts, env docs)
 - Phase 100: Authentication Tests (register, login, logout, error flows) - COMPLETED
-- Phase 101: Resume & Export Tests (create resume, list resume, export PDF)
+- Phase 101: Resume & Export Tests (create resume, list resume, export PDF) - COMPLETED
+- v4.0 started: One-Paste Job Import (Phases 102-104)
 
 ### Todos & Blockers
 - None
 
 ## Session Continuity
 
-- **Last Action:** Started v4.0 One-Paste Job Import milestone
-- **Next Step:** Research phase for job import parsing
+- **Last Action:** Roadmap created for v4.0 One-Paste Job Import
+- **Next Step:** Start Phase 102 - Core Job Import
 
 ## Quick Tasks Completed
 
-*Starting fresh for v4.0 One-Paste Job Import milestone*
+*Starting v4.0 roadmap planning*
+
+- Created v4.0-ROADMAP.md with 3 phases
+- Updated main ROADMAP.md with v4.0 milestone reference
+- Updated STATE.md with phase structure (102-104)
+- Validated 14/14 requirements mapped
