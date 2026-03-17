@@ -7,6 +7,7 @@
 - [x] **Feature 90: Form Validation** — Add Zod-based inline validation to all user-facing forms (Implemented)
 - [x] **Feature 91: Resume Builder Header Auto-Population** — Pre-populate header with user profile data (Implemented v3.13)
 - [ ] **Feature 92: E2E Testing with Playwright** — Add E2E tests for key user flows
+- [ ] **Feature 93: One-Paste Job Import** — Parse a pasted job description to prefill application fields and extract tailoring signals
 
 ---
 
@@ -58,11 +59,30 @@ Tasks:
   5. Tests run on CI for PRs
 
 Tasks:
-- [ ] 92-01: Install and configure Playwright
-- [ ] 92-02: Write E2E tests for Login flow (register, login, logout)
+- [x] 92-01: Install and configure Playwright
+- [x] 92-02: Write E2E tests for Login flow (register, login, logout)
 - [ ] 92-03: Write E2E tests for Create Resume flow
 - [ ] 92-04: Write E2E tests for Export PDF flow
 - [ ] 92-05: Configure CI to run E2E tests on PRs
+
+---
+
+### Feature 93: One-Paste Job Import
+**Goal**: Let users paste a job description once and have Resume Hub prefill the job/application form while extracting skills and keywords for resume tailoring
+**Depends on**: Nothing
+**Success Criteria** (what must be TRUE):
+  1. Users can paste a full job description into one input and trigger import
+  2. The system prefills obvious fields such as company, title, location, and salary when present
+  3. The system extracts relevant keywords and skills for downstream resume tailoring
+  4. The feature works without AI using deterministic parsing, with AI enhancement only when available behind the existing feature flag
+  5. Users can review and edit all imported fields before saving
+
+Tasks:
+- [ ] 93-01: Add a one-paste import entry point in the job/application creation flow
+- [ ] 93-02: Implement deterministic parsing for structured fields and keyword extraction
+- [ ] 93-03: Add optional AI-assisted extraction behind the existing AI feature flag
+- [ ] 93-04: Prefill the job/application form with imported values and confidence-aware fallbacks
+- [ ] 93-05: Add validation and tests covering import success, partial extraction, and AI-disabled behavior
 
 ---
 
@@ -94,6 +114,14 @@ Quick wins and high-impact improvements.
 - **Why:** Catch edge cases and bugs in critical user flows before they reach production. Unit tests miss integration issues.
 - **Impact:** Medium · **Effort:** S
 - **Details:** Add Playwright for E2E testing. Cover 3 key flows: Login, Create Resume, Export PDF. Run locally (`npm run e2e`) and on CI for PRs.
+- **Depends on:** None
+
+---
+
+### One-Paste Job Import
+- **Why:** Entering a target job is currently repetitive and slows down the core resume-tailoring flow. Users already paste job descriptions for analysis, so the app should reuse that input to eliminate duplicate entry.
+- **Impact:** High · **Effort:** M
+- **Details:** Add a paste-once import flow that parses a full job description into application fields and tailoring signals. Use deterministic parsing by default and optionally enhance extraction with AI behind the existing feature flag. No browser extension, URL scraping, or job-board integrations in this phase.
 - **Depends on:** None
 
 ---
@@ -179,7 +207,8 @@ Moonshots, major architectural shifts, or ideas that need more validation before
 |---------|----------|--------|
 | 90. Form Validation | 13/13 | Implemented |
 | 91. Resume Builder Header Auto-Population | 6/6 | Implemented ✅ |
-| 92. E2E Testing with Playwright | 0/TBD | Not started |
+| 92. E2E Testing with Playwright | 2/5 | In Progress |
+| 93. One-Paste Job Import | 0/5 | Not started |
 
 ---
 

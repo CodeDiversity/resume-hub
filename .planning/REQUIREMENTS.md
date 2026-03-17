@@ -15,11 +15,11 @@
 
 ### Authentication (AUTH)
 
-- [ ] **AUTH-01**: User can register with email and password
-- [ ] **AUTH-02**: User receives confirmation after successful registration
-- [ ] **AUTH-03**: User can login with valid credentials
-- [ ] **AUTH-04**: User sees error message with invalid credentials
-- [ ] **AUTH-05**: User can logout and session is terminated
+- [x] **AUTH-01**: User can register with email and password
+- [x] **AUTH-02**: User receives confirmation after successful registration
+- [x] **AUTH-03**: User can login with valid credentials
+- [x] **AUTH-04**: User sees error message with invalid credentials
+- [x] **AUTH-05**: User can logout and session is terminated
 
 ### Resume (RES)
 
@@ -62,11 +62,11 @@
 | E2E-03 | Phase 99 | Complete |
 | E2E-04 | Phase 99 | Complete |
 | E2E-05 | Phase 99 | Complete |
-| AUTH-01 | Phase 100 | Pending |
-| AUTH-02 | Phase 100 | Pending |
-| AUTH-03 | Phase 100 | Pending |
-| AUTH-04 | Phase 100 | Pending |
-| AUTH-05 | Phase 100 | Pending |
+| AUTH-01 | Phase 100 | Complete |
+| AUTH-02 | Phase 100 | Complete |
+| AUTH-03 | Phase 100 | Complete |
+| AUTH-04 | Phase 100 | Complete |
+| AUTH-05 | Phase 100 | Complete |
 | RES-01 | Phase 101 | Pending |
 | RES-02 | Phase 101 | Pending |
 | EXP-01 | Phase 101 | Pending |
