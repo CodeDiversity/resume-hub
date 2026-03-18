@@ -1,82 +1,69 @@
-# Requirements: Resume Hub — v4.0 One-Paste Job Import
+# Requirements: Resume Hub
 
-**Defined:** 2026-03-17
+**Defined:** 2026-03-18
 **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## v1 Requirements
+## v4.1 Requirements
 
-Requirements for this milestone. Each maps to roadmap phases.
+Requirements for v4.1 Legal Pages milestone.
 
-### Job Import
+### Legal
 
-- [ ] **JIMP-01**: User can paste a full job description into a single textarea input
-- [ ] **JIMP-02**: System extracts structured fields (job title, company name, location, remote status) from pasted text using deterministic parsing
-- [x] **JIMP-03**: System extracts keywords and skills from pasted text for resume tailoring
-- [ ] **JIMP-04**: Extracted fields are presented in a review UI before saving, with confidence-aware indicators
-- [ ] **JIMP-05**: User can edit any extracted field before saving the job
-- [x] **JIMP-06**: Original job description text is preserved in the job record
-- [ ] **JIMP-07**: When AI features are enabled (AI_ENABLED=true), AI-assisted extraction is available as an option
-- [ ] **JIMP-08**: When AI features are disabled, only deterministic parsing is available and works fully
-- [ ] **JIMP-09**: Job import is accessible from the job creation flow via an "Import from Description" option
+- [ ] **LEG-01**: Privacy Policy page renders at /privacy with appropriate content
+- [ ] **LEG-02**: Terms of Service page renders at /terms with appropriate content
 
 ### Integration
 
-- [ ] **INT-01**: Imported job data prefills the JobForm for review
-- [ ] **INT-02**: Extracted keywords are available for resume tailoring after job is saved
+- [ ] **LEG-03**: Both pages are linked from the app footer
+- [ ] **LEG-04**: Pages are accessible without authentication (public routes)
+
+## v4.0 Requirements (Complete)
+
+### Job Import
+
+- [x] **JIMP-01**: User can paste job description into textarea — v4.0
+- [x] **JIMP-02**: System extracts structured fields (title, company, location, remote) — v4.0
+- [x] **JIMP-03**: Keywords extracted for resume tailoring — v4.0
+- [x] **JIMP-04**: Review UI with confidence badges — v4.0
+- [x] **JIMP-05**: User can edit extracted fields before saving — v4.0
+- [x] **JIMP-06**: Original job description preserved in job record — v4.0
+- [x] **JIMP-07**: AI-assisted extraction available when AI enabled — v4.0
+- [x] **JIMP-08**: Works without AI features enabled — v4.0
+- [x] **JIMP-09**: Import from Description option in Jobs page — v4.0
+
+### Integration
+
+- [x] **INT-01**: Imported job data pre-fills JobForm — v4.0
+- [x] **INT-02**: Keywords visible on job cards for resume tailoring — v4.0
 
 ### Quality
 
-- [ ] **QUAL-01**: Input is sanitized (HTML/special characters stripped) before parsing
-- [ ] **QUAL-02**: Empty or invalid input shows appropriate error message
-- [ ] **QUAL-03**: Low-confidence fields (location, salary) default to empty rather than incorrect values
-
-## v2 Requirements
-
-Deferred to future release.
-
-### Enhanced Import
-
-- **JIMP-10**: URL import — fetch and parse job description from a URL
-- **JIMP-11**: Combined "Import + Apply" flow — create job and application in one step
-- **JIMP-12**: Duplicate job detection — warn if similar job already exists
-- **JIMP-13**: Import history — track and re-use previously imported jobs
+- [x] **QUAL-01**: Input sanitized before parsing — v4.0
+- [x] **QUAL-02**: Error messages for invalid input — v4.0
+- [x] **QUAL-03**: Low-confidence fields default to empty — v4.0
 
 ## Out of Scope
 
-Explicitly excluded. Documented to prevent scope creep.
-
 | Feature | Reason |
 |---------|--------|
-| Auto-submit after import | User must review extracted data — trust requirement |
-| Broad regex patterns for salary | Salary formats vary too widely — flag as low confidence |
-| Multi-job paste (bulk import) | Keep MVP simple — single job at a time |
+| Password Reset Flow | Quality warning, not blocker for launch |
+| Custom README | Documentation improvement |
+| Deployment Config | Can be added later |
 
 ## Traceability
 
-Which phases cover which requirements. Updated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| JIMP-01 | Phase 102 | Pending |
-| JIMP-02 | Phase 102 | Pending |
-| JIMP-03 | Phase 102 | Complete |
-| JIMP-04 | Phase 102 | Pending |
-| JIMP-05 | Phase 102 | Pending |
-| JIMP-06 | Phase 102 | Complete |
-| JIMP-07 | Phase 103 | Pending |
-| JIMP-08 | Phase 102 | Pending |
-| JIMP-09 | Phase 102 | Pending |
-| INT-01 | Phase 104 | Pending |
-| INT-02 | Phase 104 | Pending |
-| QUAL-01 | Phase 102 | Pending |
-| QUAL-02 | Phase 102 | Pending |
-| QUAL-03 | Phase 102 | Pending |
+| LEG-01 | Phase 106 | Pending |
+| LEG-02 | Phase 106 | Pending |
+| LEG-03 | Phase 106 | Pending |
+| LEG-04 | Phase 106 | Pending |
 
 **Coverage:**
-- v1 requirements: 14 total
-- Mapped to phases: 14
+- v4.1 requirements: 4 total
+- Mapped to phases: 4
 - Unmapped: 0 ✓
 
 ---
-*Requirements defined: 2026-03-17*
-*Last updated: 2026-03-17 after research*
+*Requirements defined: 2026-03-18*
+*Last updated: 2026-03-18 after v4.1 requirements defined*
