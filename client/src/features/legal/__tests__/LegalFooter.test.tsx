@@ -1,5 +1,6 @@
 import { ThemeProvider } from '@mui/material/styles'
 import { render, screen } from '@testing-library/react'
+import { within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import LegalFooter from '@/features/legal/components/LegalFooter'
 import { semanticTheme } from '@/theme/semanticTheme'
@@ -34,7 +35,10 @@ describe('LegalFooter', () => {
   it('keeps the legal links grouped as text navigation rather than button controls', () => {
     renderFooter()
 
-    expect(screen.getByLabelText('Legal links')).toBeInTheDocument()
+    const linksGroup = screen.getByLabelText('Legal links')
+
+    expect(linksGroup).toBeInTheDocument()
+    expect(within(linksGroup).getAllByRole('link')).toHaveLength(2)
     expect(screen.queryByRole('button', { name: 'Privacy Policy' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Terms of Service' })).not.toBeInTheDocument()
   })
