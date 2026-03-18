@@ -25,6 +25,8 @@ import MainLayout from '@/layouts/MainLayout';
 import PublicLayout from '@/layouts/PublicLayout';
 import PublicResumeView from '@/features/resumes/components/PublicResumeView';
 import { AiRouteGuard } from '@/features/feature-flags';
+import PrivacyPolicyPage from '@/features/legal/pages/PrivacyPolicyPage';
+import TermsOfServicePage from '@/features/legal/pages/TermsOfServicePage';
 
 export const routes = [
   {
@@ -34,6 +36,8 @@ export const routes = [
       { path: '/landing', element: <LandingPage /> },
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
+      { path: '/privacy', element: <PrivacyPolicyPage /> },
+      { path: '/terms', element: <TermsOfServicePage /> },
       { path: '/public/resumes/:slug', element: <PublicResumeView /> },
     ],
   },
