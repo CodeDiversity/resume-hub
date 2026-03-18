@@ -7,11 +7,11 @@
 - [v3.13: Header Auto-Population](v3.13-ROADMAP.md) (Shipped 2026-03-16)
 - [v3.12: Form Validation](milestones/v3.12-ROADMAP.md) (2026-03-16)
 - [v3.11: Resume Contact Header](milestones/v3.11-ROADMAP.md) (2026-03-16)
-- [v3.10: AI Feature Flag](milestones/v3.10-ROADMAP.md) (2026-03-15)
-- [v3.9: Global AI Bullet Rewrites](milestones/3.9-ROADMAP.md) (2026-03-14)
-- [v3.8: AI & Resume Enhancement](milestones/3.8-ROADMAP.md) (2026-03-13)
-- [v3.7: Profile UX Refresh](milestones/v3.7-ROADMAP.md) (2026-03-13)
-- [v3.6: Multiple Resume Templates](milestones/v3.6-ROADMAP.md) (2026-03-12)
+- [v3.10: AI Feature Flag](milestones/v3.10-ROADMAP.md) (Shipped 2026-03-15)
+- [v3.9: Global AI Bullet Rewrites](milestones/3.9-ROADMAP.md) (Shipped 2026-03-14)
+- [v3.8: AI & Resume Enhancement](milestones/v3.8-ROADMAP.md) (Shipped 2026-03-13)
+- [v3.7: Profile UX Refresh](milestones/v3.7-ROADMAP.md) (Shipped 2026-03-13)
+- [v3.6: Multiple Resume Templates](milestones/v3.6-ROADMAP.md) (Shipped 2026-03-12)
 
 ## Phases
 
@@ -26,7 +26,8 @@
 - [x] Phase 103: AI-Assisted Extraction (2/2 plans) — COMPLETED 2026-03-18
   - [x] 103-01-PLAN.md — Server-side AI extraction service and endpoint
   - [x] 103-02-PLAN.md — Client-side integration with AI flag
-- [ ] Phase 104: Job Form Integration (0/- plans) — pending
+- [ ] Phase 104: Job Form Integration (1/1 plans) — pending
+  - [ ] 104-01-PLAN.md — Import-to-form flow with keyword visibility
 
 </details>
 
