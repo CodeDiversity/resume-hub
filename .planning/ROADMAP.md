@@ -23,9 +23,9 @@
   - [x] 102-02-PLAN.md — Import modal UI with confidence badges
   - [x] 102-03-PLAN.md — Keyword extraction and text preservation
   - [x] 102-04-PLAN.md — Jobs page integration
-- [ ] Phase 103: AI-Assisted Extraction (2/2 plans) — pending
-  - [ ] 103-01-PLAN.md — Server-side AI extraction service and endpoint
-  - [ ] 103-02-PLAN.md — Client-side integration with AI flag
+- [x] Phase 103: AI-Assisted Extraction (2/2 plans) — COMPLETED 2026-03-18
+  - [x] 103-01-PLAN.md — Server-side AI extraction service and endpoint
+  - [x] 103-02-PLAN.md — Client-side integration with AI flag
 - [ ] Phase 104: Job Form Integration (0/- plans) — pending
 
 </details>

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: milestone
 current_phase: 103
-current_plan: "01"
+current_plan: "02"
 status: completed
-last_updated: "2026-03-18T13:56:00.000Z"
-last_activity: "2026-03-18 — Completed 103-01: AI-assisted extraction"
+last_updated: "2026-03-18T13:59:00.000Z"
+last_activity: "2026-03-18 — Completed 103-02: Client AI flag integration"
 progress:
   total_phases: 15
   completed_phases: 14
   total_plans: 21
-  completed_plans: 21
+  completed_plans: 22
 ---
 
 # Project State: Resume Hub
@@ -24,9 +24,9 @@ progress:
 ## Current Position
 
 - **Current Phase:** 103
-- **Current Plan:** 01 (completed)
-- **Status:** Phase in progress
-- **Last activity:** 2026-03-18 — Completed 103-01: AI-assisted extraction
+- **Current Plan:** 02 (completed)
+- **Status:** Phase completed
+- **Last activity:** 2026-03-18 — Completed 103-02: Client AI flag integration
 
 ## Performance Metrics
 
@@ -96,6 +96,8 @@ progress:
 - [Phase 103-01]: AI extraction uses shorter timeout (15s) vs default (30s) for user-facing responsiveness
 - [Phase 103-01]: Quiet fallback: logs warning, uses deterministic extraction - no retry on AI failure
 - [Phase 103-01]: Keywords always from deterministic path regardless of AI extraction
+- [103-02]: Client passes AI flag to server extraction endpoint using useAiEnabled() hook
+- [103-02]: Single Extract action maintained - no AI toggle or mode selector
 
 ### Roadmap Evolution
 - Phase 97 added: Phone format validation
@@ -112,13 +114,14 @@ progress:
 - Phase 102-04 completed: JobImportModal integrated into JobsPage with "Import from Description" button
 - Phase 102 COMPLETED: Core Job Import feature complete (4 plans)
 - Phase 103-01 COMPLETED: AI-assisted extraction with quiet fallback (2 tasks, 8 min)
+- Phase 103-02 COMPLETED: Client AI flag integration (2 tasks, ~1 min)
 
 ### Todos & Blockers
 - None
 
 ## Session Continuity
 
-- **Last Action:** Completed 103-01: AI-assisted extraction with quiet fallback
+- **Last Action:** Completed 103-02: Client AI flag integration
 - **Next Step:** Start Phase 104: Job Form Integration
 
 ## Quick Tasks Completed
