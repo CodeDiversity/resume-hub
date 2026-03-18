@@ -58,6 +58,7 @@ export default function JobsPage() {
         dispatch(showSnackbar({ message: 'Job created successfully', severity: 'success' }));
       }
       setFormOpen(false);
+      setEditingJob(null); // Clear editing job after save
     } catch {
       dispatch(showSnackbar({ message: editingJob ? 'Failed to update job' : 'Failed to create job', severity: 'error' }));
     }
@@ -65,9 +66,19 @@ export default function JobsPage() {
 
   const handleImport = async (jobData: CreateJobDto) => {
     try {
-      await createJob(jobData).unwrap();
+      const savedJob = await createJob(jobData).unwrap();
       dispatch(showSnackbar({ message: 'Job imported successfully', severity: 'success' }));
       setImportModalOpen(false);
+
+      // Pre-fill JobForm with imported job data
+      const today = new Date().toISOString().split('T')[0];
+      const importedWithDefaults: Job = {
+        ...savedJob,
+        dateFound: today,
+        jobUrl: '', // User can fill this in the form
+      };
+      setEditingJob(importedWithDefaults);
+      setFormOpen(true);
     } catch {
       dispatch(showSnackbar({ message: 'Failed to import job', severity: 'error' }));
     }
@@ -113,7 +124,10 @@ export default function JobsPage() {
 
       <JobForm
         open={formOpen}
-        onClose={() => setFormOpen(false)}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingJob(null);
+        }}
         onSubmit={handleSubmit}
         job={editingJob}
       />
