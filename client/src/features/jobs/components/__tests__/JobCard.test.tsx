@@ -101,4 +101,96 @@ describe('JobCard', () => {
 
     expect(screen.queryByText('REMOTE')).not.toBeInTheDocument();
   });
+
+  // Keywords feature tests (INT-02)
+  describe('Keywords and Resume Tailoring', () => {
+    const mockJobWithKeywords: Job = {
+      id: 'job-456',
+      company: 'Tech Corp',
+      title: 'Software Engineer',
+      location: 'San Francisco',
+      remoteStatus: 'REMOTE',
+      jobDescription: 'Looking for a React developer with TypeScript experience',
+      jobUrl: 'https://example.com/job',
+      dateFound: '2024-01-15',
+      userId: 'user-123',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+      keywords: [
+        { text: 'React', score: 0.95 },
+        { text: 'TypeScript', score: 0.9 },
+        { text: 'Node.js', score:0.85 },
+        { text: 'GraphQL', score: 0.8 },
+        { text: 'AWS', score: 0.75 },
+        { text: 'Docker', score: 0.7 },
+      ],
+    };
+
+    it('should render keyword chips when keywords exist', () => {
+      render(<JobCard job={mockJobWithKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);
+
+      // Should show up to 5 keywords
+      expect(screen.getByText('React')).toBeInTheDocument();
+      expect(screen.getByText('TypeScript')).toBeInTheDocument();
+      expect(screen.getByText('Node.js')).toBeInTheDocument();
+      expect(screen.getByText('GraphQL')).toBeInTheDocument();
+      expect(screen.getByText('AWS')).toBeInTheDocument();
+    });
+
+    it('should show "+N more" chip when keywords exceed 5', () => {
+      render(<JobCard job={mockJobWithKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);
+
+      // Should show "+1 more" since there are 6 keywords
+      expect(screen.getByText('+1 more')).toBeInTheDocument();
+    });
+
+    it('should not show "+N more" when keywords are 5 or fewer', () => {
+      const fiveKeywords: Job['keywords'] = [
+        { text: 'React', score: 0.95 },
+        { text: 'TypeScript', score: 0.9 },
+        { text: 'Node.js', score: 0.85 },
+        { text: 'GraphQL', score: 0.8 },
+        { text: 'AWS', score: 0.75 },
+      ];
+      const jobWithFiveKeywords = { ...mockJob, keywords: fiveKeywords };
+      render(<JobCard job={jobWithFiveKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);
+
+      expect(screen.queryByText(/\+.*more/)).not.toBeInTheDocument();
+    });
+
+    it('should not render keywords section when keywords are empty', () => {
+      const jobNoKeywords = { ...mockJob, keywords: [] };
+      render(<JobCard job={jobNoKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);
+
+      // Should not show any keyword chips
+      expect(screen.queryByText('React')).not.toBeInTheDocument();
+    });
+
+    it('should not render keywords section when keywords is undefined', () => {
+      const jobNoKeywords = { ...mockJob, keywords: undefined };
+      render(<JobCard job={jobNoKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);
+
+      expect(screen.queryByText('React')).not.toBeInTheDocument();
+    });
+
+    it('should show Tailor Resume button when keywords exist', () => {
+      render(<JobCard job={mockJobWithKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);
+
+      expect(screen.getByText('Tailor Resume')).toBeInTheDocument();
+    });
+
+    it('should not show Tailor Resume button when keywords are empty', () => {
+      const jobNoKeywords = { ...mockJob, keywords: [] };
+      render(<JobCard job={jobNoKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);
+
+      expect(screen.queryByText('Tailor Resume')).not.toBeInTheDocument();
+    });
+
+    it('should not show Tailor Resume button when keywords is undefined', () => {
+      const jobNoKeywords = { ...mockJob, keywords: undefined };
+      render(<JobCard job={jobNoKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);
+
+      expect(screen.queryByText('Tailor Resume')).not.toBeInTheDocument();
+    });
+  });
 });
