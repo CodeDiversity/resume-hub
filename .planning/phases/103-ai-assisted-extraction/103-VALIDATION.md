@@ -2,7 +2,7 @@
 phase: 103
 slug: ai-assisted-extraction
 status: draft
-nyquist_compliant: false
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-03-18
 ---
