@@ -1,10 +1,11 @@
 ---
 phase: 104
 slug: job-form-integration
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-03-18
+validated: 2026-03-18
 ---
 
 # Phase 104 — Validation Strategy
@@ -38,9 +39,9 @@ created: 2026-03-18
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 104-01-01 | 01 | 1 | INT-01 | unit | `npm run test:run -- JobCard.test.tsx` | ❌ W0 | ⬜ pending |
-| 104-01-02 | 01 | 1 | INT-01 | integration | `npm run test:run -- JobsPage.test.tsx` | ❌ W0 | ⬜ pending |
-| 104-02-01 | 02 | 1 | INT-02 | unit | `npm run test:run -- JobCard.test.tsx` | ❌ W0 | ⬜ pending |
+| 104-01-01 | 01 | 1 | INT-01 | unit | `npm run test:run -- JobCard.test.tsx` | ✅ W0 | ✅ green |
+| 104-01-02 | 01 | 1 | INT-01 | integration | `npm run test:run -- JobsPage.test.tsx` | ✅ W0 | ✅ green |
+| 104-02-01 | 02 | 1 | INT-02 | unit | `npm run test:run -- JobCard.test.tsx` | ✅ W0 | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -48,28 +49,34 @@ created: 2026-03-18
 
 ## Wave 0 Requirements
 
-- [ ] `client/src/features/jobs/components/__tests__/JobsPage.import-integration.test.tsx` — covers INT-01
-- [ ] `client/src/features/jobs/components/__tests__/JobCard.keywords.test.tsx` — covers INT-02
+- [x] `client/src/pages/__tests__/JobsPage.test.tsx` — covers INT-01 (5 tests)
+- [x] `client/src/features/jobs/components/__tests__/JobCard.test.tsx` — covers INT-02 (8 new keyword tests)
 
 ---
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Test Instructions |
-|----------|-------------|------------|-------------------|
-| JobForm pre-fill visual | INT-01 | UI dialog flow | Verify manually that imported job data appears in form |
+*All phase behaviors have automated verification.*
 
-*If none: "All phase behaviors have automated verification."*
+---
+
+## Validation Audit
+
+| Metric | Count |
+|--------|-------|
+| Gaps found | 3 |
+| Resolved | 3 |
+| Escalated | 0 |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** ✅ validated
