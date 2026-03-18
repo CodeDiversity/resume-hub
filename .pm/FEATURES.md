@@ -1,7 +1,7 @@
 # Features: Resume Hub
 
-**Last synced:** 2026-03-17
-**Feature:** 93 (One-Paste Job Import - in progress)
+**Last synced:** 2026-03-18
+**Feature:** 93 (One-Paste Job Import - COMPLETE)
 
 ## Implemented ✅
 
@@ -124,6 +124,24 @@
   - Shows loading skeletons during fetch
   - Graceful degradation: empty fields if profile fetch fails
 
+### One-Paste Job Import (v4.0)
+- **Job Import Modal** — Paste job description to extract structured fields
+  - Files: `client/src/features/jobs/components/JobImportModal.tsx`, `client/src/features/jobs/services/jobImport.ts`
+  - Two-step flow: paste → review with editable fields
+- **Deterministic Parser** — Extract title, company, location, remote status using regex patterns
+  - Files: `server/src/parser/parser.service.ts`, `server/src/parser/parser.controller.ts`
+  - Confidence scoring with visual badges (HIGH/MEDIUM/LOW)
+- **Keyword Extraction** — Extract skills/keywords for resume tailoring
+  - Uses existing `ParserService.extractKeywords()`
+  - Keywords displayed on JobCard as chips with "+N more" overflow
+- **AI-Assisted Extraction** — Optional AI enhancement behind feature flag
+  - Files: `server/src/ai/job-extraction.service.ts`, `server/src/ai/job-extraction.prompt.ts`
+  - Quiet fallback to deterministic when AI disabled or fails
+- **Job Form Integration** — Imported job prefills JobForm automatically
+  - Files: `client/src/pages/JobsPage.tsx`, `client/src/features/jobs/components/JobCard.tsx`
+  - Keywords visible on job cards
+  - "Tailor Resume" button navigates to build-resume with job ID
+
 ### Testing
 - **Component Tests** — Vitest tests for key components
 - **Test Coverage** — 60+ test files across features
@@ -142,7 +160,6 @@
 
 ## Not Started ❌
 
-- Feature 93: One-Paste Job Import — Currently in GSD planning (v4.0, Phases 102-104)
 - Feature 94+: Additional Resume Templates — More template options (Developer, Executive, Academic)
 
 ---
@@ -172,6 +189,25 @@
 - **Verified:** 14/14 requirements satisfied (AUTH-01 through EXP-02)
 - **Files:** `playwright.e2e.config.ts`, `client/tests/e2e/auth.spec.ts`, `client/tests/e2e/resume.spec.ts`
 - **CI:** Deferred to v3.15
+
+---
+
+## Feature 93: One-Paste Job Import (Complete ✅)
+- **Feature:** Paste job description to prefill application fields and extract keywords
+- **Goal:** Eliminate duplicate entry, extract tailoring signals from job postings
+- **Scope:** Import modal, deterministic parsing, optional AI extraction, form prefill
+- **Status:** Implemented in v4.0 (Phases 102-104)
+- **Verified:** 11/11 truths (Phase 102), 7/7 truths (Phase 103), integration verified (Phase 104)
+- **Files:**
+  - Client: `JobImportModal.tsx`, `JobCard.tsx`, `jobImport.ts`, `ConfidenceBadge.tsx`
+  - Server: `parser.service.ts`, `parser.controller.ts`, `job-extraction.service.ts`
+- **Key Features:**
+  - Two-step modal: paste → review with editable fields
+  - Confidence badges (HIGH/MEDIUM/LOW)
+  - Keywords extracted and displayed on job cards
+  - AI extraction optional behind feature flag
+  - Quiet fallback from AI to deterministic
+  - "Tailor Resume" button for keyword handoff
 
 ---
 

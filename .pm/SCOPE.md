@@ -29,11 +29,14 @@ A developer signs up, adds their work history and skills, creates a resume, past
   - `client/tests/e2e/resume.spec.ts` — 4 resume tests (create, list, export PDF)
   - Test fixtures for auth and database setup
   - npm scripts: `test:e2e`, `test:e2e:ui`, `test:e2e:headed`
-- ❌ **Feature 93: One-Paste Job Import** — Parse job description to prefill application fields
-  - In GSD planning: Phase 102-104 (v4.0)
-  - UI: JobImportDialog component for paste + preview
-  - Backend: POST /jobs/parse endpoint
+- ✅ **Feature 93: One-Paste Job Import** — Parse job description to prefill application fields
+  - ✅ Phase 102: Core Job Import (deterministic parsing + review UI)
+  - ✅ Phase 103: AI-Assisted Extraction (optional AI behind feature flag)
+  - ✅ Phase 104: Job Form Integration (prefill + keyword integration)
+  - UI: `JobImportModal.tsx` component for paste + preview
+  - Backend: POST `/parser/extract-job` endpoint
   - Parsing: wink-nlp + regex for deterministic extraction
+  - Keywords displayed on `JobCard.tsx` with "Tailor Resume" button
 
 ## Out of Scope
 - OAuth/social login — email + password sufficient for v1
