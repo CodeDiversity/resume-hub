@@ -1,5 +1,14 @@
 # Milestones
 
+## v4.0 One-Paste Job Import (Shipped: 2026-03-18)
+
+**Phases completed:** 17 phases, 23 plans, 7 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## 3.14 E2E Testing (Shipped: 2026-03-17)
 
 **Phases completed:** 13 phases, 15 plans, 3 tasks

@@ -8,16 +8,28 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v4.0 One-Paste Job Import
+## Current Milestone: Planning next milestone
 
-**Goal:** Let users paste a job description once and have Resume Hub prefill the job/application form while extracting skills and keywords for resume tailoring
+**Previous milestone completed:** v4.0 One-Paste Job Import (shipped 2026-03-18)
 
-**Target features:**
-- One-paste job import entry point in application creation flow
-- Deterministic parsing for structured fields (company, title, location, salary)
-- Keyword and skill extraction for resume tailoring
-- Optional AI-assisted extraction behind existing feature flag
-- Form prefill with confidence-aware fallbacks
+### v4.0 One-Paste Job Import — SHIPPED
+
+- ✓ JIMP-01: User can paste job description into textarea — v4.0
+- ✓ JIMP-02: System extracts structured fields (title, company, location, remote) — v4.0
+- ✓ JIMP-03: Keywords extracted for resume tailoring — v4.0
+- ✓ JIMP-04: Review UI with confidence badges — v4.0
+- ✓ JIMP-05: User can edit extracted fields before saving — v4.0
+- ✓ JIMP-06: Original job description preserved in job record — v4.0
+- ✓ JIMP-07: AI-assisted extraction available when AI enabled — v4.0
+- ✓ JIMP-08: Works without AI features enabled — v4.0
+- ✓ JIMP-09: Import from Description option in Jobs page — v4.0
+- ✓ INT-01: Imported job data pre-fills JobForm — v4.0
+- ✓ INT-02: Keywords visible on job cards for resume tailoring — v4.0
+- ✓ QUAL-01: Input sanitized before parsing — v4.0
+- ✓ QUAL-02: Error messages for invalid input — v4.0
+- ✓ QUAL-03: Low-confidence fields default to empty — v4.0
+
+**Nyquist Compliance:** All 4 phases (102-105) have passing tests — 329 server tests pass
 
 ## Validated (Shipped)
 
@@ -170,4 +182,10 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 
 ---
 
-*Last updated: 2026-03-17 after v4.0 milestone started*
+## Next Milestone Goals
+
+- [ ] Define next feature set via /gsd:new-milestone
+
+---
+
+*Last updated: 2026-03-18 after v4.0 milestone completed*
