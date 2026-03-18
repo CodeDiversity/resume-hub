@@ -7,7 +7,7 @@
 **GSD Milestone:** v4.0 Complete (Feature 93)
 
 ## Feature Summary
-- ✅ Implemented: 31 (all 4 PM Features complete: 90-93)
+- ✅ Implemented: 32 (Features 90-94 complete)
 - ⚠️ Partial: 0
 - ❌ Not Started: 1 (Additional Resume Templates)
 
@@ -19,18 +19,21 @@
 - ✅ v3.13: Header Auto-Population (Phase 98 - COMPLETE)
 - ✅ v3.14: E2E Testing with Playwright (Phases 99-101 - COMPLETE)
 - ✅ v4.0: One-Paste Job Import (Phases 102-104 - COMPLETE)
+- ✅ v4.0: Legal Pages (Phases 106-01, 106-02 - COMPLETE)
 
 ## Latest Feature Completed
-- **Feature 93: One-Paste Job Import** — Parse job description to prefill application fields
-  - Goal: Paste job description → extract structured fields + keywords for tailoring
-  - Status: ✅ COMPLETE (Phases 102, 103, 104)
-  - Features: Deterministic parsing, optional AI enhancement behind flag, form prefill, keyword display
-  - Verified: 18/18 truths across all phases
+- **Feature 94: Legal Pages** — Privacy Policy and Terms of Service pages with LegalFooter
+  - Goal: Legal compliance for launch
+  - Status: ✅ COMPLETE (Phases 106-01, 106-02)
+  - Features: /privacy and /terms routes, LegalFooter in both layouts, public access
+  - Verified: LEG-01, LEG-02, LEG-03, LEG-04
 
 ## GSD Alignment
 - GSD Phase 102: Core Job Import ✅ COMPLETE
 - GSD Phase 103: AI-Assisted Extraction ✅ COMPLETE
 - GSD Phase 104: Job Form Integration ✅ COMPLETE
+- GSD Phase 106-01: Public Legal Pages ✅ COMPLETE
+- GSD Phase 106-02: Legal Footer ✅ COMPLETE
 
 ## Next Action
-Run `/pm:ship-check` to verify launch readiness, or `/pm:next-feature` to add Feature 94 (Additional Resume Templates).
+Run `/pm:ship-check` to verify launch readiness, or `/pm:next-feature` to add Feature 95 (Additional Resume Templates).

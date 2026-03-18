@@ -1,25 +1,15 @@
 # Roadmap: Resume Hub
 
-**Last updated:** 2026-03-18 (Feature 94 added)
+**Last updated:** 2026-03-18 (Feature 94 COMPLETE)
 
 ## Current State
-A comprehensive resume building and job application tracking app for developers at v4.0. Core flows working: resume building, job tracking, AI-powered tailoring, PDF export. Ship-check audit completed with 2 launch blockers identified.
+A comprehensive resume building and job application tracking app for developers at v4.0. Core flows working: resume building, job tracking, AI-powered tailoring, PDF export. Legal pages (Privacy Policy, Terms of Service) implemented. Ship-check audit completed with 2 remaining launch blockers identified.
 
 ---
 
 ## 🚨 Launch Blockers (Must Fix Before Ship)
 
-### Privacy Policy Page
-- **Why:** Legal requirement in most jurisdictions. No privacy policy exposes legal liability.
-- **Impact:** Blocker · **Effort:** S
-- **Details:** Create /privacy route with privacy policy content. Link from app footer.
-- **Depends on:** None
-
-### Terms of Service Page
-- **Why:** Legal requirement. Protects the builder from liability.
-- **Impact:** Blocker · **Effort:** S
-- **Details:** Create /terms route with terms of service content. Link from app footer.
-- **Depends on:** None
+*(None - Legal Pages COMPLETE)*
 
 ---
 
@@ -62,28 +52,31 @@ A comprehensive resume building and job application tracking app for developers 
 
 ## Feature Details
 
-### Feature 94: Legal Pages
+### Feature 94: Legal Pages ✅ COMPLETE
 **Goal**: Create Privacy Policy and Terms of Service pages required for legal compliance before launch.
 
 **Depends on**: Nothing
 
 **Requirements**:
-- Privacy Policy page at /privacy route
-- Terms of Service page at /terms route
-- Links in app footer
+- Privacy Policy page at /privacy route ✅
+- Terms of Service page at /terms route ✅
+- Links in app footer ✅
 
 **Success Criteria** (what must be TRUE):
-1. Privacy Policy page renders at /privacy with appropriate content
-2. Terms of Service page renders at /terms with appropriate content
-3. Both pages are linked from the app footer
-4. Pages are accessible without authentication (public routes)
+1. ✅ Privacy Policy page renders at /privacy with appropriate content
+2. ✅ Terms of Service page renders at /terms with appropriate content
+3. ✅ Both pages are linked from the app footer (LegalFooter in both layouts)
+4. ✅ Pages are accessible without authentication (public routes)
+
+**Implementation:** GSD Phases 106-01 (pages), 106-02 (footer)
+**Files:** `client/src/features/legal/`
 
 Tasks:
-- [ ] 94-01: Create Privacy Policy page component
-- [ ] 94-02: Create Terms of Service page component
-- [ ] 94-03: Add routes for /privacy and /terms
-- [ ] 94-04: Add footer links to both pages
-- [ ] 94-05: Ensure routes are public (no auth required)
+- [x] 94-01: Create Privacy Policy page component
+- [x] 94-02: Create Terms of Service page component
+- [x] 94-03: Add routes for /privacy and /terms
+- [x] 94-04: Add footer links to both pages
+- [x] 94-05: Ensure routes are public (no auth required)
 
 ---
 
@@ -170,7 +163,7 @@ Moonshots and ideas needing validation.
 | 91. Resume Builder Header Auto-Population | ✅ Implemented |
 | 92. E2E Testing with Playwright | ✅ Implemented |
 | 93. One-Paste Job Import | ✅ Implemented |
-| 94. Legal Pages (Privacy, Terms) | 🔴 Not started |
+| 94. Legal Pages (Privacy, Terms) | ✅ Implemented |
 | Quality Fixes (Password Reset, README, etc.) | 🟡 Not started |
 
 ---

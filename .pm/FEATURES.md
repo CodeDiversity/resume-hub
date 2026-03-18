@@ -1,7 +1,7 @@
 # Features: Resume Hub
 
 **Last synced:** 2026-03-18
-**Feature:** 93 (One-Paste Job Import - COMPLETE)
+**Feature:** 94 (Legal Pages - COMPLETE)
 
 ## Implemented ✅
 
@@ -101,6 +101,14 @@
 - **Snackbar Notifications** — Success/error feedback on form submissions
   - Files: `client/src/features/ui/components/SnackbarProvider.tsx`
 
+#### Legal Compliance
+- **Privacy Policy Page** — Public legal disclosure at /privacy route
+  - Files: `client/src/features/legal/pages/PrivacyPolicyPage.tsx`, `client/src/features/legal/content/privacyPolicyContent.ts`
+- **Terms of Service Page** — Public terms at /terms route
+  - Files: `client/src/features/legal/pages/TermsOfServicePage.tsx`, `client/src/features/legal/content/termsOfServiceContent.ts`
+- **Legal Footer** — Shared footer with legal links in both PublicLayout and MainLayout
+  - Files: `client/src/features/legal/components/LegalFooter.tsx`
+
 ### AI Features (Feature Flag Protected)
 - **AI Bullet Rewriting** — Rewrite bullets with AI for better impact
   - Files: `client/src/features/resumes/components/build-resume/__tests__/AiRewriteDialog.test.tsx`, `server/src/resumes/resume-ai.controller.ts`
@@ -158,9 +166,31 @@
 
 ---
 
+## Feature 94: Legal Pages (Complete ✅)
+- **Feature:** Add Privacy Policy and Terms of Service pages required for legal compliance
+- **Goal:** Meet legal requirements for launch, provide transparency about data handling
+- **Scope:** Privacy Policy page, Terms of Service page, LegalFooter component, public routes
+- **Status:** Implemented in v4.0 (Phases 106-01, 106-02)
+- **Verified:** LEG-01, LEG-02, LEG-03, LEG-04 all verified
+- **Files:**
+  - `client/src/features/legal/content/privacyPolicyContent.ts` - Privacy policy content module
+  - `client/src/features/legal/content/termsOfServiceContent.ts` - Terms of service content module
+  - `client/src/features/legal/components/LegalPageLayout.tsx` - Shared page shell with accordions
+  - `client/src/features/legal/components/LegalFooter.tsx` - Shared footer with legal links
+  - `client/src/features/legal/pages/PrivacyPolicyPage.tsx` - Privacy policy route component
+  - `client/src/features/legal/pages/TermsOfServicePage.tsx` - Terms of service route component
+  - `client/src/routes.tsx` - Public route registration (/privacy, /terms)
+- **Key Features:**
+  - Accordion-based layout for scannable long-form legal text
+  - Content modules separate legal copy from presentation
+  - LegalFooter shared between PublicLayout and MainLayout
+  - Both routes are public (no auth required)
+
+---
+
 ## Not Started ❌
 
-- Feature 94+: Additional Resume Templates — More template options (Developer, Executive, Academic)
+- Feature 95: Additional Resume Templates — More template options (Developer, Executive, Academic)
 
 ---
 

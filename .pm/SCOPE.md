@@ -8,6 +8,11 @@ A developer signs up, adds their work history and skills, creates a resume, past
   - Backend: `server/src/feature-flags/`
   - Frontend: `client/src/features/feature-flags/`
   - Graceful degradation when AI disabled
+- ✅ **Feature 94: Legal Pages** — Privacy Policy and Terms of Service pages with shared LegalFooter
+  - `client/src/features/legal/` - Privacy policy, terms of service, LegalFooter component
+  - `/privacy` and `/terms` routes registered in `client/src/routes.tsx`
+  - Both pages are public (accessible without auth)
+  - LegalFooter composed into PublicLayout and MainLayout
 - ✅ **Error Handling** — Error boundaries and skeleton loaders → `client/src/components/common/ErrorBoundary.tsx`
 - ✅ **Navigation** — Breadcrumbs on key pages → `client/src/components/common/BreadcrumbsNav.tsx`
 - ✅ **Onboarding** — 3-step guided setup for new users → `client/src/components/onboarding/`
