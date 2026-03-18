@@ -32,7 +32,7 @@ export const termsOfServiceContent: LegalPageContent = {
       summary: 'We may update features, improve the product, or limit access when needed to operate the service safely.',
       body: [
         'We work to keep Resume Hub available, but we do not guarantee uninterrupted operation or that every feature will remain unchanged.',
-        'Features may be modified, improved, or discontinued as the product evolves, including analysis and resume-building tools.',
+        'Features may be modified, improved, or discontinued as the product evolves, including analysis, AI-assisted, and resume-building tools.',
         'We may suspend or restrict access to investigate misuse, resolve technical issues, or comply with legal obligations.',
       ],
     },
@@ -42,6 +42,7 @@ export const termsOfServiceContent: LegalPageContent = {
       summary: 'Resume Hub supports your workflow but does not guarantee interview outcomes or employment results.',
       body: [
         'Resume Hub is provided on an as-available basis. We do not promise that use of the product will result in interviews, offers, or any specific career outcome.',
+        'AI-assisted outputs are provided as drafting or analysis aids only and may be incomplete, inaccurate, or unsuitable for your situation.',
         'You are responsible for reviewing generated or stored materials before sending them to employers or publishing them publicly.',
         'To the extent permitted by law, Resume Hub is not liable for indirect, incidental, special, consequential, or punitive damages arising from your use of the service.',
       ],
