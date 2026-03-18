@@ -6,15 +6,15 @@ import { OllamaPromptPayload } from './resume-ai.prompt';
  */
 export function buildJobExtractionPrompt(text: string): OllamaPromptPayload {
   const systemPrompt = `You are a job description analyzer. Extract structured fields from job descriptions.
-Respond ONLY with valid JSON. If unsure about a field, leave it empty string - do NOT guess.
+Respond ONLY with valid JSON. Output EXACTLY this structure - no extra keys:
 
-## OUTPUT SCHEMA
-{
-  "title": { "value": "extracted title or empty string", "confidence": "high|medium|low" },
-  "company": { "value": "extracted company or empty string", "confidence": "high|medium|low" },
-  "location": { "value": "extracted location or empty string", "confidence": "high|medium|low" },
-  "remoteStatus": { "value": "REMOTE|HYBRID|ONSITE or empty string", "confidence": "high|medium|low" }
-}`;
+{"title":{"value":"","confidence":"high"},"company":{"value":"","confidence":"high"},"location":{"value":"","confidence":"high"},"remoteStatus":{"value":"","confidence":"high"}}
+
+Rules:
+- value: extracted string or empty ""
+- confidence: "high" if certain, "medium" if unsure, "low" if guessing
+- remoteStatus: "REMOTE" or "HYBRID" or "ONSITE" or "" (empty string if not mentioned)
+- NEVER add extra fields. NEVER add explanations.`;
 
   return {
     model: 'llama3',

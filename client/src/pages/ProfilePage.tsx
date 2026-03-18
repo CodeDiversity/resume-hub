@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -97,14 +97,25 @@ function cleanOptionalText(value: string): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+function normalizeOptionalUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+
+  return trimmed.startsWith('http://') || trimmed.startsWith('https://')
+    ? trimmed
+    : `https://${trimmed}`;
+}
+
 function buildUpdatePayload(form: ProfileDto): UpdateProfileDto {
   return {
     fullName: cleanOptionalText(form.fullName),
     phone: cleanOptionalText(form.phone ?? ''),
     city: cleanOptionalText(form.city ?? ''),
     state: cleanOptionalText(form.state ?? ''),
-    linkedInUrl: cleanOptionalText(form.linkedInUrl ?? ''),
-    portfolioUrl: cleanOptionalText(form.portfolioUrl ?? ''),
+    linkedInUrl: normalizeOptionalUrl(form.linkedInUrl ?? ''),
+    portfolioUrl: normalizeOptionalUrl(form.portfolioUrl ?? ''),
   };
 }
 
@@ -143,7 +154,7 @@ export default function ProfilePage() {
     }
   }, [isDirty, saveStatus]);
 
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -157,7 +168,7 @@ export default function ProfilePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [reset]);
 
   useEffect(() => {
     void loadProfile();

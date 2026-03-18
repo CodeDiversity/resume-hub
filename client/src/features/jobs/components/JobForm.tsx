@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -43,6 +43,7 @@ export default function JobForm({ open, onClose, onSubmit, job }: JobFormProps) 
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<JobFormData>({
     resolver: zodResolver(JobSchema),
@@ -131,22 +132,24 @@ export default function JobForm({ open, onClose, onSubmit, job }: JobFormProps) 
               placeholder="e.g., San Francisco, CA"
             />
 
-            <FormControl fullWidth>
+            <FormControl fullWidth error={!!errors.remoteStatus}>
               <InputLabel>Remote Status</InputLabel>
-              <Select
-                {...register('remoteStatus')}
-                label="Remote Status"
-                defaultValue=""
-              >
-                <MenuItem value="">
-                  <em>Not specified</em>
-                </MenuItem>
-                {REMOTE_OPTIONS.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </Select>
+              <Controller
+                name="remoteStatus"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} label="Remote Status" value={field.value || ''}>
+                    <MenuItem value="">
+                      <em>Not specified</em>
+                    </MenuItem>
+                    {REMOTE_OPTIONS.map((option) => (
+                      <MenuItem key={option} value={option}>
+                        {option}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
             </FormControl>
 
             <TextField

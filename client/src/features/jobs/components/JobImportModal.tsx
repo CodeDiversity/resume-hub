@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -54,6 +54,7 @@ export function JobImportModal({ open, onClose, onSave }: JobImportModalProps) {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors },
   } = useForm<ImportJobFormData>({
     resolver: zodResolver(ImportJobSchema),
@@ -211,20 +212,22 @@ export function JobImportModal({ open, onClose, onSave }: JobImportModalProps) {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <FormControl fullWidth>
                   <InputLabel>Remote Status</InputLabel>
-                  <Select
-                    {...register('remoteStatus')}
-                    label="Remote Status"
-                    defaultValue=""
-                  >
-                    <MenuItem value="">
-                      <em>Not specified</em>
-                    </MenuItem>
-                    {REMOTE_OPTIONS.map((option) => (
-                      <MenuItem key={option} value={option}>
-                        {option}
-                      </MenuItem>
-                    ))}
-                  </Select>
+                  <Controller
+                    name="remoteStatus"
+                    control={control}
+                    render={({ field }) => (
+                      <Select {...field} label="Remote Status" value={field.value || ''}>
+                        <MenuItem value="">
+                          <em>Not specified</em>
+                        </MenuItem>
+                        {REMOTE_OPTIONS.map((option) => (
+                          <MenuItem key={option} value={option}>
+                            {option}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
                 </FormControl>
                 {extractedData && (
                   <ConfidenceBadge confidence={extractedData.remoteStatus.confidence} />

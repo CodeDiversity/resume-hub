@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { BulletsService } from '../bullets/bullets.service';
 import { JobExtractionService } from '../ai/job-extraction.service';
 import {
@@ -9,16 +9,22 @@ import {
   BulletLibrary,
 } from './types';
 import { ParserEngineService } from './parser-engine.service';
-import { JSDOM } from 'jsdom';
-
-// Create DOMPurify with jsdom
-const window = new JSDOM('').window;
-const DOMPurify = require('dompurify')(window);
 import { ExtractJobResponse, ConfidenceLevel, KeywordMatch as KeywordMatchType, ExtractedField } from './dto/extract-job.dto';
 
 interface ExtractionResult {
   value: string;
   confidence: ConfidenceLevel;
+}
+
+function sanitizeJobText(rawText: string): string {
+  return rawText
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ')
+    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, ' ')
+    .replace(/<(?:br|\/p|\/div|\/li|\/h[1-6])\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/\r\n/g, '\n');
 }
 
 @Injectable()
@@ -28,6 +34,7 @@ export class ParserService {
   constructor(
     private readonly bulletsService: BulletsService,
     private readonly parserEngineService: ParserEngineService,
+    @Optional()
     private readonly jobExtractionService?: JobExtractionService,
   ) {}
 
@@ -67,7 +74,7 @@ export class ParserService {
    */
   extractJobFields(rawText: string): ExtractJobResponse {
     // Sanitize input before any parsing (QUAL-01)
-    const sanitizedText = DOMPurify.sanitize(rawText, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
+    const sanitizedText = sanitizeJobText(rawText);
 
     const title = this.extractTitle(sanitizedText);
     const company = this.extractCompany(sanitizedText);
@@ -97,7 +104,7 @@ export class ParserService {
    */
   async extractJobFieldsWithAI(rawText: string, useAi: boolean): Promise<ExtractJobResponse> {
     // Sanitize first
-    const sanitizedText = DOMPurify.sanitize(rawText, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
+    const sanitizedText = sanitizeJobText(rawText);
 
     let title: ExtractedField;
     let company: ExtractedField;
