@@ -1,6 +1,6 @@
 # Roadmap: Resume Hub
 
-**Last updated:** 2026-03-18
+**Last updated:** 2026-03-18 (Feature 94 added)
 
 ## Current State
 A comprehensive resume building and job application tracking app for developers at v4.0. Core flows working: resume building, job tracking, AI-powered tailoring, PDF export. Ship-check audit completed with 2 launch blockers identified.
@@ -57,6 +57,33 @@ A comprehensive resume building and job application tracking app for developers 
 - [x] **Feature 91: Resume Builder Header Auto-Population** — Pre-populate from profile (Implemented v3.13)
 - [x] **Feature 92: E2E Testing with Playwright** — 9 E2E tests covering auth, resume, export
 - [x] **Feature 93: One-Paste Job Import** — Parse job descriptions to prefetch fields (Phases 102-104 complete)
+
+---
+
+## Feature Details
+
+### Feature 94: Legal Pages
+**Goal**: Create Privacy Policy and Terms of Service pages required for legal compliance before launch.
+
+**Depends on**: Nothing
+
+**Requirements**:
+- Privacy Policy page at /privacy route
+- Terms of Service page at /terms route
+- Links in app footer
+
+**Success Criteria** (what must be TRUE):
+1. Privacy Policy page renders at /privacy with appropriate content
+2. Terms of Service page renders at /terms with appropriate content
+3. Both pages are linked from the app footer
+4. Pages are accessible without authentication (public routes)
+
+Tasks:
+- [ ] 94-01: Create Privacy Policy page component
+- [ ] 94-02: Create Terms of Service page component
+- [ ] 94-03: Add routes for /privacy and /terms
+- [ ] 94-04: Add footer links to both pages
+- [ ] 94-05: Ensure routes are public (no auth required)
 
 ---
 
@@ -143,7 +170,7 @@ Moonshots and ideas needing validation.
 | 91. Resume Builder Header Auto-Population | ✅ Implemented |
 | 92. E2E Testing with Playwright | ✅ Implemented |
 | 93. One-Paste Job Import | ✅ Implemented |
-| Launch Blockers (Privacy, Terms) | 🔴 Not started |
+| 94. Legal Pages (Privacy, Terms) | 🔴 Not started |
 | Quality Fixes (Password Reset, README, etc.) | 🟡 Not started |
 
 ---
