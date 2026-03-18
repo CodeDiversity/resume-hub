@@ -14,7 +14,7 @@ Requirements for v4.1 Legal Pages milestone.
 
 ### Integration
 
-- [ ] **LEG-03**: Both pages are linked from the app footer
+- [x] **LEG-03**: Both pages are linked from the app footer
 - [x] **LEG-04**: Pages are accessible without authentication (public routes)
 
 ## v4.0 Requirements (Complete)
@@ -56,7 +56,7 @@ Requirements for v4.1 Legal Pages milestone.
 |-------------|-------|--------|
 | LEG-01 | Phase 106 | Complete |
 | LEG-02 | Phase 106 | Complete |
-| LEG-03 | Phase 106 | Pending |
+| LEG-03 | Phase 106 | Complete |
 | LEG-04 | Phase 106 | Complete |
 
 **Coverage:**

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: milestone
 current_phase: 106
-current_plan: "02"
-status: in_progress
-last_updated: "2026-03-18T20:53:51Z"
-last_activity: 2026-03-18 — Completed 106-01 public legal pages
+current_plan: 02
+status: completed
+last_updated: "2026-03-18T21:02:24.078Z"
+last_activity: 2026-03-18 — Completed 106-02 shared legal footer links
 progress:
   total_phases: 18
-  completed_phases: 16
+  completed_phases: 17
   total_plans: 25
-  completed_plans: 24
+  completed_plans: 25
 ---
 
 # Project State: Resume Hub
@@ -25,8 +25,8 @@ progress:
 
 - **Current Phase:** 106
 - **Current Plan:** 02
-- **Status:** In Progress
-- **Last activity:** 2026-03-18 — Completed 106-01 public legal pages
+- **Status:** Completed
+- **Last activity:** 2026-03-18 — Completed 106-02 shared legal footer links
 
 ## Performance Metrics
 
@@ -40,6 +40,7 @@ progress:
 |-------|------|--------------|------------------|
 | 106 | Legal Pages - Privacy Policy and Terms of Service | 4 (LEG-01, LEG-02, LEG-03, LEG-04) | 5 |
 | Phase 106 P01 | 4 min | 3 tasks | 8 files |
+| Phase 106 P02 | 3min | 3 tasks | 5 files |
 
 ## Requirements Coverage
 
@@ -56,6 +57,9 @@ progress:
 - [Phase 106]: Registered /privacy and /terms only under PublicLayout to guarantee anonymous access.
 - [Phase 106]: Used content-driven legal page modules with a shared accordion layout to keep page components thin.
 - [Phase 106]: Set the legal-page return affordance to /login to avoid auth-state coupling in public routes.
+- [Phase 106]: Implemented legal navigation once in LegalFooter and reused it from both shells to avoid duplicated link markup.
+- [Phase 106]: Kept ProtectedRoute as the outer wrapper in MainLayout so auth redirects still happen before any protected shell content renders.
+- [Phase 106]: Validated shell behavior directly in tests with minimal route trees rather than relying on heavier page components.
 
 ### Roadmap Evolution
 - v4.0 completed: One-Paste Job Import (Phases 102-105)
@@ -66,5 +70,5 @@ progress:
 
 ## Session Continuity
 
-- **Last Action:** Completed 106-01-PLAN.md
-- **Next Step:** Execute 106-02-PLAN.md for shared footer links
+- **Last Action:** Completed 106-02-PLAN.md
+- **Next Step:** Phase 106 is complete; choose the next milestone or phase to execute
