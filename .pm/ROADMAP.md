@@ -1,6 +1,6 @@
 # Roadmap: Resume Hub
 
-**Last updated:** 2026-03-18 (Feature 94 COMPLETE)
+**Last updated:** 2026-03-18 (Feature 95 added - Password Reset)
 
 ## Current State
 A comprehensive resume building and job application tracking app for developers at v4.0. Core flows working: resume building, job tracking, AI-powered tailoring, PDF export. Legal pages (Privacy Policy, Terms of Service) implemented. Ship-check audit completed with 2 remaining launch blockers identified.
@@ -15,11 +15,7 @@ A comprehensive resume building and job application tracking app for developers 
 
 ## Quality Warnings (Should Fix Before Launch)
 
-### Password Reset Flow
-- **Why:** Users WILL forget passwords. No reset flow = users locked out = churn.
-- **Impact:** High · **Effort:** M
-- **Details:** Add forgot password / reset password flow with email token.
-- **Depends on:** None
+*(Password Reset Flow elevated to Feature 95)*
 
 ### Fix README
 - **Why:** Current README is Next.js boilerplate, not Resume Hub setup docs.
@@ -47,6 +43,7 @@ A comprehensive resume building and job application tracking app for developers 
 - [x] **Feature 91: Resume Builder Header Auto-Population** — Pre-populate from profile (Implemented v3.13)
 - [x] **Feature 92: E2E Testing with Playwright** — 9 E2E tests covering auth, resume, export
 - [x] **Feature 93: One-Paste Job Import** — Parse job descriptions to prefetch fields (Phases 102-104 complete)
+- [ ] **Feature 95: Password Reset Flow** — Forgot/reset password with email tokens (Not started)
 
 ---
 
@@ -77,6 +74,36 @@ Tasks:
 - [x] 94-03: Add routes for /privacy and /terms
 - [x] 94-04: Add footer links to both pages
 - [x] 94-05: Ensure routes are public (no auth required)
+
+---
+
+### Feature 95: Password Reset Flow
+**Goal**: Add forgot password / reset password flow so users can recover their accounts when they forget passwords.
+
+**Depends on**: Nothing (独立功能)
+
+**Requirements**:
+- Forgot Password page at /forgot-password route
+- Reset Password page at /reset-password route (with token)
+- Email token generation and validation
+- Password reset email delivery (or console log for dev)
+- Token expiry after set time (e.g., 1 hour)
+
+**Success Criteria** (what must be TRUE):
+1. User can request password reset by entering email
+2. User receives reset token (or sees console log in dev)
+3. User can set new password using valid token
+4. Invalid/expired tokens are rejected with clear error
+5. Old password no longer works after reset
+
+Tasks:
+- [ ] 95-01: Add ForgotPasswordPage component with email input
+- [ ] 95-02: Add ResetPasswordPage component with new password input
+- [ ] 95-03: Add auth routes for /forgot-password and /reset-password/:token
+- [ ] 95-04: Add password reset token generation and storage
+- [ ] 95-05: Add reset password endpoint in backend
+- [ ] 95-06: Add token expiry validation
+- [ ] 95-07: Add integration tests for reset flow
 
 ---
 
@@ -164,7 +191,8 @@ Moonshots and ideas needing validation.
 | 92. E2E Testing with Playwright | ✅ Implemented |
 | 93. One-Paste Job Import | ✅ Implemented |
 | 94. Legal Pages (Privacy, Terms) | ✅ Implemented |
-| Quality Fixes (Password Reset, README, etc.) | 🟡 Not started |
+| 95. Password Reset Flow | 🟡 Not started |
+| Quality Fixes (README, Deployment, 404) | 🟡 Not started |
 
 ---
 

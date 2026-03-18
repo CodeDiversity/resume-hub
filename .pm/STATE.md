@@ -1,6 +1,6 @@
 # PM State
 
-**Feature:** 94 (Next Feature)
+**Feature:** 95 (Password Reset Flow)
 **Created:** 2026-03-15
 **Last Synced:** 2026-03-18
 **Current Branch:** ai-integration
@@ -36,4 +36,4 @@
 - GSD Phase 106-02: Legal Footer ✅ COMPLETE
 
 ## Next Action
-Run `/pm:ship-check` to verify launch readiness, or `/pm:next-feature` to add Feature 95 (Additional Resume Templates).
+Run `/gsd:plan-phase` to plan Feature 95 (Password Reset Flow), or `/pm:ship-check` to verify launch readiness.
