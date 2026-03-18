@@ -28,8 +28,10 @@ describe('LegalPageLayout', () => {
 
     expect(screen.getByRole('heading', { name: 'Privacy Policy' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Return to login' })).toHaveAttribute('href', '/login')
+    expect(screen.getByText('Last updated March 18, 2026')).toBeInTheDocument()
     expect(screen.getByText('Information We Collect')).toBeInTheDocument()
     expect(screen.getByText('How We Use Information')).toBeInTheDocument()
+    expect(screen.getByText(/This policy explains what Resume Hub collects/i)).toBeInTheDocument()
   })
 
   it('shows expanded body copy for the default section and reveals another section on demand', async () => {
