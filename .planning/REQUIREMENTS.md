@@ -9,13 +9,13 @@ Requirements for v4.1 Legal Pages milestone.
 
 ### Legal
 
-- [ ] **LEG-01**: Privacy Policy page renders at /privacy with appropriate content
-- [ ] **LEG-02**: Terms of Service page renders at /terms with appropriate content
+- [x] **LEG-01**: Privacy Policy page renders at /privacy with appropriate content
+- [x] **LEG-02**: Terms of Service page renders at /terms with appropriate content
 
 ### Integration
 
 - [ ] **LEG-03**: Both pages are linked from the app footer
-- [ ] **LEG-04**: Pages are accessible without authentication (public routes)
+- [x] **LEG-04**: Pages are accessible without authentication (public routes)
 
 ## v4.0 Requirements (Complete)
 
@@ -54,10 +54,10 @@ Requirements for v4.1 Legal Pages milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| LEG-01 | Phase 106 | Pending |
-| LEG-02 | Phase 106 | Pending |
+| LEG-01 | Phase 106 | Complete |
+| LEG-02 | Phase 106 | Complete |
 | LEG-03 | Phase 106 | Pending |
-| LEG-04 | Phase 106 | Pending |
+| LEG-04 | Phase 106 | Complete |
 
 **Coverage:**
 - v4.1 requirements: 4 total
