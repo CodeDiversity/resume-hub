@@ -26,8 +26,8 @@
 - [x] Phase 103: AI-Assisted Extraction (2/2 plans) — COMPLETED 2026-03-18
   - [x] 103-01-PLAN.md — Server-side AI extraction service and endpoint
   - [x] 103-02-PLAN.md — Client-side integration with AI flag
-- [ ] Phase 104: Job Form Integration (1/1 plans) — pending
-  - [ ] 104-01-PLAN.md — Import-to-form flow with keyword visibility
+- [x] Phase 104: Job Form Integration (1/1 plans) — COMPLETED 2026-03-18
+  - [x] 104-01-PLAN.md — Import-to-form flow with keyword visibility
 
 </details>
 
