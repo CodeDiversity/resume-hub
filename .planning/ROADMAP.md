@@ -28,8 +28,8 @@
   - [x] 103-02-PLAN.md — Client-side integration with AI flag
 - [x] Phase 104: Job Form Integration (1/1 plans) — COMPLETED 2026-03-18
   - [x] 104-01-PLAN.md — Import-to-form flow with keyword visibility
-- [ ] Phase 105: Job Import Test Coverage (1/1 plans) — In Progress
-  - [ ] 105-01-PLAN.md — Create tests for job import extraction
+- [x] Phase 105: Job Import Test Coverage (1/1 plans) — COMPLETED 2026-03-18
+  - [x] 105-01-PLAN.md — Create tests for job import extraction (18 tests)
 
 </details>
 
