@@ -182,9 +182,22 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 
 ---
 
-## Next Milestone Goals
+## Current Milestone: v4.1 Legal Pages
 
-- [ ] Define next feature set via /gsd:new-milestone
+**Goal:** Create Privacy Policy and Terms of Service pages required for legal compliance before launch.
+
+**Target features:**
+- Privacy Policy page at /privacy route
+- Terms of Service page at /terms route
+- Links in app footer
+- Public access (no authentication required)
+
+### Active Requirements
+
+- [ ] LEG-01: Privacy Policy page renders at /privacy with appropriate content
+- [ ] LEG-02: Terms of Service page renders at /terms with appropriate content
+- [ ] LEG-03: Both pages are linked from the app footer
+- [ ] LEG-04: Pages are accessible without authentication (public routes)
 
 ---
 
