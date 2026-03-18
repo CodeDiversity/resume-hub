@@ -17,8 +17,12 @@ export interface ExtractJobResponse {
   keywords: KeywordMatch[];
 }
 
-export async function extractJobFields(text: string): Promise<ExtractJobResponse> {
-  const response = await fetch(`${API_BASE}/parser/extract-job`, {
+export async function extractJobFields(text: string, useAi?: boolean): Promise<ExtractJobResponse> {
+  const url = useAi !== undefined
+    ? `${API_BASE}/parser/extract-job?useAi=${useAi}`
+    : `${API_BASE}/parser/extract-job`;
+
+  const response = await fetch(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
