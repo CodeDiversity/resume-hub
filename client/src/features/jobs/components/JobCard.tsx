@@ -1,9 +1,11 @@
-import { Box, Typography, Chip, IconButton, Card, CardContent, CardActions } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { Box, Typography, Chip, IconButton, Card, CardContent, CardActions, Button } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import WorkIcon from '@mui/icons-material/Work';
+import TuneIcon from '@mui/icons-material/Tune';
 import type { Job } from '@/services/jobs';
 
 interface JobCardProps {
@@ -20,6 +22,7 @@ const remoteStatusColors: Record<string, 'success' | 'warning' | 'default'> = {
 };
 
 export default function JobCard({ job, onEdit, onDelete, onView }: JobCardProps) {
+  const navigate = useNavigate();
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '';
     return new Date(dateStr).toLocaleDateString('en-US', {
@@ -97,9 +100,41 @@ export default function JobCard({ job, onEdit, onDelete, onView }: JobCardProps)
             {job.jobDescription}
           </Typography>
         )}
+
+        {job.keywords && job.keywords.length > 0 && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1.5 }}>
+            {job.keywords.slice(0, 5).map((keyword, index) => (
+              <Chip
+                key={index}
+                label={keyword.text}
+                size="small"
+                variant="outlined"
+                sx={{ fontSize: '0.7rem' }}
+              />
+            ))}
+            {job.keywords.length > 5 && (
+              <Chip
+                label={`+${job.keywords.length - 5} more`}
+                size="small"
+                variant="outlined"
+                sx={{ fontSize: '0.7rem', fontStyle: 'italic' }}
+              />
+            )}
+          </Box>
+        )}
       </CardContent>
 
       <CardActions sx={{ justifyContent: 'flex-end', px: 2, pb: 2 }}>
+        {job.keywords && job.keywords.length > 0 && (
+          <Button
+            size="small"
+            startIcon={<TuneIcon />}
+            onClick={() => navigate(`/build-resume?job=${job.id}`)}
+            sx={{ mr: 'auto', fontSize: '0.75rem' }}
+          >
+            Tailor Resume
+          </Button>
+        )}
         {job.jobUrl && (
           <IconButton
             size="small"
