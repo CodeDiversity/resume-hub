@@ -2,6 +2,7 @@
 
 ## Milestones
 
+- 🔄 **v4.2: Template Experience** — Phases 110, 111, 112 (in progress)
 - ✅ **v4.1: Legal Pages + Password Reset** — Phases 106, 107-109, 01-pm-feature-95 (shipped 2026-03-19)
 - ✅ **v4.0: One-Paste Job Import** — Phases 102-105 (shipped 2026-03-18)
 - ✅ **v3.14: E2E Testing** — Phases 99-101 (shipped 2026-03-17)
@@ -10,20 +11,94 @@
 - ✅ **v3.11: Resume Contact Header** — Phase 96 (shipped 2026-03-16)
 - ✅ **v3.10: AI Feature Flag** — Phase 95 (shipped 2026-03-15)
 
-<details>
-<summary>✅ v4.1 (Phases 106, 107-109, 01-pm-feature-95) — SHIPPED 2026-03-19</summary>
+---
 
-- [x] Phase 106: Legal Pages (2/2 plans) — /privacy, /terms, LegalFooter
-- [x] Phase 107: Fix REQUIREMENTS.md traceability (1/1 plans)
-- [x] Phase 108: Migrate Phase 93 to @shared/forms (1/1 plans)
-- [x] Phase 109: Add VALIDATION.md to phases 90-94 (1/1 plans)
-- [x] Phase 01-pm-feature-95: Password Reset Flow (3/3 plans)
+## v4.2: Template Experience
 
-</details>
+**Goal:** Improve resume template visual quality and add template selection UX.
 
-## In Progress
+### Phases
 
-No phases in progress. Start a new milestone with `/gsd:new-milestone`.
+- [ ] **Phase 110: Modern Template Refinement** — Improve template visual design (TPL-01)
+- [ ] **Phase 111: Visual Template Picker** — Show actual template preview thumbnails (TPL-02)
+- [ ] **Phase 112: Template Customization** — Font selection, drag-and-drop sections, persistence (TPL-03, TPL-04, TPL-05)
+
+### Phase Details
+
+#### Phase 110: Modern Template Refinement
+**Goal:** Users see improved visual design with better typography, spacing, and hierarchy
+
+**Depends on:** None (first phase of milestone)
+
+**Requirements:** TPL-01
+
+**Success Criteria** (what must be TRUE):
+1. Modern template header card displays without "Resume Snapshot" label
+2. Contact pills render with consistent styling across all resume types
+3. Section headings show clear typographic hierarchy (size, weight distinguishable)
+4. Section spacing is consistent throughout the document
+5. Modern template looks cohesive and contemporary
+
+**Plans:** TBD
+
+---
+
+#### Phase 111: Visual Template Picker
+**Goal:** Users can see actual template previews when selecting a template for their resume
+
+**Depends on:** Phase 110
+
+**Requirements:** TPL-02
+
+**Success Criteria** (what must be TRUE):
+1. Template picker displays rendered template previews (not abstract colored boxes)
+2. Previews show meaningful layout and typography with sample data
+3. Previews load efficiently (lazy loading acceptable)
+4. Picker maintains responsive behavior on mobile devices
+
+**Plans:** TBD
+
+---
+
+#### Phase 112: Template Customization
+**Goal:** Users can personalize their resume templates and have those choices persist
+
+**Depends on:** Phase 111
+
+**Requirements:** TPL-03, TPL-04, TPL-05
+
+**Success Criteria** (what must be TRUE):
+1. User can select font family from at least 3 options (Roboto, Georgia, Arial)
+2. User can reorder resume sections via drag-and-drop in the builder
+3. Selected font applies to PDF and HTML renders
+4. Section order changes apply to PDF and HTML renders
+5. Template selection and customization persists when user returns to resume
+
+**Plans:** TBD
+
+---
+
+## Phase Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 110. Modern Template Refinement | 0/? | Not started | - |
+| 111. Visual Template Picker | 0/? | Not started | - |
+| 112. Template Customization | 0/? | Not started | - |
+
+---
+
+## Coverage
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| TPL-01 | Phase 110 | Pending |
+| TPL-02 | Phase 111 | Pending |
+| TPL-03 | Phase 112 | Pending |
+| TPL-04 | Phase 112 | Pending |
+| TPL-05 | Phase 112 | Pending |
+
+**Coverage:** 5/5 v1 requirements mapped
 
 ---
 
