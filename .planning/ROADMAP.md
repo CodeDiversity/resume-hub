@@ -39,7 +39,8 @@
 4. Section spacing is consistent throughout the document
 5. Modern template looks cohesive and contemporary
 
-**Plans:** TBD
+**Plans:** 1 plan
+- [ ] 110-01-PLAN.md — ModernTemplate refinements and PDFSection accent underline
 
 ---
 
@@ -82,7 +83,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 110. Modern Template Refinement | 0/? | Not started | - |
+| 110. Modern Template Refinement | 0/? | Planned | - |
 | 111. Visual Template Picker | 0/? | Not started | - |
 | 112. Template Customization | 0/? | Not started | - |
 
@@ -92,7 +93,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TPL-01 | Phase 110 | Pending |
+| TPL-01 | Phase 110 | Planned |
 | TPL-02 | Phase 111 | Pending |
 | TPL-03 | Phase 112 | Pending |
 | TPL-04 | Phase 112 | Pending |
