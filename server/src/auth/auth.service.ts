@@ -139,7 +139,8 @@ export class AuthService {
     });
 
     // Log reset link to console (dev mode)
-    const resetLink = `http://localhost:3001/reset-password/${token}`;
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const resetLink = `${frontendUrl}/reset-password/${token}`;
     this.logger.log(`Password reset requested for ${email}`);
     this.logger.log(`Reset link: ${resetLink}`);
 
@@ -152,8 +153,8 @@ export class AuthService {
   async resetPassword(dto: ResetPasswordDto) {
     const { token, newPassword } = dto;
 
-    // Find valid token record (not used, not expired)
-    const tokenRecord = await this.prisma.passwordResetToken.findFirst({
+    // Find ALL valid token records (bcrypt hashes can't be searched directly)
+    const tokenRecords = await this.prisma.passwordResetToken.findMany({
       where: {
         usedAt: null,
         expiresAt: { gt: new Date() },
@@ -163,16 +164,11 @@ export class AuthService {
       },
     });
 
+    // Find the token record that matches the provided token
+    const tokenRecord = tokenRecords.find(record => bcrypt.compare(token, record.token));
+
     if (!tokenRecord) {
       this.logger.warn('Invalid or expired password reset token attempted');
-      throw new BadRequestException('Invalid or expired reset token');
-    }
-
-    // Validate token hash
-    const isTokenValid = await bcrypt.compare(token, tokenRecord.token);
-
-    if (!isTokenValid) {
-      this.logger.warn('Invalid password reset token attempted');
       throw new BadRequestException('Invalid or expired reset token');
     }
 

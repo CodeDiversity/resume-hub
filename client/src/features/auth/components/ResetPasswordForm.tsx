@@ -29,12 +29,13 @@ export default function ResetPasswordForm() {
     formState: { errors },
   } = useForm<ResetPasswordDto>({
     resolver: zodResolver(ResetPasswordSchema),
+    defaultValues: { token: token || '' },
     mode: 'all',
   });
 
   const onSubmit = async (data: ResetPasswordDto) => {
     try {
-      await resetPassword({ token: token || '', newPassword: data.newPassword, confirmPassword: data.confirmPassword }).unwrap();
+      await resetPassword({ token: data.token, newPassword: data.newPassword, confirmPassword: data.confirmPassword }).unwrap();
       dispatch(showSnackbar({ message: 'Password reset successful!', severity: 'success' }));
       navigate('/login');
     } catch (err) {
