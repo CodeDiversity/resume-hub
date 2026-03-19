@@ -42,6 +42,34 @@ Requirements for v4.1 Legal Pages milestone.
 - [x] **QUAL-02**: Error messages for invalid input — v4.0
 - [x] **QUAL-03**: Low-confidence fields default to empty — v4.0
 
+## Password Reset (v4.2)
+
+Requirements for Feature 95 - Password Reset Flow.
+
+### Data Model
+
+- [ ] **PR-01**: User can request password reset by entering email
+- [ ] **PR-02**: PasswordResetToken stored in database with hashed token
+- [ ] **PR-03**: Token expires after 1 hour
+- [ ] **PR-04**: Token can only be used once
+- [ ] **PR-05**: User password updated and passwordChangedAt recorded
+
+### API
+
+- [ ] **PR-06**: POST /auth/forgot-password accepts email, generates token
+- [ ] **PR-07**: POST /auth/reset-password validates token, updates password
+- [ ] **PR-08**: Generic response returned to prevent email enumeration
+- [ ] **PR-09**: Rate limit forgot-password endpoint (max 3 requests per hour per IP)
+
+### Frontend
+
+- [ ] **PR-10**: User can access /forgot-password page without authentication
+- [ ] **PR-11**: User can access /reset-password/:token page with valid token
+- [ ] **PR-12**: User can submit email to request password reset
+- [ ] **PR-13**: User can set new password with valid token
+- [ ] **PR-14**: Invalid/expired token shows appropriate error
+- [ ] **PR-15**: "Forgot Password?" link on LoginForm
+
 ## Out of Scope
 
 | Feature | Reason |
@@ -58,6 +86,7 @@ Requirements for v4.1 Legal Pages milestone.
 | LEG-02 | Phase 106 | Complete |
 | LEG-03 | Phase 106 | Complete |
 | LEG-04 | Phase 106 | Complete |
+| PR-01 through PR-15 | Phase 1 | In Progress |
 
 **Coverage:**
 - v4.1 requirements: 4 total
