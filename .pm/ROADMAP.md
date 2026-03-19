@@ -112,25 +112,32 @@ Tasks:
 
 ---
 
-### Feature 96: Fix README
-**Goal**: Replace boilerplate README with proper Resume Hub setup documentation.
+### Feature 97: Refine & Expand Resume Templates
+**Goal**: Fix visual issues in existing templates (Classic, Modern, Minimal) and add a developer-focused variant with GitHub/tech prominence.
 
 **Depends on**: Nothing
 
 **Requirements**:
-- Setup instructions (npm install, database setup, env config)
-- Running dev server instructions
-- Brief feature overview for new users
+- Fix "Resume" eyebrow label in Classic template
+- Fix "Resume Snapshot" label in Modern template
+- Fix "Selected Profile" label in Minimal template
+- Fix Modern template PDF export compatibility (gradient headers)
+- Add Developer template with: GitHub link prominence, tech stack skills section, open source project emphasis
+- Ensure all templates render consistently in PDF export
 
 **Success Criteria**:
-1. README contains step-by-step setup for local development
-2. README documents all required environment variables
-3. README includes how to run the dev server
+1. All 3 existing templates have professional, non-confusing labels
+2. Modern template exports correctly to PDF (no gradient rendering issues)
+3. Developer template added as 4th option in template picker
+4. All 4 templates have consistent section structure
 
 Tasks:
-- [ ] 96-01: Replace boilerplate README with proper setup docs
-- [ ] 96-02: Document environment variables from .env.example
-- [ ] 96-03: Add "Getting Started" section with run commands
+- [ ] 97-01: Fix Classic template — remove/relabel "Resume" eyebrow
+- [ ] 97-02: Fix Modern template — remove "Resume Snapshot", fix gradient for PDF
+- [ ] 97-03: Fix Minimal template — remove "Selected Profile" label
+- [ ] 97-04: Create Developer template (GitHub prominence, tech stack section)
+- [ ] 97-05: Verify PDF export for all 4 templates
+- [ ] 97-06: Add new templates to template picker UI
 
 ---
 
@@ -148,10 +155,10 @@ Tasks:
 ## Horizon 1 — Now (Next 2-4 weeks)
 Quick wins and high-impact improvements.
 
-### Additional Resume Templates
-- **Why:** Users want variety for different job types.
-- **Impact:** High · **Effort:** S
-- **Details:** Add 3 more templates: Developer-focused (GitHub/tech stack), Executive (formal), Academic (publications)
+### Resume Template Refinement & Expansion (Feature 97)
+- **Why:** Existing templates have labeling issues; users want developer-focused option.
+- **Impact:** High · **Effort:** M
+- **Details:** Fix Classic/Modern/Minimal visual issues, add Developer template with GitHub prominence
 - **Depends on:** None
 
 ### Cover Letter Generation
@@ -220,6 +227,7 @@ Moonshots and ideas needing validation.
 | 94. Legal Pages (Privacy, Terms) | ✅ Implemented |
 | 95. Password Reset Flow | ✅ Implemented |
 | 96. Fix README | ✅ Implemented |
+| 97. Refine & Expand Resume Templates | 🟡 Not started |
 | Quality Fixes (Deployment, 404) | 🟡 Not started |
 
 ---
