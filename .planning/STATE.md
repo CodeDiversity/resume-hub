@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.1
+milestone: v4.2
 milestone_name: milestone
-current_phase: 109
-current_plan: Not started
+current_phase: null
+current_plan: null
 status: planning
-last_updated: "2026-03-19T14:18:04.741Z"
-last_activity: "2026-03-19 — Completed 108-01: migrate phase 93 forms to shared schemas"
+last_updated: "2026-03-19T14:40:00.000Z"
+last_activity: "2026-03-19 — Completed v4.1 milestone: Legal Pages + Password Reset"
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State: Resume Hub
@@ -19,43 +19,34 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Executing v4.1 Legal Pages
+- **Current Focus:** Planning next milestone
 
 ## Current Position
 
-- **Current Phase:** 109
-- **Current Plan:** Not started
-- **Status:** Ready to plan
-- **Last activity:** 2026-03-19 — Completed 108-01: migrate phase 93 forms to shared schemas
+- **Current Phase:** None (milestone complete)
+- **Status:** Ready for new milestone
+- **Last activity:** 2026-03-19 — Completed v4.1 milestone
 
 ## Performance Metrics
 
 - **Velocity:** 1 plan / 8 min (v3.10 baseline)
-- **Quality:** 100% requirements verified in previous milestone
-- **Last Milestone:** v4.0 One-Paste Job Import (2026-03-18)
+- **Quality:** 100% requirements verified in v4.1
+- **Last Milestone:** v4.1 Legal Pages + Password Reset (shipped 2026-03-19)
 
-## Phase Structure
+## Last Milestone: v4.1
 
-| Phase | Goal | Requirements | Success Criteria |
-|-------|------|--------------|------------------|
-| 01-pm-feature-95 | Password Reset Flow | 5 (PR-01, PR-02, PR-03, PR-04, PR-05) | 3 |
-| Phase 01-01 | 14 min | 2 tasks | 2 files |
-| Phase 01-02 | 4 min | 3 tasks | 2 files |
-| 106 | Legal Pages - Privacy Policy and Terms of Service | 4 (LEG-01, LEG-02, LEG-03, LEG-04) | 5 |
-| Phase 106 P01 | 4 min | 3 tasks | 8 files |
-| Phase 106 P02 | 3min | 3 tasks | 5 files |
-| Phase 01-pm-feature-95 P03 | 8 | 5 tasks | 6 files |
-| Phase 109 P01 | 2 | 4 tasks | 4 files |
-| Phase 108 P01 | 5 | 3 tasks | 3 files |
+**Shipped:** 2026-03-19
+**Phases:** 106, 107, 108, 109, 01-pm-feature-95 (5 phases, 8 plans)
 
-## Requirements Coverage
+### Accomplishments
+- Privacy Policy and Terms of Service pages with footer links
+- Complete password reset flow (forgot-password, reset-password with token)
+- Fixed REQUIREMENTS.md traceability
+- Migrated forms to @shared/forms schemas
+- Added VALIDATION.md to phases 90-94
 
-| Category | Requirements | Phase |
-|----------|--------------|-------|
-| Password Reset | PR-01 through PR-05 | 01-pm-feature-95 |
-| Legal | LEG-01 through LEG-04 | 106 |
-
-**Total:** 9 requirements mapped to 2 phases
+### Known Gaps
+- Phase 106: Missing VERIFICATION.md (only VALIDATION.md exists)
 
 ## Accumulated Context
 
@@ -63,23 +54,15 @@ progress:
 - [v4.1]: All legal requirements grouped into single Phase 106 for efficiency
 - [Phase 106]: Registered /privacy and /terms only under PublicLayout to guarantee anonymous access.
 - [Phase 106]: Used content-driven legal page modules with a shared accordion layout to keep page components thin.
-- [Phase 106]: Set the legal-page return affordance to /login to avoid auth-state coupling in public routes.
 - [Phase 106]: Implemented legal navigation once in LegalFooter and reused it from both shells to avoid duplicated link markup.
-- [Phase 106]: Kept ProtectedRoute as the outer wrapper in MainLayout so auth redirects still happen before any protected shell content renders.
-- [Phase 106]: Validated shell behavior directly in tests with minimal route trees rather than relying on heavier page components.
-- [Phase 01-pm-feature-95]: Created PasswordResetToken model with relation to User for password reset tokens
-- [Phase 01-pm-feature-95]: Used Zod schemas with refine for password confirmation validation (same pattern as RegisterSchema)
-- [Phase 01-pm-feature-95]: Implemented forgot-password endpoint with rate limiting (3/hour per IP)
-- [Phase 01-pm-feature-95]: Implemented reset-password endpoint with bcrypt-hashed token validation
-- [Phase 01-pm-feature-95]: Generic responses on forgot-password to prevent email enumeration
-- [Phase 01-pm-feature-95]: Created page wrapper files for ForgotPasswordPage and ResetPasswordPage following Login/Register pattern
-- [Phase 108]: Migrated JobForm, ApplicationForm, and InterviewForm to use shared schemas from @shared/forms/application-tracking.schema, eliminating duplicate schema definitions
+- [Phase 01-pm-feature-95]: PasswordResetToken model with bcrypt-hashed token, 1-hour expiry, single-use
+- [Phase 01-pm-feature-95]: Rate limiting on forgot-password (3/hour per IP)
+- [Phase 01-pm-feature-95]: Generic responses prevent email enumeration
+- [Phase 108]: Migrated JobForm, ApplicationForm, InterviewForm to @shared/forms
 
 ### Roadmap Evolution
+- v4.1 completed: Legal Pages + Password Reset (Phases 106, 107-109, 01)
 - v4.0 completed: One-Paste Job Import (Phases 102-105)
-- v4.1 started: Legal Pages (Phase 106), Password Reset Flow (Phase 01-pm-feature-95)
-- Phase 01-pm-feature-95 Plan 01 completed: Password reset schema (Prisma + Zod DTOs)
-- Phase 01-pm-feature-95 Plan 02 completed: Password reset API endpoints (forgot-password, reset-password)
 
 ### Todos & Blockers
 - None
@@ -95,5 +78,5 @@ progress:
 
 ## Session Continuity
 
-- **Last Action:** Completed 108-01-PLAN.md (migrate phase 93 forms to shared schemas)
-- **Next Step:** Phase 108 Plan 02 (if exists) or next phase
+- **Last Action:** Completed v4.1 milestone completion
+- **Next Step:** Start new milestone with `/gsd:new-milestone`
