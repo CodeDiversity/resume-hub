@@ -78,8 +78,9 @@ progress:
 | 35 | investigate experience reference in organize section | 2026-03-19 | | [35-investigate-experience-reference-in-orga](./quick/35-investigate-experience-reference-in-orga/) |
 | 36 | remove unused Experience section from resume builder | 2026-03-19 | | [36-remove-unused-experience-section-from-re](./quick/36-remove-unused-experience-section-from-re/) |
 | 37 | Work History should be defaulted to the top of the sections in the Organize sections | 2026-03-19 | 05da34ef | [37-work-history-should-be-defaulted-to-the-](./quick/37-work-history-should-be-defaulted-to-the-/) |
+| 38 | Add Inter, Source Sans 3, and Lora to allowed font families | 2026-03-19 | 83c04ae5 | [38-add-a-few-more-fonts-for-resume-templa](./quick/38-add-a-few-more-fonts-for-resume-template/) |
 
 ## Session Continuity
 
-- **Last Action:** Completed plan 110-01 (Modern Template Refinement) - header redesign approved
+- **Last Action:** Completed quick task 38 - Added Inter, Source Sans 3, Lora to ALLOWED_FONT_FAMILIES (7 fonts total)
 - **Next Step:** `/gsd:plan-phase 110` for remaining plans
