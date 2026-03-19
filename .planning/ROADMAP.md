@@ -57,7 +57,8 @@
 3. Previews load efficiently (lazy loading acceptable)
 4. Picker maintains responsive behavior on mobile devices
 
-**Plans:** TBD
+**Plans:** 1 plan
+- [ ] 111-01-PLAN.md — Visual template picker with rendered HTML previews
 
 ---
 
@@ -84,7 +85,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 110. Modern Template Refinement | 1/1 | Complete    | 2026-03-19 |
-| 111. Visual Template Picker | 0/? | Not started | - |
+| 111. Visual Template Picker | 0/1 | Not started | - |
 | 112. Template Customization | 0/? | Not started | - |
 
 ---
