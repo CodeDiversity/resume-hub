@@ -129,7 +129,7 @@ export default function JobCard({ job, onEdit, onDelete, onView }: JobCardProps)
           <Button
             size="small"
             startIcon={<TuneIcon />}
-            onClick={() => navigate(`/build-resume?job=${job.id}`)}
+            onClick={() => navigate(`/resumes/build?job=${job.id}`)}
             sx={{ mr: 'auto', fontSize: '0.75rem' }}
           >
             Tailor Resume
