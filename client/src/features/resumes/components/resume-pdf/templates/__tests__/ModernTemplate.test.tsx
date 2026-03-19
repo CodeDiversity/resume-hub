@@ -120,13 +120,14 @@ describe("ModernTemplate", () => {
     );
 
     const views = getAllByTestId("pdf-view");
-    // Contact pills are inside the header View; find ones with transparent bg and theme border
+    // Contact pills have transparent background (outlined style, not white fill)
     const pillViews = views.filter((view) => {
       const style = flattenStyle((view as HTMLElement).style);
-      return style.backgroundColor === "transparent" && style.borderColor === "#2563eb";
+      return style.backgroundColor === "transparent";
     });
 
-    expect(pillViews.length).toBeGreaterThan(0);
+    // We have 3 contacts, so should have 3 pill views with transparent background
+    expect(pillViews.length).toBe(3);
   });
 
   it("renders name and title in header", () => {

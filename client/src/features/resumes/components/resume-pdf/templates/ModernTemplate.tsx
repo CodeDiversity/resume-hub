@@ -28,22 +28,19 @@ const ModernHeader: React.FC<{
           borderWidth: 1,
           borderColor: `${themeColor}33`,
           borderRadius: 12,
-          padding: 18,
+          padding: 16,
         },
       ]}
     >
       <View style={tw('flex-row items-start')}>
         <View style={tw('flex-1')}>
-          <Text style={[tw('text-xs uppercase mb-2'), { color: themeColor, letterSpacing: 2.4 }]}>
-            Resume Snapshot
-          </Text>
           {displayName && (
             <Text style={[tw('text-2xl font-bold mb-1'), { color: '#111827' }]}>
               {displayName}
             </Text>
           )}
           {title && (
-            <Text style={tw('text-base font-semibold text-gray-700 mb-2')}>
+            <Text style={[tw('text-base font-semibold mb-2'), { color: themeColor }]}>
               {title}{company && ` at ${company}`}
             </Text>
           )}
@@ -53,21 +50,21 @@ const ModernHeader: React.FC<{
             <View
               key={index}
               style={{
-                backgroundColor: '#ffffff',
-                borderRadius: 999,
-                paddingVertical: 5,
-                paddingHorizontal: 10,
-                marginBottom: index < contacts.length - 1 ? 6 : 0,
-                borderWidth: 1,
-                borderColor: '#e5e7eb',
+                backgroundColor: 'transparent',
+                borderRadius: 9999,
+                paddingVertical: 4,
+                paddingHorizontal: 8,
+                marginBottom: index < contacts.length - 1 ? 4 : 0,
+                borderWidth: 1.5,
+                borderColor: themeColor,
               }}
             >
               {contact.href ? (
-                <Link src={contact.href} style={tw('text-xs text-gray-600')}>
+                <Link src={contact.href} style={[tw('text-xs'), { color: themeColor }]}>
                   {contact.text}
                 </Link>
               ) : (
-                <Text style={tw('text-xs text-gray-600')}>{contact.text}</Text>
+                <Text style={[tw('text-xs'), { color: themeColor }]}>{contact.text}</Text>
               )}
             </View>
           ))}
