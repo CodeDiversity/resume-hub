@@ -1,8 +1,9 @@
-import { Injectable, UnauthorizedException, ConflictException, Logger } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException, Logger, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcryptjs';
-import { RegisterDto, LoginDto } from '@shared/forms/auth.schema';
+import * as crypto from 'crypto';
+import { RegisterDto, LoginDto, ForgotPasswordDto, ResetPasswordDto } from '@shared/forms/auth.schema';
 
 @Injectable()
 export class AuthService {
@@ -96,5 +97,106 @@ export class AuthService {
       id: user.id,
       email: user.email,
     };
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto) {
+    const { email } = dto;
+
+    // Find user by email (if exists - DON'T reveal if user exists)
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+    });
+
+    // Always return generic success message to prevent email enumeration
+    if (!user) {
+      this.logger.warn(`Forgot password requested for non-existent email: ${email}`);
+      return { message: 'If an account exists with this email, a reset link has been sent.' };
+    }
+
+    // Delete any existing unused tokens for this user
+    await this.prisma.passwordResetToken.deleteMany({
+      where: {
+        userId: user.id,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    // Generate token
+    const token = crypto.randomBytes(32).toString('hex');
+    const hashedToken = await bcrypt.hash(token, 10);
+
+    // Set expiry to 1 hour from now
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+    // Create token record
+    await this.prisma.passwordResetToken.create({
+      data: {
+        token: hashedToken,
+        userId: user.id,
+        expiresAt,
+      },
+    });
+
+    // Log reset link to console (dev mode)
+    const resetLink = `http://localhost:3001/reset-password/${token}`;
+    this.logger.log(`Password reset requested for ${email}`);
+    this.logger.log(`Reset link: ${resetLink}`);
+
+    // In production, you would send an email here
+    // await this.sendResetEmail(email, resetLink);
+
+    return { message: 'If an account exists with this email, a reset link has been sent.' };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const { token, newPassword } = dto;
+
+    // Find valid token record (not used, not expired)
+    const tokenRecord = await this.prisma.passwordResetToken.findFirst({
+      where: {
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      include: {
+        user: true,
+      },
+    });
+
+    if (!tokenRecord) {
+      this.logger.warn('Invalid or expired password reset token attempted');
+      throw new BadRequestException('Invalid or expired reset token');
+    }
+
+    // Validate token hash
+    const isTokenValid = await bcrypt.compare(token, tokenRecord.token);
+
+    if (!isTokenValid) {
+      this.logger.warn('Invalid password reset token attempted');
+      throw new BadRequestException('Invalid or expired reset token');
+    }
+
+    // Mark token as used
+    await this.prisma.passwordResetToken.update({
+      where: { id: tokenRecord.id },
+      data: { usedAt: new Date() },
+    });
+
+    // Hash new password
+    const salt = await bcrypt.genSalt();
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    // Update user password and set passwordChangedAt
+    await this.prisma.user.update({
+      where: { id: tokenRecord.user.id },
+      data: {
+        password: hashedPassword,
+        passwordChangedAt: new Date(),
+      },
+    });
+
+    this.logger.log(`Password reset successful for user: ${tokenRecord.user.email}`);
+
+    return { message: 'Password has been reset successfully' };
   }
 }
