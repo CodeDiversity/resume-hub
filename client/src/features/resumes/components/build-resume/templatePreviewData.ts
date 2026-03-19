@@ -86,11 +86,13 @@ const sampleProjects = [
 
 /**
  * Sample visible sections for template previews.
+ * Note: type property is included because buildResumeRenderModel uses section.type
+ * to identify work history sections (not just the title).
  */
 const sampleVisibleSections = [
-  { title: 'Work History', bulletIds: ['b1', 'b2', 'b3', 'b4'], visible: true },
-  { title: 'Skills', bulletIds: [], visible: true },
-  { title: 'Education', bulletIds: [], visible: true },
+  { title: 'Work History', bulletIds: ['b1', 'b2', 'b3', 'b4'], visible: true, type: 'work-history' as const },
+  { title: 'Skills', bulletIds: [], visible: true, type: 'skills' as const },
+  { title: 'Education', bulletIds: [], visible: true, type: 'education' as const },
 ];
 
 /**
