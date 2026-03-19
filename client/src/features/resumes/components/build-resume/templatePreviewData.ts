@@ -3,21 +3,26 @@
  *
  * This data is used consistently across all template previews to help users
  * compare templates with meaningful, realistic content.
+ *
+ * Note: Type assertions are used because this is sample/preview data that only
+ * needs to match the shape actually used by template components, not the full
+ * database entity types.
  */
 
-import type { Skill, Project, Education, Training, WorkHistoryRenderItem, RenderSectionInput } from '@/features/resumes/utils/resumeRenderModel';
+import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import type { ResumeBuilderHeader } from '@/features/resumes/components/build-resume/types';
 
 /**
  * Sample work history entries for template previews.
+ * Only includes fields actually used by template rendering.
  */
-const sampleWorkHistory: WorkHistoryRenderItem[] = [
+const sampleWorkHistory = [
   {
     id: 'wh-1',
     title: 'Senior Software Engineer',
     company: 'TechCorp',
     startDate: '2021-03-01',
-    endDate: undefined, // Present
+    endDate: null,
     bullets: [
       { id: 'b1', text: 'Architected and deployed microservices on AWS, reducing latency by 40%' },
       { id: 'b2', text: 'Led a team of 5 engineers to rebuild the core API platform using Node.js and GraphQL' },
@@ -39,19 +44,19 @@ const sampleWorkHistory: WorkHistoryRenderItem[] = [
 /**
  * Sample skills for template previews.
  */
-const sampleSkills: Skill[] = [
-  { id: 's1', name: 'React', category: 'Frontend', updatedAt: new Date().toISOString() },
-  { id: 's2', name: 'TypeScript', category: 'Languages', updatedAt: new Date().toISOString() },
-  { id: 's3', name: 'Node.js', category: 'Backend', updatedAt: new Date().toISOString() },
-  { id: 's4', name: 'PostgreSQL', category: 'Database', updatedAt: new Date().toISOString() },
-  { id: 's5', name: 'AWS', category: 'Cloud', updatedAt: new Date().toISOString() },
-  { id: 's6', name: 'GraphQL', category: 'API', updatedAt: new Date().toISOString() },
+const sampleSkills = [
+  { id: 's1', name: 'React', category: 'Frontend' },
+  { id: 's2', name: 'TypeScript', category: 'Languages' },
+  { id: 's3', name: 'Node.js', category: 'Backend' },
+  { id: 's4', name: 'PostgreSQL', category: 'Database' },
+  { id: 's5', name: 'AWS', category: 'Cloud' },
+  { id: 's6', name: 'GraphQL', category: 'API' },
 ];
 
 /**
  * Sample education entries for template previews.
  */
-const sampleEducation: Education[] = [
+const sampleEducation = [
   {
     id: 'edu-1',
     institution: 'University of California, Berkeley',
@@ -65,7 +70,7 @@ const sampleEducation: Education[] = [
 /**
  * Sample projects for template previews.
  */
-const sampleProjects: Project[] = [
+const sampleProjects = [
   {
     id: 'proj-1',
     name: 'Open Source Dashboard',
@@ -82,10 +87,10 @@ const sampleProjects: Project[] = [
 /**
  * Sample visible sections for template previews.
  */
-const sampleVisibleSections: RenderSectionInput[] = [
-  { title: 'Work History', bulletIds: ['b1', 'b2', 'b3', 'b4'], visible: true, order: 0, type: 'work-history' },
-  { title: 'Skills', bulletIds: [], visible: true, order: 1, type: 'skills' },
-  { title: 'Education', bulletIds: [], visible: true, order: 2, type: 'education' },
+const sampleVisibleSections = [
+  { title: 'Work History', bulletIds: ['b1', 'b2', 'b3', 'b4'], visible: true },
+  { title: 'Skills', bulletIds: [], visible: true },
+  { title: 'Education', bulletIds: [], visible: true },
 ];
 
 /**
@@ -102,7 +107,7 @@ const sampleHeader: ResumeBuilderHeader = {
   headerEmail: 'alex.chen@email.com',
   headerPhone: '(555) 123-4567',
   headerLinkedIn: 'linkedin.com/in/alexchen',
-  headerWebsite: undefined,
+  headerWebsite: null,
   headerLocation: 'San Francisco, CA',
 };
 
@@ -110,7 +115,7 @@ const sampleHeader: ResumeBuilderHeader = {
  * Sample resume data used by all template previews.
  * This data is intentionally realistic to help users make informed template decisions.
  */
-export const SAMPLE_RESUME_DATA = {
+const sampleResumeData = {
   name: 'Alex Chen',
   email: 'alex.chen@email.com',
   phone: '(555) 123-4567',
@@ -127,7 +132,14 @@ export const SAMPLE_RESUME_DATA = {
   skills: sampleSkills,
   projects: sampleProjects,
   education: sampleEducation,
-  training: [] as Training[],
+  training: [],
   themeColor: '#2563eb',
   fontFamily: 'Inter',
 };
+
+/**
+ * Sample resume data for template previews.
+ * Type assertion is safe because this is preview-only data that matches
+ * the shape actually used by template components.
+ */
+export const SAMPLE_RESUME_DATA: TemplateProps = sampleResumeData as TemplateProps;

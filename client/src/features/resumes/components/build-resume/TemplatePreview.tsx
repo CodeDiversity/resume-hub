@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import type { TemplateId } from '@/features/resumes/components/build-resume/types';
+import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { ModernHtml } from '@/features/resumes/components/templates/ModernHtml';
 import { ClassicHtml } from '@/features/resumes/components/templates/ClassicHtml';
 import { MinimalHtml } from '@/features/resumes/components/templates/MinimalHtml';
@@ -145,7 +146,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   const TemplateComponent = getHtmlTemplateComponent(templateId);
 
   // Prepare preview data with the appropriate theme color
-  const previewData = {
+  const previewData: TemplateProps = {
     ...SAMPLE_RESUME_DATA,
     themeColor,
     fontFamily: templateId === 'minimal' ? 'Georgia' : templateId === 'classic' ? 'Roboto' : 'Inter',
