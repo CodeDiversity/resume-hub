@@ -30,6 +30,9 @@ Plans:
 **Requirements**: Tech debt from v3.12 audit
 **Gap Closure:** Closes Nyquist compliance gap for phases 90-94
 
+Plans:
+- [ ] 109-01-PLAN.md — Create VALIDATION.md for phases 91, 92, 93, 94
+
 ---
 
 ### Phase 01-pm-feature-95: Password Reset Flow
