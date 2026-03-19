@@ -26,7 +26,7 @@ progress:
 - **Current Phase:** 106
 - **Current Plan:** 02
 - **Status:** Completed
-- **Last activity:** 2026-03-18 — Completed 106-02 shared legal footer links
+- **Last activity:** 2026-03-19 — Completed quick task 37: Work History should be defaulted to the top of the sections in the Organize sections
 
 ## Performance Metrics
 
@@ -72,8 +72,10 @@ progress:
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
+| 34 | when I click on tailor resume, it just takes me back to the home page. This is on the Jobs page | 2026-03-19 | 89711375 | [34-when-i-click-on-tailor-resume-it-just-ta](./quick/34-when-i-click-on-tailor-resume-it-just-ta/) |
 | 35 | investigate experience reference in organize section | 2026-03-19 | | [35-investigate-experience-reference-in-orga](./quick/35-investigate-experience-reference-in-orga/) |
 | 36 | remove unused Experience section from resume builder | 2026-03-19 | | [36-remove-unused-experience-section-from-re](./quick/36-remove-unused-experience-section-from-re/) |
+| 37 | Work History should be defaulted to the top of the sections in the Organize sections | 2026-03-19 | 05da34ef | [37-work-history-should-be-defaulted-to-the-](./quick/37-work-history-should-be-defaulted-to-the-/) |
 
 ## Session Continuity
 
