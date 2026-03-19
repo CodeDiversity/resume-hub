@@ -68,6 +68,12 @@ progress:
 ### Todos & Blockers
 - None
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 35 | investigate experience reference in organize section | 2026-03-19 | | [35-investigate-experience-reference-in-orga](./quick/35-investigate-experience-reference-in-orga/) |
+
 ## Session Continuity
 
 - **Last Action:** Completed 106-02-PLAN.md
