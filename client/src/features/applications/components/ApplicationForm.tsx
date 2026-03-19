@@ -23,16 +23,7 @@ import type {
   UpdateApplicationDto,
   Application,
 } from '@/services/applications';
-
-const ApplicationSchema = z.object({
-  jobId: z.string().min(1, 'Job is required'),
-  resumeId: z.string().optional(),
-  stage: z.enum(['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'], {
-    errorMap: () => ({ message: 'Stage is required' }),
-  }),
-  notes: z.string().optional(),
-  appliedDate: z.string().min(1, 'Applied date is required'),
-});
+import { ApplicationSchema } from '@shared/forms/application-tracking.schema';
 
 type ApplicationFormData = z.infer<typeof ApplicationSchema>;
 
