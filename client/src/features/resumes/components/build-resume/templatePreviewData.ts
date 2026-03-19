@@ -139,7 +139,7 @@ const sampleResumeData = {
 
 /**
  * Sample resume data for template previews.
- * Type assertion is safe because this is preview-only data that matches
+ * Type assertion via unknown is safe because this is preview-only data that matches
  * the shape actually used by template components.
  */
-export const SAMPLE_RESUME_DATA: TemplateProps = sampleResumeData as TemplateProps;
+export const SAMPLE_RESUME_DATA: TemplateProps = sampleResumeData as unknown as TemplateProps;
