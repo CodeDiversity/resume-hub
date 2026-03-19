@@ -90,8 +90,8 @@ describe("ModernTemplate", () => {
     expect(container.textContent).not.toContain("Resume Snapshot");
   });
 
-  it("renders contact pills with outlined styling (transparent background, theme border)", () => {
-    const { getAllByTestId } = render(
+  it("renders contacts as inline text without pill styling", () => {
+    render(
       <ModernTemplate
         name="John Doe"
         email="john@example.com"
@@ -119,15 +119,13 @@ describe("ModernTemplate", () => {
       />,
     );
 
-    const views = getAllByTestId("pdf-view");
-    // Contact pills have transparent background (outlined style, not white fill)
-    const pillViews = views.filter((view) => {
-      const style = flattenStyle((view as HTMLElement).style);
-      return style.backgroundColor === "transparent";
-    });
+    // Contacts should be rendered as text, not in pill boxes
+    expect(screen.getByText("john@example.com")).toBeInTheDocument();
+    expect(screen.getByText("(555) 123-4567")).toBeInTheDocument();
+    expect(screen.getByText("New York, NY")).toBeInTheDocument();
 
-    // We have 3 contacts, so should have 3 pill views with transparent background
-    expect(pillViews.length).toBe(3);
+    // Pipe separators should be present between contacts
+    expect(screen.getAllByText("|").length).toBeGreaterThan(0);
   });
 
   it("renders name and title in header", () => {

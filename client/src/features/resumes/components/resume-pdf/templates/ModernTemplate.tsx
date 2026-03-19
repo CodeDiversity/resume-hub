@@ -20,55 +20,53 @@ const ModernHeader: React.FC<{
   tw: ReturnType<typeof createTw>;
 }> = ({ displayName, title, company, contacts, themeColor, tw }) => {
   return (
-    <View
-      style={[
-        tw('mb-8'),
-        {
-          backgroundColor: `${themeColor}12`,
-          borderWidth: 1,
-          borderColor: `${themeColor}33`,
-          borderRadius: 12,
-          padding: 16,
-        },
-      ]}
-    >
-      <View style={tw('flex-row items-start')}>
-        <View style={tw('flex-1')}>
-          {displayName && (
-            <Text style={[tw('text-2xl font-bold mb-1'), { color: '#111827' }]}>
-              {displayName}
-            </Text>
-          )}
-          {title && (
-            <Text style={[tw('text-base font-semibold mb-2'), { color: themeColor }]}>
-              {title}{company && ` at ${company}`}
-            </Text>
-          )}
-        </View>
-        <View style={[tw('flex-wrap'), { minWidth: 80 }]}>
-          {contacts.map((contact, index) => (
-            <View
-              key={index}
-              style={{
-                backgroundColor: 'transparent',
-                borderRadius: 9999,
-                paddingVertical: 4,
-                paddingHorizontal: 8,
-                marginBottom: index < contacts.length - 1 ? 4 : 0,
-                borderWidth: 1.5,
-                borderColor: themeColor,
-              }}
-            >
-              {contact.href ? (
-                <Link src={contact.href} style={[tw('text-xs'), { color: themeColor }]}>
-                  {contact.text}
-                </Link>
-              ) : (
-                <Text style={[tw('text-xs'), { color: themeColor }]}>{contact.text}</Text>
-              )}
-            </View>
-          ))}
-        </View>
+    <View style={tw('mb-8')}>
+      {/* Name - large and bold */}
+      {displayName && (
+        <Text style={[tw('text-3xl font-bold mb-1'), { color: '#111827' }]}>
+          {displayName}
+        </Text>
+      )}
+
+      {/* Title line - theme color accent */}
+      {title && (
+        <Text style={[tw('text-base font-medium mb-1'), { color: themeColor }]}>
+          {title}{company && ` at ${company}`}
+        </Text>
+      )}
+
+      {/* Accent underline below title */}
+      <View
+        style={{
+          height: 2,
+          backgroundColor: themeColor,
+          marginTop: 6,
+          marginBottom: 8,
+          width: 48,
+        }}
+      />
+
+      {/* Contact info - minimal inline text, no boxes */}
+      <View style={tw('flex-row flex-wrap')}>
+        {contacts.map((contact, index) => (
+          <View key={index} style={tw('flex-row items-center')}>
+            {contact.href ? (
+              <Link
+                src={contact.href}
+                style={[tw('text-xs'), { color: '#6b7280' }]}
+              >
+                {contact.text}
+              </Link>
+            ) : (
+              <Text style={[tw('text-xs'), { color: '#6b7280' }]}>
+                {contact.text}
+              </Text>
+            )}
+            {index < contacts.length - 1 && (
+              <Text style={[tw('text-xs mx-2'), { color: '#d1d5db' }]}>|</Text>
+            )}
+          </View>
+        ))}
       </View>
     </View>
   );
