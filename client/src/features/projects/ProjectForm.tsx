@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ProjectSchema, type ProjectDto } from "@shared/forms/resume.schema";
 import type { Project, CreateProjectDto } from "@/services/projects";
@@ -39,8 +39,8 @@ export default function ProjectForm({
     register,
     handleSubmit,
     setValue,
-    watch,
     reset,
+    control,
     formState: { errors, isValid, isSubmitting },
   } = useForm<ProjectDto>({
     resolver: zodResolver(ProjectSchema),
@@ -56,8 +56,16 @@ export default function ProjectForm({
     },
   });
 
-  const isCurrent = watch("isCurrent");
-  const highlights = watch("highlights") || [];
+  const isCurrent = useWatch({
+    control,
+    name: "isCurrent",
+    defaultValue: false,
+  });
+  const highlights = useWatch({
+    control,
+    name: "highlights",
+    defaultValue: [""],
+  });
 
   useEffect(() => {
     if (open) {

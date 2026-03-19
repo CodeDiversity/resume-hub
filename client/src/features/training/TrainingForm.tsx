@@ -11,7 +11,7 @@ import {
   Checkbox,
   FormHelperText,
 } from "@mui/material";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TrainingSchema, type TrainingDto } from "@shared/forms/resume.schema";
 import type { Training, CreateTrainingDto } from "@/services/training";
@@ -35,8 +35,8 @@ export default function TrainingForm({
     register,
     handleSubmit,
     setValue,
-    watch,
     reset,
+    control,
     formState: { errors, isValid, isSubmitting },
   } = useForm<TrainingDto>({
     resolver: zodResolver(TrainingSchema),
@@ -52,7 +52,11 @@ export default function TrainingForm({
     },
   });
 
-  const isCurrent = watch("isCurrent");
+  const isCurrent = useWatch({
+    control,
+    name: "isCurrent",
+    defaultValue: false,
+  });
 
   useEffect(() => {
     if (open) {

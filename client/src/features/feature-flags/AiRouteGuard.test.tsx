@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AiRouteGuard } from '@/features/feature-flags/AiRouteGuard';
 import * as useFeatureFlagModule from '@/features/feature-flags/useFeatureFlag';
 
@@ -22,11 +22,11 @@ describe('AiRouteGuard', () => {
       mockUseAiEnabled.mockReturnValue(true);
 
       render(
-        <BrowserRouter>
+        <MemoryRouter>
           <AiRouteGuard>
             <TestChild />
           </AiRouteGuard>
-        </BrowserRouter>
+        </MemoryRouter>
       );
 
       expect(screen.getByTestId('child-content')).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe('AiRouteGuard', () => {
       mockUseAiEnabled.mockReturnValue(true);
 
       render(
-        <BrowserRouter>
+        <MemoryRouter initialEntries={['/']}>
           <Routes>
             <Route path="/" element={
               <AiRouteGuard>
@@ -44,7 +44,7 @@ describe('AiRouteGuard', () => {
               </AiRouteGuard>
             } />
           </Routes>
-        </BrowserRouter>
+        </MemoryRouter>
       );
 
       expect(screen.getByTestId('child-content')).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe('AiRouteGuard', () => {
       mockUseAiEnabled.mockReturnValue(false);
 
       render(
-        <BrowserRouter>
+        <MemoryRouter initialEntries={['/protected']}>
           <Routes>
             <Route path="/protected" element={
               <AiRouteGuard fallbackPath="/dashboard">
@@ -65,7 +65,7 @@ describe('AiRouteGuard', () => {
             } />
             <Route path="/dashboard" element={<div data-testid="fallback">Dashboard</div>} />
           </Routes>
-        </BrowserRouter>
+        </MemoryRouter>
       );
 
       // When AI is disabled, Navigate component renders which replaces the route
@@ -77,7 +77,7 @@ describe('AiRouteGuard', () => {
       mockUseAiEnabled.mockReturnValue(false);
 
       render(
-        <BrowserRouter>
+        <MemoryRouter initialEntries={['/jobs/123/analysis']}>
           <Routes>
             <Route path="/jobs/123/analysis" element={
               <AiRouteGuard fallbackPath="/jobs">
@@ -86,7 +86,7 @@ describe('AiRouteGuard', () => {
             } />
             <Route path="/jobs" element={<div data-testid="fallback">Jobs</div>} />
           </Routes>
-        </BrowserRouter>
+        </MemoryRouter>
       );
 
       // Should redirect - child not rendered
@@ -97,7 +97,7 @@ describe('AiRouteGuard', () => {
       mockUseAiEnabled.mockReturnValue(false);
 
       render(
-        <BrowserRouter>
+        <MemoryRouter initialEntries={['/ai-feature']}>
           <Routes>
             <Route path="/ai-feature" element={
               <AiRouteGuard>
@@ -106,7 +106,7 @@ describe('AiRouteGuard', () => {
             } />
             <Route path="/dashboard" element={<div data-testid="default-fallback">Dashboard</div>} />
           </Routes>
-        </BrowserRouter>
+        </MemoryRouter>
       );
 
       // Should redirect to /dashboard by default - child not rendered
@@ -117,7 +117,7 @@ describe('AiRouteGuard', () => {
       mockUseAiEnabled.mockReturnValue(false);
 
       render(
-        <BrowserRouter>
+        <MemoryRouter initialEntries={['/jobs/123/analysis']}>
           <Routes>
             <Route path="/jobs/:id/analysis" element={
               <AiRouteGuard fallbackPath="/jobs">
@@ -126,7 +126,7 @@ describe('AiRouteGuard', () => {
             } />
             <Route path="/jobs" element={<div data-testid="parent-route">Jobs</div>} />
           </Routes>
-        </BrowserRouter>
+        </MemoryRouter>
       );
 
       // The redirect happens silently (no user-facing indication)

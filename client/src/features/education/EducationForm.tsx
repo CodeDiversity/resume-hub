@@ -12,7 +12,7 @@ import {
   FormHelperText,
   Autocomplete,
 } from "@mui/material";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { EducationSchema, type EducationDto } from "@shared/forms/resume.schema";
 import type { Education, CreateEducationDto } from "@/services/education";
@@ -51,7 +51,6 @@ export default function EducationForm({
     register,
     handleSubmit,
     setValue,
-    watch,
     reset,
     control,
     formState: { errors, isValid, isSubmitting },
@@ -71,7 +70,11 @@ export default function EducationForm({
     },
   });
 
-  const isCurrent = watch("isCurrent");
+  const isCurrent = useWatch({
+    control,
+    name: "isCurrent",
+    defaultValue: false,
+  });
 
   useEffect(() => {
     if (open) {

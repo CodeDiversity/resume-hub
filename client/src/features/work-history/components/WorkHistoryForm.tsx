@@ -11,7 +11,7 @@ import {
   Checkbox,
   FormHelperText,
 } from "@mui/material";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { WorkHistorySchema, type WorkHistoryDto } from "@shared/forms/resume.schema";
 import type { WorkHistory, CreateWorkHistoryDto } from "@/services/workHistory";
@@ -35,8 +35,8 @@ export default function WorkHistoryForm({
     register,
     handleSubmit,
     setValue,
-    watch,
     reset,
+    control,
     formState: { errors, isValid, isSubmitting },
   } = useForm<WorkHistoryDto>({
     resolver: zodResolver(WorkHistorySchema),
@@ -52,7 +52,11 @@ export default function WorkHistoryForm({
     },
   });
 
-  const isCurrent = watch("isCurrent");
+  const isCurrent = useWatch({
+    control,
+    name: "isCurrent",
+    defaultValue: false,
+  });
 
   useEffect(() => {
     if (open) {

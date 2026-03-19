@@ -18,6 +18,49 @@ Object.defineProperty(window, 'getComputedStyle', {
       : originalGetComputedStyle(element, pseudoElement),
 });
 
+const defaultDOMRect = {
+  x: 0,
+  y: 0,
+  top: 0,
+  left: 0,
+  bottom: 40,
+  right: 120,
+  width: 120,
+  height: 40,
+  toJSON: () => ({}),
+};
+
+Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
+  configurable: true,
+  value: vi.fn(() => defaultDOMRect),
+});
+
+Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+  configurable: true,
+  get() {
+    return 120;
+  },
+});
+
+Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+  configurable: true,
+  get() {
+    return 40;
+  },
+});
+
+Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+  configurable: true,
+  get() {
+    return this.parentElement ?? document.body;
+  },
+});
+
+Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+  configurable: true,
+  value: vi.fn(),
+});
+
 vi.mock('react-transition-group/Transition', () => ({
   default: ({
     children,

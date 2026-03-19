@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -121,7 +121,7 @@ function InterviewFormDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<InterviewFormData>({
     resolver: zodResolver(InterviewSchema),
@@ -137,7 +137,11 @@ function InterviewFormDialog({
     },
   });
 
-  const scheduledDateValue = watch('scheduledDate');
+  const scheduledDateValue = useWatch({
+    control,
+    name: 'scheduledDate',
+    defaultValue: '',
+  });
 
   useEffect(() => {
     if (interview) {
