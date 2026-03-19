@@ -16,7 +16,7 @@ A comprehensive resume building and job application tracking app for developers 
 ## Quality Warnings (Should Fix Before Launch)
 
 *(Password Reset Flow elevated to Feature 95)*
-*(Fix README elevated to Feature 96)*
+*(Fix README elevated to Feature 96 — COMPLETE)*
 
 ### Deployment Config
 - **Why:** No deployment docs = hard to ship.
@@ -39,7 +39,7 @@ A comprehensive resume building and job application tracking app for developers 
 - [x] **Feature 92: E2E Testing with Playwright** — 9 E2E tests covering auth, resume, export
 - [x] **Feature 93: One-Paste Job Import** — Parse job descriptions to prefetch fields (Phases 102-104 complete)
 - [x] **Feature 95: Password Reset Flow** — Forgot/reset password with email tokens (Implemented)
-- [ ] **Feature 96: Fix README** — Replace boilerplate README with proper setup docs (Queued)
+- [x] **Feature 96: Fix README** — Replace boilerplate README with proper setup docs (Implemented)
 
 ---
 
@@ -219,7 +219,7 @@ Moonshots and ideas needing validation.
 | 93. One-Paste Job Import | ✅ Implemented |
 | 94. Legal Pages (Privacy, Terms) | ✅ Implemented |
 | 95. Password Reset Flow | ✅ Implemented |
-| 96. Fix README | 🟡 Queued |
+| 96. Fix README | ✅ Implemented |
 | Quality Fixes (Deployment, 404) | 🟡 Not started |
 
 ---
