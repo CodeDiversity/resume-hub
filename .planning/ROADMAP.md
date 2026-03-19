@@ -25,6 +25,9 @@ Plans:
 **Requirements**: Integration gap from v3.12 audit
 **Gap Closure:** Closes Phase 93 → Phase 90 integration gap (uses local schemas instead of shared)
 
+Plans:
+- [ ] 108-01-PLAN.md — Migrate JobForm, ApplicationForm, InterviewForm to use shared schemas
+
 ### Phase 109: Add VALIDATION.md to phases 90-94
 **Goal:** Create Nyquist VALIDATION.md files for phases that are missing them
 **Requirements**: Tech debt from v3.12 audit
