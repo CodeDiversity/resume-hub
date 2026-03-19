@@ -30,6 +30,7 @@ model User {
   state     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  passwordChangedAt DateTime?
 
   bullets   Bullet[]
   jobs      Job[]
@@ -40,6 +41,7 @@ model User {
   skills    Skill[]
   education Education[]
   training Training[]
+  passwordResetTokens PasswordResetToken[]
 
   @@index([email])
 }
@@ -295,4 +297,17 @@ model Interview {
 
   @@index([applicationId])
   @@index([applicationId, roundNumber])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
 }
