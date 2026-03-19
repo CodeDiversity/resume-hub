@@ -16,12 +16,7 @@ A comprehensive resume building and job application tracking app for developers 
 ## Quality Warnings (Should Fix Before Launch)
 
 *(Password Reset Flow elevated to Feature 95)*
-
-### Fix README
-- **Why:** Current README is Next.js boilerplate, not Resume Hub setup docs.
-- **Impact:** Medium · **Effort:** S
-- **Details:** Replace with proper setup instructions: npm install, database setup, env config, running dev server.
-- **Depends on:** None
+*(Fix README elevated to Feature 96)*
 
 ### Deployment Config
 - **Why:** No deployment docs = hard to ship.
@@ -44,6 +39,7 @@ A comprehensive resume building and job application tracking app for developers 
 - [x] **Feature 92: E2E Testing with Playwright** — 9 E2E tests covering auth, resume, export
 - [x] **Feature 93: One-Paste Job Import** — Parse job descriptions to prefetch fields (Phases 102-104 complete)
 - [x] **Feature 95: Password Reset Flow** — Forgot/reset password with email tokens (Implemented)
+- [ ] **Feature 96: Fix README** — Replace boilerplate README with proper setup docs (Queued)
 
 ---
 
@@ -113,6 +109,28 @@ Tasks:
 - [ ] 95-07: Add integration tests for reset flow (pending)
 
 **Note:** Phase 01-03 (client pages and routing) verified as done per v4.1 audit, but Plan 01-03 was not formally executed.
+
+---
+
+### Feature 96: Fix README
+**Goal**: Replace boilerplate README with proper Resume Hub setup documentation.
+
+**Depends on**: Nothing
+
+**Requirements**:
+- Setup instructions (npm install, database setup, env config)
+- Running dev server instructions
+- Brief feature overview for new users
+
+**Success Criteria**:
+1. README contains step-by-step setup for local development
+2. README documents all required environment variables
+3. README includes how to run the dev server
+
+Tasks:
+- [ ] 96-01: Replace boilerplate README with proper setup docs
+- [ ] 96-02: Document environment variables from .env.example
+- [ ] 96-03: Add "Getting Started" section with run commands
 
 ---
 
@@ -201,7 +219,8 @@ Moonshots and ideas needing validation.
 | 93. One-Paste Job Import | ✅ Implemented |
 | 94. Legal Pages (Privacy, Terms) | ✅ Implemented |
 | 95. Password Reset Flow | ✅ Implemented |
-| Quality Fixes (README, Deployment, 404) | 🟡 Not started |
+| 96. Fix README | 🟡 Queued |
+| Quality Fixes (Deployment, 404) | 🟡 Not started |
 
 ---
 
