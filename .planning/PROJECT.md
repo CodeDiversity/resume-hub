@@ -182,23 +182,15 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 
 ---
 
-## Current Milestone: v4.1 Legal Pages
+## Current Milestone: v4.2 Template Experience
 
-**Goal:** Create Privacy Policy and Terms of Service pages required for legal compliance before launch.
+**Goal:** Improve resume template visual quality and add template selection UX.
 
 **Target features:**
-- Privacy Policy page at /privacy route
-- Terms of Service page at /terms route
-- Links in app footer
-- Public access (no authentication required)
-
-### Active Requirements
-
-- [ ] LEG-01: Privacy Policy page renders at /privacy with appropriate content
-- [ ] LEG-02: Terms of Service page renders at /terms with appropriate content
-- [ ] LEG-03: Both pages are linked from the app footer
-- [ ] LEG-04: Pages are accessible without authentication (public routes)
+- Modern template visual refinement (typography, spacing, hierarchy)
+- Visual template picker when creating a new resume
+- Basic template customization options (font, section order)
 
 ---
 
-*Last updated: 2026-03-18 after v4.0 milestone completed*
+*Last updated: 2026-03-19 after v4.1 milestone completed*
