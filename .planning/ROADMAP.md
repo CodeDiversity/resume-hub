@@ -20,7 +20,7 @@
 ### Phases
 
 - [x] **Phase 110: Modern Template Refinement** — Improve template visual design (TPL-01) - Plan 01 complete
-- [ ] **Phase 111: Visual Template Picker** — Show actual template preview thumbnails (TPL-02)
+- [x] **Phase 111: Visual Template Picker** — Show actual template preview thumbnails (TPL-02) - Plan 01 complete
 - [ ] **Phase 112: Template Customization** — Font selection, drag-and-drop sections, persistence (TPL-03, TPL-04, TPL-05)
 
 ### Phase Details
@@ -57,8 +57,8 @@
 3. Previews load efficiently (lazy loading acceptable)
 4. Picker maintains responsive behavior on mobile devices
 
-**Plans:** 1 plan
-- [ ] 111-01-PLAN.md — Visual template picker with rendered HTML previews
+**Plans:** 1/1 plans complete
+- [x] 111-01-PLAN.md — Visual template picker with rendered HTML previews
 
 ---
 
@@ -85,7 +85,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 110. Modern Template Refinement | 1/1 | Complete    | 2026-03-19 |
-| 111. Visual Template Picker | 0/1 | Not started | - |
+| 111. Visual Template Picker | 1/1 | Complete    | 2026-03-19 |
 | 112. Template Customization | 0/? | Not started | - |
 
 ---
@@ -95,7 +95,7 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TPL-01 | Phase 110 | Complete |
-| TPL-02 | Phase 111 | Pending |
+| TPL-02 | Phase 111 | Complete |
 | TPL-03 | Phase 112 | Pending |
 | TPL-04 | Phase 112 | Pending |
 | TPL-05 | Phase 112 | Pending |

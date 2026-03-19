@@ -10,7 +10,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Templates
 
 - [x] **TPL-01**: Modern template visual design improved — better typography, spacing, and hierarchy (user flagged as "not very nice looking")
-- [ ] **TPL-02**: Visual template picker shows actual template preview thumbnails when creating a new resume (not abstract colored boxes)
+- [x] **TPL-02**: Visual template picker shows actual template preview thumbnails when creating a new resume (not abstract colored boxes)
 - [ ] **TPL-03**: User can select font family for resume from preset options (e.g., Roboto, Georgia, Arial)
 - [ ] **TPL-04**: User can reorder resume sections via drag-and-drop in the builder
 - [ ] **TPL-05**: Template selection and customization persists across resume sessions
@@ -78,7 +78,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TPL-01 | Phase 110 | Complete |
-| TPL-02 | Phase 111 | Pending |
+| TPL-02 | Phase 111 | Complete |
 | TPL-03 | Phase 112 | Pending |
 | TPL-04 | Phase 112 | Pending |
 | TPL-05 | Phase 112 | Pending |
