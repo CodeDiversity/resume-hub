@@ -14,15 +14,17 @@
 
 None
 
-### Phase 1: .pm feature 95
+### Phase 1: Password Reset Flow
 
-**Goal:** [To be planned]
-**Requirements**: TBD
-**Depends on:** Phase 0
-**Plans:** 0 plans
+**Goal:** Add forgot password and reset password functionality allowing users to recover their accounts via email-based token
+**Requirements**: From CONTEXT.md - password reset endpoints, email token, 1-hour expiry
+**Depends on:** Phase 0 (foundation complete)
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 1 to break down)
+- [ ] 01-01-PLAN.md — Database schema and Zod DTOs
+- [ ] 01-02-PLAN.md — Backend API endpoints
+- [ ] 01-03-PLAN.md — Client pages and routing
 
 ---
 
