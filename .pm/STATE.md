@@ -2,14 +2,14 @@
 
 **Feature:** 95 (Password Reset Flow)
 **Created:** 2026-03-15
-**Last Synced:** 2026-03-18
+**Last Synced:** 2026-03-19
 **Current Branch:** ai-integration
-**GSD Milestone:** v4.0 Complete (Feature 93)
+**GSD Milestone:** v4.1 In Progress
 
 ## Feature Summary
 - ✅ Implemented: 32 (Features 90-94 complete)
-- ⚠️ Partial: 0
-- ❌ Not Started: 1 (Additional Resume Templates)
+- ⚠️ Partial: 1 (Feature 95 - Password Reset: backend + routes done)
+- ❌ Not Started: 1 (Feature 96 - Additional Resume Templates)
 
 ## Scope Progress
 - ✅ v3.10: AI Feature Flag System (Phases 82-85)
@@ -26,14 +26,14 @@
   - Goal: Legal compliance for launch
   - Status: ✅ COMPLETE (Phases 106-01, 106-02)
   - Features: /privacy and /terms routes, LegalFooter in both layouts, public access
-  - Verified: LEG-01, LEG-02, LEG-03, LEG-04
+  - Verified: LEG-01, LEG-02, LEG-03, LEG-04 (per v4.1 audit)
 
 ## GSD Alignment
-- GSD Phase 102: Core Job Import ✅ COMPLETE
-- GSD Phase 103: AI-Assisted Extraction ✅ COMPLETE
-- GSD Phase 104: Job Form Integration ✅ COMPLETE
-- GSD Phase 106-01: Public Legal Pages ✅ COMPLETE
-- GSD Phase 106-02: Legal Footer ✅ COMPLETE
+- GSD v4.0 Milestone: COMPLETE (audited 2026-03-18)
+- GSD Phase 102-105: One-Paste Job Import ✅ COMPLETE
+- GSD v4.1 Milestone: In Progress (audited 2026-03-19)
+- GSD Phase 106: Legal Pages ✅ COMPLETE (unverified - missing VERIFICATION.md)
+- GSD Phase 01: Password Reset ⚠️ PARTIAL (2/3 plans, PR-01 through PR-15 verified)
 
 ## Next Action
-Run `/gsd:plan-phase` to plan Feature 95 (Password Reset Flow), or `/pm:ship-check` to verify launch readiness.
+Feature 95 backend + routes are implemented. Run `/gsd:execute-phase 01` to complete Plan 01-03 (if needed), or `/pm:ship-check` to verify launch readiness.

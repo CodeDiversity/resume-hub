@@ -77,33 +77,42 @@ Tasks:
 
 ---
 
-### Feature 95: Password Reset Flow
+### Feature 95: Password Reset Flow ⚠️ PARTIAL
 **Goal**: Add forgot password / reset password flow so users can recover their accounts when they forget passwords.
 
 **Depends on**: Nothing (独立功能)
 
 **Requirements**:
-- Forgot Password page at /forgot-password route
-- Reset Password page at /reset-password route (with token)
-- Email token generation and validation
-- Password reset email delivery (or console log for dev)
-- Token expiry after set time (e.g., 1 hour)
+- Forgot Password page at /forgot-password route ✅
+- Reset Password page at /reset-password route (with token) ✅
+- Email token generation and validation ✅
+- Password reset email delivery (or console log for dev) ✅ (console.log dev mode)
+- Token expiry after set time (e.g., 1 hour) ✅
 
 **Success Criteria** (what must be TRUE):
-1. User can request password reset by entering email
-2. User receives reset token (or sees console log in dev)
-3. User can set new password using valid token
-4. Invalid/expired tokens are rejected with clear error
-5. Old password no longer works after reset
+1. User can request password reset by entering email ✅ (forgotPassword in auth.service.ts)
+2. User receives reset token (or sees console log in dev) ✅ (console.log at auth.service.ts:145)
+3. User can set new password using valid token ✅ (resetPassword in auth.service.ts)
+4. Invalid/expired tokens are rejected with clear error ✅ (BadRequestException at auth.service.ts:168)
+5. Old password no longer works after reset ✅ (passwordChangedAt updated)
+
+**Implementation Status:**
+- Backend: auth.service.ts has forgotPassword() and resetPassword() ✅
+- Client: ForgotPasswordPage, ResetPasswordPage ✅
+- Routes: /forgot-password, /reset-password/:token registered ✅
+- "Forgot Password?" link on LoginForm ✅
+- v4.1 audit: 15/15 requirements SATISFIED
 
 Tasks:
-- [ ] 95-01: Add ForgotPasswordPage component with email input
-- [ ] 95-02: Add ResetPasswordPage component with new password input
-- [ ] 95-03: Add auth routes for /forgot-password and /reset-password/:token
-- [ ] 95-04: Add password reset token generation and storage
-- [ ] 95-05: Add reset password endpoint in backend
-- [ ] 95-06: Add token expiry validation
-- [ ] 95-07: Add integration tests for reset flow
+- [x] 95-01: Add ForgotPasswordPage component with email input ✅
+- [x] 95-02: Add ResetPasswordPage component with new password input ✅
+- [x] 95-03: Add auth routes for /forgot-password and /reset-password/:token ✅
+- [x] 95-04: Add password reset token generation and storage ✅
+- [x] 95-05: Add reset password endpoint in backend ✅
+- [x] 95-06: Add token expiry validation ✅
+- [ ] 95-07: Add integration tests for reset flow (pending)
+
+**Note:** Phase 01-03 (client pages and routing) verified as done per v4.1 audit, but Plan 01-03 was not formally executed.
 
 ---
 
@@ -191,7 +200,7 @@ Moonshots and ideas needing validation.
 | 92. E2E Testing with Playwright | ✅ Implemented |
 | 93. One-Paste Job Import | ✅ Implemented |
 | 94. Legal Pages (Privacy, Terms) | ✅ Implemented |
-| 95. Password Reset Flow | 🟡 Not started |
+| 95. Password Reset Flow | ⚠️ Partial (backend + routes done, needs integration verification) |
 | Quality Fixes (README, Deployment, 404) | 🟡 Not started |
 
 ---

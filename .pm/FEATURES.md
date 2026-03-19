@@ -1,6 +1,6 @@
 # Features: Resume Hub
 
-**Last synced:** 2026-03-18
+**Last synced:** 2026-03-19
 **Feature:** 94 (Legal Pages - COMPLETE)
 
 ## Implemented ✅
@@ -162,7 +162,12 @@
 
 ## Partially Implemented ⚠️
 
-*(None)*
+- **Feature 95: Password Reset Flow** — Forgot/reset password with token-based flow
+  - Files: `client/src/pages/ForgotPasswordPage.tsx`, `client/src/pages/ResetPasswordPage.tsx`, `server/src/auth/auth.service.ts`
+  - Backend: forgotPassword() and resetPassword() with bcrypt token hashing
+  - Routes: /forgot-password and /reset-password/:token (public)
+  - Status: Backend + pages + routes done. Token expiry and one-time use verified.
+  - Missing: Integration tests (95-07)
 
 ---
 
@@ -190,7 +195,7 @@
 
 ## Not Started ❌
 
-- Feature 95: Additional Resume Templates — More template options (Developer, Executive, Academic)
+- Feature 96: Additional Resume Templates — More template options (Developer, Executive, Academic)
 
 ---
 
