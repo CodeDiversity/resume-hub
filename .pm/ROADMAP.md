@@ -43,7 +43,7 @@ A comprehensive resume building and job application tracking app for developers 
 - [x] **Feature 91: Resume Builder Header Auto-Population** — Pre-populate from profile (Implemented v3.13)
 - [x] **Feature 92: E2E Testing with Playwright** — 9 E2E tests covering auth, resume, export
 - [x] **Feature 93: One-Paste Job Import** — Parse job descriptions to prefetch fields (Phases 102-104 complete)
-- [ ] **Feature 95: Password Reset Flow** — Forgot/reset password with email tokens (Not started)
+- [ ] **Feature 95: Password Reset Flow** — Forgot/reset password with email tokens (Queued)
 
 ---
 
