@@ -16,16 +16,7 @@ import {
   Box,
 } from '@mui/material';
 import type { Job, CreateJobDto, UpdateJobDto, RemoteStatus } from '@/services/jobs';
-
-const JobSchema = z.object({
-  company: z.string().min(1, 'Company is required').max(200, 'Company must be under 200 characters'),
-  title: z.string().min(1, 'Title is required').max(200, 'Title must be under 200 characters'),
-  location: z.string().max(200).optional(),
-  remoteStatus: z.enum(['REMOTE', 'HYBRID', 'ONSITE']).optional(),
-  jobDescription: z.string().max(50000).optional(),
-  jobUrl: z.string().url('Invalid URL format').max(2000).optional().or(z.literal('')),
-  dateFound: z.string().min(1, 'Date found is required'),
-});
+import { JobSchema } from '@shared/forms/application-tracking.schema';
 
 type JobFormData = z.infer<typeof JobSchema>;
 
