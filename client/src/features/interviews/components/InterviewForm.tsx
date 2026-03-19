@@ -27,18 +27,7 @@ import {
   type CreateInterviewDto,
   type UpdateInterviewDto,
 } from '@/features/interviews/types';
-
-const InterviewSchema = z.object({
-  applicationId: z.string().min(1, 'Application is required'),
-  type: z.enum(['PHONE', 'VIDEO', 'ONSITE', 'TECHNICAL', 'BEHAVIORAL', 'PANEL'], {
-    errorMap: () => ({ message: 'Interview type is required' }),
-  }),
-  interviewer: z.string().min(1, 'Interviewer name is required'),
-  interviewerEmail: z.string().email('Invalid email format').optional().or(z.literal('')),
-  scheduledDate: z.string().min(1, 'Scheduled date is required'),
-  outcome: z.enum(['PENDING', 'PASSED', 'FAILED', 'WITHDRAWN']).optional(),
-  notes: z.string().optional(),
-});
+import { InterviewSchema } from '@shared/forms/application-tracking.schema';
 
 type InterviewFormData = z.infer<typeof InterviewSchema>;
 
