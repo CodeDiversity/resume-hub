@@ -17,11 +17,11 @@
 **Goal:** Add forgot password and reset password functionality allowing users to recover their accounts via email-based token
 **Requirements**: From CONTEXT.md - password reset endpoints, email token, 1-hour expiry
 **Depends on:** Phase 0 (foundation complete)
-**Plans:** 3 plans (1 completed, 2 remaining)
+**Plans:** 3 plans (2 completed, 1 remaining)
 
 Plans:
 - [x] 01-01-PLAN.md — Database schema and Zod DTOs (completed 2026-03-19)
-- [ ] 01-02-PLAN.md — Backend API endpoints
+- [x] 01-02-PLAN.md — Backend API endpoints (completed 2026-03-19)
 - [ ] 01-03-PLAN.md — Client pages and routing
 
 ---

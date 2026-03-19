@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: milestone
 current_phase: 01-pm-feature-95
-current_plan: 01
-status: completed
-last_updated: "2026-03-19T12:29:29Z"
-last_activity: 2026-03-19 — Completed 01-01 password reset schema
+current_plan: 03
+status: executing
+last_updated: "2026-03-19T13:00:51.058Z"
+last_activity: "2026-03-19 — Completed 01-02: password reset API endpoints"
 progress:
-  total_phases: 19
-  completed_phases: 18
-  total_plans: 27
-  completed_plans: 26
+  total_phases: 11
+  completed_phases: 9
+  total_plans: 16
+  completed_plans: 15
 ---
 
 # Project State: Resume Hub
@@ -23,10 +23,10 @@ progress:
 
 ## Current Position
 
-- **Current Phase:** 106
-- **Current Plan:** 02
-- **Status:** Completed
-- **Last activity:** 2026-03-19 — Completed quick task 37: Work History should be defaulted to the top of the sections in the Organize sections
+- **Current Phase:** 01-pm-feature-95
+- **Current Plan:** 03
+- **Status:** In Progress
+- **Last activity:** 2026-03-19 — Completed 01-02: password reset API endpoints
 
 ## Performance Metrics
 
@@ -38,8 +38,9 @@ progress:
 
 | Phase | Goal | Requirements | Success Criteria |
 |-------|------|--------------|------------------|
-| 01-pm-feature-95 | Password Reset Flow | 5 (PR-01, PR-02, PR-03, PR-04, PR-05) | 2 |
+| 01-pm-feature-95 | Password Reset Flow | 5 (PR-01, PR-02, PR-03, PR-04, PR-05) | 3 |
 | Phase 01-01 | 14 min | 2 tasks | 2 files |
+| Phase 01-02 | 4 min | 3 tasks | 2 files |
 | 106 | Legal Pages - Privacy Policy and Terms of Service | 4 (LEG-01, LEG-02, LEG-03, LEG-04) | 5 |
 | Phase 106 P01 | 4 min | 3 tasks | 8 files |
 | Phase 106 P02 | 3min | 3 tasks | 5 files |
@@ -65,11 +66,15 @@ progress:
 - [Phase 106]: Validated shell behavior directly in tests with minimal route trees rather than relying on heavier page components.
 - [Phase 01-pm-feature-95]: Created PasswordResetToken model with relation to User for password reset tokens
 - [Phase 01-pm-feature-95]: Used Zod schemas with refine for password confirmation validation (same pattern as RegisterSchema)
+- [Phase 01-pm-feature-95]: Implemented forgot-password endpoint with rate limiting (3/hour per IP)
+- [Phase 01-pm-feature-95]: Implemented reset-password endpoint with bcrypt-hashed token validation
+- [Phase 01-pm-feature-95]: Generic responses on forgot-password to prevent email enumeration
 
 ### Roadmap Evolution
 - v4.0 completed: One-Paste Job Import (Phases 102-105)
 - v4.1 started: Legal Pages (Phase 106), Password Reset Flow (Phase 01-pm-feature-95)
 - Phase 01-pm-feature-95 Plan 01 completed: Password reset schema (Prisma + Zod DTOs)
+- Phase 01-pm-feature-95 Plan 02 completed: Password reset API endpoints (forgot-password, reset-password)
 
 ### Todos & Blockers
 - None
@@ -85,5 +90,5 @@ progress:
 
 ## Session Continuity
 
-- **Last Action:** Completed 01-01-PLAN.md (password reset schema)
-- **Next Step:** Phase 01-pm-feature-95 Plan 01 complete; ready for Plan 02 (API endpoints) or choose next phase
+- **Last Action:** Completed 01-02-PLAN.md (password reset API endpoints)
+- **Next Step:** Phase 01-pm-feature-95 Plan 03 (frontend password reset pages)
