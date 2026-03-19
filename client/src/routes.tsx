@@ -27,6 +27,8 @@ import PublicResumeView from '@/features/resumes/components/PublicResumeView';
 import { AiRouteGuard } from '@/features/feature-flags';
 import PrivacyPolicyPage from '@/features/legal/pages/PrivacyPolicyPage';
 import TermsOfServicePage from '@/features/legal/pages/TermsOfServicePage';
+import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
+import ResetPasswordPage from '@/pages/ResetPasswordPage';
 
 export const routes = [
   {
@@ -38,6 +40,8 @@ export const routes = [
       { path: '/register', element: <Register /> },
       { path: '/privacy', element: <PrivacyPolicyPage /> },
       { path: '/terms', element: <TermsOfServicePage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password/:token', element: <ResetPasswordPage /> },
       { path: '/public/resumes/:slug', element: <PublicResumeView /> },
     ],
   },
