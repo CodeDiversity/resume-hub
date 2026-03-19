@@ -64,6 +64,7 @@ progress:
 ### Roadmap Evolution
 - v4.0 completed: One-Paste Job Import (Phases 102-105)
 - v4.1 started: Legal Pages (Phase 106)
+- Phase 1 added: .pm feature 95 (Password Reset Flow)
 
 ### Todos & Blockers
 - None
