@@ -93,11 +93,11 @@ Requirements for Feature 95 - Password Reset Flow.
 
 ### Data Model
 
-- [ ] **PR-01**: User can request password reset by entering email
-- [ ] **PR-02**: PasswordResetToken stored in database with hashed token
-- [ ] **PR-03**: Token expires after 1 hour
-- [ ] **PR-04**: Token can only be used once
-- [ ] **PR-05**: User password updated and passwordChangedAt recorded
+- [x] **PR-01**: User can request password reset by entering email
+- [x] **PR-02**: PasswordResetToken stored in database with hashed token
+- [x] **PR-03**: Token expires after 1 hour
+- [x] **PR-04**: Token can only be used once
+- [x] **PR-05**: User password updated and passwordChangedAt recorded
 
 ### API
 
@@ -131,25 +131,25 @@ Requirements for Feature 95 - Password Reset Flow.
 | LEG-02 | Phase 106 | Complete |
 | LEG-03 | Phase 106 | Complete |
 | LEG-04 | Phase 106 | Complete |
-| RESMV-01 to RESMV-12 | Phase 92 | Complete |
-| BLTV-01 to BLTV-03 | Phase 94 | Complete |
-| PROFV-01 to PROFV-04 | Phase 94 | Complete |
+| RESMV-01 to RESMV-12 | Phase 97 | Complete |
+| BLTV-01 to BLTV-03 | Phase 97 | Complete |
+| PROFV-01 to PROFV-04 | Phase 97 | Complete |
 | AUTHV-01 to AUTHV-07 | Phase 95 | Complete |
 | APPV-01 to APPV-09 | Phase 93 | Complete |
-| PR-01 | Phase 01-pm-feature-95 | In Progress |
-| PR-02 | Phase 01-pm-feature-95 | In Progress |
-| PR-03 | Phase 01-pm-feature-95 | In Progress |
-| PR-04 | Phase 01-pm-feature-95 | In Progress |
-| PR-05 | Phase 01-pm-feature-95 | In Progress |
+| PR-01 | Phase 01-pm-feature-95 | Complete |
+| PR-02 | Phase 01-pm-feature-95 | Complete |
+| PR-03 | Phase 01-pm-feature-95 | Complete |
+| PR-04 | Phase 01-pm-feature-95 | Complete |
+| PR-05 | Phase 01-pm-feature-95 | Complete |
 | PR-06 | Phase 01-pm-feature-95 | Complete |
 | PR-07 | Phase 01-pm-feature-95 | Complete |
 | PR-08 | Phase 01-pm-feature-95 | Complete |
 | PR-09 | Phase 01-pm-feature-95 | Complete |
-| PR-10 | Phase 01-pm-feature-95 | In Progress |
-| PR-11 | Phase 01-pm-feature-95 | In Progress |
-| PR-12 | Phase 01-pm-feature-95 | In Progress |
-| PR-13 | Phase 01-pm-feature-95 | In Progress |
-| PR-14 | Phase 01-pm-feature-95 | In Progress |
+| PR-10 | Phase 01-pm-feature-95 | Complete |
+| PR-11 | Phase 01-pm-feature-95 | Complete |
+| PR-12 | Phase 01-pm-feature-95 | Complete |
+| PR-13 | Phase 01-pm-feature-95 | Complete |
+| PR-14 | Phase 01-pm-feature-95 | Complete |
 | PR-15 | Phase 01-pm-feature-95 | Complete |
 
 **Coverage:**
