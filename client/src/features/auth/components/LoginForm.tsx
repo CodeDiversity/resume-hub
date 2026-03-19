@@ -8,6 +8,7 @@ import {
   Alert,
   CircularProgress,
   Paper,
+  Link,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useLoginMutation } from '@/features/auth/authApi';
@@ -107,6 +108,17 @@ export default function LoginForm() {
         >
           Don't have an account? Sign Up
         </Button>
+
+        <Box sx={{ mt: 1, textAlign: 'center' }}>
+          <Link
+            component="button"
+            variant="body2"
+            onClick={() => navigate('/forgot-password')}
+            sx={{ cursor: 'pointer' }}
+          >
+            Forgot Password?
+          </Link>
+        </Box>
       </Box>
     </Paper>
   );
