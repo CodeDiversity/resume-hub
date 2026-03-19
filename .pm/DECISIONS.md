@@ -125,3 +125,24 @@ Decisions are logged as they're made. Each entry captures the context, rationale
 **Lesson:** Small, focused features that leverage existing infrastructure are faster to deliver and pass verification on first try.
 
 **Action:** Continue preferring small, self-contained features with clear success criteria. Always check for existing infrastructure before planning new work.
+
+---
+
+## 2026-03-19 — Feature Discussion: Resume Templates
+**Context:** Discussed "new resume templates and refining existing" — user noted some existing templates don't look good and need modification.
+
+**Decision:** Added Feature 97 (Refine & Expand Resume Templates) to Horizon 1. Scope focuses on:
+1. Fixing visual issues in existing 3 templates (Classic: "Resume" label, Modern: "Resume Snapshot" label + gradient PDF issues, Minimal: "Selected Profile" label)
+2. Adding Developer-focused template with GitHub/tech prominence
+3. Executive and Academic templates deferred to Horizon 2 (post-launch)
+
+**Rationale:**
+- Fixing existing templates is lower effort than new ones and improves current state immediately
+- Developer template aligns with target user (developers/job hunters)
+- Executive/Academic are edge cases for a developer-focused product — revisit post-launch with user data
+- PDF export compatibility is a real bug (Modern gradient) that should be fixed
+
+**Alternatives Considered:**
+- Add Executive/Academic first — No, edge cases for target market
+- Build entirely new templates without fixing existing — No, current templates have known issues
+- Discard template work — No, visual quality matters for a resume product
