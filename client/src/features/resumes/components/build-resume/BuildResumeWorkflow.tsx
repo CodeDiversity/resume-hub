@@ -116,39 +116,32 @@ const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
 
 const DEFAULT_SECTIONS: ResumeSectionNode[] = [
   {
-    title: "Experience",
-    bulletIds: [],
-    visible: true,
-    order: 0,
-    type: "experience",
-  },
-  {
     title: "Projects",
     bulletIds: [],
     visible: true,
-    order: 1,
+    order: 0,
     type: "projects",
   },
-  { title: "Skills", bulletIds: [], visible: true, order: 2, type: "skills" },
+  { title: "Skills", bulletIds: [], visible: true, order: 1, type: "skills" },
   {
     title: "Education",
     bulletIds: [],
     visible: true,
-    order: 3,
+    order: 2,
     type: "education",
   },
   {
     title: "Training",
     bulletIds: [],
     visible: true,
-    order: 4,
+    order: 3,
     type: "training",
   },
   {
     title: "Work History",
     bulletIds: [],
     visible: true,
-    order: 5,
+    order: 4,
     type: "work-history",
   },
 ];

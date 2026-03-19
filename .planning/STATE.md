@@ -73,6 +73,7 @@ progress:
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 35 | investigate experience reference in organize section | 2026-03-19 | | [35-investigate-experience-reference-in-orga](./quick/35-investigate-experience-reference-in-orga/) |
+| 36 | remove unused Experience section from resume builder | 2026-03-19 | | [36-remove-unused-experience-section-from-re](./quick/36-remove-unused-experience-section-from-re/) |
 
 ## Session Continuity
 
