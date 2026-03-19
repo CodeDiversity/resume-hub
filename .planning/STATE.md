@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: milestone
-current_phase: 106
-current_plan: 02
+current_phase: 01-pm-feature-95
+current_plan: 01
 status: completed
-last_updated: "2026-03-18T21:02:24.078Z"
-last_activity: 2026-03-18 — Completed 106-02 shared legal footer links
+last_updated: "2026-03-19T12:29:29Z"
+last_activity: 2026-03-19 — Completed 01-01 password reset schema
 progress:
-  total_phases: 18
-  completed_phases: 17
-  total_plans: 25
-  completed_plans: 25
+  total_phases: 19
+  completed_phases: 18
+  total_plans: 27
+  completed_plans: 26
 ---
 
 # Project State: Resume Hub
@@ -38,6 +38,8 @@ progress:
 
 | Phase | Goal | Requirements | Success Criteria |
 |-------|------|--------------|------------------|
+| 01-pm-feature-95 | Password Reset Flow | 5 (PR-01, PR-02, PR-03, PR-04, PR-05) | 2 |
+| Phase 01-01 | 14 min | 2 tasks | 2 files |
 | 106 | Legal Pages - Privacy Policy and Terms of Service | 4 (LEG-01, LEG-02, LEG-03, LEG-04) | 5 |
 | Phase 106 P01 | 4 min | 3 tasks | 8 files |
 | Phase 106 P02 | 3min | 3 tasks | 5 files |
@@ -46,9 +48,10 @@ progress:
 
 | Category | Requirements | Phase |
 |----------|--------------|-------|
+| Password Reset | PR-01 through PR-05 | 01-pm-feature-95 |
 | Legal | LEG-01 through LEG-04 | 106 |
 
-**Total:** 4 requirements mapped to 1 phase
+**Total:** 9 requirements mapped to 2 phases
 
 ## Accumulated Context
 
@@ -60,11 +63,13 @@ progress:
 - [Phase 106]: Implemented legal navigation once in LegalFooter and reused it from both shells to avoid duplicated link markup.
 - [Phase 106]: Kept ProtectedRoute as the outer wrapper in MainLayout so auth redirects still happen before any protected shell content renders.
 - [Phase 106]: Validated shell behavior directly in tests with minimal route trees rather than relying on heavier page components.
+- [Phase 01-pm-feature-95]: Created PasswordResetToken model with relation to User for password reset tokens
+- [Phase 01-pm-feature-95]: Used Zod schemas with refine for password confirmation validation (same pattern as RegisterSchema)
 
 ### Roadmap Evolution
 - v4.0 completed: One-Paste Job Import (Phases 102-105)
-- v4.1 started: Legal Pages (Phase 106)
-- Phase 1 added: .pm feature 95 (Password Reset Flow)
+- v4.1 started: Legal Pages (Phase 106), Password Reset Flow (Phase 01-pm-feature-95)
+- Phase 01-pm-feature-95 Plan 01 completed: Password reset schema (Prisma + Zod DTOs)
 
 ### Todos & Blockers
 - None
@@ -80,5 +85,5 @@ progress:
 
 ## Session Continuity
 
-- **Last Action:** Completed 106-02-PLAN.md
-- **Next Step:** Phase 106 is complete; choose the next milestone or phase to execute
+- **Last Action:** Completed 01-01-PLAN.md (password reset schema)
+- **Next Step:** Phase 01-pm-feature-95 Plan 01 complete; ready for Plan 02 (API endpoints) or choose next phase
