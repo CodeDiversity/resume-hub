@@ -56,19 +56,19 @@ Requirements for Feature 95 - Password Reset Flow.
 
 ### API
 
-- [ ] **PR-06**: POST /auth/forgot-password accepts email, generates token
-- [ ] **PR-07**: POST /auth/reset-password validates token, updates password
-- [ ] **PR-08**: Generic response returned to prevent email enumeration
-- [ ] **PR-09**: Rate limit forgot-password endpoint (max 3 requests per hour per IP)
+- [x] **PR-06**: POST /auth/forgot-password accepts email, generates token
+- [x] **PR-07**: POST /auth/reset-password validates token, updates password
+- [x] **PR-08**: Generic response returned to prevent email enumeration
+- [x] **PR-09**: Rate limit forgot-password endpoint (max 3 requests per hour per IP)
 
 ### Frontend
 
-- [ ] **PR-10**: User can access /forgot-password page without authentication
-- [ ] **PR-11**: User can access /reset-password/:token page with valid token
-- [ ] **PR-12**: User can submit email to request password reset
-- [ ] **PR-13**: User can set new password with valid token
-- [ ] **PR-14**: Invalid/expired token shows appropriate error
-- [ ] **PR-15**: "Forgot Password?" link on LoginForm
+- [x] **PR-10**: User can access /forgot-password page without authentication
+- [x] **PR-11**: User can access /reset-password/:token page with valid token
+- [x] **PR-12**: User can submit email to request password reset
+- [x] **PR-13**: User can set new password with valid token
+- [x] **PR-14**: Invalid/expired token shows appropriate error
+- [x] **PR-15**: "Forgot Password?" link on LoginForm
 
 ## Out of Scope
 
