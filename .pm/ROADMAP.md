@@ -43,7 +43,7 @@ A comprehensive resume building and job application tracking app for developers 
 - [x] **Feature 91: Resume Builder Header Auto-Population** — Pre-populate from profile (Implemented v3.13)
 - [x] **Feature 92: E2E Testing with Playwright** — 9 E2E tests covering auth, resume, export
 - [x] **Feature 93: One-Paste Job Import** — Parse job descriptions to prefetch fields (Phases 102-104 complete)
-- [ ] **Feature 95: Password Reset Flow** — Forgot/reset password with email tokens (Queued)
+- [x] **Feature 95: Password Reset Flow** — Forgot/reset password with email tokens (Implemented)
 
 ---
 
@@ -77,7 +77,7 @@ Tasks:
 
 ---
 
-### Feature 95: Password Reset Flow ⚠️ PARTIAL
+### Feature 95: Password Reset Flow ✅ COMPLETE
 **Goal**: Add forgot password / reset password flow so users can recover their accounts when they forget passwords.
 
 **Depends on**: Nothing (独立功能)
@@ -200,7 +200,7 @@ Moonshots and ideas needing validation.
 | 92. E2E Testing with Playwright | ✅ Implemented |
 | 93. One-Paste Job Import | ✅ Implemented |
 | 94. Legal Pages (Privacy, Terms) | ✅ Implemented |
-| 95. Password Reset Flow | ⚠️ Partial (backend + routes done, needs integration verification) |
+| 95. Password Reset Flow | ✅ Implemented |
 | Quality Fixes (README, Deployment, 404) | 🟡 Not started |
 
 ---
