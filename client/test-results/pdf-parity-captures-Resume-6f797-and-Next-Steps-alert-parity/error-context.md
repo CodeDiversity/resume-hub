@@ -1,0 +1,135 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: Resume Hub
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - button "Dashboard" [ref=e9] [cursor=pointer]
+          - generic [ref=e10]:
+            - button "Bullets" [ref=e11] [cursor=pointer]
+            - button "Jobs" [ref=e12] [cursor=pointer]
+            - button "Applications" [ref=e13] [cursor=pointer]
+          - button "Build Resume" [ref=e15] [cursor=pointer]: Build Resume
+          - generic [ref=e17]:
+            - button "Profile" [ref=e18] [cursor=pointer]
+            - button "Account Settings" [ref=e19] [cursor=pointer]
+        - generic [ref=e20]:
+          - paragraph [ref=e21]: visual@example.com
+          - button "Logout" [ref=e22] [cursor=pointer]
+  - generic [ref=e24]:
+    - main [ref=e25]:
+      - generic [ref=e26]:
+        - navigation "breadcrumb" [ref=e27]:
+          - list [ref=e28]:
+            - listitem [ref=e29]:
+              - link "Dashboard" [ref=e30] [cursor=pointer]:
+                - /url: /dashboard
+            - listitem [ref=e31]:
+              - img [ref=e32]
+            - listitem [ref=e34]:
+              - paragraph [ref=e35]: Resume Builder
+        - generic [ref=e36]:
+          - heading "Build Resume" [level=1] [ref=e37]
+          - paragraph [ref=e38]: Select bullets from your library and arrange them for your target job
+        - generic [ref=e39]:
+          - generic [ref=e41]:
+            - paragraph [ref=e42]: Move through each step to select evidence, organize sections, and export a polished resume.
+            - alert [ref=e43]:
+              - img [ref=e45]
+              - generic [ref=e47]: "Step 1 of 7: Personal Info"
+          - generic [ref=e48]:
+            - generic [ref=e50]:
+              - heading "Workflow" [level=2] [ref=e51]
+              - generic [ref=e52]:
+                - button "Step 1 Personal Info Current" [ref=e54] [cursor=pointer]:
+                  - generic [ref=e55]: Step 1
+                  - paragraph [ref=e56]: Personal Info
+                  - text: Current
+                - generic [ref=e57]:
+                  - button "Step 2 Contact Header Upcoming" [disabled] [ref=e58]:
+                    - generic [ref=e59]: Step 2
+                    - paragraph [ref=e60]: Contact Header
+                    - text: Upcoming
+                  - generic [ref=e61]: Complete previous steps to unlock Contact Header.
+                - generic [ref=e62]:
+                  - button "Step 3 Experience Upcoming" [disabled] [ref=e63]:
+                    - generic [ref=e64]: Step 3
+                    - paragraph [ref=e65]: Experience
+                    - text: Upcoming
+                  - generic [ref=e66]: Complete previous steps to unlock Experience.
+                - generic [ref=e67]:
+                  - button "Step 4 Projects Upcoming" [disabled] [ref=e68]:
+                    - generic [ref=e69]: Step 4
+                    - paragraph [ref=e70]: Projects
+                    - text: Upcoming
+                  - generic [ref=e71]: Complete previous steps to unlock Projects.
+                - generic [ref=e72]:
+                  - button "Step 5 Skills Upcoming" [disabled] [ref=e73]:
+                    - generic [ref=e74]: Step 5
+                    - paragraph [ref=e75]: Skills
+                    - text: Upcoming
+                  - generic [ref=e76]: Complete previous steps to unlock Skills.
+                - generic [ref=e77]:
+                  - button "Step 6 Organize Upcoming" [disabled] [ref=e78]:
+                    - generic [ref=e79]: Step 6
+                    - paragraph [ref=e80]: Organize
+                    - text: Upcoming
+                  - generic [ref=e81]: Complete previous steps to unlock Organize.
+                - generic [ref=e82]:
+                  - button "Step 7 Review & Export Upcoming" [disabled] [ref=e83]:
+                    - generic [ref=e84]: Step 7
+                    - paragraph [ref=e85]: Review & Export
+                    - text: Upcoming
+                  - generic [ref=e86]: Complete previous steps to unlock Review & Export.
+              - generic [ref=e87]:
+                - generic [ref=e89]: 1 bullets
+                - generic [ref=e91]: 1 jobs
+            - generic [ref=e92]:
+              - generic [ref=e94]:
+                - heading "Personal Info" [level=2] [ref=e95]
+                - paragraph [ref=e96]: Give your resume a name and select a target job if you're tailoring it.
+                - generic [ref=e97]:
+                  - generic [ref=e98]:
+                    - generic:
+                      - text: Resume Name
+                      - generic: "*"
+                    - generic [ref=e99]:
+                      - textbox "Resume Name" [ref=e100]:
+                        - /placeholder: e.g. Senior Frontend Engineer - Google
+                      - group:
+                        - generic: Resume Name *
+                  - generic [ref=e101]:
+                    - generic: Target Job (Optional)
+                    - generic [ref=e102]:
+                      - combobox "Target Job (Optional)" [ref=e103] [cursor=pointer]
+                      - textbox
+                      - img
+                      - group:
+                        - generic: Target Job (Optional)
+                    - paragraph [ref=e104]: Select a job to get tailoring insights.
+                  - generic [ref=e105]:
+                    - button "Add New Bullet" [ref=e106] [cursor=pointer]
+                    - generic [ref=e107]: You can add custom bullets to your profile at any time.
+              - generic [ref=e109]:
+                - generic [ref=e110]:
+                  - button "Back" [disabled]
+                  - generic [ref=e111]: Back is unavailable on the first step.
+                - button "Next" [ref=e113] [cursor=pointer]
+          - generic [ref=e114]:
+            - heading "Preview" [level=6] [ref=e116]
+            - iframe [ref=e118]:
+              
+    - contentinfo [ref=e119]:
+      - generic [ref=e120]:
+        - paragraph [ref=e121]: Resume Hub legal information
+        - generic "Legal links" [ref=e122]:
+          - link "Privacy Policy" [ref=e124] [cursor=pointer]:
+            - /url: /privacy
+          - generic [ref=e125]:
+            - generic [ref=e126]: "|"
+            - link "Terms of Service" [ref=e127] [cursor=pointer]:
+              - /url: /terms
+```
