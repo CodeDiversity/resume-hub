@@ -17,6 +17,9 @@
 **Requirements**: RESMV, BLTV, PROFV (verified but missing), PR-01 through PR-15
 **Gap Closure:** Closes audit findings - missing v3.12 requirements and incorrect PR phase mapping
 
+Plans:
+- [ ] 107-01-PLAN.md — Fix REQUIREMENTS.md traceability matrix
+
 ### Phase 108: Migrate Phase 93 to @shared/forms
 **Goal:** Replace local Zod schemas with @shared/forms schemas in Phase 93
 **Requirements**: Integration gap from v3.12 audit
