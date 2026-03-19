@@ -47,17 +47,17 @@ export const PDFSection: React.FC<PDFSectionProps> = ({
       <View style={dividerStyle}>
         {variant === 'modern' ? (
           <View>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View
+                style={{
+                  width: 4,
+                  height: 20,
+                  backgroundColor: accentColor,
+                  borderRadius: 2,
+                }}
+              />
               <Text style={[tw('font-bold uppercase'), titleStyle]}>{title}</Text>
             </View>
-            <View
-              style={{
-                height: 2,
-                backgroundColor: accentColor,
-                marginTop: 4,
-                width: 40,
-              }}
-            />
           </View>
         ) : (
           <Text style={[tw('font-bold uppercase'), titleStyle]}>{title}</Text>

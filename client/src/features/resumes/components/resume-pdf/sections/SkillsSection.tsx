@@ -29,6 +29,35 @@ export default function SkillsSection({ tw, themeColor, skills, sectionVariant }
 
   const groupedSkills = groupSkillsByCategory(skills);
 
+  // Modern variant: render skills as pill badges
+  if (sectionVariant === 'modern') {
+    return (
+      <PDFSection tw={tw} themeColor={themeColor} title="Skills" variant={sectionVariant}>
+        <View style={tw('flex-row flex-wrap')}>
+          {skills.map((skill, skillIndex) => (
+            <View
+              key={skill.id}
+              style={{
+                backgroundColor: `${themeColor}20`,
+                paddingTop: 4,
+                paddingBottom: 4,
+                paddingLeft: 12,
+                paddingRight: 12,
+                borderRadius: 16,
+                marginRight: 8,
+                marginBottom: 8,
+              }}
+            >
+              <Text style={{ color: themeColor, fontSize: 11, fontWeight: 500 }}>
+                {skill.name}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </PDFSection>
+    );
+  }
+
   return (
     <PDFSection tw={tw} themeColor={themeColor} title="Skills" variant={sectionVariant}>
       {Object.entries(groupedSkills).map(([category, categorySkills]) => (
