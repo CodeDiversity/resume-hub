@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -63,6 +63,7 @@ import { showSnackbar } from "@/features/ui/uiSlice";
 import { useResumeBuilder } from "@/features/resumes/hooks/useResumeBuilder";
 import { useBuilderUrlSync } from "@/features/resumes/hooks/useBuilderUrlSync";
 import { useAiEnabled } from "@/features/feature-flags";
+import { useAiRewriteDialog } from "@/features/resumes/hooks/useAiRewriteDialog";
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "personal-info", label: "Personal Info" },
@@ -157,10 +158,25 @@ export default function BuildResumeWorkflow({
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const profileFetchedRef = useRef(false);
 
-  // AI Rewrite dialog state
-  const [aiRewriteDialogOpen, setAiRewriteDialogOpen] = useState(false);
-  const [aiRewriteBulletId, setAiRewriteBulletId] = useState<string | null>(null);
-  const [aiRewriteOriginalText, setAiRewriteOriginalText] = useState<string>('');
+  // AI Rewrite dialog state (extracted to useAiRewriteDialog hook)
+  const {
+    aiRewriteDialogOpen,
+    aiRewriteBulletId,
+    aiRewriteOriginalText,
+    handleOpenAiRewrite,
+    handleCloseAiRewrite,
+    handleAcceptAiRewrite,
+    handleRevertAiRewrite,
+    setBulletOverride,
+    editBulletOverride,
+  } = useAiRewriteDialog({
+    saveBullet,
+    removeBulletOverride: actions.removeBulletOverride,
+    setBulletOverride: actions.setBulletOverride,
+    editBulletOverride: actions.editBulletOverride,
+    dispatch,
+    jobId: draft.metadata.jobId,
+  });
 
   // Track saved styling for dirty-state comparison (use state to avoid render-time ref access)
   const [savedStyling, setSavedStyling] = useState({
@@ -449,55 +465,6 @@ export default function BuildResumeWorkflow({
       );
     }
   };
-
-  // AI Rewrite handlers
-  const handleOpenAiRewrite = useCallback((bulletId: string, originalText: string) => {
-    setAiRewriteBulletId(bulletId);
-    setAiRewriteOriginalText(originalText);
-    setAiRewriteDialogOpen(true);
-  }, []);
-
-  const handleCloseAiRewrite = useCallback(() => {
-    setAiRewriteDialogOpen(false);
-    setAiRewriteBulletId(null);
-    setAiRewriteOriginalText('');
-  }, []);
-
-  const handleAcceptAiRewrite = useCallback(async (rewrittenText: string) => {
-    if (!aiRewriteBulletId) return;
-
-    try {
-      await saveBullet(aiRewriteBulletId, rewrittenText);
-      // Clear the override after successful global save (Draft marker replaced by Saved globally marker)
-      actions.removeBulletOverride(aiRewriteBulletId);
-      dispatch(
-        showSnackbar({
-          message: 'AI rewrite accepted and saved globally.',
-          severity: 'success',
-        }),
-      );
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save rewrite globally';
-      dispatch(
-        showSnackbar({
-          message: errorMessage,
-          severity: 'error',
-        }),
-      );
-      // Re-throw the original error so AiRewriteDialog can detect the error type
-      throw err;
-    }
-  }, [aiRewriteBulletId, saveBullet, actions, dispatch]);
-
-  const handleRevertAiRewrite = useCallback((bulletId: string) => {
-    actions.removeBulletOverride(bulletId);
-    dispatch(
-      showSnackbar({
-        message: 'AI rewrite reverted.',
-        severity: 'info',
-      }),
-    );
-  }, [actions, dispatch]);
 
   const handleCreateBulletSubmit = async (
     data: CreateBulletDto | UpdateBulletDto,
@@ -901,8 +868,8 @@ export default function BuildResumeWorkflow({
           onClose={handleCloseAiRewrite}
           onAccept={handleAcceptAiRewrite}
           onRevert={() => handleRevertAiRewrite(aiRewriteBulletId)}
-          setBulletOverride={actions.setBulletOverride}
-          editBulletOverride={actions.editBulletOverride}
+          setBulletOverride={setBulletOverride}
+          editBulletOverride={editBulletOverride}
         />
       )}
     </Box>
