@@ -85,7 +85,23 @@ const builderSlice = createSlice({
       state.selections.projectIds = action.payload;
     },
     setSections: (state, action: PayloadAction<ResumeSectionNode[]>) => {
-      state.sections = action.payload;
+      const sections = action.payload;
+
+      // Find all work history section indices (type='work-history' OR title='Work History')
+      const workHistoryIndices: number[] = [];
+      sections.forEach((section, index) => {
+        if (section.type === 'work-history' || section.title === 'Work History') {
+          workHistoryIndices.push(index);
+        }
+      });
+
+      // If there are multiple work history sections, keep only the first and remove duplicates
+      if (workHistoryIndices.length > 1) {
+        const firstWorkHistoryIndex = workHistoryIndices[0];
+        state.sections = sections.filter((_, index) => !workHistoryIndices.includes(index) || index === firstWorkHistoryIndex);
+      } else {
+        state.sections = sections;
+      }
     },
     reorderSections: (state, action: PayloadAction<{ from: number; to: number }>) => {
       const { from, to } = action.payload;
