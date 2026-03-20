@@ -125,10 +125,16 @@ describe('HTML Templates', () => {
       expect(screen.getByText('React')).toBeInTheDocument();
     });
 
-    it('applies theme color to header', () => {
+    it('applies theme color to header accent', () => {
       render(<ModernHtml {...mockProps} themeColor="#10b981" />);
+      // ModernHtml applies themeColor to the accent underline div inside header
       const header = document.querySelector('header');
-      expect(header?.getAttribute('style')).toContain('rgb(16, 185, 129)');
+      // Find the accent underline div (has height:2 and backgroundColor)
+      const divs = header?.querySelectorAll('div');
+      const accentUnderline = Array.from(divs ?? []).find(
+        (div) => div.style.height === '2px' && div.style.backgroundColor === 'rgb(16, 185, 129)'
+      );
+      expect(accentUnderline).toBeDefined();
     });
   });
 
