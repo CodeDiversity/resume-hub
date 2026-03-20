@@ -108,6 +108,27 @@ Plans:
 
 ---
 
+### Phase 114: add eslint with sensible rules, less strict
+
+**Goal:** Configure ESLint for client/ directory with sensible rules that warn but never fail the build. Focus on catching real bugs, not style issues.
+
+**Depends on:** Phase 113
+
+**Requirements:** LINT-01 (ESLint configured with sensible rules for client/)
+
+**Success Criteria** (what must be TRUE):
+1. ESLint runs on client/ directory without failing the build
+2. Unused variables produce warnings, not errors
+3. Underscore-prefixed unused vars are allowed
+4. ESLint exit code is 0 even with warnings
+
+**Plans:** 1/1 plans
+
+Plans:
+- [ ] 114-01-PLAN.md — Configure eslint.config.js with sensible warn-level rules
+
+---
+
 ## Phase Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -116,6 +137,7 @@ Plans:
 | 111. Visual Template Picker | 1/1 | Complete    | 2026-03-19 |
 | 112. Template Customization | 1/1 | Complete    | 2026-03-20 |
 | 113. BuildResumeWorkFlow Refactor | 4/4 | Complete    | 2026-03-20 |
+| 114. ESLint Sensible Rules | 0/1 | In Progress | - |
 
 ---
 
@@ -128,18 +150,9 @@ Plans:
 | TPL-03 | Phase 112 | Pending |
 | TPL-04 | Phase 112 | Pending |
 | TPL-05 | Phase 112 | Pending |
+| LINT-01 | Phase 114 | In Progress |
 
-**Coverage:** 5/5 v1 requirements mapped
-
-### Phase 114: add eslint with sensible rules, less strict
-
-**Goal:** [To be planned]
-**Requirements**: TBD
-**Depends on:** Phase 113
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (run /gsd:plan-phase 114 to break down)
+**Coverage:** 6/6 v1 requirements mapped
 
 ---
 
