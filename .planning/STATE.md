@@ -84,8 +84,9 @@ progress:
 | 40 | Add Montserrat to allowed font families | 2026-03-20 | b6697e0d | [40-add-a-few-more-fonts-for-resume-templa](./quick/40-add-a-few-more-fonts-for-resume-template/) |
 | 41 | Fix stale closure in OrganizeSectionsStep handleWorkHistorySelectionChange | 2026-03-20 | b82147f0 | [41-investigate-duplicate-work-history-secti](./quick/41-investigate-duplicate-work-history-secti/) |
 | 42 | Fix font dropdown to show all 7 fonts | 2026-03-20 | 1b95fe28 | [42-i-only-see-four-fonts-in-dropdown-in-the](./quick/42-i-only-see-four-fonts-in-dropdown-in-the/) |
+| 43 | Fix duplicate work history section in organize step | 2026-03-20 | 48d39df5 | [43-fix-duplicate-work-history-section-in-or](./quick/43-fix-duplicate-work-history-section-in-or/) |
 
 ## Session Continuity
 
-- **Last Action:** Completed quick task 41 - Fix stale closure in OrganizeSectionsStep handleWorkHistorySelectionChange
+- **Last Action:** Completed quick task 43 - Fix duplicate work history sections in setSections reducer
 - **Next Step:** `/gsd:plan-phase 112` for template customization (TPL-03, TPL-04, TPL-05)
