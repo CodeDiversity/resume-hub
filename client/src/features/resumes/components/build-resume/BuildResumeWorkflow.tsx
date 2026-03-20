@@ -971,6 +971,7 @@ export default function BuildResumeWorkflow({
                 onSelectedWorkHistoryBulletIdsChange={
                   actions.setWorkHistoryBulletIds
                 }
+                workHistory={workHistory}
               />
             )}
 

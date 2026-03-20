@@ -1,12 +1,14 @@
 import { Box, Typography, Alert } from "@mui/material";
 import OrganizeSectionsStep from "@/features/resumes/components/build-resume/steps/OrganizeSectionsStep";
 import type { ResumeSectionNode } from "@/features/resumes/components/build-resume/types";
+import type { WorkHistoryWithBullets } from "@/services/workHistory";
 
 interface EducationStepProps {
   sections: ResumeSectionNode[];
   selectedWorkHistoryBulletIds: string[];
   onSectionsChange: (sections: ResumeSectionNode[]) => void;
   onSelectedWorkHistoryBulletIdsChange: (ids: string[]) => void;
+  workHistory?: WorkHistoryWithBullets[];
 }
 
 export default function EducationStep({
@@ -14,6 +16,7 @@ export default function EducationStep({
   selectedWorkHistoryBulletIds,
   onSectionsChange,
   onSelectedWorkHistoryBulletIdsChange,
+  workHistory,
 }: EducationStepProps) {
   const visibleSectionCount = sections.filter((section) => section.visible !== false).length;
 
@@ -35,6 +38,7 @@ export default function EducationStep({
         selectedWorkHistoryBulletIds={selectedWorkHistoryBulletIds}
         onSectionsChange={onSectionsChange}
         onSelectedWorkHistoryBulletIdsChange={onSelectedWorkHistoryBulletIdsChange}
+        workHistory={workHistory}
       />
     </Box>
   );

@@ -3,12 +3,14 @@ import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 
 import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
 import type { ResumeSectionNode } from '@/features/resumes/components/build-resume/types';
+import type { WorkHistoryWithBullets } from '@/services/workHistory';
 
 interface OrganizeSectionsStepProps {
   sections: ResumeSectionNode[];
   selectedWorkHistoryBulletIds: string[];
   onSectionsChange: (sections: ResumeSectionNode[]) => void;
   onSelectedWorkHistoryBulletIdsChange: (ids: string[]) => void;
+  workHistory?: WorkHistoryWithBullets[];
 }
 
 const isWorkHistorySection = (section: ResumeSectionNode) =>
@@ -34,6 +36,7 @@ export default function OrganizeSectionsStep({
   selectedWorkHistoryBulletIds,
   onSectionsChange,
   onSelectedWorkHistoryBulletIdsChange,
+  workHistory = [],
 }: OrganizeSectionsStepProps) {
   // Keep a ref to the latest sections to avoid stale closure in handleWorkHistorySelectionChange
   const sectionsRef = useRef(sections);
@@ -166,6 +169,7 @@ export default function OrganizeSectionsStep({
           selectedBulletIds={selectedWorkHistoryBulletIds}
           onSelectionChange={handleWorkHistorySelectionChange}
           sectionVisible={workHistoryVisible}
+          workHistory={workHistory}
         />
       )}
     </Box>
