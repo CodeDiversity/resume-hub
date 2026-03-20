@@ -2,7 +2,7 @@
 // These must match the values in shared/src/resume-template-config.ts
 import type { Bullet } from '@/services/bullets';
 export type TemplateId = 'classic' | 'modern' | 'minimal';
-export type FontFamily = 'Roboto' | 'Open Sans' | 'Lato' | 'Arial';
+export type FontFamily = 'Inter' | 'Roboto' | 'Open Sans' | 'Lato' | 'Source Sans 3' | 'Montserrat' | 'Lora';
 
 export const RESUME_BUILDER_STAGES = [
   'personal-info',

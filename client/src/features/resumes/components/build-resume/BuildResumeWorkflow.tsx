@@ -49,7 +49,7 @@ const DEFAULT_TEMPLATE_CONFIG = {
 } as const;
 
 const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal'] as const;
-const ALLOWED_FONT_FAMILIES = ['Roboto', 'Open Sans', 'Lato', 'Arial'] as const;
+const ALLOWED_FONT_FAMILIES = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Source Sans 3', 'Montserrat', 'Lora'] as const;
 
 function isValidHexColor(color: string): boolean {
   return /^#(?:[0-9A-Fa-f]{6})$/.test(color);
