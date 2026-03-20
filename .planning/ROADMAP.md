@@ -122,7 +122,7 @@ Plans:
 3. Underscore-prefixed unused vars are allowed
 4. ESLint exit code is 0 even with warnings
 
-**Plans:** 1/1 plans
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 114-01-PLAN.md — Configure eslint.config.js with sensible warn-level rules
@@ -137,7 +137,7 @@ Plans:
 | 111. Visual Template Picker | 1/1 | Complete    | 2026-03-19 |
 | 112. Template Customization | 1/1 | Complete    | 2026-03-20 |
 | 113. BuildResumeWorkFlow Refactor | 4/4 | Complete    | 2026-03-20 |
-| 114. ESLint Sensible Rules | 0/1 | In Progress | - |
+| 114. ESLint Sensible Rules | 1/1 | Complete   | 2026-03-20 |
 
 ---
 
