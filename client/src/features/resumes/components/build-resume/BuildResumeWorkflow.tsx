@@ -399,6 +399,10 @@ export default function BuildResumeWorkflow({
     fontFamily: initialDraft.styling.fontFamily,
   });
 
+  // Debounce refs for auto-save
+  const stylingSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sectionsSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const [createBullet] = useCreateBulletMutation();
   const [linkBulletToWorkHistory] = useLinkBulletToWorkHistoryMutation();
   const [createSkill] = useCreateSkillMutation();
@@ -523,6 +527,42 @@ export default function BuildResumeWorkflow({
     // Update previous jobId ref
     previousJobIdRef.current = currentJobId;
   }, [draft.metadata.jobId, skills, jobs, draft.selections.skillIds, actions]);
+
+  // Auto-save for styling changes (TPL-05): debounce 2s after font/color/template change
+  useEffect(() => {
+    if (!draft.styling) return;
+    const isDirty =
+      draft.styling.templateId !== savedStyling.templateId ||
+      draft.styling.themeColor !== savedStyling.themeColor ||
+      draft.styling.fontFamily !== savedStyling.fontFamily;
+    if (!isDirty) return;
+    if (stylingSaveTimeoutRef.current) {
+      clearTimeout(stylingSaveTimeoutRef.current);
+    }
+    stylingSaveTimeoutRef.current = setTimeout(() => {
+      saveDraft();
+    }, 2000);
+    return () => {
+      if (stylingSaveTimeoutRef.current) {
+        clearTimeout(stylingSaveTimeoutRef.current);
+      }
+    };
+  }, [draft.styling, savedStyling, saveDraft]);
+
+  // Auto-save for section order changes (TPL-05): debounce 2s after section reorder
+  useEffect(() => {
+    if (sectionsSaveTimeoutRef.current) {
+      clearTimeout(sectionsSaveTimeoutRef.current);
+    }
+    sectionsSaveTimeoutRef.current = setTimeout(() => {
+      saveDraft();
+    }, 2000);
+    return () => {
+      if (sectionsSaveTimeoutRef.current) {
+        clearTimeout(sectionsSaveTimeoutRef.current);
+      }
+    };
+  }, [draft.sections, saveDraft]);
 
   // 4. Derived state
   const currentIndex = STAGES.findIndex(
