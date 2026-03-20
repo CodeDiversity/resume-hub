@@ -10,99 +10,56 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Current Milestone: Planning next milestone
 
-**Previous milestone completed:** v4.0 One-Paste Job Import (shipped 2026-03-18)
+**Previous milestone completed:** v4.2 Template Experience (shipped 2026-03-20)
 
-### v4.0 One-Paste Job Import — SHIPPED
-
-- ✓ JIMP-01: User can paste job description into textarea — v4.0
-- ✓ JIMP-02: System extracts structured fields (title, company, location, remote) — v4.0
-- ✓ JIMP-03: Keywords extracted for resume tailoring — v4.0
-- ✓ JIMP-04: Review UI with confidence badges — v4.0
-- ✓ JIMP-05: User can edit extracted fields before saving — v4.0
-- ✓ JIMP-06: Original job description preserved in job record — v4.0
-- ✓ JIMP-07: AI-assisted extraction available when AI enabled — v4.0
-- ✓ JIMP-08: Works without AI features enabled — v4.0
-- ✓ JIMP-09: Import from Description option in Jobs page — v4.0
-- ✓ INT-01: Imported job data pre-fills JobForm — v4.0
-- ✓ INT-02: Keywords visible on job cards for resume tailoring — v4.0
-- ✓ QUAL-01: Input sanitized before parsing — v4.0
-- ✓ QUAL-02: Error messages for invalid input — v4.0
-- ✓ QUAL-03: Low-confidence fields default to empty — v4.0
-
-**Nyquist Compliance:** All 4 phases (102-105) have passing tests — 329 server tests pass
+---
 
 ## Validated (Shipped)
 
+### v4.2 Template Experience
+
+- ✓ TPL-01: Modern template visual design improved — clean typography header, accent underlines — v4.2
+- ✓ TPL-02: Visual template picker shows actual template preview thumbnails — v4.2
+- ✓ TPL-03: Font family selection from 7 options — v4.2
+- ✓ TPL-04: Section reordering via Up/Down buttons — v4.2
+- ✓ TPL-05: Template customization persists via auto-save — v4.2
+- ✓ LINT-01: ESLint configured with sensible warn-level rules for client/ — v4.2
+
+### v4.1 Legal Pages + Password Reset
+
+- ✓ Privacy Policy page with footer links — v4.1
+- ✓ Terms of Service page with footer links — v4.1
+- ✓ Forgot password flow with rate limiting — v4.1
+- ✓ Reset password with token (bcrypt, 1-hour expiry) — v4.1
+
+### v4.0 One-Paste Job Import
+
+- ✓ JIMP-01 through JIMP-09 — v4.0
+- ✓ INT-01, INT-02 — v4.0
+- ✓ QUAL-01, QUAL-02, QUAL-03 — v4.0
+
 ### v3.14 E2E Testing
 
-- ✓ E2E-01: Playwright E2E config file (playwright.e2e.config.ts) with webServer for client and backend — v3.14
-- ✓ E2E-02: Test fixtures for authentication (storageState helper) — v3.14
-- ✓ E2E-03: Test fixtures for database setup/teardown — v3.14
-- ✓ E2E-04: npm scripts added: test:e2e, test:e2e:ui, test:e2e:headed — v3.14
-- ✓ E2E-05: TEST_DATABASE_URL environment variable documented in .env.example — v3.14
-- ✓ AUTH-01: User can register with email and password — v3.14
-- ✓ AUTH-02: User receives confirmation after successful registration — v3.14
-- ✓ AUTH-03: User can login with valid credentials — v3.14
-- ✓ AUTH-04: User sees error message with invalid credentials — v3.14
-- ✓ AUTH-05: User can logout and session is terminated — v3.14
-- ✓ RES-01: User can create a new resume through the builder wizard — v3.14
-- ✓ RES-02: Created resume appears in user's resume list — v3.14
-- ✓ EXP-01: User can export resume as PDF — v3.14
-- ✓ EXP-02: PDF download is triggered successfully — v3.14
-
-**Known gaps (tech debt):**
-- Database fixture not wired - simplified due to Prisma complexity (not a blocker)
+- ✓ E2E-01 through E2E-05 — v3.14
+- ✓ AUTH-01 through AUTH-05 — v3.14
+- ✓ RES-01, RES-02 — v3.14
+- ✓ EXP-01, EXP-02 — v3.14
 
 ### v3.13 Header Auto-Population
 
-- ✓ HEADAP-01: New resume creation fetches user profile data via getProfile() API — v3.13
-- ✓ HEADAP-02: Resume header fields pre-populate from profile data — v3.13
-- ✓ HEADAP-03: Auto-population only occurs for NEW resumes — v3.13
-- ✓ HEADAP-04: Empty/missing profile fields default to empty string — v3.13
-- ✓ HEADAP-05: Users can edit pre-populated fields in ContactHeaderStep — v3.13
-- ✓ HEADAP-06: Loading state shown while profile data fetches — v3.13
-
-**Known gaps (tech debt):**
-- Nyquist validation not complete (optional)
+- ✓ HEADAP-01 through HEADAP-06 — v3.13
 
 ### v3.11 Resume Contact Header
 
-- ✓ HEAD-04: Resume name and target job as internal metadata — v3.11
-- ✓ FMT-01: Email, phone, LinkedIn, website validation and normalization — v3.11
-- ✓ FMT-02: Clickable contact links in PDF and HTML outputs — v3.11
-- ✓ FMT-03: Header values wrap cleanly without overlap/clipping — v3.11
-- ✓ REND-02: PDF export uses saved resume-owned header — v3.11
-- ✓ REND-03: Public view uses saved resume-owned header — v3.11
-- ✓ REND-04: Public API returns resume-owned header fields — v3.11
-
-**Known gaps (tech debt):**
-- HEAD-01, HEAD-02, HEAD-03, HEAD-05, REND-01: Phase 87 verification missing
+- ✓ HEAD-04, FMT-01 through FMT-03, REND-02 through REND-04 — v3.11
 
 ### v3.10 AI Feature Flag
 
-- ✓ FLAG-01: Server environment variable AI_ENABLED controls backend AI API availability — v3.10
-- ✓ FLAG-02: Client environment variable VITE_AI_ENABLED controls frontend UI rendering — v3.10
-- ✓ FLAG-03: Environment variables documented in .env.example files — v3.10
-- ✓ FLAG-04: Backend API guard blocks AI endpoints when AI_ENABLED=false (503) — v3.10
-- ✓ FLAG-05: API guard applied to all AI-related endpoints — v3.10
-- ✓ FLAG-06: useFeatureFlag hook provides consistent flag access — v3.10
-- ✓ FLAG-07: AiFlagWrapper component for DRY conditional rendering — v3.10
-- ✓ FLAG-08: AI rewrite button in WorkHistorySelector hidden when AI disabled — v3.10
-- ✓ FLAG-09: AiRewriteDialog hidden when AI disabled — v3.10
-- ✓ FLAG-10: All AI-related badges, tooltips hidden when AI disabled — v3.10
-- ✓ FLAG-11: App fully functional when AI disabled — v3.10
-- ✓ FLAG-12: Non-AI resume building flows work unchanged — v3.10
+- ✓ FLAG-01 through FLAG-12 — v3.10
 
 ### v3.9 Global AI Bullet Rewrites
 
-- ✓ AI-08: Two-step accept flow with confirmation — v3.9
-- ✓ AI-09: Propagation after reload — v3.9
-- ✓ AI-10: Draft/saved visual markers — v3.9
-- ✓ AI-12: Cross-surface consistency — v3.9
-
-**Known gaps (tech debt):**
-- AI-07: Accept AI rewrite → canonical text (Phase 79 verification missing)
-- AI-11: Ownership enforcement (Phase 79 verification missing)
+- ✓ AI-08, AI-09, AI-10, AI-12 — v3.9
 
 ### v3.8 AI & Resume Enhancement
 
@@ -110,15 +67,7 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ### v3.7 Profile UX Refresh
 
-- ✓ PROF-01: View profile in labeled sections — v3.7
-- ✓ PROF-02: Scan with visual hierarchy — v3.7
-- ✓ PROF-03: Empty-state cues — v3.7
-- ✓ EDIT-01: Edit in grouped sections — v3.7
-- ✓ EDIT-02: Mobile-width editing — v3.7
-- ✓ EDIT-03: Clear save/cancel affordances — v3.7
-- ✓ SAFE-01: In-page save feedback — v3.7
-- ✓ SAFE-02: URL validation preserved — v3.7
-- ✓ SAFE-03: Unsaved-change protection — v3.7
+- ✓ PROF-01 through PROF-03, EDIT-01 through EDIT-03, SAFE-01 through SAFE-03 — v3.7
 
 ### v3.6 Multiple Resume Templates
 
@@ -126,20 +75,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ### v3.5 Dashboard Improvements & Resume Management
 
-- ✓ DASH-01: User sees application overview with counts by stage — v3.5
-- ✓ DASH-02: User sees quick stats (total applications, response rate, interview rate) — v3.5
-- ✓ DASH-03: User sees recent activity feed — v3.5
-- ✓ DASH-04: User sees upcoming interviews widget — v3.5
-- ✓ RESM-01: User can edit resume from dashboard — v3.5
-- ✓ RESM-02: User can delete resume from dashboard (with confirmation) — v3.5
-- ✓ RESM-03: Delete checks for linked applications and nullifies resumeId — v3.5
+- ✓ DASH-01 through DASH-04, RESM-01 through RESM-03 — v3.5
 
 ### v3.4 Interview Tracking
 
-- ✓ INTM-01 through INTM-09 — v3.4
-- ✓ INTCRUD-01 through INTCRUD-05 — v3.4
-- ✓ IND-01 — v3.4 (indicators)
-- ✓ INSTATS-01 through INSTATS-03 — v3.4
+- ✓ INTM-01 through INTM-09, INTCRUD-01 through INTCRUD-05, IND-01, INSTATS-01 through INSTATS-03 — v3.4
 
 ### v3.3 Applications Refresh
 
@@ -157,12 +97,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 13 releases (v3.1 through v3.14) in 5 days.
+Project has shipped 14 releases (v3.1 through v4.2) in 6 days.
 Tech stack: React, RTK Query, Prisma, Express.
-All core application, interview, resume, dashboard, profile, AI rewrite, and bullet management features are now complete.
-v3.14 E2E Testing shipped - 9 E2E tests covering auth, resume creation, and PDF export flows.
-v3.13 Header Auto-Population shipped - new resumes now pre-populate header fields from user profile data.
-v3.11 Resume Contact Header shipped - users can now edit per-resume contact headers that render consistently across all surfaces.
+v4.2 shipped: Template visual improvements, visual template picker, template customization with auto-save, BuildResumeWorkflow refactor, ESLint sensible rules.
+v4.1 shipped: Privacy Policy and Terms of Service pages, password reset flow.
+v4.0 shipped: One-paste job import with AI extraction.
 
 ---
 
@@ -182,15 +121,4 @@ v3.11 Resume Contact Header shipped - users can now edit per-resume contact head
 
 ---
 
-## Current Milestone: v4.2 Template Experience
-
-**Goal:** Improve resume template visual quality and add template selection UX.
-
-**Target features:**
-- Modern template visual refinement (typography, spacing, hierarchy)
-- Visual template picker when creating a new resume
-- Basic template customization options (font, section order)
-
----
-
-*Last updated: 2026-03-19 after v4.1 milestone completed*
+*Last updated: 2026-03-20 after v4.2 milestone completed*

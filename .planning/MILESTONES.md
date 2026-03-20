@@ -1,5 +1,21 @@
 # Milestones
 
+## v4.2 Template Experience (Shipped: 2026-03-20)
+
+**Phases completed:** 5 phases (110-114), 8 plans
+
+**Key accomplishments:**
+- Modern template visual refinement: clean typography header, accent underlines, removed "Resume Snapshot" label
+- Visual template picker with actual HTML template previews (lazy loaded via Intersection Observer)
+- Template customization: 7 fonts, section Up/Down reordering, auto-save persistence
+- BuildResumeWorkflow refactor: 17 functions extracted to workflowUtils.ts, dialog hooks created
+- ESLint sensible rules: warn-level config with exit code 0
+
+**Known gaps (tech debt):**
+- react-hooks/static-components warnings in TemplatePreview.tsx (cosmetic)
+
+---
+
 ## v4.0 One-Paste Job Import (Shipped: 2026-03-18)
 
 **Phases completed:** 17 phases, 23 plans, 7 tasks
