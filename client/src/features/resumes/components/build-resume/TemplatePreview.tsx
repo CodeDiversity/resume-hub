@@ -19,6 +19,7 @@ import {
   IconButton,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import type { TemplateId } from '@/features/resumes/components/build-resume/types';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { ModernHtml } from '@/features/resumes/components/templates/ModernHtml';
@@ -193,9 +194,30 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
             borderBottom: `1px solid ${themeColor}33`,
             position: 'relative',
             overflow: 'hidden',
+            cursor: 'zoom-in',
+            '&:hover .preview-overlay': { opacity: 1 },
           }}
           onClick={handlePreviewClick}
+          title="Click to view larger"
         >
+          {/* Zoom-in affordance overlay */}
+          <Box
+            className="preview-overlay"
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              bgcolor: 'rgba(255,255,255,0.85)',
+              opacity: 0,
+              transition: 'opacity 0.2s ease',
+              pointerEvents: 'none',
+              zIndex: 1,
+            }}
+          >
+            <VisibilityIcon sx={{ fontSize: 28, color: themeColor }} />
+          </Box>
           {isVisible ? (
             isLoaded ? (
               <Box
