@@ -35,7 +35,7 @@ export function useBulletDialog(initialTags?: string[]): UseBulletDialogReturn {
 
   const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] = useState(
     () =>
-      initialTags && initialTags.length > 0,
+      !!(initialTags && initialTags.length > 0),
   );
   const [bulletFormInitialTags, setBulletFormInitialTags] = useState<string[]>(
     initialTags ?? [],

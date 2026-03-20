@@ -1,12 +1,13 @@
 import { useState, useCallback } from 'react';
 import { showSnackbar } from '@/features/ui/uiSlice';
-import type { AppDispatch } from '@/store';
+import type { AppDispatch } from '@/app/store';
+import type { BulletOverride } from '@/features/resumes/components/build-resume/types';
 
 interface UseAiRewriteDialogParams {
   saveBullet: (bulletId: string, text: string) => Promise<void>;
   removeBulletOverride: (bulletId: string) => void;
-  setBulletOverride?: (bulletId: string, text: string) => void;
-  editBulletOverride?: (bulletId: string, text: string) => void;
+  setBulletOverride?: (override: BulletOverride) => void;
+  editBulletOverride?: (bulletId: string, rewrittenText: string) => void;
   dispatch: AppDispatch;
   jobId?: string;
 }

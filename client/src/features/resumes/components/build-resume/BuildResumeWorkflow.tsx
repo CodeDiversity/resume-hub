@@ -21,6 +21,7 @@ import {
   useLinkBulletToWorkHistoryMutation,
 } from "@/features/bullets/bulletsApi";
 import { useCreateSkillMutation } from "@/features/skills/skillsApi";
+import type { Skill } from "@/services/skills";
 import type { Resume } from "@/services/resumes";
 import {
   useResumeBuilderDraft,
@@ -113,6 +114,11 @@ export default function BuildResumeWorkflow({
 
   const dispatch = useAppDispatch();
 
+  // RTK mutation hooks (must be called before they are passed to other hooks)
+  const [createBullet] = useCreateBulletMutation();
+  const [linkBulletToWorkHistory] = useLinkBulletToWorkHistoryMutation();
+  const [createSkill] = useCreateSkillMutation();
+
   // 2. Local UI state
   const [previewOpen, setPreviewOpen] = useState(false);
   const [tailoringPanelOpen, setTailoringPanelOpen] = useState(
@@ -128,7 +134,10 @@ export default function BuildResumeWorkflow({
 
   // Skill dialog state (extracted to useSkillDialog hook)
   const skillDialog = useSkillDialog({
-    createSkill,
+    createSkill: async (data) => {
+      const result = await createSkill(data);
+      return { data: result.data as Skill };
+    },
     setSkills,
     skillIds: draft.selections.skillIds,
     setSelectedSkillIds: actions.setSelectedSkillIds,
@@ -156,7 +165,7 @@ export default function BuildResumeWorkflow({
     setBulletOverride: actions.setBulletOverride,
     editBulletOverride: actions.editBulletOverride,
     dispatch,
-    jobId: draft.metadata.jobId,
+    jobId: draft.metadata.jobId ?? undefined,
   });
 
   // Track saved styling for dirty-state comparison (use state to avoid render-time ref access)
@@ -169,10 +178,6 @@ export default function BuildResumeWorkflow({
   // Debounce refs for auto-save
   const stylingSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sectionsSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const [createBullet] = useCreateBulletMutation();
-  const [linkBulletToWorkHistory] = useLinkBulletToWorkHistoryMutation();
-  const [createSkill] = useCreateSkillMutation();
 
   // 3. Side effects
   useEffect(() => {
@@ -507,7 +512,6 @@ export default function BuildResumeWorkflow({
           templateId={draft.styling.templateId}
           themeColor={draft.styling.themeColor}
           fontFamily={draft.styling.fontFamily}
-          bulletOverrides={draft.bulletOverrides}
         />
       </Document>
     );

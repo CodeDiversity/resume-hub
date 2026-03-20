@@ -131,6 +131,16 @@ Plans:
 
 **Coverage:** 5/5 v1 requirements mapped
 
+### Phase 114: add eslint with sensible rules, less strict
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 113
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 114 to break down)
+
 ---
 
 *Archived milestones in .planning/milestones/*

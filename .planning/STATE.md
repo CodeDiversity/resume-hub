@@ -69,6 +69,7 @@ progress:
 - [Phase 113]: BuildResumeWorkflow refactoring complete - workflowUtils.ts (113-01), useBulletDialog/useSkillDialog (113-02), useAiRewriteDialog (113-03), import bug fix (113-04)
 
 ### Roadmap Evolution
+- Phase 114 added: add eslint with sensible rules, less strict
 - Phase 113 added: BuildResumeWorkFlow refactor
 - v4.2 in progress: Template Experience (Phases 110, 111, 112)
 - v4.1 completed: Legal Pages + Password Reset (Phases 106, 107-109, 01)

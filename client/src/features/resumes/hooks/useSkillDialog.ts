@@ -1,19 +1,14 @@
 import { useState, useCallback } from "react";
-import type { CreateSkillDto, UpdateSkillDto } from "@/services/skills";
-import type { AppDispatch } from "@/app/hooks";
+import type { CreateSkillDto, UpdateSkillDto, Skill } from "@/services/skills";
+import type { AppDispatch } from "@/app/store";
 import { showSnackbar } from "@/features/ui/uiSlice";
 
 export interface UseSkillDialogParams {
-  createSkill: (data: CreateSkillDto) => Promise<{ data: { id: string } }>;
+  createSkill: (data: CreateSkillDto) => Promise<{ data: Skill }>;
   setSkills: React.Dispatch<React.SetStateAction<Skill[]>>;
   skillIds: string[];
   setSelectedSkillIds: (ids: string[]) => void;
   dispatch: AppDispatch;
-}
-
-interface Skill {
-  id: string;
-  name: string;
 }
 
 export interface UseSkillDialogReturn {
