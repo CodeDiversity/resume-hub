@@ -4,13 +4,13 @@ milestone: v4.2
 milestone_name: Template Experience
 current_phase: 113
 status: planning
-last_updated: "2026-03-20T14:04:38Z"
-last_activity: "2026-03-20 — Phase 113-01 complete: workflowUtils.ts with 17 pure functions extracted from BuildResumeWorkflow"
+last_updated: "2026-03-20T14:14:18.602Z"
+last_activity: "2026-03-19 — Phase 111-01 complete: Visual template picker with rendered HTML previews"
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 7
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State: Resume Hub
@@ -54,6 +54,7 @@ progress:
 - [v4.2]: Phase 111 focuses on visual template picker (TPL-02)
 - [v4.2]: Phase 112 combines font selection, drag-and-drop sections, and persistence (TPL-03, TPL-04, TPL-05)
 - [Phase 113]: Extracted 17 pure functions to workflowUtils.ts, only directly-used functions (toInitialDraft, merge*) imported due to ESLint unused-vars limitation
+- [Phase 113-03]: Extracted AI rewrite dialog state to useAiRewriteDialog hook, returned setBulletOverride/editBulletOverride as pass-through props
 - [Phase 111]: CSS transform scale(0.35) for thumbnail rendering, Intersection Observer for lazy loading
 - [v4.1]: All legal requirements grouped into single Phase 106 for efficiency
 - [Phase 106]: Registered /privacy and /terms only under PublicLayout to guarantee anonymous access.
@@ -90,5 +91,5 @@ progress:
 
 ## Session Continuity
 
-- **Last Action:** Phase 113-01 complete — workflowUtils.ts created with 17 pure functions extracted
-- **Next Step:** `/gsd:execute-phase 113-02` or continue to next plan in phase 113
+- **Last Action:** Phase 113-03 complete — useAiRewriteDialog hook extracted AI rewrite dialog state and handlers
+- **Next Step:** `/gsd:execute-phase 113-04` to continue BuildResumeWorkflow refactor
