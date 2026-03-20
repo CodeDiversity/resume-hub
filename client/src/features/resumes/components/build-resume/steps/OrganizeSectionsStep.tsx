@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 
 import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
@@ -34,6 +35,10 @@ export default function OrganizeSectionsStep({
   onSectionsChange,
   onSelectedWorkHistoryBulletIdsChange,
 }: OrganizeSectionsStepProps) {
+  // Keep a ref to the latest sections to avoid stale closure in handleWorkHistorySelectionChange
+  const sectionsRef = useRef(sections);
+  sectionsRef.current = sections;
+
   const visibleSectionCount = sections.filter((section) => section.visible !== false).length;
 
   const emitSections = (nextSections: ResumeSectionNode[]) => {
@@ -81,7 +86,8 @@ export default function OrganizeSectionsStep({
 
   const handleWorkHistorySelectionChange = (ids: string[]) => {
     onSelectedWorkHistoryBulletIdsChange(ids);
-    emitSections(withWorkHistoryBullets(sections, ids));
+    // Use ref to avoid stale closure - sections may not have updated from previous setState
+    emitSections(withWorkHistoryBullets(sectionsRef.current, ids));
   };
 
   const workHistorySection = sections.find(isWorkHistorySection);
