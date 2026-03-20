@@ -99,17 +99,17 @@ export default function ProjectForm({
   }, [editingProject, open, reset]);
 
   const handleAddHighlight = () => {
-    const current = highlights.length > 0 ? highlights : [""];
+    const current = (highlights ?? []).length > 0 ? (highlights ?? []) : [""];
     setValue("highlights", [...current, ""]);
   };
 
   const handleRemoveHighlight = (index: number) => {
-    const newHighlights = highlights.filter((_, i) => i !== index);
+    const newHighlights = (highlights ?? []).filter((_, i) => i !== index);
     setValue("highlights", newHighlights.length > 0 ? newHighlights : [""]);
   };
 
   const handleHighlightChange = (index: number, value: string) => {
-    const newHighlights = [...highlights];
+    const newHighlights = [...(highlights ?? [])];
     newHighlights[index] = value;
     setValue("highlights", newHighlights);
   };
@@ -218,7 +218,7 @@ export default function ProjectForm({
                   Add Highlight
                 </Button>
               </Box>
-              {(highlights.length > 0 ? highlights : [""]).map((highlight, index) => (
+              {((highlights ?? []).length > 0 ? (highlights ?? []) : [""]).map((highlight, index) => (
                 <Box
                   key={index}
                   display="flex"
@@ -235,7 +235,7 @@ export default function ProjectForm({
                     size="small"
                     placeholder="e.g., Reduced API response time by 40%"
                   />
-                  {highlights.length > 1 && (
+                  {(highlights ?? []).length > 1 && (
                     <IconButton
                       size="small"
                       onClick={() => handleRemoveHighlight(index)}

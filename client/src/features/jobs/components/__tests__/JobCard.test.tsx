@@ -117,12 +117,12 @@ describe('JobCard', () => {
       createdAt: '2024-01-01T00:00:00.000Z',
       updatedAt: '2024-01-01T00:00:00.000Z',
       keywords: [
-        { text: 'React', score: 0.95 },
-        { text: 'TypeScript', score: 0.9 },
-        { text: 'Node.js', score:0.85 },
-        { text: 'GraphQL', score: 0.8 },
-        { text: 'AWS', score: 0.75 },
-        { text: 'Docker', score: 0.7 },
+        { text: 'React', category: 'tech', startIndex: 0, length: 5, canonicalId: 'react' },
+        { text: 'TypeScript', category: 'tech', startIndex: 0, length: 10, canonicalId: 'typescript' },
+        { text: 'Node.js', category: 'tech', startIndex: 0, length: 7, canonicalId: 'nodejs' },
+        { text: 'GraphQL', category: 'tech', startIndex: 0, length: 7, canonicalId: 'graphql' },
+        { text: 'AWS', category: 'tech', startIndex: 0, length: 3, canonicalId: 'aws' },
+        { text: 'Docker', category: 'tech', startIndex: 0, length: 6, canonicalId: 'docker' },
       ],
     };
 
@@ -146,11 +146,11 @@ describe('JobCard', () => {
 
     it('should not show "+N more" when keywords are 5 or fewer', () => {
       const fiveKeywords: Job['keywords'] = [
-        { text: 'React', score: 0.95 },
-        { text: 'TypeScript', score: 0.9 },
-        { text: 'Node.js', score: 0.85 },
-        { text: 'GraphQL', score: 0.8 },
-        { text: 'AWS', score: 0.75 },
+        { text: 'React', category: 'tech', startIndex: 0, length: 5, canonicalId: 'react' },
+        { text: 'TypeScript', category: 'tech', startIndex: 0, length: 10, canonicalId: 'typescript' },
+        { text: 'Node.js', category: 'tech', startIndex: 0, length: 7, canonicalId: 'nodejs' },
+        { text: 'GraphQL', category: 'tech', startIndex: 0, length: 7, canonicalId: 'graphql' },
+        { text: 'AWS', category: 'tech', startIndex: 0, length: 3, canonicalId: 'aws' },
       ];
       const jobWithFiveKeywords = { ...mockJob, keywords: fiveKeywords };
       render(<JobCard job={jobWithFiveKeywords} onEdit={mockOnEdit} onDelete={mockOnDelete} onView={mockOnView} />);

@@ -67,8 +67,8 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
     contact: {
       fontSize: '14px',
       color: '#666666',
-      wordBreak: 'break-word',
-      overflowWrap: 'break-word',
+      wordBreak: 'break-word' as const,
+      overflowWrap: 'break-word' as const,
     },
     eyebrow: {
       fontSize: '11px',
@@ -150,7 +150,7 @@ export const MinimalHtml: React.FC<MinimalHtmlProps> = ({
           </div>
         )}
         {resolvedHeader.title && (
-          <div style={{ ...styles.contact, marginTop: '8px' }}>
+          <div style={{ ...styles.contact, marginTop: '8px', wordBreak: 'break-word' as const, overflowWrap: 'break-word' as const }}>
             {resolvedHeader.title}
             {resolvedHeader.company && ` · ${resolvedHeader.company}`}
           </div>

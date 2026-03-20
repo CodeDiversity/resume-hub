@@ -32,8 +32,8 @@ const workHistory = [
     createdAt: '2022-01-01',
     updatedAt: '2022-01-01',
     bullets: [
-      { id: 'b1', text: 'Bullet 1', strength: 5 },
-      { id: 'b2', text: 'Bullet 2', strength: 4 },
+      { id: 'b1', text: 'Bullet 1', strength: 5, userId: 'u1', tags: [], createdAt: '2022-01-01', updatedAt: '2022-01-01' },
+      { id: 'b2', text: 'Bullet 2', strength: 4, userId: 'u1', tags: [], createdAt: '2022-01-01', updatedAt: '2022-01-01' },
     ],
   },
   {
@@ -45,7 +45,7 @@ const workHistory = [
     userId: 'u1',
     createdAt: '2021-01-01',
     updatedAt: '2021-12-31',
-    bullets: [{ id: 'b3', text: 'Bullet 3', strength: 3 }],
+    bullets: [{ id: 'b3', text: 'Bullet 3', strength: 3, userId: 'u1', tags: [], createdAt: '2021-01-01', updatedAt: '2021-12-31' }],
   },
 ];
 
@@ -60,8 +60,8 @@ const workHistoryWithAiOptimized = [
     createdAt: '2022-01-01',
     updatedAt: '2022-01-01',
     bullets: [
-      { id: 'b1', text: 'Bullet 1', strength: 5, isAiOptimized: true },
-      { id: 'b2', text: 'Bullet 2', strength: 4, isAiOptimized: false },
+      { id: 'b1', text: 'Bullet 1', strength: 5, isAiOptimized: true, userId: 'u1', tags: [], createdAt: '2022-01-01', updatedAt: '2022-01-01' },
+      { id: 'b2', text: 'Bullet 2', strength: 4, isAiOptimized: false, userId: 'u1', tags: [], createdAt: '2022-01-01', updatedAt: '2022-01-01' },
     ],
   },
 ];
@@ -129,7 +129,7 @@ describe('WorkHistorySelector - No AI Mode', () => {
 
   it('hides Draft chip when AI is disabled', async () => {
     const onSelectionChange = vi.fn();
-    const bulletOverrides = { b1: { rewrittenText: 'Rewritten 1' } };
+    const bulletOverrides = { b1: { bulletId: 'b1', originalText: 'Bullet 1', rewrittenText: 'Rewritten 1', rationale: 'test', source: 'ai-rewrite' as const, timestamp: Date.now() } };
 
     render(
       <WorkHistorySelector

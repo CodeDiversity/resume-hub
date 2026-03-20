@@ -37,7 +37,7 @@ describe("ResumePreview", () => {
         onClose={vi.fn()}
         name="Candidate Name"
         bullets={bullets}
-        sections={[{ title: "Experience", bulletIds: ["b-1"], visible: true, type: "experience" }]}
+        sections={[{ title: "Experience", bulletIds: ["b-1"], visible: true }]}
       />,
     );
 
@@ -59,10 +59,12 @@ describe("ResumePreview", () => {
 
     const overrides = {
       "b-1": {
-        rewrittenText: "AI optimized bullet text",
+        bulletId: "b-1",
         originalText: "Original bullet text",
-        status: "accepted" as const,
-        createdAt: "2024-01-01T00:00:00Z",
+        rewrittenText: "AI optimized bullet text",
+        rationale: "Improved wording",
+        source: "ai-rewrite" as const,
+        timestamp: Date.now(),
       },
     };
 
@@ -72,7 +74,7 @@ describe("ResumePreview", () => {
         onClose={vi.fn()}
         name="Candidate Name"
         bullets={bullets}
-        sections={[{ title: "Experience", bulletIds: ["b-1"], visible: true, type: "experience" }]}
+        sections={[{ title: "Experience", bulletIds: ["b-1"], visible: true }]}
         bulletOverrides={overrides}
       />,
     );
@@ -102,7 +104,7 @@ describe("ResumePreview", () => {
         onClose={vi.fn()}
         name="Candidate Name"
         bullets={bullets}
-        sections={[{ title: "Experience", bulletIds: ["b-1", "missing-id"], visible: true, type: "experience" }]}
+        sections={[{ title: "Experience", bulletIds: ["b-1", "missing-id"], visible: true }]}
       />,
     );
 
