@@ -101,7 +101,7 @@
 **Plans:** 4/4 plans
 
 Plans:
-- [ ] 113-01-PLAN.md — Extract utilities to workflowUtils.ts
+- [x] 113-01-PLAN.md — Extract utilities to workflowUtils.ts
 - [ ] 113-02-PLAN.md — Extract dialog hooks (useBulletDialog, useSkillDialog)
 - [ ] 113-03-PLAN.md — Extract useAiRewriteDialog hook
 - [ ] 113-04-PLAN.md — Final verification and cleanup
@@ -115,7 +115,7 @@ Plans:
 | 110. Modern Template Refinement | 1/1 | Complete    | 2026-03-19 |
 | 111. Visual Template Picker | 1/1 | Complete    | 2026-03-19 |
 | 112. Template Customization | 1/1 | Complete    | 2026-03-20 |
-| 113. BuildResumeWorkFlow Refactor | 0/4 | Not started | - |
+| 113. BuildResumeWorkFlow Refactor | 1/4 | In progress | - |
 
 ---
 
