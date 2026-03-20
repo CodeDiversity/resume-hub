@@ -12,7 +12,6 @@
 - ✅ **v3.10: AI Feature Flag** — Phase 95 (shipped 2026-03-15)
 
 ---
-
 ## v4.2: Template Experience
 
 **Goal:** Improve resume template visual quality and add template selection UX.
@@ -21,7 +20,7 @@
 
 - [x] **Phase 110: Modern Template Refinement** — Improve template visual design (TPL-01) - Plan 01 complete
 - [x] **Phase 111: Visual Template Picker** — Show actual template preview thumbnails (TPL-02) - Plan 01 complete
-- [ ] **Phase 112: Template Customization** — Font selection, drag-and-drop sections, persistence (TPL-03, TPL-04, TPL-05)
+- [ ] **Phase 112: Template Customization** — Font selection, section reordering with Up/Down buttons, persistence via auto-save (TPL-03, TPL-04, TPL-05)
 
 ### Phase Details
 
@@ -70,13 +69,15 @@
 **Requirements:** TPL-03, TPL-04, TPL-05
 
 **Success Criteria** (what must be TRUE):
-1. User can select font family from at least 3 options (Roboto, Georgia, Arial)
-2. User can reorder resume sections via drag-and-drop in the builder
+1. User can select font family from at least 7 options (Inter, Roboto, Open Sans, Lato, Source Sans 3, Montserrat, Lora)
+2. User can reorder resume sections via Up/Down buttons in the Organize step
 3. Selected font applies to PDF and HTML renders
 4. Section order changes apply to PDF and HTML renders
-5. Template selection and customization persists when user returns to resume
+5. Template selection, font, color, and section order auto-save without explicit Save click
+6. Template selection and customization persists when user returns to resume
 
-**Plans:** TBD
+**Plans:** 1 plan
+- [ ] 112-01-PLAN.md — Auto-save for styling and section order changes
 
 ---
 
@@ -86,7 +87,7 @@
 |-------|----------------|--------|-----------|
 | 110. Modern Template Refinement | 1/1 | Complete    | 2026-03-19 |
 | 111. Visual Template Picker | 1/1 | Complete    | 2026-03-19 |
-| 112. Template Customization | 0/? | Not started | - |
+| 112. Template Customization | 0/1 | Not started | - |
 
 ---
 
@@ -101,6 +102,16 @@
 | TPL-05 | Phase 112 | Pending |
 
 **Coverage:** 5/5 v1 requirements mapped
+
+### Phase 113: BuildResumeWorkFlow is a very large, very confusing component and its way too large, need to refactor it in a maintainable, best practices way
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 112
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 113 to break down)
 
 ---
 
