@@ -964,14 +964,7 @@ export default function BuildResumeWorkflow({
             {draft.currentStep === "education" && (
               <EducationStep
                 sections={draft.sections}
-                selectedWorkHistoryBulletIds={
-                  draft.selections.workHistoryBulletIds
-                }
                 onSectionsChange={actions.setSections}
-                onSelectedWorkHistoryBulletIdsChange={
-                  actions.setWorkHistoryBulletIds
-                }
-                workHistory={workHistory}
               />
             )}
 

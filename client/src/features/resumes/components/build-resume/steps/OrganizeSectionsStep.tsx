@@ -1,47 +1,19 @@
-import { useRef } from 'react';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 
-import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
 import type { ResumeSectionNode } from '@/features/resumes/components/build-resume/types';
-import type { WorkHistoryWithBullets } from '@/services/workHistory';
 
 interface OrganizeSectionsStepProps {
   sections: ResumeSectionNode[];
-  selectedWorkHistoryBulletIds: string[];
   onSectionsChange: (sections: ResumeSectionNode[]) => void;
-  onSelectedWorkHistoryBulletIdsChange: (ids: string[]) => void;
-  workHistory?: WorkHistoryWithBullets[];
 }
-
-const isWorkHistorySection = (section: ResumeSectionNode) =>
-  section.type === 'work-history' || section.title === 'Work History';
 
 const withReindexedOrder = (sections: ResumeSectionNode[]) =>
   sections.map((section, index) => ({ ...section, order: index }));
 
-const withWorkHistoryBullets = (sections: ResumeSectionNode[], bulletIds: string[]) => {
-  return sections.map((section) => {
-    if (!isWorkHistorySection(section)) {
-      return section;
-    }
-    if (section.visible === false) {
-      return { ...section, bulletIds: [] };
-    }
-    return { ...section, bulletIds: [...bulletIds] };
-  });
-};
-
 export default function OrganizeSectionsStep({
   sections,
-  selectedWorkHistoryBulletIds,
   onSectionsChange,
-  onSelectedWorkHistoryBulletIdsChange,
-  workHistory = [],
 }: OrganizeSectionsStepProps) {
-  // Keep a ref to the latest sections to avoid stale closure in handleWorkHistorySelectionChange
-  const sectionsRef = useRef(sections);
-  sectionsRef.current = sections;
-
   const visibleSectionCount = sections.filter((section) => section.visible !== false).length;
 
   const emitSections = (nextSections: ResumeSectionNode[]) => {
@@ -59,7 +31,7 @@ export default function OrganizeSectionsStep({
       return;
     }
     nextSections.splice(targetIndex, 0, moved);
-    emitSections(withWorkHistoryBullets(nextSections, selectedWorkHistoryBulletIds));
+    emitSections(nextSections);
   };
 
   const handleToggleVisibility = (index: number) => {
@@ -72,29 +44,14 @@ export default function OrganizeSectionsStep({
       if (currentIndex !== index) {
         return item;
       }
-      const nextBulletIds = isWorkHistorySection(item) && !nextVisible ? [] : item.bulletIds;
       return {
         ...item,
         visible: nextVisible,
-        bulletIds: nextBulletIds,
       };
     });
 
-    if (isWorkHistorySection(section) && !nextVisible) {
-      onSelectedWorkHistoryBulletIdsChange([]);
-    }
-
-    emitSections(withWorkHistoryBullets(nextSections, selectedWorkHistoryBulletIds));
+    emitSections(nextSections);
   };
-
-  const handleWorkHistorySelectionChange = (ids: string[]) => {
-    onSelectedWorkHistoryBulletIdsChange(ids);
-    // Use ref to avoid stale closure - sections may not have updated from previous setState
-    emitSections(withWorkHistoryBullets(sectionsRef.current, ids));
-  };
-
-  const workHistorySection = sections.find(isWorkHistorySection);
-  const workHistoryVisible = workHistorySection?.visible !== false;
 
   return (
     <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary })}>
@@ -108,7 +65,7 @@ export default function OrganizeSectionsStep({
         {visibleSectionCount} visible sections. Hidden sections are excluded from export until you re-enable them.
       </Alert>
 
-      <Stack spacing={1.5} sx={{ mb: 2 }}>
+      <Stack spacing={1.5}>
         {sections.map((section, index) => {
           const visible = section.visible !== false;
           const label = visible ? `Hide ${section.title} section` : `Show ${section.title} section`;
@@ -163,15 +120,6 @@ export default function OrganizeSectionsStep({
           );
         })}
       </Stack>
-
-      {workHistorySection && workHistoryVisible && (
-        <WorkHistorySelector
-          selectedBulletIds={selectedWorkHistoryBulletIds}
-          onSelectionChange={handleWorkHistorySelectionChange}
-          sectionVisible={workHistoryVisible}
-          workHistory={workHistory}
-        />
-      )}
     </Box>
   );
 }

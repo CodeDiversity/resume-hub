@@ -5,23 +5,6 @@ import userEvent from '@testing-library/user-event';
 import OrganizeSectionsStep from '@/features/resumes/components/build-resume/steps/OrganizeSectionsStep';
 import type { ResumeSectionNode } from '@/features/resumes/components/build-resume/types';
 
-vi.mock('../../../WorkHistorySelector', () => ({
-  default: ({
-    selectedBulletIds,
-    onSelectionChange,
-  }: {
-    selectedBulletIds: string[];
-    onSelectionChange: (ids: string[]) => void;
-  }) => (
-    <div>
-      <div>WH:{selectedBulletIds.join(',')}</div>
-      <button type="button" onClick={() => onSelectionChange(['wh-1'])}>
-        Choose WH Bullet
-      </button>
-    </div>
-  ),
-}));
-
 const baseSections: ResumeSectionNode[] = [
   { title: 'Experience', bulletIds: ['exp-1'], visible: true, order: 0, type: 'experience' },
   { title: 'Projects', bulletIds: ['proj-1'], visible: true, order: 1, type: 'projects' },
@@ -36,9 +19,7 @@ describe('OrganizeSectionsStep', () => {
     render(
       <OrganizeSectionsStep
         sections={baseSections}
-        selectedWorkHistoryBulletIds={['wh-1', 'wh-2']}
         onSectionsChange={onSectionsChange}
-        onSelectedWorkHistoryBulletIdsChange={vi.fn()}
       />,
     );
 
@@ -53,26 +34,22 @@ describe('OrganizeSectionsStep', () => {
     );
   });
 
-  it('hiding work history clears work history bullets from downstream state', async () => {
+  it('hiding work history sets visible to false', async () => {
     const user = userEvent.setup();
     const onSectionsChange = vi.fn();
-    const onSelectedWorkHistoryBulletIdsChange = vi.fn();
 
     render(
       <OrganizeSectionsStep
         sections={baseSections}
-        selectedWorkHistoryBulletIds={['wh-1', 'wh-2']}
         onSectionsChange={onSectionsChange}
-        onSelectedWorkHistoryBulletIdsChange={onSelectedWorkHistoryBulletIdsChange}
       />,
     );
 
     await user.click(screen.getByRole('button', { name: 'Hide Work History section' }));
 
-    expect(onSelectedWorkHistoryBulletIdsChange).toHaveBeenCalledWith([]);
     expect(onSectionsChange).toHaveBeenCalledWith(
       expect.arrayContaining([
-        expect.objectContaining({ title: 'Work History', visible: false, bulletIds: [] }),
+        expect.objectContaining({ title: 'Work History', visible: false }),
       ]),
     );
   });
