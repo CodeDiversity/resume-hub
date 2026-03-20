@@ -5,7 +5,7 @@ milestone_name: Template Experience
 current_phase: 112
 status: planning
 last_updated: "2026-03-19T21:36:27.288Z"
-last_activity: "2026-03-19 — Phase 111-01 complete: Visual template picker with rendered HTML previews"
+last_activity: "2026-03-20 — Quick task 40 complete: Add Montserrat to allowed font families"
 progress:
   total_phases: 3
   completed_phases: 2
@@ -81,8 +81,9 @@ progress:
 | 37 | Work History should be defaulted to the top of the sections in the Organize sections | 2026-03-19 | 05da34ef | [37-work-history-should-be-defaulted-to-the-](./quick/37-work-history-should-be-defaulted-to-the-/) |
 | 38 | Add Inter, Source Sans 3, and Lora to allowed font families | 2026-03-19 | 83c04ae5 | [38-add-a-few-more-fonts-for-resume-templa](./quick/38-add-a-few-more-fonts-for-resume-template/) |
 | 39 | On the choose template needs to be a big - add zoom-in affordance to thumbnail | 2026-03-20 | 99579e4c | [39-on-the-choose-template-needs-to-be-a-big](./quick/39-on-the-choose-template-needs-to-be-a-big/) |
+| 40 | Add Montserrat to allowed font families | 2026-03-20 | b6697e0d | [40-add-a-few-more-fonts-for-resume-templa](./quick/40-add-a-few-more-fonts-for-resume-template/) |
 
 ## Session Continuity
 
-- **Last Action:** Completed quick task 39 - add zoom-in affordance to template thumbnail
+- **Last Action:** Completed quick task 40 - Add Montserrat to allowed font families
 - **Next Step:** `/gsd:plan-phase 112` for template customization (TPL-03, TPL-04, TPL-05)
