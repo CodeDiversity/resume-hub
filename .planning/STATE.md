@@ -5,7 +5,7 @@ milestone_name: Template Experience
 current_phase: 113
 status: completed
 last_updated: "2026-03-20T14:44:48.406Z"
-last_activity: "2026-03-20 — Completed quick task 45: fix all type errors in project client"
+last_activity: "2026-03-20 — Completed quick task 44: fix all failing tests on the client (719 passing)"
 progress:
   total_phases: 4
   completed_phases: 4
@@ -92,7 +92,7 @@ progress:
 | 41 | Fix stale closure in OrganizeSectionsStep handleWorkHistorySelectionChange | 2026-03-20 | b82147f0 | [41-investigate-duplicate-work-history-secti](./quick/41-investigate-duplicate-work-history-secti/) |
 | 42 | Fix font dropdown to show all 7 fonts | 2026-03-20 | 1b95fe28 | [42-i-only-see-four-fonts-in-dropdown-in-the](./quick/42-i-only-see-four-fonts-in-dropdown-in-the/) |
 | 43 | Fix duplicate work history section in organize step | 2026-03-20 | 48d39df5 | [43-fix-duplicate-work-history-section-in-or](./quick/43-fix-duplicate-work-history-section-in-or/) |
-| 44 | fix all failing tests on the client | 2026-03-20 | a9cc91aa | [44-fix-all-failing-tests-on-the-client](./quick/44-fix-all-failing-tests-on-the-client/) |
+| 44 | fix all failing tests on the client | 2026-03-20 | 21a1d58f | [44-fix-all-failing-tests-on-the-client](./quick/44-fix-all-failing-tests-on-the-client/) |
 | 45 | fix all type errors in project client | 2026-03-20 | 1d2f3a96 | [45-fix-all-type-errors-in-project-client](./quick/45-fix-all-type-errors-in-project-client/) |
 
 ## Session Continuity
