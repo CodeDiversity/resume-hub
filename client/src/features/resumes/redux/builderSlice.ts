@@ -18,6 +18,26 @@ const DEFAULT_STYLING: ResumeBuilderStyling = {
   fontFamily: 'Roboto',
 };
 
+// Helper to check if a section is a work history section
+const isWorkHistorySection = (section: { type?: string; title?: string }) =>
+  section.type === 'work-history' || section.title === 'Work History';
+
+// Deduplicate work history sections - keep only the first occurrence
+const deduplicateSections = (sections: ResumeSectionNode[]): ResumeSectionNode[] => {
+  const workHistoryIndices: number[] = [];
+  sections.forEach((section, index) => {
+    if (isWorkHistorySection(section)) {
+      workHistoryIndices.push(index);
+    }
+  });
+
+  if (workHistoryIndices.length > 1) {
+    const firstWorkHistoryIndex = workHistoryIndices[0];
+    return sections.filter((_, index) => !workHistoryIndices.includes(index) || index === firstWorkHistoryIndex);
+  }
+  return sections;
+};
+
 const createEmptyHeader = (): ResumeBuilderHeader => ({
   headerDisplayName: undefined,
   headerTitle: undefined,
@@ -85,23 +105,7 @@ const builderSlice = createSlice({
       state.selections.projectIds = action.payload;
     },
     setSections: (state, action: PayloadAction<ResumeSectionNode[]>) => {
-      const sections = action.payload;
-
-      // Find all work history section indices (type='work-history' OR title='Work History')
-      const workHistoryIndices: number[] = [];
-      sections.forEach((section, index) => {
-        if (section.type === 'work-history' || section.title === 'Work History') {
-          workHistoryIndices.push(index);
-        }
-      });
-
-      // If there are multiple work history sections, keep only the first and remove duplicates
-      if (workHistoryIndices.length > 1) {
-        const firstWorkHistoryIndex = workHistoryIndices[0];
-        state.sections = sections.filter((_, index) => !workHistoryIndices.includes(index) || index === firstWorkHistoryIndex);
-      } else {
-        state.sections = sections;
-      }
+      state.sections = deduplicateSections(action.payload);
     },
     reorderSections: (state, action: PayloadAction<{ from: number; to: number }>) => {
       const { from, to } = action.payload;
@@ -134,13 +138,14 @@ const builderSlice = createSlice({
         headerLocation: resume.headerLocation,
       };
       
-      state.sections = (resume.sections || []).map((section: ResumeSection, index: number) => ({
+      const mappedSections = (resume.sections || []).map((section: ResumeSection, index: number) => ({
         title: section.title,
         bulletIds: [...(section.bulletIds || [])],
         visible: section.visible !== false,
         type: section.type,
         order: index,
       }));
+      state.sections = deduplicateSections(mappedSections);
 
       // Sync selections from sections
       const workHistorySection = state.sections.find(s => s.type === 'work-history');

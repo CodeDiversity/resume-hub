@@ -150,13 +150,27 @@ const toInitialSections = (resume?: Resume): ResumeSectionNode[] => {
   if (!resume?.sections?.length) {
     return DEFAULT_SECTIONS;
   }
-  return (resume.sections as ResumeSection[]).map((section: ResumeSection, index: number) => ({
+  const sections = (resume.sections as ResumeSection[]).map((section: ResumeSection, index: number) => ({
     title: section.title,
     bulletIds: [...section.bulletIds],
     visible: section.visible !== false,
     type: section.type,
     order: index,
   }));
+
+  // Deduplicate work history sections
+  const workHistoryIndices: number[] = [];
+  sections.forEach((section, index) => {
+    if (section.type === 'work-history' || section.title === 'Work History') {
+      workHistoryIndices.push(index);
+    }
+  });
+
+  if (workHistoryIndices.length > 1) {
+    const firstWorkHistoryIndex = workHistoryIndices[0];
+    return sections.filter((_, index) => !workHistoryIndices.includes(index) || index === firstWorkHistoryIndex);
+  }
+  return sections;
 };
 
 const isWorkHistorySection = (section: ResumeSectionNode) =>
