@@ -207,7 +207,6 @@ export default function BuildResumeWorkflow({
   useEffect(() => {
     if (resume === undefined && !profileFetchedRef.current) {
       profileFetchedRef.current = true;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsProfileLoading(true);
       getProfile()
         .then((profile) => {
