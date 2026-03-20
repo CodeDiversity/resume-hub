@@ -87,7 +87,7 @@
 |-------|----------------|--------|-----------|
 | 110. Modern Template Refinement | 1/1 | Complete    | 2026-03-19 |
 | 111. Visual Template Picker | 1/1 | Complete    | 2026-03-19 |
-| 112. Template Customization | 1/1 | Complete   | 2026-03-20 |
+| 112. Template Customization | 1/1 | Complete    | 2026-03-20 |
 
 ---
 
