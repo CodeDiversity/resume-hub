@@ -33,7 +33,10 @@ export interface UseBulletDialogReturn {
 export function useBulletDialog(initialTags?: string[]): UseBulletDialogReturn {
   const isCreateBulletDialogForceClosingRef = useRef(false);
 
-  const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] = useState(false);
+  const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] = useState(
+    () =>
+      initialTags && initialTags.length > 0,
+  );
   const [bulletFormInitialTags, setBulletFormInitialTags] = useState<string[]>(
     initialTags ?? [],
   );

@@ -57,13 +57,14 @@ import BulletForm from "@/features/bullets/components/BulletForm";
 import SkillEditModal from "@/features/skills/SkillEditModal";
 import { TailoringPanel } from "@/features/resumes/components/build-resume/TailoringPanel";
 import type { CreateBulletDto, UpdateBulletDto } from "@/services/bullets";
-import type { CreateSkillDto, UpdateSkillDto } from "@/services/skills";
 import { useAppDispatch } from "@/app/hooks";
 import { showSnackbar } from "@/features/ui/uiSlice";
 import { useResumeBuilder } from "@/features/resumes/hooks/useResumeBuilder";
 import { useBuilderUrlSync } from "@/features/resumes/hooks/useBuilderUrlSync";
 import { useAiEnabled } from "@/features/feature-flags";
 import { useAiRewriteDialog } from "@/features/resumes/hooks/useAiRewriteDialog";
+import { useBulletDialog } from "@/features/resumes/hooks/useBulletDialog";
+import { useSkillDialog } from "@/features/resumes/hooks/useSkillDialog";
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "personal-info", label: "Personal Info" },
@@ -117,42 +118,22 @@ export default function BuildResumeWorkflow({
   const [tailoringPanelOpen, setTailoringPanelOpen] = useState(
     () => initialUrlParams.shouldOpenTailoring,
   );
-  const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] = useState(
-    () =>
-      initialUrlParams.autoCreate === "bullet" &&
-      Boolean(initialUrlParams.keyword),
+
+  // Bullet dialog state (extracted to useBulletDialog hook)
+  const bulletDialog = useBulletDialog(
+    initialUrlParams.autoCreate === "bullet" && initialUrlParams.keyword
+      ? [initialUrlParams.keyword]
+      : [],
   );
-  const [bulletFormInitialTags, setBulletFormInitialTags] = useState<string[]>(
-    () =>
-      initialUrlParams.autoCreate === "bullet" && initialUrlParams.keyword
-        ? [initialUrlParams.keyword]
-        : [],
-  );
-  const [isCreateSkillDialogOpen, setIsCreateSkillDialogOpen] = useState(
-    () =>
-      initialUrlParams.autoCreate === "skill" &&
-      Boolean(initialUrlParams.keyword),
-  );
-  const [skillFormInitialName, setSkillFormInitialName] = useState<
-    string | undefined
-  >(() =>
-    initialUrlParams.autoCreate === "skill"
-      ? (initialUrlParams.keyword ?? undefined)
-      : undefined,
-  );
-  const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
-    useState(false);
-  const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
-  const isCreateBulletDialogForceClosingRef = useRef(false);
-  const [newlyCreatedBulletId, setNewlyCreatedBulletId] = useState<
-    string | null
-  >(null);
-  const [primaryAssociatedWorkHistoryId, setPrimaryAssociatedWorkHistoryId] =
-    useState<string | null>(null);
-  const [createBulletInlineFeedback, setCreateBulletInlineFeedback] = useState<{
-    severity: "success" | "error" | "warning" | "info";
-    message: string;
-  } | null>(null);
+
+  // Skill dialog state (extracted to useSkillDialog hook)
+  const skillDialog = useSkillDialog({
+    createSkill,
+    setSkills,
+    skillIds: draft.selections.skillIds,
+    setSelectedSkillIds: actions.setSelectedSkillIds,
+    dispatch,
+  });
 
   // Profile loading state for auto-population (HEADAP-01, HEADAP-02, HEADAP-03, HEADAP-04, HEADAP-06)
   const [isProfileLoading, setIsProfileLoading] = useState(false);
@@ -400,72 +381,6 @@ export default function BuildResumeWorkflow({
     actions.previousStep();
   };
 
-  const handleOpenCreateBulletDialog = (initialTags: string[] = []) => {
-    isCreateBulletDialogForceClosingRef.current = false;
-    setCreateBulletInlineFeedback(null);
-    setBulletFormInitialTags(initialTags);
-    setIsCreateBulletDialogDirty(false);
-    setIsDiscardConfirmOpen(false);
-    setIsCreateBulletDialogOpen(true);
-  };
-
-  const closeCreateBulletDialog = () => {
-    isCreateBulletDialogForceClosingRef.current = true;
-    setIsDiscardConfirmOpen(false);
-    setIsCreateBulletDialogDirty(false);
-    setIsCreateBulletDialogOpen(false);
-  };
-
-  const handleCloseCreateBulletDialog = () => {
-    if (isCreateBulletDialogForceClosingRef.current) {
-      closeCreateBulletDialog();
-      return;
-    }
-    if (isCreateBulletDialogDirty) {
-      setIsDiscardConfirmOpen(true);
-      return;
-    }
-    closeCreateBulletDialog();
-  };
-
-  const handleCancelDiscard = () => {
-    setIsDiscardConfirmOpen(false);
-  };
-
-  const handleConfirmDiscard = () => {
-    closeCreateBulletDialog();
-  };
-
-  const handleOpenCreateSkillDialog = (initialName?: string) => {
-    setSkillFormInitialName(initialName);
-    setIsCreateSkillDialogOpen(true);
-  };
-
-  const handleCreateSkillSave = async (
-    data: CreateSkillDto | UpdateSkillDto,
-  ) => {
-    try {
-      const createdSkill = await createSkill(data as CreateSkillDto).unwrap();
-      setSkills((prev) => [...prev, createdSkill]);
-      actions.setSelectedSkillIds(
-        Array.from(new Set([...draft.selections.skillIds, createdSkill.id])),
-      );
-      dispatch(
-        showSnackbar({
-          message: "Skill created and added to resume.",
-          severity: "success",
-        }),
-      );
-    } catch {
-      dispatch(
-        showSnackbar({
-          message: "Could not create skill.",
-          severity: "error",
-        }),
-      );
-    }
-  };
-
   const handleCreateBulletSubmit = async (
     data: CreateBulletDto | UpdateBulletDto,
     workHistoryIds: string[],
@@ -487,13 +402,13 @@ export default function BuildResumeWorkflow({
     };
 
     try {
-      setCreateBulletInlineFeedback(null);
+      bulletDialog.setCreateBulletInlineFeedback(null);
       const createdBullet = await createBullet(
         data as CreateBulletDto,
       ).unwrap();
       const primaryWorkHistoryId = workHistoryIds[0] ?? null;
-      setNewlyCreatedBulletId(createdBullet.id);
-      setPrimaryAssociatedWorkHistoryId(primaryWorkHistoryId);
+      bulletDialog.setNewlyCreatedBulletId(createdBullet.id);
+      bulletDialog.setPrimaryAssociatedWorkHistoryId(primaryWorkHistoryId);
       actions.setWorkHistoryBulletIds(
         Array.from(
           new Set([...draft.selections.workHistoryBulletIds, createdBullet.id]),
@@ -537,7 +452,7 @@ export default function BuildResumeWorkflow({
         ).length;
 
         if (failedLinkCount > 0) {
-          setCreateBulletInlineFeedback({
+          bulletDialog.setCreateBulletInlineFeedback({
             severity: "warning",
             message: `Bullet created, but ${failedLinkCount} work history link failed. You can retry linking from Work History.`,
           });
@@ -547,7 +462,7 @@ export default function BuildResumeWorkflow({
               severity: "warning",
             }),
           );
-          closeCreateBulletDialog();
+          bulletDialog.closeCreateBulletDialog();
           return;
         }
       }
@@ -561,11 +476,11 @@ export default function BuildResumeWorkflow({
           severity: "success",
         }),
       );
-      closeCreateBulletDialog();
+      bulletDialog.closeCreateBulletDialog();
     } catch {
       const message =
         "Could not create bullet. Please review your content and try again.";
-      setCreateBulletInlineFeedback({ severity: "error", message });
+      bulletDialog.setCreateBulletInlineFeedback({ severity: "error", message });
       dispatch(
         showSnackbar({
           message,
@@ -681,15 +596,15 @@ export default function BuildResumeWorkflow({
                 theme.palette.divider,
             })}
           >
-            {createBulletInlineFeedback && (
+            {bulletDialog.createBulletInlineFeedback && (
               <Alert
-                severity={createBulletInlineFeedback.severity}
+                severity={bulletDialog.createBulletInlineFeedback.severity}
                 sx={{ mb: 2 }}
               >
-                {createBulletInlineFeedback.message}
+                {bulletDialog.createBulletInlineFeedback.message}
               </Alert>
             )}
-            
+
             {draft.currentStep === "personal-info" && (
               <PersonalInfoStep
                 name={draft.metadata.name}
@@ -697,7 +612,7 @@ export default function BuildResumeWorkflow({
                 jobs={jobs}
                 onNameChange={(name) => actions.updateMetadata({ name })}
                 onJobChange={(jobId) => actions.updateMetadata({ jobId })}
-                onOpenCreateBullet={handleOpenCreateBulletDialog}
+                onOpenCreateBullet={bulletDialog.handleOpenCreateBulletDialog}
               />
             )}
 
@@ -713,8 +628,8 @@ export default function BuildResumeWorkflow({
               <ExperienceStep
                 selectedBulletIds={draft.selections.workHistoryBulletIds}
                 onSelectionChange={actions.setWorkHistoryBulletIds}
-                highlightedBulletId={newlyCreatedBulletId}
-                expandedWorkHistoryId={primaryAssociatedWorkHistoryId}
+                highlightedBulletId={bulletDialog.newlyCreatedBulletId}
+                expandedWorkHistoryId={bulletDialog.primaryAssociatedWorkHistoryId}
                 onAiRewrite={aiEnabled ? handleOpenAiRewrite : undefined}
                 bulletOverrides={draft.bulletOverrides}
                 workHistory={workHistory}
@@ -779,11 +694,11 @@ export default function BuildResumeWorkflow({
           </Paper>
 
           <StepFooterActions
-            disableBack={isCreateBulletDialogOpen || currentIndex <= 0}
+            disableBack={bulletDialog.isCreateBulletDialogOpen || currentIndex <= 0}
             disableNext={
-              isCreateBulletDialogOpen || currentIndex >= STAGES.length - 1
+              bulletDialog.isCreateBulletDialogOpen || currentIndex >= STAGES.length - 1
             }
-            modalNavigationLocked={isCreateBulletDialogOpen}
+            modalNavigationLocked={bulletDialog.isCreateBulletDialogOpen}
             onBack={handleBack}
             onNext={handleNext}
           />
@@ -808,18 +723,18 @@ export default function BuildResumeWorkflow({
         fontFamily={draft.styling?.fontFamily}
       />
       <BulletForm
-        open={isCreateBulletDialogOpen}
-        onClose={handleCloseCreateBulletDialog}
-        onDirtyChange={setIsCreateBulletDialogDirty}
+        open={bulletDialog.isCreateBulletDialogOpen}
+        onClose={bulletDialog.handleCloseCreateBulletDialog}
+        onDirtyChange={bulletDialog.setIsCreateBulletDialogDirty}
         onSubmit={handleCreateBulletSubmit}
-        initialTags={bulletFormInitialTags}
+        initialTags={bulletDialog.bulletFormInitialTags}
       />
       <SkillEditModal
-        isOpen={isCreateSkillDialogOpen}
-        onClose={() => setIsCreateSkillDialogOpen(false)}
-        onSave={handleCreateSkillSave}
+        isOpen={skillDialog.isCreateSkillDialogOpen}
+        onClose={() => skillDialog.setIsCreateSkillDialogOpen(false)}
+        onSave={skillDialog.handleCreateSkillSave}
         skill={
-          skillFormInitialName ? { name: skillFormInitialName } : undefined
+          skillDialog.skillFormInitialName ? { name: skillDialog.skillFormInitialName } : undefined
         }
       />
       {selectedJob && (
@@ -835,13 +750,13 @@ export default function BuildResumeWorkflow({
             projects,
             workHistory,
           }}
-          onOpenCreateBullet={handleOpenCreateBulletDialog}
-          onOpenCreateSkill={handleOpenCreateSkillDialog}
+          onOpenCreateBullet={bulletDialog.handleOpenCreateBulletDialog}
+          onOpenCreateSkill={skillDialog.handleOpenCreateSkillDialog}
         />
       )}
       <Dialog
-        open={isDiscardConfirmOpen}
-        onClose={handleCancelDiscard}
+        open={bulletDialog.isDiscardConfirmOpen}
+        onClose={bulletDialog.handleCancelDiscard}
         aria-labelledby="discard-bullet-edits-title"
       >
         <DialogTitle id="discard-bullet-edits-title">
@@ -853,8 +768,8 @@ export default function BuildResumeWorkflow({
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCancelDiscard}>Keep editing</Button>
-          <Button color="error" onClick={handleConfirmDiscard}>
+          <Button onClick={bulletDialog.handleCancelDiscard}>Keep editing</Button>
+          <Button color="error" onClick={bulletDialog.handleConfirmDiscard}>
             Discard changes
           </Button>
         </DialogActions>
