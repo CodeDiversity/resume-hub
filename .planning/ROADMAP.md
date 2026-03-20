@@ -2,7 +2,7 @@
 
 ## Milestones
 
-- 🔄 **v4.2: Template Experience** — Phases 110, 111, 112 (in progress)
+- 🔄 **v4.2: Template Experience** — Phases 110, 111, 112, 113 (in progress)
 - ✅ **v4.1: Legal Pages + Password Reset** — Phases 106, 107-109, 01-pm-feature-95 (shipped 2026-03-19)
 - ✅ **v4.0: One-Paste Job Import** — Phases 102-105 (shipped 2026-03-18)
 - ✅ **v3.14: E2E Testing** — Phases 99-101 (shipped 2026-03-17)
@@ -77,7 +77,34 @@
 6. Template selection and customization persists when user returns to resume
 
 **Plans:** 1/1 plans complete
-- [ ] 112-01-PLAN.md — Auto-save for styling and section order changes
+- [x] 112-01-PLAN.md — Auto-save for styling and section order changes
+
+---
+
+### Phase 113: BuildResumeWorkFlow Refactor
+
+**Goal:** Refactor BuildResumeWorkflow.tsx (1100 lines) into smaller, focused components while maintaining all existing functionality. This is a structural/code organization refactor.
+
+**Depends on:** Phase 112
+
+**Requirements:** None (refactor phase - no new requirements)
+
+**Success Criteria** (what must be TRUE):
+1. All pure utility functions extracted to workflowUtils.ts
+2. Dialog state and handlers extracted to focused hooks (useBulletDialog, useSkillDialog, useAiRewriteDialog)
+3. BuildResumeWorkflow.tsx imports from extracted modules
+4. Component props interface unchanged (resume?, initialJobId?, onSaved?)
+5. STAGES array and step navigation logic preserved
+6. All existing tests pass
+7. No lint errors
+
+**Plans:** 4/4 plans
+
+Plans:
+- [ ] 113-01-PLAN.md — Extract utilities to workflowUtils.ts
+- [ ] 113-02-PLAN.md — Extract dialog hooks (useBulletDialog, useSkillDialog)
+- [ ] 113-03-PLAN.md — Extract useAiRewriteDialog hook
+- [ ] 113-04-PLAN.md — Final verification and cleanup
 
 ---
 
@@ -88,6 +115,7 @@
 | 110. Modern Template Refinement | 1/1 | Complete    | 2026-03-19 |
 | 111. Visual Template Picker | 1/1 | Complete    | 2026-03-19 |
 | 112. Template Customization | 1/1 | Complete    | 2026-03-20 |
+| 113. BuildResumeWorkFlow Refactor | 0/4 | Not started | - |
 
 ---
 
@@ -102,16 +130,6 @@
 | TPL-05 | Phase 112 | Pending |
 
 **Coverage:** 5/5 v1 requirements mapped
-
-### Phase 113: BuildResumeWorkFlow is a very large, very confusing component and its way too large, need to refactor it in a maintainable, best practices way
-
-**Goal:** [To be planned]
-**Requirements**: TBD
-**Depends on:** Phase 112
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (run /gsd:plan-phase 113 to break down)
 
 ---
 
