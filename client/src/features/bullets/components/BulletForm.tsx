@@ -13,6 +13,9 @@ import {
   Stack,
   Autocomplete,
 } from "@mui/material";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { BulletSchema, type BulletDto } from "@shared/forms/bullet.schema";
 import type {
   Bullet,
   CreateBulletDto,
@@ -56,21 +59,36 @@ export default function BulletForm({
   open,
   onClose,
   onDirtyChange,
-  onSubmit,
+  onSubmit: onSubmitProp,
   bullet,
   initialTags = EMPTY_TAGS,
 }: BulletFormProps) {
-  const [text, setText] = useState("");
-  const [strength, setStrength] = useState(3);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [textError, setTextError] = useState("");
   const [workHistories, setWorkHistories] = useState<WorkHistory[]>([]);
   const [selectedWorkHistories, setSelectedWorkHistories] = useState<
     WorkHistory[]
   >([]);
   const [loadingWorkHistories, setLoadingWorkHistories] = useState(false);
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm<BulletDto>({
+    resolver: zodResolver(BulletSchema),
+    defaultValues: {
+      text: "",
+      strength: 3,
+    },
+    mode: "onBlur",
+  });
+
+  const textValue = watch("text");
+
   const initialWorkHistoryIds = useMemo(
     () =>
       bullet?.workHistories
@@ -100,16 +118,6 @@ export default function BulletForm({
     [selectedTags],
   );
 
-  const validateText = (value: string): string => {
-    if (!value.trim()) return "Content is required";
-    if (value.length > MAX_BULLET_LENGTH) return "Max 500 characters exceeded";
-    return "";
-  };
-
-  const handleTextBlur = () => {
-    setTextError(validateText(text));
-  };
-
   // Fetch work histories when form opens
   useEffect(() => {
     if (open) {
@@ -127,8 +135,11 @@ export default function BulletForm({
   const bulletId = bullet?.id;
   useEffect(() => {
     if (open) {
-      setText(bullet?.text || "");
-      setStrength(bullet?.strength || 3);
+      reset({
+        text: bullet?.text || "",
+        strength: bullet?.strength || 3,
+        tags: normalizeTags(bullet?.tags?.map((t) => t.name) ?? initialTags),
+      });
       setSelectedTags(
         normalizeTags(bullet?.tags?.map((t) => t.name) ?? initialTags),
       );
@@ -145,6 +156,7 @@ export default function BulletForm({
     bullet?.strength,
     bullet?.tags,
     bullet?.workHistories,
+    reset,
   ]);
 
   // Sync selected work histories
@@ -171,8 +183,8 @@ export default function BulletForm({
     const initialText = bullet?.text ?? "";
     const initialStrength = bullet?.strength || 3;
     const isDirty =
-      text !== initialText ||
-      strength !== initialStrength ||
+      textValue !== initialText ||
+      watch("strength") !== initialStrength ||
       selectedTagIds !== initialTagIds ||
       selectedWorkHistoryIds !== initialWorkHistoryIds;
     onDirtyChange?.(isDirty);
@@ -185,25 +197,20 @@ export default function BulletForm({
     open,
     selectedTagIds,
     selectedWorkHistoryIds,
-    text,
-    strength,
+    textValue,
+    watch,
   ]);
 
-  const handleSubmit = async () => {
-    const textValidation = validateText(text);
-    setTextError(textValidation);
-
-    if (textValidation) {
-      return;
-    }
-
+  const handleFormSubmit = async (data: BulletDto) => {
     setSubmitting(true);
     try {
-      const data = bullet
-        ? { text, strength, tags: selectedTags }
-        : { text, strength, tags: selectedTags };
+      const bulletData = {
+        text: data.text,
+        strength: data.strength,
+        tags: selectedTags,
+      };
       const workHistoryIds = selectedWorkHistories.map((wh) => wh.id);
-      await onSubmit(data, workHistoryIds);
+      await onSubmitProp(bulletData, workHistoryIds);
       onClose();
     } finally {
       setSubmitting(false);
@@ -233,38 +240,47 @@ export default function BulletForm({
       <DialogTitle>{bullet ? "Edit Bullet" : "Add New Bullet"}</DialogTitle>
       <DialogContent>
         <Box sx={{ mt: 1 }}>
-          <TextField
-            label="Bullet Text"
-            multiline
-            rows={3}
-            fullWidth
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              if (textError) setTextError("");
-            }}
-            onBlur={handleTextBlur}
-            error={!!textError}
-            helperText={textError || `${text.length}/${MAX_BULLET_LENGTH}`}
-            placeholder="e.g., Led a team of 5 engineers to deliver..."
-            sx={{ mb: 3 }}
+          <Controller
+            name="text"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label="Bullet Text"
+                multiline
+                rows={3}
+                fullWidth
+                error={!!errors.text}
+                helperText={errors.text?.message || `${field.value.length}/${MAX_BULLET_LENGTH}`}
+                placeholder="e.g., Led a team of 5 engineers to deliver..."
+                sx={{ mb: 3 }}
+              />
+            )}
           />
 
-          <Typography gutterBottom>Strength Rating: {strength}</Typography>
-          <Slider
-            value={strength}
-            onChange={(_, value) => setStrength(value as number)}
-            min={1}
-            max={5}
-            step={1}
-            marks={[
-              { value: 1, label: "1" },
-              { value: 2, label: "2" },
-              { value: 3, label: "3" },
-              { value: 4, label: "4" },
-              { value: 5, label: "5" },
-            ]}
-            sx={{ mb: 3 }}
+          <Controller
+            name="strength"
+            control={control}
+            render={({ field }) => (
+              <>
+                <Typography gutterBottom>Strength Rating: {field.value}</Typography>
+                <Slider
+                  {...field}
+                  valueLabelDisplay="auto"
+                  min={1}
+                  max={5}
+                  step={1}
+                  marks={[
+                    { value: 1, label: "1" },
+                    { value: 2, label: "2" },
+                    { value: 3, label: "3" },
+                    { value: 4, label: "4" },
+                    { value: 5, label: "5" },
+                  ]}
+                  sx={{ mb: 3 }}
+                />
+              </>
+            )}
           />
 
           <Typography gutterBottom>Tags</Typography>
@@ -363,9 +379,9 @@ export default function BulletForm({
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
         <Button
-          onClick={handleSubmit}
+          onClick={handleSubmit(handleFormSubmit)}
           variant="contained"
-          disabled={!text.trim() || submitting}
+          disabled={submitting}
         >
           {submitting ? "Saving..." : bullet ? "Update" : "Create"}
         </Button>

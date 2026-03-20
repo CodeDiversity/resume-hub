@@ -1,5 +1,103 @@
 # Milestones
 
+## v4.2 Template Experience (Shipped: 2026-03-20)
+
+**Phases completed:** 5 phases (110-114), 8 plans
+
+**Key accomplishments:**
+- Modern template visual refinement: clean typography header, accent underlines, removed "Resume Snapshot" label
+- Visual template picker with actual HTML template previews (lazy loaded via Intersection Observer)
+- Template customization: 7 fonts, section Up/Down reordering, auto-save persistence
+- BuildResumeWorkflow refactor: 17 functions extracted to workflowUtils.ts, dialog hooks created
+- ESLint sensible rules: warn-level config with exit code 0
+
+**Known gaps (tech debt):**
+- react-hooks/static-components warnings in TemplatePreview.tsx (cosmetic)
+
+---
+
+## v4.0 One-Paste Job Import (Shipped: 2026-03-18)
+
+**Phases completed:** 17 phases, 23 plans, 7 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
+## 3.14 E2E Testing (Shipped: 2026-03-17)
+
+**Phases completed:** 13 phases, 15 plans, 3 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
+## v3.13 Header Auto-Population (Shipped: 2026-03-16)
+
+**Phases completed:** 1 phases, 1 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
+## v3.11 Resume Contact Header (Shipped: 2026-03-16)
+
+**Phases completed:** 4 phases, 8 plans, 2 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
+## v3.10 AI Feature Flag (Shipped: 2026-03-15)
+
+**Phases completed:** 4 phases (82-85), 4 plans, ~20 tasks
+
+**Key accomplishments:**
+- Backend feature flag infrastructure: AI_ENABLED env var, AiEnabledGuard on all AI endpoints
+- Frontend feature flag infrastructure: useFeatureFlag hook and AiFlagWrapper component
+- UI conditional rendering: Route guards and component-level hiding of AI elements
+- Graceful degradation: 20 integration tests verifying core features work without AI
+
+**Known gaps (tech debt):**
+- AiFlagWrapper component created but not used in production (Phase 84 used hook directly instead)
+- Phase 85 VALIDATION.md shows nyquist_compliant: false (optional validation not completed)
+
+---
+
+## 3.9 Global AI Bullet Rewrites (Shipped: 2026-03-14)
+
+**Phases completed:** 3 phases (79-81), 8 plans
+
+**Key accomplishments:**
+- Two-step accept flow with confirmation dialog (Phase 80)
+- Draft/saved visual markers in builder (Phase 80)
+- Error UX for save failures (Phase 80)
+- Stale override detection on resume reload (Phase 81)
+- Cross-surface consistency: PDF and public resume use canonical bullets only (Phase 81)
+
+**Known gaps (tech debt):**
+- AI-07: Accept AI rewrite → canonical text (Phase 79 verification missing)
+- AI-11: Ownership enforcement (Phase 79 verification missing)
+
+---
+
+## v3.8 AI & Resume Enhancement (Shipped: 2026-03-13)
+
+**Phases completed:** 1 phase, 3 plans
+
+**Key accomplishments:**
+- AI bullet rewrite service with local Ollama integration
+- Trust-preserving prompt guard rails (anti-fabrication)
+- Authenticated POST /resumes/ai/bullet-rewrite endpoint
+- Client-side reversible draft state (bulletOverrides)
+- Compare view UI with accept/edit/revert in WorkHistorySelector
+
+---
+
 ## v3.7 Profile UX Refresh (Shipped: 2026-03-13)
 
 **Phases completed:** 3 phases, 4 plans, 6 tasks

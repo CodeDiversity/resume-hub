@@ -20,6 +20,14 @@ export class PublicResumesController {
         fontFamily: true,
         createdAt: true,
         updatedAt: true,
+        // Resume-owned header fields (Phase 88)
+        headerDisplayName: true,
+        headerTitle: true,
+        headerEmail: true,
+        headerPhone: true,
+        headerLinkedIn: true,
+        headerWebsite: true,
+        headerLocation: true,
         job: {
           select: {
             id: true,
@@ -29,8 +37,7 @@ export class PublicResumesController {
         },
         user: {
           select: {
-            fullName: true,
-            email: true,
+            // Deprecated: public resumes now use resume-owned header fields instead
           },
         },
       },

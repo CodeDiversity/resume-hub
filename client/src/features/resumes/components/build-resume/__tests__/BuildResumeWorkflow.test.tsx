@@ -9,10 +9,18 @@ import React from "react";
 import BuildResumeWorkflow from "@/features/resumes/components/build-resume/BuildResumeWorkflow";
 import builderReducer from "@/features/resumes/redux/builderSlice";
 import uiReducer from "@/features/ui/uiSlice";
+import * as useFeatureFlagModule from "@/features/feature-flags/useFeatureFlag";
+
+// Mock the feature flags module
+vi.mock("@/features/feature-flags/useFeatureFlag", () => ({
+  useAiEnabled: vi.fn(),
+}));
 
 const { useGetJobsQueryMock } = vi.hoisted(() => ({
   useGetJobsQueryMock: vi.fn(),
 }));
+
+const mockUseAiEnabled = vi.fn();
 
 const createBulletUnwrapMock = vi.fn();
 const createBulletMutationMock = vi.fn(() => ({
@@ -54,6 +62,7 @@ vi.mock("@/features/jobs/jobsApi", () => ({
 vi.mock("@/features/bullets/bulletsApi", () => ({
   useGetBulletsQuery: vi.fn(() => ({ data: [], isLoading: false })),
   useCreateBulletMutation: vi.fn(() => [createBulletMutationMock]),
+  useUpdateBulletMutation: vi.fn(() => [vi.fn()]),
   useLinkBulletToWorkHistoryMutation: vi.fn(() => [linkBulletMutationMock]),
 }));
 
@@ -209,6 +218,12 @@ const createWrapper = (store = createTestStore()) => {
 };
 
 describe("BuildResumeWorkflow", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useFeatureFlagModule.useAiEnabled).mockImplementation(mockUseAiEnabled);
+    mockUseAiEnabled.mockReturnValue(true);
+  });
+
   it("renders the baseline personal info step correctly", () => {
     useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
@@ -231,6 +246,12 @@ describe("BuildResumeWorkflow", () => {
     // Initial state: Personal Info
     expect(
       screen.getByRole("heading", { name: "Personal Info" }),
+    ).toBeInTheDocument();
+
+    // Move to Contact Header
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(
+      screen.getByRole("heading", { name: "Contact Header" }),
     ).toBeInTheDocument();
 
     // Move to Experience
@@ -289,7 +310,7 @@ describe("BuildResumeWorkflow", () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
     const upcomingStepButton = screen.getByRole("button", {
-      name: /Step 6 Review & Export Upcoming/i,
+      name: /Step 7 Review & Export Upcoming/i,
     });
     expect(upcomingStepButton).toBeDisabled();
     expect(upcomingStepButton).toHaveAttribute("aria-describedby");
@@ -300,6 +321,7 @@ describe("BuildResumeWorkflow", () => {
     ).toBeInTheDocument();
 
     // Navigate to final step to check final step hint
+    await user.click(screen.getByRole("button", { name: "Next" })); // Contact Header
     await user.click(screen.getByRole("button", { name: "Next" })); // Experience
     await user.click(screen.getByRole("button", { name: "Next" })); // Projects
     await user.click(screen.getByRole("button", { name: "Next" })); // Skills
@@ -320,6 +342,7 @@ describe("BuildResumeWorkflow", () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
     // Navigate to Experience step
+    await user.click(screen.getByRole("button", { name: "Next" }));
     await user.click(screen.getByRole("button", { name: "Next" }));
 
     // The mock WorkHistorySelector has a button to set bullets
@@ -415,5 +438,41 @@ describe("BuildResumeWorkflow", () => {
     expect(
       screen.getByRole("dialog", { name: "Add New Bullet Dialog" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("BuildResumeWorkflow - AI Feature Flag", () => {
+  const mockUseAiEnabled = vi.mocked(useFeatureFlagModule.useAiEnabled);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("does not render AiRewriteDialog when AI is disabled", async () => {
+    mockUseAiEnabled.mockReturnValue(false);
+    useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
+
+    const store = createTestStore();
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper(store) });
+
+    // The component should render without AiRewriteDialog when AI is disabled
+    // The AiRewriteDialog only mounts when aiEnabled && aiRewriteBulletId is true
+    // Since we haven't triggered the AI rewrite, there should be no dialog
+    expect(screen.getByRole("heading", { name: "Personal Info" })).toBeInTheDocument();
+  });
+
+  it("passes onAiRewrite prop to ExperienceStep when AI is enabled", async () => {
+    mockUseAiEnabled.mockReturnValue(true);
+    useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
+
+    const store = createTestStore();
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper(store) });
+
+    // The component renders and when navigating to Experience step
+    // the onAiRewrite prop should be passed to WorkHistorySelector
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(screen.getByRole("heading", { name: "Work Experience" })).toBeInTheDocument();
   });
 });

@@ -29,15 +29,20 @@ describe('PublicResumesController', () => {
     fontFamily: 'Inter',
     createdAt: new Date('2025-01-01T00:00:00.000Z'),
     updatedAt: new Date('2025-01-02T00:00:00.000Z'),
+    // Resume-owned header fields (Phase 88)
+    headerDisplayName: 'Jane Candidate',
+    headerTitle: 'Senior Engineer',
+    headerEmail: 'jane@example.com',
+    headerPhone: '(555) 123-4567',
+    headerLinkedIn: 'https://linkedin.com/in/janecandidate',
+    headerWebsite: 'https://janecandidate.dev',
+    headerLocation: 'San Francisco, CA',
     job: {
       id: 'job-1',
       company: 'Acme',
       title: 'Engineer',
     },
-    user: {
-      fullName: 'Jane Candidate',
-      email: 'jane@example.com',
-    },
+    user: {}, // Deprecated: public resumes now use resume-owned header fields
   };
 
   beforeEach(async () => {
@@ -81,6 +86,14 @@ describe('PublicResumesController', () => {
       skills: [],
       education: [],
       training: [],
+      // Result includes header fields from resume
+      headerDisplayName: 'Jane Candidate',
+      headerTitle: 'Senior Engineer',
+      headerEmail: 'jane@example.com',
+      headerPhone: '(555) 123-4567',
+      headerLinkedIn: 'https://linkedin.com/in/janecandidate',
+      headerWebsite: 'https://janecandidate.dev',
+      headerLocation: 'San Francisco, CA',
     });
     expect(mockPrismaResume.findFirst).toHaveBeenCalledWith({
       where: { publicSlug: 'public-slug', isPublic: true },
@@ -95,6 +108,14 @@ describe('PublicResumesController', () => {
         fontFamily: true,
         createdAt: true,
         updatedAt: true,
+        // Resume-owned header fields (Phase 88)
+        headerDisplayName: true,
+        headerTitle: true,
+        headerEmail: true,
+        headerPhone: true,
+        headerLinkedIn: true,
+        headerWebsite: true,
+        headerLocation: true,
         job: {
           select: {
             id: true,
@@ -104,8 +125,7 @@ describe('PublicResumesController', () => {
         },
         user: {
           select: {
-            fullName: true,
-            email: true,
+            // Deprecated: public resumes now use resume-owned header fields
           },
         },
       },
@@ -120,10 +140,11 @@ describe('PublicResumesController', () => {
         updatedAt: true,
       },
     });
-    expect(result.user).toEqual({ fullName: 'Jane Candidate', email: 'jane@example.com' });
-    expect(result.user).not.toHaveProperty('phone');
-    expect(result.user).not.toHaveProperty('city');
-    expect(result.user).not.toHaveProperty('state');
+    // User object is now empty - public resumes use resume-owned header fields instead
+    expect(result.user).toEqual({});
+    // Header fields are returned directly on the resume
+    expect(result.headerDisplayName).toBe('Jane Candidate');
+    expect(result.headerEmail).toBe('jane@example.com');
   });
 
   it('throws NotFoundException when slug does not exist', async () => {

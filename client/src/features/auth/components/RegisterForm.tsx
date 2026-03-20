@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Box,
   Button,
@@ -13,71 +14,26 @@ import { useRegisterMutation } from '@/features/auth/authApi';
 import { getOnboardingCompleted } from '@/hooks/useOnboarding';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
+import { RegisterSchema } from '@shared/forms/auth.schema';
+import type { RegisterDto } from '@shared/forms/auth.schema';
 
 export default function RegisterForm() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [register, { isLoading, error }] = useRegisterMutation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [localError, setLocalError] = useState<string | null>(null);
-  const [emailError, setEmailError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
-  const [confirmError, setConfirmError] = useState('');
 
-  const validateEmail = (value: string): string => {
-    if (!value.trim()) return 'Email is required';
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(value)) return 'Invalid email format';
-    return '';
-  };
+  const {
+    register: registerField,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterDto>({
+    resolver: zodResolver(RegisterSchema),
+    mode: 'all',
+  });
 
-  const validatePassword = (value: string): string => {
-    if (!value) return 'Password is required';
-    if (value.length < 6) return 'Password must be at least 6 characters';
-    return '';
-  };
-
-  const handleEmailBlur = () => {
-    setEmailError(validateEmail(email));
-  };
-
-  const handlePasswordBlur = () => {
-    setPasswordError(validatePassword(password));
-  };
-
-  const handleConfirmBlur = () => {
-    if (!confirmPassword) {
-      setConfirmError('Please confirm your password');
-    } else if (password !== confirmPassword) {
-      setConfirmError('Passwords do not match');
-    } else {
-      setConfirmError('');
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLocalError(null);
-
-    const emailValidation = validateEmail(email);
-    const passwordValidation = validatePassword(password);
-    setEmailError(emailValidation);
-    setPasswordError(passwordValidation);
-
-    if (password !== confirmPassword) {
-      setConfirmError('Passwords do not match');
-    } else {
-      setConfirmError('');
-    }
-
-    if (emailValidation || passwordValidation || (password !== confirmPassword)) {
-      return;
-    }
-
+  const onSubmit = async (data: RegisterDto) => {
     try {
-      await register({ email, password }).unwrap();
+      await register(data).unwrap();
       dispatch(showSnackbar({ message: 'Registration successful!', severity: 'success' }));
       // New users always go to onboarding after registration
       const storedUser = localStorage.getItem('auth_user');
@@ -89,7 +45,10 @@ export default function RegisterForm() {
         navigate('/onboarding');
       }
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Registration failed');
+      dispatch(showSnackbar({
+        message: err instanceof Error ? err.message : 'Registration failed',
+        severity: 'error'
+      }));
     }
   };
 
@@ -99,23 +58,21 @@ export default function RegisterForm() {
         Create Account
       </Typography>
 
-      {(error || localError) && (
+      {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error ? (error as Error)?.message || 'Registration failed' : localError}
+          {(error as Error)?.message || 'Registration failed'}
         </Alert>
       )}
 
-      <Box component="form" onSubmit={handleSubmit}>
+      <Box component="form" onSubmit={handleSubmit(onSubmit)}>
         <TextField
           label="Email"
           type="email"
           fullWidth
           required
-          value={email}
-          onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); }}
-          onBlur={handleEmailBlur}
-          error={!!emailError}
-          helperText={emailError}
+          {...registerField('email')}
+          error={!!errors.email}
+          helperText={errors.email?.message}
           margin="normal"
           autoComplete="email"
         />
@@ -125,11 +82,9 @@ export default function RegisterForm() {
           type="password"
           fullWidth
           required
-          value={password}
-          onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError(''); }}
-          onBlur={handlePasswordBlur}
-          error={!!passwordError}
-          helperText={passwordError || 'Minimum 6 characters'}
+          {...registerField('password')}
+          error={!!errors.password}
+          helperText={errors.password?.message || 'Minimum 6 characters'}
           margin="normal"
           autoComplete="new-password"
         />
@@ -139,11 +94,9 @@ export default function RegisterForm() {
           type="password"
           fullWidth
           required
-          value={confirmPassword}
-          onChange={(e) => { setConfirmPassword(e.target.value); if (confirmError) setConfirmError(''); }}
-          onBlur={handleConfirmBlur}
-          error={!!confirmError}
-          helperText={confirmError}
+          {...registerField('confirmPassword')}
+          error={!!errors.confirmPassword}
+          helperText={errors.confirmPassword?.message}
           margin="normal"
           autoComplete="new-password"
         />

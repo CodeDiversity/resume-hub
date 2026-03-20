@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsArray, IsInt, Min, Max, MaxLength, ArrayMaxSize } from 'class-validator';
+import { IsString, IsOptional, IsArray, IsInt, Min, Max, MaxLength, ArrayMaxSize, IsBoolean } from 'class-validator';
 
 export class UpdateBulletDto {
   @IsOptional()
@@ -17,4 +17,12 @@ export class UpdateBulletDto {
   @IsString({ each: true })
   @ArrayMaxSize(20)
   tags?: string[];
+
+  @IsOptional()
+  @IsBoolean()
+  isAiOptimized?: boolean;
+
+  @IsOptional()
+  @IsString()
+  lastUpdatedAt?: string;
 }

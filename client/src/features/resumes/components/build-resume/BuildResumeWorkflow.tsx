@@ -13,6 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import BoltIcon from "@mui/icons-material/Bolt";
+import { getProfile } from "@/services/profile";
 import { pdf, Document } from "@react-pdf/renderer";
 
 import {
@@ -20,7 +21,8 @@ import {
   useLinkBulletToWorkHistoryMutation,
 } from "@/features/bullets/bulletsApi";
 import { useCreateSkillMutation } from "@/features/skills/skillsApi";
-import type { Resume, ResumeSection } from "@/services/resumes";
+import type { Skill } from "@/services/skills";
+import type { Resume } from "@/services/resumes";
 import {
   useResumeBuilderDraft,
 } from "@/features/resumes/hooks/useResumeBuilderDraft";
@@ -31,58 +33,20 @@ import {
   mapDraftSectionsToResumeSections,
 } from "@/features/resumes/utils/sectionMapping";
 import type {
-  ResumeBuilderDraft,
   ResumeBuilderStageId,
-  ResumeBuilderStyling,
-  ResumeSectionNode,
-  TemplateId,
-  FontFamily,
 } from "@/features/resumes/components/build-resume/types";
+import { AiRewriteDialog } from "@/features/resumes/components/build-resume/AiRewriteDialog";
+import {
+  mergeWorkHistoryBulletsIntoSections,
+  mergeSkillsIntoSections,
+  mergeProjectsIntoSections,
+  toInitialDraft,
+} from "@/features/resumes/utils/workflowUtils";
 
-// Default styling constants - must match shared/src/resume-template-config.ts
-const DEFAULT_TEMPLATE_CONFIG = {
-  templateId: 'classic',
-  themeColor: '#333333',
-  fontFamily: 'Roboto',
-} as const;
-
-const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal'] as const;
-const ALLOWED_FONT_FAMILIES = ['Roboto', 'Open Sans', 'Lato', 'Arial'] as const;
-
-function isValidHexColor(color: string): boolean {
-  return /^#(?:[0-9A-Fa-f]{6})$/.test(color);
-}
-
-function isValidTemplateId(templateId: string): templateId is TemplateId {
-  return (ALLOWED_TEMPLATE_IDS as readonly string[]).includes(templateId);
-}
-
-function isValidFontFamily(fontFamily: string): fontFamily is FontFamily {
-  return (ALLOWED_FONT_FAMILIES as readonly string[]).includes(fontFamily);
-}
-
-function normalizeTemplateConfig(config: {
-  templateId?: string | null;
-  themeColor?: string | null;
-  fontFamily?: string | null;
-}): ResumeBuilderStyling {
-  const normalizedThemeColor = isValidHexColor(config.themeColor ?? '')
-    ? config.themeColor as string
-    : DEFAULT_TEMPLATE_CONFIG.themeColor;
-
-  return {
-    templateId: isValidTemplateId(config.templateId ?? '')
-      ? config.templateId as TemplateId
-      : DEFAULT_TEMPLATE_CONFIG.templateId,
-    themeColor: normalizedThemeColor,
-    fontFamily: isValidFontFamily(config.fontFamily ?? '')
-      ? config.fontFamily as FontFamily
-      : DEFAULT_TEMPLATE_CONFIG.fontFamily,
-  };
-}
 import WorkflowProgressRail from "@/features/resumes/components/build-resume/WorkflowProgressRail";
 import StepFooterActions from "@/features/resumes/components/build-resume/StepFooterActions";
 import PersonalInfoStep from "@/features/resumes/components/build-resume/steps/PersonalInfoStep";
+import ContactHeaderStep from "@/features/resumes/components/build-resume/steps/ContactHeaderStep";
 import ExperienceStep from "@/features/resumes/components/build-resume/steps/ExperienceStep";
 import ProjectsStep from "@/features/resumes/components/build-resume/steps/ProjectsStep";
 import SkillsStep from "@/features/resumes/components/build-resume/steps/SkillsStep";
@@ -94,193 +58,24 @@ import BulletForm from "@/features/bullets/components/BulletForm";
 import SkillEditModal from "@/features/skills/SkillEditModal";
 import { TailoringPanel } from "@/features/resumes/components/build-resume/TailoringPanel";
 import type { CreateBulletDto, UpdateBulletDto } from "@/services/bullets";
-import type { CreateSkillDto, UpdateSkillDto } from "@/services/skills";
 import { useAppDispatch } from "@/app/hooks";
 import { showSnackbar } from "@/features/ui/uiSlice";
 import { useResumeBuilder } from "@/features/resumes/hooks/useResumeBuilder";
 import { useBuilderUrlSync } from "@/features/resumes/hooks/useBuilderUrlSync";
+import { useAiEnabled } from "@/features/feature-flags";
+import { useAiRewriteDialog } from "@/features/resumes/hooks/useAiRewriteDialog";
+import { useBulletDialog } from "@/features/resumes/hooks/useBulletDialog";
+import { useSkillDialog } from "@/features/resumes/hooks/useSkillDialog";
 
 const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "personal-info", label: "Personal Info" },
+  { id: "contact-header", label: "Contact Header" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
   { id: "education", label: "Organize" },
   { id: "review-export", label: "Review & Export" },
 ];
-
-const DEFAULT_SECTIONS: ResumeSectionNode[] = [
-  {
-    title: "Experience",
-    bulletIds: [],
-    visible: true,
-    order: 0,
-    type: "experience",
-  },
-  {
-    title: "Projects",
-    bulletIds: [],
-    visible: true,
-    order: 1,
-    type: "projects",
-  },
-  { title: "Skills", bulletIds: [], visible: true, order: 2, type: "skills" },
-  {
-    title: "Education",
-    bulletIds: [],
-    visible: true,
-    order: 3,
-    type: "education",
-  },
-  {
-    title: "Training",
-    bulletIds: [],
-    visible: true,
-    order: 4,
-    type: "training",
-  },
-  {
-    title: "Work History",
-    bulletIds: [],
-    visible: true,
-    order: 5,
-    type: "work-history",
-  },
-];
-
-const toInitialSections = (resume?: Resume): ResumeSectionNode[] => {
-  if (!resume?.sections?.length) {
-    return DEFAULT_SECTIONS;
-  }
-  return (resume.sections as ResumeSection[]).map((section: ResumeSection, index: number) => ({
-    title: section.title,
-    bulletIds: [...section.bulletIds],
-    visible: section.visible !== false,
-    type: section.type,
-    order: index,
-  }));
-};
-
-const isWorkHistorySection = (section: ResumeSectionNode) =>
-  section.type === "work-history" || section.title === "Work History";
-
-const toInitialWorkHistoryBulletIds = (resume?: Resume): string[] => {
-  if (!resume?.sections?.length) {
-    return [];
-  }
-  const workHistorySection = (resume.sections as ResumeSection[]).find(
-    (section: ResumeSection) =>
-      section.type === "work-history" || section.title === "Work History",
-  );
-  return workHistorySection ? [...workHistorySection.bulletIds] : [];
-};
-
-const toInitialSkillIds = (resume?: Resume): string[] => {
-  if (!resume?.sections?.length) {
-    return [];
-  }
-  const skillsSection = (resume.sections as ResumeSection[]).find(
-    (section: ResumeSection) => section.type === "skills" || section.title === "Skills",
-  );
-  return skillsSection ? [...skillsSection.bulletIds] : [];
-};
-
-const toInitialProjectIds = (resume?: Resume): string[] => {
-  if (!resume?.sections?.length) {
-    return [];
-  }
-  const projectsSection = (resume.sections as ResumeSection[]).find(
-    (section: ResumeSection) => section.type === "projects" || section.title === "Projects",
-  );
-  return projectsSection ? [...projectsSection.bulletIds] : [];
-};
-
-const mergeWorkHistoryBulletsIntoSections = (
-  sections: ResumeSectionNode[],
-  workHistoryBulletIds: string[],
-): ResumeSectionNode[] =>
-  sections.map((section) => {
-    if (!isWorkHistorySection(section)) {
-      return section;
-    }
-    if (section.visible === false) {
-      if (section.bulletIds.length === 0) {
-        return section;
-      }
-      return { ...section, bulletIds: [] };
-    }
-    const nextIds = [...workHistoryBulletIds];
-    if (
-      section.bulletIds.length === nextIds.length &&
-      section.bulletIds.every((id, index) => id === nextIds[index])
-    ) {
-      return section;
-    }
-    return { ...section, bulletIds: nextIds };
-  });
-
-const mergeSkillsIntoSections = (
-  sections: ResumeSectionNode[],
-  skillIds: string[],
-): ResumeSectionNode[] =>
-  sections.map((section) => {
-    if (section.type !== "skills") {
-      return section;
-    }
-    const nextIds = [...skillIds];
-    if (
-      section.bulletIds.length === nextIds.length &&
-      section.bulletIds.every((id, index) => id === nextIds[index])
-    ) {
-      return section;
-    }
-    return { ...section, bulletIds: nextIds };
-  });
-
-const mergeProjectsIntoSections = (
-  sections: ResumeSectionNode[],
-  projectIds: string[],
-): ResumeSectionNode[] =>
-  sections.map((section) => {
-    if (section.type !== "projects") {
-      return section;
-    }
-    const nextIds = [...projectIds];
-    if (
-      section.bulletIds.length === nextIds.length &&
-      section.bulletIds.every((id, index) => id === nextIds[index])
-    ) {
-      return section;
-    }
-    return { ...section, bulletIds: nextIds };
-  });
-
-const toInitialDraft = (
-  resume?: Resume,
-  initialJobId?: string,
-): ResumeBuilderDraft => {
-  const normalizedStyling = normalizeTemplateConfig({
-    templateId: resume?.templateId,
-    themeColor: resume?.themeColor,
-    fontFamily: resume?.fontFamily,
-  });
-
-  return {
-    currentStep: "personal-info",
-    metadata: {
-      name: resume?.name ?? "",
-      jobId: resume?.jobId ?? initialJobId,
-    },
-    selections: {
-      bulletIds: [...(resume?.selectedBullets ?? [])],
-      workHistoryBulletIds: toInitialWorkHistoryBulletIds(resume),
-      skillIds: toInitialSkillIds(resume),
-      projectIds: toInitialProjectIds(resume),
-    },
-    sections: toInitialSections(resume),
-    styling: normalizedStyling,
-  };
-};
 
 interface BuildResumeWorkflowProps {
   resume?: Resume;
@@ -294,6 +89,7 @@ export default function BuildResumeWorkflow({
   onSaved,
 }: BuildResumeWorkflowProps) {
   // 1. Hook setup
+  const aiEnabled = useAiEnabled();
   const initialDraft = useMemo(
     () => toInitialDraft(resume, initialJobId),
     [resume, initialJobId],
@@ -312,52 +108,65 @@ export default function BuildResumeWorkflow({
     bullets,
     jobs,
     saveDraft,
+    saveBullet,
     handleNext: baseHandleNext,
   } = useResumeBuilder({ resume, draft, actions, onSaved });
 
   const dispatch = useAppDispatch();
+
+  // RTK mutation hooks (must be called before they are passed to other hooks)
+  const [createBullet] = useCreateBulletMutation();
+  const [linkBulletToWorkHistory] = useLinkBulletToWorkHistoryMutation();
+  const [createSkill] = useCreateSkillMutation();
 
   // 2. Local UI state
   const [previewOpen, setPreviewOpen] = useState(false);
   const [tailoringPanelOpen, setTailoringPanelOpen] = useState(
     () => initialUrlParams.shouldOpenTailoring,
   );
-  const [isCreateBulletDialogOpen, setIsCreateBulletDialogOpen] = useState(
-    () =>
-      initialUrlParams.autoCreate === "bullet" &&
-      Boolean(initialUrlParams.keyword),
+
+  // Bullet dialog state (extracted to useBulletDialog hook)
+  const bulletDialog = useBulletDialog(
+    initialUrlParams.autoCreate === "bullet" && initialUrlParams.keyword
+      ? [initialUrlParams.keyword]
+      : [],
   );
-  const [bulletFormInitialTags, setBulletFormInitialTags] = useState<string[]>(
-    () =>
-      initialUrlParams.autoCreate === "bullet" && initialUrlParams.keyword
-        ? [initialUrlParams.keyword]
-        : [],
-  );
-  const [isCreateSkillDialogOpen, setIsCreateSkillDialogOpen] = useState(
-    () =>
-      initialUrlParams.autoCreate === "skill" &&
-      Boolean(initialUrlParams.keyword),
-  );
-  const [skillFormInitialName, setSkillFormInitialName] = useState<
-    string | undefined
-  >(() =>
-    initialUrlParams.autoCreate === "skill"
-      ? (initialUrlParams.keyword ?? undefined)
-      : undefined,
-  );
-  const [isCreateBulletDialogDirty, setIsCreateBulletDialogDirty] =
-    useState(false);
-  const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
-  const isCreateBulletDialogForceClosingRef = useRef(false);
-  const [newlyCreatedBulletId, setNewlyCreatedBulletId] = useState<
-    string | null
-  >(null);
-  const [primaryAssociatedWorkHistoryId, setPrimaryAssociatedWorkHistoryId] =
-    useState<string | null>(null);
-  const [createBulletInlineFeedback, setCreateBulletInlineFeedback] = useState<{
-    severity: "success" | "error" | "warning" | "info";
-    message: string;
-  } | null>(null);
+
+  // Skill dialog state (extracted to useSkillDialog hook)
+  const skillDialog = useSkillDialog({
+    createSkill: async (data) => {
+      const result = await createSkill(data);
+      return { data: result.data as Skill };
+    },
+    setSkills,
+    skillIds: draft.selections.skillIds,
+    setSelectedSkillIds: actions.setSelectedSkillIds,
+    dispatch,
+  });
+
+  // Profile loading state for auto-population (HEADAP-01, HEADAP-02, HEADAP-03, HEADAP-04, HEADAP-06)
+  const [isProfileLoading, setIsProfileLoading] = useState(false);
+  const profileFetchedRef = useRef(false);
+
+  // AI Rewrite dialog state (extracted to useAiRewriteDialog hook)
+  const {
+    aiRewriteDialogOpen,
+    aiRewriteBulletId,
+    aiRewriteOriginalText,
+    handleOpenAiRewrite,
+    handleCloseAiRewrite,
+    handleAcceptAiRewrite,
+    handleRevertAiRewrite,
+    setBulletOverride,
+    editBulletOverride,
+  } = useAiRewriteDialog({
+    saveBullet,
+    removeBulletOverride: actions.removeBulletOverride,
+    setBulletOverride: actions.setBulletOverride,
+    editBulletOverride: actions.editBulletOverride,
+    dispatch,
+    jobId: draft.metadata.jobId ?? undefined,
+  });
 
   // Track saved styling for dirty-state comparison (use state to avoid render-time ref access)
   const [savedStyling, setSavedStyling] = useState({
@@ -366,9 +175,9 @@ export default function BuildResumeWorkflow({
     fontFamily: initialDraft.styling.fontFamily,
   });
 
-  const [createBullet] = useCreateBulletMutation();
-  const [linkBulletToWorkHistory] = useLinkBulletToWorkHistoryMutation();
-  const [createSkill] = useCreateSkillMutation();
+  // Debounce refs for auto-save
+  const stylingSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sectionsSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 3. Side effects
   useEffect(() => {
@@ -398,6 +207,30 @@ export default function BuildResumeWorkflow({
     draft.selections.skillIds,
     draft.selections.projectIds,
   ]);
+
+  // Profile auto-population for new resumes (HEADAP-01, HEADAP-02, HEADAP-04, HEADAP-06)
+  useEffect(() => {
+    if (resume === undefined && !profileFetchedRef.current) {
+      profileFetchedRef.current = true;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsProfileLoading(true);
+      getProfile()
+        .then((profile) => {
+          actions.updateHeader({
+            headerDisplayName: profile.fullName ?? '',
+            headerEmail: profile.email ?? '',
+            headerPhone: profile.phone ?? '',
+            headerLinkedIn: profile.linkedInUrl ?? '',
+            headerWebsite: profile.portfolioUrl ?? '',
+            headerLocation: [profile.city, profile.state].filter(Boolean).join(', ') || '',
+          });
+        })
+        .catch(() => {
+          // Graceful degradation: render form with empty fields
+        })
+        .finally(() => setIsProfileLoading(false));
+    }
+  }, [resume, actions]);
 
   // Auto-check matching skills when job is selected
   const previousJobIdRef = useRef<string | null | undefined>(null);
@@ -467,6 +300,42 @@ export default function BuildResumeWorkflow({
     previousJobIdRef.current = currentJobId;
   }, [draft.metadata.jobId, skills, jobs, draft.selections.skillIds, actions]);
 
+  // Auto-save for styling changes (TPL-05): debounce 2s after font/color/template change
+  useEffect(() => {
+    if (!draft.styling) return;
+    const isDirty =
+      draft.styling.templateId !== savedStyling.templateId ||
+      draft.styling.themeColor !== savedStyling.themeColor ||
+      draft.styling.fontFamily !== savedStyling.fontFamily;
+    if (!isDirty) return;
+    if (stylingSaveTimeoutRef.current) {
+      clearTimeout(stylingSaveTimeoutRef.current);
+    }
+    stylingSaveTimeoutRef.current = setTimeout(() => {
+      saveDraft();
+    }, 2000);
+    return () => {
+      if (stylingSaveTimeoutRef.current) {
+        clearTimeout(stylingSaveTimeoutRef.current);
+      }
+    };
+  }, [draft.styling, savedStyling, saveDraft]);
+
+  // Auto-save for section order changes (TPL-05): debounce 2s after section reorder
+  useEffect(() => {
+    if (sectionsSaveTimeoutRef.current) {
+      clearTimeout(sectionsSaveTimeoutRef.current);
+    }
+    sectionsSaveTimeoutRef.current = setTimeout(() => {
+      saveDraft();
+    }, 2000);
+    return () => {
+      if (sectionsSaveTimeoutRef.current) {
+        clearTimeout(sectionsSaveTimeoutRef.current);
+      }
+    };
+  }, [draft.sections, saveDraft]);
+
   // 4. Derived state
   const currentIndex = STAGES.findIndex(
     (stage) => stage.id === draft.currentStep,
@@ -517,72 +386,6 @@ export default function BuildResumeWorkflow({
     actions.previousStep();
   };
 
-  const handleOpenCreateBulletDialog = (initialTags: string[] = []) => {
-    isCreateBulletDialogForceClosingRef.current = false;
-    setCreateBulletInlineFeedback(null);
-    setBulletFormInitialTags(initialTags);
-    setIsCreateBulletDialogDirty(false);
-    setIsDiscardConfirmOpen(false);
-    setIsCreateBulletDialogOpen(true);
-  };
-
-  const closeCreateBulletDialog = () => {
-    isCreateBulletDialogForceClosingRef.current = true;
-    setIsDiscardConfirmOpen(false);
-    setIsCreateBulletDialogDirty(false);
-    setIsCreateBulletDialogOpen(false);
-  };
-
-  const handleCloseCreateBulletDialog = () => {
-    if (isCreateBulletDialogForceClosingRef.current) {
-      closeCreateBulletDialog();
-      return;
-    }
-    if (isCreateBulletDialogDirty) {
-      setIsDiscardConfirmOpen(true);
-      return;
-    }
-    closeCreateBulletDialog();
-  };
-
-  const handleCancelDiscard = () => {
-    setIsDiscardConfirmOpen(false);
-  };
-
-  const handleConfirmDiscard = () => {
-    closeCreateBulletDialog();
-  };
-
-  const handleOpenCreateSkillDialog = (initialName?: string) => {
-    setSkillFormInitialName(initialName);
-    setIsCreateSkillDialogOpen(true);
-  };
-
-  const handleCreateSkillSave = async (
-    data: CreateSkillDto | UpdateSkillDto,
-  ) => {
-    try {
-      const createdSkill = await createSkill(data as CreateSkillDto).unwrap();
-      setSkills((prev) => [...prev, createdSkill]);
-      actions.setSelectedSkillIds(
-        Array.from(new Set([...draft.selections.skillIds, createdSkill.id])),
-      );
-      dispatch(
-        showSnackbar({
-          message: "Skill created and added to resume.",
-          severity: "success",
-        }),
-      );
-    } catch {
-      dispatch(
-        showSnackbar({
-          message: "Could not create skill.",
-          severity: "error",
-        }),
-      );
-    }
-  };
-
   const handleCreateBulletSubmit = async (
     data: CreateBulletDto | UpdateBulletDto,
     workHistoryIds: string[],
@@ -604,13 +407,13 @@ export default function BuildResumeWorkflow({
     };
 
     try {
-      setCreateBulletInlineFeedback(null);
+      bulletDialog.setCreateBulletInlineFeedback(null);
       const createdBullet = await createBullet(
         data as CreateBulletDto,
       ).unwrap();
       const primaryWorkHistoryId = workHistoryIds[0] ?? null;
-      setNewlyCreatedBulletId(createdBullet.id);
-      setPrimaryAssociatedWorkHistoryId(primaryWorkHistoryId);
+      bulletDialog.setNewlyCreatedBulletId(createdBullet.id);
+      bulletDialog.setPrimaryAssociatedWorkHistoryId(primaryWorkHistoryId);
       actions.setWorkHistoryBulletIds(
         Array.from(
           new Set([...draft.selections.workHistoryBulletIds, createdBullet.id]),
@@ -654,7 +457,7 @@ export default function BuildResumeWorkflow({
         ).length;
 
         if (failedLinkCount > 0) {
-          setCreateBulletInlineFeedback({
+          bulletDialog.setCreateBulletInlineFeedback({
             severity: "warning",
             message: `Bullet created, but ${failedLinkCount} work history link failed. You can retry linking from Work History.`,
           });
@@ -664,7 +467,7 @@ export default function BuildResumeWorkflow({
               severity: "warning",
             }),
           );
-          closeCreateBulletDialog();
+          bulletDialog.closeCreateBulletDialog();
           return;
         }
       }
@@ -678,11 +481,11 @@ export default function BuildResumeWorkflow({
           severity: "success",
         }),
       );
-      closeCreateBulletDialog();
+      bulletDialog.closeCreateBulletDialog();
     } catch {
       const message =
         "Could not create bullet. Please review your content and try again.";
-      setCreateBulletInlineFeedback({ severity: "error", message });
+      bulletDialog.setCreateBulletInlineFeedback({ severity: "error", message });
       dispatch(
         showSnackbar({
           message,
@@ -698,6 +501,7 @@ export default function BuildResumeWorkflow({
       <Document>
         <ResumePDF
           name={draft.metadata.name || resume?.name || "Resume"}
+          header={draft.header}
           job={selectedJob}
           bullets={bullets}
           sections={sortedSections}
@@ -796,15 +600,15 @@ export default function BuildResumeWorkflow({
                 theme.palette.divider,
             })}
           >
-            {createBulletInlineFeedback && (
+            {bulletDialog.createBulletInlineFeedback && (
               <Alert
-                severity={createBulletInlineFeedback.severity}
+                severity={bulletDialog.createBulletInlineFeedback.severity}
                 sx={{ mb: 2 }}
               >
-                {createBulletInlineFeedback.message}
+                {bulletDialog.createBulletInlineFeedback.message}
               </Alert>
             )}
-            
+
             {draft.currentStep === "personal-info" && (
               <PersonalInfoStep
                 name={draft.metadata.name}
@@ -812,7 +616,15 @@ export default function BuildResumeWorkflow({
                 jobs={jobs}
                 onNameChange={(name) => actions.updateMetadata({ name })}
                 onJobChange={(jobId) => actions.updateMetadata({ jobId })}
-                onOpenCreateBullet={handleOpenCreateBulletDialog}
+                onOpenCreateBullet={bulletDialog.handleOpenCreateBulletDialog}
+              />
+            )}
+
+            {draft.currentStep === "contact-header" && (
+              <ContactHeaderStep
+                header={draft.header}
+                onHeaderChange={actions.updateHeader}
+                isProfileLoading={isProfileLoading}
               />
             )}
 
@@ -820,8 +632,12 @@ export default function BuildResumeWorkflow({
               <ExperienceStep
                 selectedBulletIds={draft.selections.workHistoryBulletIds}
                 onSelectionChange={actions.setWorkHistoryBulletIds}
-                highlightedBulletId={newlyCreatedBulletId}
-                expandedWorkHistoryId={primaryAssociatedWorkHistoryId}
+                highlightedBulletId={bulletDialog.newlyCreatedBulletId}
+                expandedWorkHistoryId={bulletDialog.primaryAssociatedWorkHistoryId}
+                onAiRewrite={aiEnabled ? handleOpenAiRewrite : undefined}
+                bulletOverrides={draft.bulletOverrides}
+                workHistory={workHistory}
+                onWorkHistoryChange={setWorkHistory}
               />
             )}
 
@@ -844,13 +660,7 @@ export default function BuildResumeWorkflow({
             {draft.currentStep === "education" && (
               <EducationStep
                 sections={draft.sections}
-                selectedWorkHistoryBulletIds={
-                  draft.selections.workHistoryBulletIds
-                }
                 onSectionsChange={actions.setSections}
-                onSelectedWorkHistoryBulletIdsChange={
-                  actions.setWorkHistoryBulletIds
-                }
               />
             )}
 
@@ -888,11 +698,11 @@ export default function BuildResumeWorkflow({
           </Paper>
 
           <StepFooterActions
-            disableBack={isCreateBulletDialogOpen || currentIndex <= 0}
+            disableBack={bulletDialog.isCreateBulletDialogOpen || currentIndex <= 0}
             disableNext={
-              isCreateBulletDialogOpen || currentIndex >= STAGES.length - 1
+              bulletDialog.isCreateBulletDialogOpen || currentIndex >= STAGES.length - 1
             }
-            modalNavigationLocked={isCreateBulletDialogOpen}
+            modalNavigationLocked={bulletDialog.isCreateBulletDialogOpen}
             onBack={handleBack}
             onNext={handleNext}
           />
@@ -903,6 +713,7 @@ export default function BuildResumeWorkflow({
         previewOpen={previewOpen}
         onPreviewClose={() => setPreviewOpen(false)}
         name={draft.metadata.name || resume?.name || "Resume"}
+        header={draft.header}
         job={selectedJob}
         bullets={bullets}
         sections={sortedSections}
@@ -916,18 +727,18 @@ export default function BuildResumeWorkflow({
         fontFamily={draft.styling?.fontFamily}
       />
       <BulletForm
-        open={isCreateBulletDialogOpen}
-        onClose={handleCloseCreateBulletDialog}
-        onDirtyChange={setIsCreateBulletDialogDirty}
+        open={bulletDialog.isCreateBulletDialogOpen}
+        onClose={bulletDialog.handleCloseCreateBulletDialog}
+        onDirtyChange={bulletDialog.setIsCreateBulletDialogDirty}
         onSubmit={handleCreateBulletSubmit}
-        initialTags={bulletFormInitialTags}
+        initialTags={bulletDialog.bulletFormInitialTags}
       />
       <SkillEditModal
-        isOpen={isCreateSkillDialogOpen}
-        onClose={() => setIsCreateSkillDialogOpen(false)}
-        onSave={handleCreateSkillSave}
+        isOpen={skillDialog.isCreateSkillDialogOpen}
+        onClose={() => skillDialog.setIsCreateSkillDialogOpen(false)}
+        onSave={skillDialog.handleCreateSkillSave}
         skill={
-          skillFormInitialName ? { name: skillFormInitialName } : undefined
+          skillDialog.skillFormInitialName ? { name: skillDialog.skillFormInitialName } : undefined
         }
       />
       {selectedJob && (
@@ -943,13 +754,13 @@ export default function BuildResumeWorkflow({
             projects,
             workHistory,
           }}
-          onOpenCreateBullet={handleOpenCreateBulletDialog}
-          onOpenCreateSkill={handleOpenCreateSkillDialog}
+          onOpenCreateBullet={bulletDialog.handleOpenCreateBulletDialog}
+          onOpenCreateSkill={skillDialog.handleOpenCreateSkillDialog}
         />
       )}
       <Dialog
-        open={isDiscardConfirmOpen}
-        onClose={handleCancelDiscard}
+        open={bulletDialog.isDiscardConfirmOpen}
+        onClose={bulletDialog.handleCancelDiscard}
         aria-labelledby="discard-bullet-edits-title"
       >
         <DialogTitle id="discard-bullet-edits-title">
@@ -961,12 +772,25 @@ export default function BuildResumeWorkflow({
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCancelDiscard}>Keep editing</Button>
-          <Button color="error" onClick={handleConfirmDiscard}>
+          <Button onClick={bulletDialog.handleCancelDiscard}>Keep editing</Button>
+          <Button color="error" onClick={bulletDialog.handleConfirmDiscard}>
             Discard changes
           </Button>
         </DialogActions>
       </Dialog>
+      {aiEnabled && aiRewriteBulletId && (
+        <AiRewriteDialog
+          open={aiRewriteDialogOpen}
+          bulletId={aiRewriteBulletId}
+          originalText={aiRewriteOriginalText}
+          jobId={draft.metadata.jobId ?? undefined}
+          onClose={handleCloseAiRewrite}
+          onAccept={handleAcceptAiRewrite}
+          onRevert={() => handleRevertAiRewrite(aiRewriteBulletId)}
+          setBulletOverride={setBulletOverride}
+          editBulletOverride={editBulletOverride}
+        />
+      )}
     </Box>
   );
 }

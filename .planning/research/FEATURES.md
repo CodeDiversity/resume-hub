@@ -1,94 +1,194 @@
-# Features: v3.7 Profile UX Refresh
+# Feature Research
 
-## Scope Guardrails
-- This milestone improves presentation, grouping, responsiveness, and editing clarity on the existing profile page.
-- Existing fetch/update behavior, current profile schema, and current validation rules should be preserved unless a UX improvement requires a light-touch refinement.
-- Success means the page feels intentionally designed and easier to use on desktop and mobile without expanding product surface area.
+**Domain:** Job Application Tracking - One-Paste Job Import
+**Researched:** 2026-03-17
+**Confidence:** HIGH (based on existing codebase analysis)
 
-## Category 1: Read-Only Presentation
+## Feature Landscape
 
-### Table Stakes
-- Replace the current plain stacked text block with clearer visual hierarchy for name, primary identity details, and supporting contact links.
-- Group related information into obvious sections such as personal details, contact details, and professional links.
-- Improve empty-state copy so missing values read as intentional profile completeness cues instead of raw absences.
-- Keep the page easy to scan at a glance, with better spacing, section labels, and alignment than the current single-column text list.
+### Table Stakes (Users Expect These)
 
-### Differentiators
-- Add a lightweight profile summary or header treatment that makes the page feel more premium without introducing new data requirements.
-- Surface incomplete profile signals in a subtle, helpful way, such as section-level cues or a lightweight completion treatment.
-- Turn link-based fields into more polished display affordances, such as recognizable external link presentation rather than plain text dumps.
+Features users assume exist. Missing these = product feels incomplete.
 
-### Anti-Features
-- Do not add avatars, cover photos, or image upload workflows.
-- Do not add analytics, scoring, or AI-driven recommendations about profile quality.
-- Do not redesign the entire account/settings area beyond the profile page itself.
+| Feature | Why Expected | Complexity | Notes |
+|---------|--------------|------------|-------|
+| **One-paste text input** | Users already copy/paste job descriptions manually; a dedicated input removes friction | LOW | Single textarea for pasting full job description |
+| **Structured field extraction** | Manual entry of title, company, location is repetitive; users expect auto-fill | MEDIUM | Deterministic regex/pattern matching for common formats |
+| **Form prefill with imported values** | After import, users expect fields populated without re-typing | LOW | Wire existing JobForm to accept initial values |
+| **User review before save** | Extraction is never 100% accurate; users must verify imported data | LOW | Existing JobForm already supports editing |
+| **Fallback to empty on low confidence** | Don't guess incorrectly; show empty when uncertain | LOW | Return undefined/null for uncertain extractions |
+| **Preserve original job description** | Job description text should still be saved for later analysis | LOW | Store full text in jobDescription field |
 
-### Complexity Notes
-- Low to medium complexity. Most work is presentational within [`client/src/pages/ProfilePage.tsx`](/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/pages/ProfilePage.tsx).
-- Main risk is over-designing the page and creating more visual noise than clarity.
+### Differentiators (Competitive Advantage)
 
-## Category 2: Editing Experience
+Features that set the product apart. Not required, but valuable.
 
-### Table Stakes
-- Preserve the existing edit mode but restructure the form into clearer sections with stronger labels and more deliberate spacing.
-- Fix small-screen layout issues, especially the current `City` and `State` row, so editing remains comfortable on mobile.
-- Make primary and secondary actions more obvious, including edit, save, cancel, and dirty-state handling.
-- Keep inline validation and save feedback clear and visually consistent with the refreshed layout.
+| Feature | Value Proposition | Complexity | Notes |
+|---------|-------------------|------------|-------|
+| **AI-assisted extraction behind feature flag** | Higher accuracy extraction when AI enabled; no dependency when disabled | MEDIUM | Reuse existing AI infrastructure from v3.10 |
+| **Keyword/skill extraction for resume tailoring** | Extracted skills feed directly into resume tailoring workflow | MEDIUM | Reuse existing parser.extractKeywords() from parser.service.ts |
+| **Confidence indicators on parsed fields** | Visual cues help users know what to verify (e.g., "85% confident") | LOW | New UI component showing extraction confidence |
+| **Seamless "Import then Apply" flow** | Import job, create application in one streamlined flow | MEDIUM | New combined dialog or wizard step |
+| **Partial extraction handling** | Extract what's possible, leave rest for user; no all-or-nothing | LOW | Already handled by returning undefined for uncertain values |
 
-### Differentiators
-- Add section-level edit affordances or anchor points that reduce the feeling of editing one long generic form.
-- Improve perceived quality during save flows with tighter button states, inline status treatment, or better placement of success messaging.
-- Use read-only-to-edit transitions that feel polished without adding interaction complexity.
+### Anti-Features (Commonly Requested, Often Problematic)
 
-### Anti-Features
-- Do not introduce autosave for this milestone.
-- Do not split the page into a multi-step wizard.
-- Do not add new editable profile fields or account preferences.
+Features that seem good but create problems.
 
-### Complexity Notes
-- Medium complexity because layout changes must preserve existing edit, discard, validation, and save behavior already covered by tests in [`client/src/pages/__tests__/ProfilePage.test.tsx`](/Users/michaelrobert/Documents/GitHub/resume-hub/client/src/pages/__tests__/ProfilePage.test.tsx).
-- Highest implementation risk is UI refactoring that accidentally regresses dirty-state prompts or inline URL validation.
+| Feature | Why Requested | Why Problematic | Alternative |
+|---------|---------------|-----------------|-------------|
+| **URL scraping from job board links** | Saves typing, seems like a big win | Complex (different site structures, auth requirements, rate limiting) | Keep as manual paste; consider v2 |
+| **Auto-create job without review** | Faster workflow, fewer clicks | Users distrust auto-creation; errors cause frustration | Always require review step |
+| **Import to application directly (skip job)** | Fewer steps seems better | Job tracking is core feature; skipping loses data | Require job creation first |
+| **Real-time extraction as user types** | Appears impressive | Performance hit on large descriptions; unnecessary | Extract on button click only |
+| **Fully automatic field mapping** | Avoids manual work | Never 100% accurate; silent failures are worse than explicit ones | Confidence-aware with user review |
 
-## Category 3: Feedback, Status, and Completeness Cues
+## Feature Dependencies
 
-### Table Stakes
-- Provide clearer visual cues for the current mode: viewing, editing, saving, and saved.
-- Make incomplete profile content easier to notice in both read-only and edit states.
-- Keep success and error feedback obvious without forcing users to hunt between inline alerts and global snackbars.
+```
+[One-Paste Import Entry Point]
+    └──requires──> [Job Description Parser Service]
+                       └──requires──> [Field Extraction (Deterministic)]
+                                         └──enhances──> [AI Extraction (Optional)]
+                                                               └──requires──> [Feature Flag Check]
 
-### Differentiators
-- Add a lightweight completion framing that encourages profile polish without becoming a new product system.
-- Use contextual helper text to explain why certain fields matter, especially when blank.
-- Tighten the relationship between inline field validation and page-level save feedback so the page feels more coherent.
+[Form Prefill]
+    └──requires──> [Existing JobForm Component]
 
-### Anti-Features
-- Do not add notification centers, progress gamification, badges, or reminder systems.
-- Do not add backend-driven completeness scoring or persistence for draft status.
+[Keyword Extraction for Tailoring]
+    └──requires──> [Existing parser.extractKeywords()]
 
-### Complexity Notes
-- Low to medium complexity if implemented with existing client state only.
-- Risk increases if the milestone tries to invent new status models rather than styling current states more clearly.
+[Review Before Save]
+    └──requires──> [Existing JobForm validation]
 
-## Category 4: Responsive and Visual Polish
+[Job + Application Combined Flow]
+    └──requires──> [Job Creation Flow]
+    └──requires──> [Application Creation Flow]
+```
 
-### Table Stakes
-- Ensure the refreshed layout works cleanly on both desktop and mobile widths.
-- Improve section spacing, card rhythm, and typography hierarchy so the page feels less like a default MUI scaffold.
-- Maintain accessible contrast, readable field labels, and predictable tab/focus behavior.
+### Dependency Notes
 
-### Differentiators
-- Introduce a stronger visual shell, such as section cards, dividers, or header treatments, that makes the page feel materially more polished than v3.6.
-- Use restrained visual accents to guide attention to primary information and actions without overwhelming the form.
+- **One-Paste Import Entry Point requires Job Description Parser Service:** The parsing logic must exist before building the UI
+- **Form Prefill requires Existing JobForm Component:** The form already accepts `job` prop for editing; same mechanism works for prefill
+- **Keyword Extraction for Tailoring requires Existing parser.extractKeywords():** Server already has this method; just need to call it during import
+- **AI Extraction requires Feature Flag Check:** Reuse v3.10 AI_ENABLED flag to conditionally call AI path
+- **Job + Application Combined Flow requires both creation flows:** Must have job creation working first; application is downstream
 
-### Anti-Features
-- Do not introduce heavy animation, parallax, or decorative motion that slows down editing.
-- Do not add a complex component system overhaul just for this page.
+## MVP Definition
 
-### Complexity Notes
-- Low to medium complexity if changes stay localized to the profile page and existing shared MUI primitives.
-- The key tradeoff is polish versus maintainability; bespoke styling should stay easy to reason about.
+### Launch With (v4.0)
 
-## Recommended Milestone Shape
-- **Must ship:** clearer sectioned layout, mobile-safe form grouping, better action hierarchy, and stronger saved/incomplete cues.
-- **Nice differentiators:** lightweight completion treatment, premium header presentation, and more polished display of professional links.
-- **Avoid for v3.7:** new schema fields, avatars/media, autosave, wizard flows, or any backend work not directly required for UX polish.
+Minimum viable product — what's needed to validate the concept.
+
+- [ ] **One-paste textarea input** — Single place to paste full job description
+- [ ] **Deterministic field extraction** — Regex/pattern matching for title, company, location
+- [ ] **Form prefill with imported values** — JobForm shows extracted values for review
+- [ ] **Confidence-aware fallbacks** — Empty field when extraction uncertain (not guessed)
+- [ ] **Preserve original description** — Full text saved to jobDescription field
+- [ ] **Feature flag for AI enhancement** — Conditional AI path behind existing flag
+
+### Add After Validation (v4.x)
+
+Features to add once core is working.
+
+- [ ] **Keyword/skills extraction** — Extract skills from job description for resume tailoring
+- [ ] **Combined "Import + Apply" flow** — Import job and create application in one flow
+- [ ] **Confidence indicators UI** — Visual markers on fields showing extraction confidence
+
+### Future Consideration (v5+)
+
+Features to defer until product-market fit is established.
+
+- [ ] **URL scraping** — Fetch and parse job description from URL (requires per-site adapters)
+- [ ] **Duplicate job detection** — Warn if similar job already exists
+- [ ] **Import history** — Track previously imported jobs for quick re-use
+
+## Feature Prioritization Matrix
+
+| Feature | User Value | Implementation Cost | Priority |
+|---------|------------|---------------------|----------|
+| One-paste textarea input | HIGH | LOW | P1 |
+| Deterministic field extraction | HIGH | MEDIUM | P1 |
+| Form prefill with review | HIGH | LOW | P1 |
+| Confidence-aware fallbacks | MEDIUM | LOW | P1 |
+| Feature flag for AI | MEDIUM | MEDIUM | P1 |
+| Keyword extraction for tailoring | MEDIUM | MEDIUM | P2 |
+| Combined import+apply flow | MEDIUM | MEDIUM | P2 |
+| Confidence indicator UI | LOW | LOW | P2 |
+| URL scraping | LOW | HIGH | P3 |
+
+**Priority key:**
+- P1: Must have for launch
+- P2: Should have, add when possible
+- P3: Nice to have, future consideration
+
+## Integration with Existing Application Forms
+
+### JobForm Fields (Target for Prefill)
+
+From `/client/src/features/jobs/components/JobForm.tsx`:
+
+| Field | Extraction Method | Confidence Signal |
+|-------|------------------|-------------------|
+| title | Look for "Job Title", "Position", "Role" headers; first line of description | HIGH if pattern matched |
+| company | Look for "Company", "Employer", about section | MEDIUM |
+| location | Look for "Location", "City", address patterns | MEDIUM |
+| remoteStatus | Look for "remote", "hybrid", "on-site" keywords | HIGH if keyword found |
+| jobUrl | Extract from pasted text if URL pattern found | HIGH if URL format |
+| jobDescription | Full pasted text | ALWAYS (preserve entire input) |
+| dateFound | Default to today's date | N/A (always set) |
+
+### ApplicationForm Integration
+
+From `/client/src/features/applications/components/ApplicationForm.tsx`:
+
+| Field | Integration Approach | Notes |
+|-------|----------------------|-------|
+| jobId | Create job first, then select in application form | Must be created in sequence |
+| resumeId | User selects manually | No auto-detection possible |
+| stage | Default to "APPLIED" | Hardcoded default |
+| notes | User adds manually | Not part of import |
+| appliedDate | Default to today's date | Hardcoded default |
+
+### Parser Service Integration
+
+Existing service at `/server/src/parser/parser.service.ts`:
+
+| Method | Usage in Import | Reuse |
+|--------|----------------|-------|
+| extractKeywords(text) | Extract skills from job description for tailoring | YES - existing method |
+| extractResponsibilities(text) | Extract bullet points for resume tailoring | YES - existing method |
+| analyzeJobDescription(text, profile, library) | Full analysis for match scoring | YES - existing method |
+
+### Feature Flag Integration
+
+From v3.10 AI Feature Flag:
+
+| Flag | Usage | Reuse |
+|------|-------|-------|
+| AI_ENABLED (server) | Control whether AI extraction endpoint is available | YES |
+| VITE_AI_ENABLED (client) | Show/hide AI enhancement UI elements | YES |
+| useAiEnabled() hook | Client-side flag check | YES |
+| AiFlagWrapper component | Conditional rendering | YES |
+
+## Competitor Feature Analysis
+
+| Feature | Kickresume | Teal | Rezi | Our Approach |
+|---------|------------|------|------|--------------|
+| Job import | Resume import only | Yes - URL + paste | Paste only | Paste + optional AI |
+| Auto-fill fields | Via LinkedIn import | Yes | Yes | Yes - deterministic + AI |
+| Skills extraction | Yes | Yes | Yes | Yes - reuse existing parser |
+| AI enhancement | Yes | Yes | Yes | Behind feature flag |
+| Review before save | Yes | Yes | Yes | Via existing JobForm |
+| Application linking | No | Yes | No | Yes - via ApplicationForm |
+
+## Sources
+
+- Existing codebase analysis: JobForm.tsx, ApplicationForm.tsx, parser.service.ts, parser-engine.service.ts
+- Feature 93 definition from .pm/ROADMAP.md
+- v3.10 AI Feature Flag implementation for conditional AI behavior
+
+---
+
+*Feature research for: One-Paste Job Import*
+*Researched: 2026-03-17*

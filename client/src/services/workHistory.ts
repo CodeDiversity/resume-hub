@@ -1,11 +1,7 @@
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
-// Bullet interface for work history linked bullets
-export interface Bullet {
-  id: string;
-  text: string;
-  strength: number;
-}
+import type { Bullet } from '@/services/bullets';
+export type { Bullet };
 
 export interface WorkHistory {
   id: string;

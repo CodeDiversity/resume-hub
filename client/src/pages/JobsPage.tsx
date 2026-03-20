@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Alert, Button } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ContentPasteIcon from '@mui/icons-material/ContentPaste';
 import JobList from '@/features/jobs/components/JobList';
 import JobForm from '@/features/jobs/components/JobForm';
+import { JobImportModal } from '@/features/jobs/components/JobImportModal';
 import { useGetJobsQuery, useCreateJobMutation, useUpdateJobMutation, useDeleteJobMutation } from '@/features/jobs/jobsApi';
 import type { Job, CreateJobDto, UpdateJobDto } from '@/services/jobs';
 import { useAppDispatch } from '@/app/hooks';
@@ -18,6 +20,7 @@ export default function JobsPage() {
   const [deleteJob] = useDeleteJobMutation();
 
   const [formOpen, setFormOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
 
   const handleAddNew = () => {
@@ -55,8 +58,29 @@ export default function JobsPage() {
         dispatch(showSnackbar({ message: 'Job created successfully', severity: 'success' }));
       }
       setFormOpen(false);
+      setEditingJob(null); // Clear editing job after save
     } catch {
       dispatch(showSnackbar({ message: editingJob ? 'Failed to update job' : 'Failed to create job', severity: 'error' }));
+    }
+  };
+
+  const handleImport = async (jobData: CreateJobDto) => {
+    try {
+      const savedJob = await createJob(jobData).unwrap();
+      dispatch(showSnackbar({ message: 'Job imported successfully', severity: 'success' }));
+      setImportModalOpen(false);
+
+      // Pre-fill JobForm with imported job data
+      const today = new Date().toISOString().split('T')[0];
+      const importedWithDefaults: Job = {
+        ...savedJob,
+        dateFound: today,
+        jobUrl: '', // User can fill this in the form
+      };
+      setEditingJob(importedWithDefaults);
+      setFormOpen(true);
+    } catch {
+      dispatch(showSnackbar({ message: 'Failed to import job', severity: 'error' }));
     }
   };
 
@@ -70,9 +94,16 @@ export default function JobsPage() {
         >
           Back
         </Button>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 600, flexGrow: 1 }}>
           Jobs
         </Typography>
+        <Button
+          startIcon={<ContentPasteIcon />}
+          onClick={() => setImportModalOpen(true)}
+          variant="outlined"
+        >
+          Import from Description
+        </Button>
       </Box>
 
       {error && (
@@ -93,9 +124,18 @@ export default function JobsPage() {
 
       <JobForm
         open={formOpen}
-        onClose={() => setFormOpen(false)}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingJob(null);
+        }}
         onSubmit={handleSubmit}
         job={editingJob}
+      />
+
+      <JobImportModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onSave={handleImport}
       />
     </Box>
   );

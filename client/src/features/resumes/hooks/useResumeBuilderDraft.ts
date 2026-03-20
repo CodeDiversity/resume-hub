@@ -6,6 +6,7 @@ import {
   setStep,
   setMetadata,
   updateMetadata,
+  updateHeader,
   setSelectedBulletIds,
   setWorkHistoryBulletIds,
   setSelectedSkillIds,
@@ -19,15 +20,21 @@ import {
   setFontFamily,
   setStyling,
   resetStyling,
+  setBulletOverride,
+  editBulletOverride,
+  removeBulletOverride,
+  clearAllBulletOverrides,
 } from '@/features/resumes/redux/builderSlice';
 import type {
   ResumeBuilderDraft,
+  ResumeBuilderHeader,
   ResumeBuilderMetadata,
   ResumeBuilderStageId,
   ResumeBuilderStyling,
   ResumeSectionNode,
   TemplateId,
   FontFamily,
+  BulletOverride,
 } from '@/features/resumes/components/build-resume/types';
 
 export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
@@ -50,6 +57,8 @@ export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
       setMetadata: (metadata: ResumeBuilderMetadata) => dispatch(setMetadata(metadata)),
       updateMetadata: (metadata: Partial<ResumeBuilderMetadata>) =>
         dispatch(updateMetadata(metadata)),
+      updateHeader: (header: Partial<ResumeBuilderHeader>) =>
+        dispatch(updateHeader(header)),
       setSelectedBulletIds: (ids: string[]) => dispatch(setSelectedBulletIds(ids)),
       setWorkHistoryBulletIds: (ids: string[]) =>
         dispatch(setWorkHistoryBulletIds(ids)),
@@ -65,6 +74,12 @@ export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
       setFontFamily: (fontFamily: FontFamily) => dispatch(setFontFamily(fontFamily)),
       setStyling: (styling: ResumeBuilderStyling) => dispatch(setStyling(styling)),
       resetStyling: () => dispatch(resetStyling()),
+      // Bullet override actions for reversible AI rewrites
+      setBulletOverride: (override: BulletOverride) => dispatch(setBulletOverride(override)),
+      editBulletOverride: (bulletId: string, rewrittenText: string) =>
+        dispatch(editBulletOverride({ bulletId, rewrittenText })),
+      removeBulletOverride: (bulletId: string) => dispatch(removeBulletOverride(bulletId)),
+      clearAllBulletOverrides: () => dispatch(clearAllBulletOverrides()),
     };
   }, [dispatch]);
 

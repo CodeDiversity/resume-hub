@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BulletsService } from '../bullets.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, ConflictException } from '@nestjs/common';
 
 describe('BulletsService', () => {
   let service: BulletsService;
@@ -192,6 +192,94 @@ describe('BulletsService', () => {
       expect(mockPrisma.bulletTag.deleteMany).toHaveBeenCalledWith({
         where: { bulletId: 'bullet-123' },
       });
+    });
+
+    it('should preserve originalText on first AI optimization', async () => {
+      const existingBullet = { ...mockBullet, originalText: null, isAiOptimized: false };
+      const updatedBullet = {
+        ...existingBullet,
+        text: 'AI Improved Bullet',
+        originalText: 'Test bullet',
+        isAiOptimized: true,
+      };
+
+      mockPrisma.bullet.findFirst.mockResolvedValue(existingBullet);
+      mockPrisma.bullet.update.mockResolvedValue(updatedBullet);
+
+      const result = await service.update('bullet-123', 'user-123', {
+        text: 'AI Improved Bullet',
+        isAiOptimized: true,
+      } as any);
+
+      expect(result.originalText).toBe('Test bullet');
+      expect(result.isAiOptimized).toBe(true);
+      expect(mockPrisma.bullet.update).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          text: 'AI Improved Bullet',
+          originalText: 'Test bullet',
+          isAiOptimized: true,
+        }),
+      }));
+    });
+
+    it('should NOT overwrite existing originalText on subsequent AI optimizations', async () => {
+      const existingBullet = {
+        ...mockBullet,
+        text: 'AI Improved Bullet V1',
+        originalText: 'Original Human Bullet',
+        isAiOptimized: true,
+      };
+      const updatedBullet = {
+        ...existingBullet,
+        text: 'AI Improved Bullet V2',
+        originalText: 'Original Human Bullet',
+        isAiOptimized: true,
+      };
+
+      mockPrisma.bullet.findFirst.mockResolvedValue(existingBullet);
+      mockPrisma.bullet.update.mockResolvedValue(updatedBullet);
+
+      const result = await service.update('bullet-123', 'user-123', {
+        text: 'AI Improved Bullet V2',
+        isAiOptimized: true,
+      } as any);
+
+      expect(result.originalText).toBe('Original Human Bullet');
+      expect(mockPrisma.bullet.update).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          text: 'AI Improved Bullet V2',
+          originalText: 'Original Human Bullet',
+          isAiOptimized: true,
+        }),
+      }));
+    });
+
+    it('should throw ConflictException if lastUpdatedAt is provided and does not match database', async () => {
+      const dbDate = new Date('2026-03-13T10:00:00.000Z');
+      const existingBullet = { ...mockBullet, updatedAt: dbDate };
+      mockPrisma.bullet.findFirst.mockResolvedValue(existingBullet);
+
+      await expect(service.update('bullet-123', 'user-123', {
+        text: 'New Text',
+        lastUpdatedAt: '2026-03-13T09:00:00.000Z', // Older than DB
+      })).rejects.toThrow(ConflictException);
+    });
+
+    it('should allow update if lastUpdatedAt matches database', async () => {
+      const dbDate = new Date('2026-03-13T10:00:00.000Z');
+      const existingBullet = { ...mockBullet, updatedAt: dbDate };
+      const updatedBullet = { ...existingBullet, text: 'New Text' };
+      
+      mockPrisma.bullet.findFirst.mockResolvedValue(existingBullet);
+      mockPrisma.bullet.update.mockResolvedValue(updatedBullet);
+
+      const result = await service.update('bullet-123', 'user-123', {
+        text: 'New Text',
+        lastUpdatedAt: dbDate.toISOString(),
+      });
+
+      expect(result.text).toBe('New Text');
+      expect(mockPrisma.bullet.update).toHaveBeenCalled();
     });
   });
 

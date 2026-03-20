@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -15,6 +15,9 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ProjectSchema, type ProjectDto } from "@shared/forms/resume.schema";
 import type { Project, CreateProjectDto } from "@/services/projects";
 
 interface ProjectFormProps {
@@ -32,119 +35,111 @@ export default function ProjectForm({
   editingProject,
   error,
 }: ProjectFormProps) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [isCurrent, setIsCurrent] = useState(false);
-  const [endDate, setEndDate] = useState("");
-  const [url, setUrl] = useState("");
-  const [highlights, setHighlights] = useState<string[]>([""]);
-  const [submitting, setSubmitting] = useState(false);
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    control,
+    formState: { errors, isValid, isSubmitting },
+  } = useForm<ProjectDto>({
+    resolver: zodResolver(ProjectSchema),
+    mode: "all",
+    defaultValues: {
+      name: "",
+      description: "",
+      startDate: "",
+      endDate: undefined,
+      isCurrent: false,
+      url: "",
+      highlights: [""],
+    },
+  });
+
+  const isCurrent = useWatch({
+    control,
+    name: "isCurrent",
+    defaultValue: false,
+  });
+  const highlights = useWatch({
+    control,
+    name: "highlights",
+    defaultValue: [""],
+  });
 
   useEffect(() => {
-    if (editingProject) {
-      setName(editingProject.name);
-      setDescription(editingProject.description || "");
-      setStartDate(editingProject.startDate.split("T")[0]);
-      setIsCurrent(!editingProject.endDate);
-      setEndDate(
-        editingProject.endDate ? editingProject.endDate.split("T")[0] : "",
-      );
-      setUrl(editingProject.url || "");
-      setHighlights(
-        editingProject.highlights && editingProject.highlights.length > 0
-          ? editingProject.highlights
-          : [""],
-      );
-    } else {
-      setName("");
-      setDescription("");
-      setStartDate("");
-      setIsCurrent(false);
-      setEndDate("");
-      setUrl("");
-      setHighlights([""]);
+    if (open) {
+      if (editingProject) {
+        reset({
+          name: editingProject.name,
+          description: editingProject.description || "",
+          startDate: editingProject.startDate.split("T")[0],
+          isCurrent: !editingProject.endDate,
+          endDate: editingProject.endDate
+            ? editingProject.endDate.split("T")[0]
+            : undefined,
+          url: editingProject.url || "",
+          highlights:
+            editingProject.highlights && editingProject.highlights.length > 0
+              ? editingProject.highlights
+              : [""],
+        });
+      } else {
+        reset({
+          name: "",
+          description: "",
+          startDate: "",
+          endDate: undefined,
+          isCurrent: false,
+          url: "",
+          highlights: [""],
+        });
+      }
     }
-    setErrors({});
-  }, [editingProject, open]);
-
-  const validate = (): boolean => {
-    const newErrors: { [key: string]: string } = {};
-
-    if (!name.trim()) {
-      newErrors.name = "Project name is required";
-    }
-    if (!startDate) {
-      newErrors.startDate = "Start date is required";
-    }
-    if (url && !isValidUrl(url)) {
-      newErrors.url = "Please enter a valid URL";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const isValidUrl = (urlString: string): boolean => {
-    try {
-      new URL(urlString);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  }, [editingProject, open, reset]);
 
   const handleAddHighlight = () => {
-    setHighlights([...highlights, ""]);
+    const current = (highlights ?? []).length > 0 ? (highlights ?? []) : [""];
+    setValue("highlights", [...current, ""]);
   };
 
   const handleRemoveHighlight = (index: number) => {
-    const newHighlights = highlights.filter((_, i) => i !== index);
-    setHighlights(newHighlights.length > 0 ? newHighlights : [""]);
+    const newHighlights = (highlights ?? []).filter((_, i) => i !== index);
+    setValue("highlights", newHighlights.length > 0 ? newHighlights : [""]);
   };
 
   const handleHighlightChange = (index: number, value: string) => {
-    const newHighlights = [...highlights];
+    const newHighlights = [...(highlights ?? [])];
     newHighlights[index] = value;
-    setHighlights(newHighlights);
+    setValue("highlights", newHighlights);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validate()) return;
-
-    setSubmitting(true);
+  const onSubmitForm = async (data: ProjectDto) => {
     try {
       await onSubmit({
-        name: name.trim(),
-        description: description.trim() || undefined,
-        startDate: new Date(startDate).toISOString(),
-        endDate: isCurrent
+        name: data.name.trim(),
+        description: data.description?.trim() || undefined,
+        startDate: new Date(data.startDate).toISOString(),
+        endDate: data.isCurrent
           ? null
-          : endDate
-            ? new Date(endDate).toISOString()
+          : data.endDate
+            ? new Date(data.endDate).toISOString()
             : null,
-        url: url.trim() || undefined,
+        url: data.url?.trim() || undefined,
         highlights:
-          highlights.filter((h) => h.trim()).length > 0
-            ? highlights.filter((h) => h.trim())
+          data.highlights && data.highlights.filter((h) => h && h.trim()).length > 0
+            ? data.highlights.filter((h) => h && h.trim())
             : undefined,
       });
       onClose();
     } catch {
       // Error is handled by parent component
-    } finally {
-      setSubmitting(false);
     }
   };
 
-  const isValid = name.trim() && startDate && (isCurrent || endDate);
-
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit(onSubmitForm)}>
         <DialogTitle>
           {editingProject ? "Edit Project" : "Add Project"}
         </DialogTitle>
@@ -152,18 +147,16 @@ export default function ProjectForm({
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
             <TextField
               label="Project Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              {...register("name")}
               error={!!errors.name}
-              helperText={errors.name}
+              helperText={errors.name?.message}
               required
               fullWidth
               autoFocus
             />
             <TextField
               label="Description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              {...register("description")}
               fullWidth
               multiline
               rows={3}
@@ -172,10 +165,9 @@ export default function ProjectForm({
             <TextField
               label="Start Date"
               type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              {...register("startDate")}
               error={!!errors.startDate}
-              helperText={errors.startDate}
+              helperText={errors.startDate?.message}
               required
               fullWidth
               InputLabelProps={{ shrink: true }}
@@ -184,7 +176,7 @@ export default function ProjectForm({
               control={
                 <Checkbox
                   checked={isCurrent}
-                  onChange={(e) => setIsCurrent(e.target.checked)}
+                  onChange={(e) => setValue("isCurrent", e.target.checked)}
                 />
               }
               label="Currently working on this project"
@@ -193,19 +185,19 @@ export default function ProjectForm({
               <TextField
                 label="End Date"
                 type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                {...register("endDate")}
+                error={!!errors.endDate}
+                helperText={errors.endDate?.message}
                 fullWidth
                 InputLabelProps={{ shrink: true }}
               />
             )}
             <TextField
               label="Project URL"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              {...register("url")}
               error={!!errors.url}
               helperText={
-                errors.url || "e.g., https://github.com/username/project"
+                errors.url?.message || "e.g., https://github.com/username/project"
               }
               fullWidth
               placeholder="https://"
@@ -226,7 +218,7 @@ export default function ProjectForm({
                   Add Highlight
                 </Button>
               </Box>
-              {highlights.map((highlight, index) => (
+              {((highlights ?? []).length > 0 ? (highlights ?? []) : [""]).map((highlight, index) => (
                 <Box
                   key={index}
                   display="flex"
@@ -235,7 +227,7 @@ export default function ProjectForm({
                   mb={1}
                 >
                   <TextField
-                    value={highlight}
+                    value={highlight || ""}
                     onChange={(e) =>
                       handleHighlightChange(index, e.target.value)
                     }
@@ -243,7 +235,7 @@ export default function ProjectForm({
                     size="small"
                     placeholder="e.g., Reduced API response time by 40%"
                   />
-                  {highlights.length > 1 && (
+                  {(highlights ?? []).length > 1 && (
                     <IconButton
                       size="small"
                       onClick={() => handleRemoveHighlight(index)}
@@ -258,15 +250,15 @@ export default function ProjectForm({
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose} disabled={submitting}>
+          <Button onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>
           <Button
             type="submit"
             variant="contained"
-            disabled={submitting || !isValid}
+            disabled={isSubmitting || !isValid}
           >
-            {submitting ? "Saving..." : editingProject ? "Update" : "Add"}
+            {isSubmitting ? "Saving..." : editingProject ? "Update" : "Add"}
           </Button>
         </DialogActions>
       </form>

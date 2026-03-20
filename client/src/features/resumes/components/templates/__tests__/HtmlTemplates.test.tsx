@@ -26,12 +26,41 @@ describe('HTML Templates', () => {
         title: 'Software Engineer',
         startDate: '2020-01-01',
         endDate: '2023-12-31',
-        bullets: [{ id: 'b1', text: 'Built features', strength: 3 }],
+        bullets: [
+          {
+            id: 'b1',
+            text: 'Built features',
+            strength: 3,
+            userId: 'user-1',
+            tags: [],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        ],
+        userId: 'user-1',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       },
     ],
     skills: [
-      { id: '1', name: 'React', category: 'Frontend' },
-      { id: '2', name: 'TypeScript', category: 'Languages' },
+      {
+        id: '1',
+        name: 'React',
+        category: 'TECHNICAL',
+        proficiency: 'ADVANCED',
+        userId: 'user-1',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        id: '2',
+        name: 'TypeScript',
+        category: 'LANGUAGE',
+        proficiency: 'ADVANCED',
+        userId: 'user-1',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
     ],
     projects: [],
     education: [
@@ -96,10 +125,16 @@ describe('HTML Templates', () => {
       expect(screen.getByText('React')).toBeInTheDocument();
     });
 
-    it('applies theme color to header', () => {
+    it('applies theme color to header accent', () => {
       render(<ModernHtml {...mockProps} themeColor="#10b981" />);
+      // ModernHtml applies themeColor to the accent underline div inside header
       const header = document.querySelector('header');
-      expect(header?.getAttribute('style')).toContain('rgb(16, 185, 129)');
+      // Find the accent underline div (has height:2 and backgroundColor)
+      const divs = header?.querySelectorAll('div');
+      const accentUnderline = Array.from(divs ?? []).find(
+        (div) => div.style.height === '2px' && div.style.backgroundColor === 'rgb(16, 185, 129)'
+      );
+      expect(accentUnderline).toBeDefined();
     });
   });
 

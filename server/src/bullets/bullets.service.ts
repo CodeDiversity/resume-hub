@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBulletDto, CreateFromTemplateDto } from './dto/create-bullet.dto';
 import { UpdateBulletDto } from './dto/update-bullet.dto';
@@ -117,7 +117,7 @@ export class BulletsService {
   }
 
   async update(id: string, userId: string, updateBulletDto: UpdateBulletDto) {
-    const { tags, ...bulletData } = updateBulletDto;
+    const { tags, lastUpdatedAt, ...bulletData } = updateBulletDto;
 
     // First verify ownership
     const existing = await this.prisma.bullet.findFirst({
@@ -128,23 +128,39 @@ export class BulletsService {
       return null;
     }
 
+    // Stale check (Optimistic Concurrency Control)
+    // If lastUpdatedAt is provided, it must match the database's updatedAt
+    if (lastUpdatedAt) {
+      const dbUpdatedAt = existing.updatedAt.toISOString();
+      if (dbUpdatedAt !== lastUpdatedAt) {
+        throw new ConflictException(
+          'The bullet has been updated by another process. Please refresh and try again.'
+        );
+      }
+    }
+
+    // Prepare update data
+    const updateData: any = { ...bulletData };
+
+    // AI optimization promotion logic
+    // If text is changing and this is an AI optimization, we want to ensure originalText is set
+    if (bulletData.text && bulletData.text !== existing.text && bulletData.isAiOptimized) {
+      updateData.originalText = existing.originalText || existing.text;
+    }
+
     // If tags are being updated, delete old tags and create new ones
     if (tags !== undefined) {
       await this.prisma.bulletTag.deleteMany({
         where: { bulletId: id },
       });
+      updateData.tags = {
+        create: tags.map((name) => ({ name })),
+      };
     }
 
     const bullet = await this.prisma.bullet.update({
       where: { id },
-      data: {
-        ...bulletData,
-        ...(tags && {
-          tags: {
-            create: tags.map((name) => ({ name })),
-          },
-        }),
-      },
+      data: updateData,
       include: {
         tags: true,
       },

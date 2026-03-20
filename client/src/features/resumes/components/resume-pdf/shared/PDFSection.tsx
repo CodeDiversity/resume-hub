@@ -32,7 +32,7 @@ export const PDFSection: React.FC<PDFSectionProps> = ({
     variant === 'minimal'
       ? { borderBottomWidth: 0.5, borderBottomColor: '#d1d5db', paddingBottom: 6, marginBottom: 14 }
       : variant === 'modern'
-        ? { borderBottomWidth: 1, borderBottomColor: '#d1d5db', paddingBottom: 8, marginBottom: 14 }
+        ? { paddingBottom: 4, marginBottom: 0 }
         : { borderBottomWidth: 1.5, borderBottomColor: accentColor, paddingBottom: 5, marginBottom: 10 };
 
   const titleStyle =
@@ -46,17 +46,18 @@ export const PDFSection: React.FC<PDFSectionProps> = ({
     <View style={wrapperStyle}>
       <View style={dividerStyle}>
         {variant === 'modern' ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View
-              style={{
-                width: 12,
-                height: 12,
-                marginRight: 8,
-                borderRadius: 999,
-                backgroundColor: accentColor,
-              }}
-            />
-            <Text style={[tw('font-bold uppercase'), titleStyle]}>{title}</Text>
+          <View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View
+                style={{
+                  width: 4,
+                  height: 20,
+                  backgroundColor: accentColor,
+                  borderRadius: 2,
+                }}
+              />
+              <Text style={[tw('font-bold uppercase'), titleStyle]}>{title}</Text>
+            </View>
           </View>
         ) : (
           <Text style={[tw('font-bold uppercase'), titleStyle]}>{title}</Text>

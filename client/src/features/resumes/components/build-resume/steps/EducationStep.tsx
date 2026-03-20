@@ -4,16 +4,12 @@ import type { ResumeSectionNode } from "@/features/resumes/components/build-resu
 
 interface EducationStepProps {
   sections: ResumeSectionNode[];
-  selectedWorkHistoryBulletIds: string[];
   onSectionsChange: (sections: ResumeSectionNode[]) => void;
-  onSelectedWorkHistoryBulletIdsChange: (ids: string[]) => void;
 }
 
 export default function EducationStep({
   sections,
-  selectedWorkHistoryBulletIds,
   onSectionsChange,
-  onSelectedWorkHistoryBulletIdsChange,
 }: EducationStepProps) {
   const visibleSectionCount = sections.filter((section) => section.visible !== false).length;
 
@@ -32,9 +28,7 @@ export default function EducationStep({
 
       <OrganizeSectionsStep
         sections={sections}
-        selectedWorkHistoryBulletIds={selectedWorkHistoryBulletIds}
         onSectionsChange={onSectionsChange}
-        onSelectedWorkHistoryBulletIdsChange={onSelectedWorkHistoryBulletIdsChange}
       />
     </Box>
   );

@@ -51,7 +51,7 @@ function InfoItem({ icon, label, value, isUrl, isPrimary, fieldName }: InfoItemP
             ) : (
               <Typography
                 variant={isPrimary ? "h6" : "body1"}
-                component={isPrimary ? "p" : undefined}
+                component={isPrimary ? "p" : "span"}
                 sx={{ fontWeight: isPrimary ? 600 : 400 }}
               >
                 {value}

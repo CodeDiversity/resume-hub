@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 import { ParserController } from './parser.controller';
 import { JobAnalysisOrchestratorService } from '../analysis/job-analysis-orchestrator.service';
+import { ParserService } from './parser.service';
 import { JobAnalysisSchema } from '@shared/analysis.schema';
 
 describe('ParserController', () => {
@@ -8,10 +10,16 @@ describe('ParserController', () => {
   let jobAnalysisOrchestratorService: {
     analyzeSavedJobDescription: jest.Mock;
   };
+  let parserService: {
+    extractJobFields: jest.Mock;
+  };
 
   beforeEach(async () => {
     jobAnalysisOrchestratorService = {
       analyzeSavedJobDescription: jest.fn(),
+    };
+    parserService = {
+      extractJobFields: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -20,6 +28,14 @@ describe('ParserController', () => {
         {
           provide: JobAnalysisOrchestratorService,
           useValue: jobAnalysisOrchestratorService,
+        },
+        {
+          provide: ParserService,
+          useValue: parserService,
+        },
+        {
+          provide: ConfigService,
+          useValue: { get: jest.fn().mockReturnValue('true') },
         },
       ],
     }).compile();

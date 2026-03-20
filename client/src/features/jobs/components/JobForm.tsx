@@ -1,4 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
   Dialog,
   DialogTitle,
@@ -13,6 +16,9 @@ import {
   Box,
 } from '@mui/material';
 import type { Job, CreateJobDto, UpdateJobDto, RemoteStatus } from '@/services/jobs';
+import { JobSchema } from '@shared/forms/application-tracking.schema';
+
+type JobFormData = z.infer<typeof JobSchema>;
 
 interface JobFormProps {
   open: boolean;
@@ -24,176 +30,159 @@ interface JobFormProps {
 const REMOTE_OPTIONS: RemoteStatus[] = ['REMOTE', 'HYBRID', 'ONSITE'];
 
 export default function JobForm({ open, onClose, onSubmit, job }: JobFormProps) {
-  const [company, setCompany] = useState('');
-  const [title, setTitle] = useState('');
-  const [location, setLocation] = useState('');
-  const [remoteStatus, setRemoteStatus] = useState<RemoteStatus | ''>('');
-  const [jobDescription, setJobDescription] = useState('');
-  const [jobUrl, setJobUrl] = useState('');
-  const [dateFound, setDateFound] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [titleError, setTitleError] = useState('');
-  const [companyError, setCompanyError] = useState('');
-
-  const validateTitle = (value: string): string => {
-    if (!value.trim()) return 'Title is required';
-    return '';
-  };
-
-  const validateCompany = (value: string): string => {
-    if (!value.trim()) return 'Company is required';
-    return '';
-  };
-
-  const handleTitleBlur = () => {
-    setTitleError(validateTitle(title));
-  };
-
-  const handleCompanyBlur = () => {
-    setCompanyError(validateCompany(company));
-  };
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<JobFormData>({
+    resolver: zodResolver(JobSchema),
+    mode: 'onBlur',
+    defaultValues: {
+      company: '',
+      title: '',
+      location: '',
+      remoteStatus: undefined,
+      jobDescription: '',
+      jobUrl: '',
+      dateFound: new Date().toISOString().split('T')[0],
+    },
+  });
 
   useEffect(() => {
-    if (job) {
-      setCompany(job.company);
-      setTitle(job.title);
-      setLocation(job.location || '');
-      setRemoteStatus(job.remoteStatus || '');
-      setJobDescription(job.jobDescription || '');
-      setJobUrl(job.jobUrl || '');
-      setDateFound(job.dateFound || '');
-    } else {
-      setCompany('');
-      setTitle('');
-      setLocation('');
-      setRemoteStatus('');
-      setJobDescription('');
-      setJobUrl('');
-      setDateFound(new Date().toISOString().split('T')[0]);
+    if (open) {
+      if (job) {
+        reset({
+          company: job.company,
+          title: job.title,
+          location: job.location || '',
+          remoteStatus: job.remoteStatus,
+          jobDescription: job.jobDescription || '',
+          jobUrl: job.jobUrl || '',
+          dateFound: job.dateFound || '',
+        });
+      } else {
+        reset({
+          company: '',
+          title: '',
+          location: '',
+          remoteStatus: undefined,
+          jobDescription: '',
+          jobUrl: '',
+          dateFound: new Date().toISOString().split('T')[0],
+        });
+      }
     }
-  }, [job, open]);
+  }, [job, open, reset]);
 
-  const handleSubmit = async () => {
-    const titleValidation = validateTitle(title);
-    const companyValidation = validateCompany(company);
-    setTitleError(titleValidation);
-    setCompanyError(companyValidation);
-
-    if (titleValidation || companyValidation) {
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const data: CreateJobDto | UpdateJobDto = {
-        company: company.trim(),
-        title: title.trim(),
-        ...(location.trim() && { location: location.trim() }),
-        ...(remoteStatus && { remoteStatus }),
-        ...(jobDescription.trim() && { jobDescription: jobDescription.trim() }),
-        ...(jobUrl.trim() && { jobUrl: jobUrl.trim() }),
-        ...(dateFound && { dateFound }),
-      };
-      await onSubmit(data);
-      onClose();
-    } finally {
-      setSubmitting(false);
-    }
+  const onFormSubmit = async (data: JobFormData) => {
+    const submitData: CreateJobDto | UpdateJobDto = {
+      company: data.company.trim(),
+      title: data.title.trim(),
+      ...(data.location?.trim() && { location: data.location.trim() }),
+      ...(data.remoteStatus && { remoteStatus: data.remoteStatus }),
+      ...(data.jobDescription?.trim() && { jobDescription: data.jobDescription.trim() }),
+      ...(data.jobUrl?.trim() && { jobUrl: data.jobUrl.trim() }),
+      ...(data.dateFound && { dateFound: data.dateFound }),
+    };
+    await onSubmit(submitData);
+    onClose();
   };
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{job ? 'Edit Job' : 'Add New Job'}</DialogTitle>
-      <DialogContent>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-          <TextField
-            label="Job Title"
-            fullWidth
-            required
-            value={title}
-            onChange={(e) => { setTitle(e.target.value); if (titleError) setTitleError(''); }}
-            onBlur={handleTitleBlur}
-            error={!!titleError}
-            helperText={titleError}
-            placeholder="e.g., Senior Software Engineer"
-          />
+      <form onSubmit={handleSubmit(onFormSubmit)}>
+        <DialogContent>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
+            <TextField
+              label="Job Title"
+              fullWidth
+              required
+              {...register('title')}
+              error={!!errors.title}
+              helperText={errors.title?.message}
+              placeholder="e.g., Senior Software Engineer"
+            />
 
-          <TextField
-            label="Company"
-            fullWidth
-            required
-            value={company}
-            onChange={(e) => { setCompany(e.target.value); if (companyError) setCompanyError(''); }}
-            onBlur={handleCompanyBlur}
-            error={!!companyError}
-            helperText={companyError}
-            placeholder="e.g., Acme Corp"
-          />
+            <TextField
+              label="Company"
+              fullWidth
+              required
+              {...register('company')}
+              error={!!errors.company}
+              helperText={errors.company?.message}
+              placeholder="e.g., Acme Corp"
+            />
 
-          <TextField
-            label="Location"
-            fullWidth
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            placeholder="e.g., San Francisco, CA"
-          />
+            <TextField
+              label="Location"
+              fullWidth
+              {...register('location')}
+              placeholder="e.g., San Francisco, CA"
+            />
 
-          <FormControl fullWidth>
-            <InputLabel>Remote Status</InputLabel>
-            <Select
-              value={remoteStatus}
-              label="Remote Status"
-              onChange={(e) => setRemoteStatus(e.target.value as RemoteStatus)}
-            >
-              <MenuItem value="">
-                <em>Not specified</em>
-              </MenuItem>
-              {REMOTE_OPTIONS.map((option) => (
-                <MenuItem key={option} value={option}>
-                  {option}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+            <FormControl fullWidth error={!!errors.remoteStatus}>
+              <InputLabel>Remote Status</InputLabel>
+              <Controller
+                name="remoteStatus"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} label="Remote Status" value={field.value || ''}>
+                    <MenuItem value="">
+                      <em>Not specified</em>
+                    </MenuItem>
+                    {REMOTE_OPTIONS.map((option) => (
+                      <MenuItem key={option} value={option}>
+                        {option}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
 
-          <TextField
-            label="Job URL"
-            fullWidth
-            value={jobUrl}
-            onChange={(e) => setJobUrl(e.target.value)}
-            placeholder="https://..."
-          />
+            <TextField
+              label="Job URL"
+              fullWidth
+              {...register('jobUrl')}
+              error={!!errors.jobUrl}
+              helperText={errors.jobUrl?.message}
+              placeholder="https://..."
+            />
 
-          <TextField
-            label="Date Found"
-            type="date"
-            fullWidth
-            value={dateFound}
-            onChange={(e) => setDateFound(e.target.value)}
-            InputLabelProps={{ shrink: true }}
-          />
+            <TextField
+              label="Date Found"
+              type="date"
+              fullWidth
+              {...register('dateFound')}
+              error={!!errors.dateFound}
+              helperText={errors.dateFound?.message}
+              InputLabelProps={{ shrink: true }}
+            />
 
-          <TextField
-            label="Job Description"
-            multiline
-            rows={8}
-            fullWidth
-            value={jobDescription}
-            onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Paste the full job description here..."
-          />
-        </Box>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          disabled={!company.trim() || !title.trim() || submitting}
-        >
-          {submitting ? 'Saving...' : job ? 'Update' : 'Create'}
-        </Button>
-      </DialogActions>
+            <TextField
+              label="Job Description"
+              multiline
+              rows={8}
+              fullWidth
+              {...register('jobDescription')}
+              placeholder="Paste the full job description here..."
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Saving...' : job ? 'Update' : 'Create'}
+          </Button>
+        </DialogActions>
+      </form>
     </Dialog>
   );
 }

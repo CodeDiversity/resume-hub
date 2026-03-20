@@ -3,13 +3,13 @@ import { Prisma } from '@prisma/client';
 import { nanoid } from 'nanoid';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  DEFAULT_TEMPLATE_CONFIG,
   normalizeTemplateConfig,
 } from '@shared/resume-template-config';
 import type {
   CreateResumeDto as CreateResumeInput,
   UpdateResumeDto as UpdateResumeInput,
 } from '@shared/resumes.schema';
+import { normalizePhone, normalizeLinkedIn, normalizeWebsite, normalizeEmail } from '@shared/utils/normalization';
 
 @Injectable()
 export class ResumesService {
@@ -66,12 +66,30 @@ export class ResumesService {
   }
 
   async create(userId: string, data: CreateResumeInput) {
-    // Extract template config from flat fields
+    // 1. Fetch user profile for snapshot
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // 2. Extract template config from flat fields
     const normalizedConfig = normalizeTemplateConfig({
       templateId: data.templateId,
       themeColor: data.themeColor,
       fontFamily: data.fontFamily,
     });
+
+    // 3. Prepare header fields (Snapshot profile if not provided in data)
+    const headerDisplayName = data.headerDisplayName ?? user.fullName;
+    const headerTitle = data.headerTitle ?? null;
+    const headerEmail = data.headerEmail ?? user.email;
+    const headerPhone = data.headerPhone ?? user.phone;
+    const headerLinkedIn = data.headerLinkedIn ?? user.linkedInUrl;
+    const headerWebsite = data.headerWebsite ?? user.portfolioUrl;
+    const headerLocation = data.headerLocation ?? (user.city && user.state ? `${user.city}, ${user.state}` : (user.city || user.state || null));
 
     const resume = await this.prisma.resume.create({
       data: {
@@ -83,6 +101,14 @@ export class ResumesService {
         templateId: normalizedConfig.templateId,
         themeColor: normalizedConfig.themeColor,
         fontFamily: normalizedConfig.fontFamily,
+        // Header snapshot
+        headerDisplayName,
+        headerTitle,
+        headerEmail: headerEmail ? normalizeEmail(headerEmail) : null,
+        headerPhone: headerPhone ? normalizePhone(headerPhone) : null,
+        headerLinkedIn: headerLinkedIn ? normalizeLinkedIn(headerLinkedIn) : null,
+        headerWebsite: headerWebsite ? normalizeWebsite(headerWebsite) : null,
+        headerLocation,
       },
       include: { job: true },
     });
@@ -100,6 +126,14 @@ export class ResumesService {
       ...(data.jobId !== undefined && { jobId: data.jobId }),
       ...(data.selectedBullets && { selectedBullets: data.selectedBullets }),
       ...(data.sections && { sections: data.sections as unknown as Prisma.InputJsonValue }),
+      // Header fields
+      ...(data.headerDisplayName !== undefined && { headerDisplayName: data.headerDisplayName }),
+      ...(data.headerTitle !== undefined && { headerTitle: data.headerTitle }),
+      ...(data.headerEmail !== undefined && { headerEmail: data.headerEmail ? normalizeEmail(data.headerEmail) : data.headerEmail }),
+      ...(data.headerPhone !== undefined && { headerPhone: data.headerPhone ? normalizePhone(data.headerPhone) : data.headerPhone }),
+      ...(data.headerLinkedIn !== undefined && { headerLinkedIn: data.headerLinkedIn ? normalizeLinkedIn(data.headerLinkedIn) : data.headerLinkedIn }),
+      ...(data.headerWebsite !== undefined && { headerWebsite: data.headerWebsite ? normalizeWebsite(data.headerWebsite) : data.headerWebsite }),
+      ...(data.headerLocation !== undefined && { headerLocation: data.headerLocation }),
     };
 
     if (hasTemplateConfig) {

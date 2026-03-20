@@ -24,7 +24,7 @@ const baseProfile = {
   id: 'user-123',
   email: 'a11y@example.com',
   fullName: 'Accessibility Test',
-  phone: '555-0100',
+  phone: '212-456-7890',
   city: 'San Francisco',
   state: 'CA',
   linkedInUrl: 'https://www.linkedin.com/in/a11y',

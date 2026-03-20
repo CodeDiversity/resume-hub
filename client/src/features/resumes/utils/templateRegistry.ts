@@ -7,6 +7,7 @@ import type { Education } from '@/services/education';
 import type { Training } from '@/services/training';
 import type { WorkHistoryRenderItem, RenderSectionInput } from '@/features/resumes/utils/resumeRenderModel';
 import type { StylingTokens } from '@/features/resumes/utils/stylingTokens';
+import type { ResumeBuilderHeader } from '@/features/resumes/components/build-resume/types';
 import ClassicTemplate from '@/features/resumes/components/resume-pdf/templates/ClassicTemplate';
 import ModernTemplate from '@/features/resumes/components/resume-pdf/templates/ModernTemplate';
 import MinimalTemplate from '@/features/resumes/components/resume-pdf/templates/MinimalTemplate';
@@ -19,6 +20,7 @@ export interface TemplateProps {
   email?: string;
   phone?: string;
   address?: string;
+  header?: ResumeBuilderHeader;
   job?: Job;
   visibleSections: RenderSectionInput[];
   sectionBullets: Map<string, Bullet[]>;

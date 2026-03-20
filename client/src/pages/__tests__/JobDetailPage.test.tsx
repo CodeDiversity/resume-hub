@@ -7,6 +7,12 @@ import { configureStore } from '@reduxjs/toolkit';
 import { useGetJobQuery, useUpdateJobMutation, useDeleteJobMutation } from '@/features/jobs/jobsApi';
 import JobDetailPage from '@/pages/JobDetailPage';
 import type { Job } from '@/services/jobs';
+import * as useFeatureFlagModule from '@/features/feature-flags/useFeatureFlag';
+
+// Mock the feature flags module
+vi.mock('@/features/feature-flags/useFeatureFlag', () => ({
+  useAiEnabled: vi.fn(),
+}));
 
 // Mock the jobsApi
 vi.mock('@/features/jobs/jobsApi', () => ({
@@ -37,6 +43,7 @@ const store = configureStore({
 const mockUseGetJobQuery = vi.mocked(useGetJobQuery);
 const mockUseUpdateJobMutation = vi.mocked(useUpdateJobMutation);
 const mockUseDeleteJobMutation = vi.mocked(useDeleteJobMutation);
+const mockUseAiEnabled = vi.mocked(useFeatureFlagModule.useAiEnabled);
 
 function renderJobDetailPage(initialEntry = '/jobs/job-123') {
   return render(
@@ -54,6 +61,8 @@ function renderJobDetailPage(initialEntry = '/jobs/job-123') {
 describe('JobDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useFeatureFlagModule.useAiEnabled).mockImplementation(mockUseAiEnabled);
+    mockUseAiEnabled.mockReturnValue(true); // Default to AI enabled
 
     // Default mock implementations
     mockUseGetJobQuery.mockReturnValue({
@@ -103,6 +112,42 @@ describe('JobDetailPage', () => {
 
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: /view analysis/i })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('AI feature flag', () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+    });
+
+    it('shows View Analysis button when AI is enabled', async () => {
+      mockUseAiEnabled.mockReturnValue(true);
+
+      renderJobDetailPage();
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /view analysis/i })).toBeInTheDocument();
+      });
+    });
+
+    it('hides View Analysis button when AI is disabled', async () => {
+      mockUseAiEnabled.mockReturnValue(false);
+
+      renderJobDetailPage();
+
+      await waitFor(() => {
+        expect(screen.queryByRole('button', { name: /view analysis/i })).not.toBeInTheDocument();
+      });
+    });
+
+    it('shows Build Resume button regardless of AI flag', async () => {
+      mockUseAiEnabled.mockReturnValue(false);
+
+      renderJobDetailPage();
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /build resume/i })).toBeInTheDocument();
+      });
     });
   });
 });

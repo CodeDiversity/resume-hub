@@ -9,6 +9,7 @@ import React from 'react';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { formatDate } from '@/utils/dateFormatter';
 import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
+import { resolveTemplateHeader } from '@/features/resumes/utils/templateHeader';
 
 interface ModernHtmlProps extends Omit<TemplateProps, 'stylingTokens'> {
   themeColor?: string;
@@ -20,6 +21,7 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
   email,
   phone,
   address,
+  header,
   job,
   visibleSections,
   sectionBullets,
@@ -39,25 +41,26 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
       backgroundColor: '#ffffff',
     },
     header: {
-      background: `linear-gradient(135deg, ${themeColor} 0%, ${themeColor}CC 100%)`,
-      color: 'white',
-      padding: '28px 32px',
-      marginBottom: '28px',
-      borderRadius: '0 0 24px 24px',
+      marginBottom: '32px',
     },
     name: {
       fontSize: '32px',
       fontWeight: 700,
-      marginBottom: '8px',
+      marginBottom: '4px',
       letterSpacing: '-0.03em',
+      color: '#111827',
     },
     contact: {
-      fontSize: '14px',
-      opacity: 0.9,
+      fontSize: '12px',
+      color: '#6b7280',
+      wordBreak: 'break-word' as const,
+      overflowWrap: 'break-word' as const,
     },
     jobTitle: {
       fontSize: '16px',
       fontWeight: 500,
+      color: themeColor,
+      marginBottom: '8px',
     },
     sectionTitle: {
       fontSize: '16px',
@@ -85,24 +88,62 @@ export const ModernHtml: React.FC<ModernHtmlProps> = ({
     bullet: {
       fontSize: '14px',
       color: '#374151',
+      marginBottom: '8px',
     },
   };
+
+  const resolvedHeader = resolveTemplateHeader({
+    name,
+    email,
+    phone,
+    address,
+    job,
+    header,
+  });
 
   return (
     <div style={styles.container} className="p-0 max-w-4xl mx-auto">
       <header style={styles.header}>
-        <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.24em', opacity: 0.75, marginBottom: '10px' }}>
-          Resume Snapshot
-        </div>
-        <h1 style={styles.name}>{name}</h1>
-        {job?.title && <div style={styles.jobTitle}>{job.title}</div>}
-        <div style={{ ...styles.contact, marginTop: '12px' }}>
-          {email && <span>{email}</span>}
-          {email && (phone || address) && <span> • </span>}
-          {phone && <span>{phone}</span>}
-          {(email || phone) && address && <span> • </span>}
-          {address && <span>{address}</span>}
-        </div>
+        {resolvedHeader.displayName && (
+          <h1 style={styles.name}>{resolvedHeader.displayName}</h1>
+        )}
+        {resolvedHeader.title && (
+          <div style={styles.jobTitle}>
+            {resolvedHeader.title}
+            {resolvedHeader.company && ` at ${resolvedHeader.company}`}
+          </div>
+        )}
+        {/* Accent underline */}
+        <div style={{
+          height: 2,
+          backgroundColor: themeColor,
+          marginTop: 6,
+          marginBottom: 12,
+          width: 48,
+        }} />
+        {resolvedHeader.contacts.length > 0 && (
+          <div style={styles.contact}>
+            {resolvedHeader.contacts.map((contact, index) => (
+              <React.Fragment key={contact.key}>
+                {contact.href ? (
+                  <a
+                    href={contact.href}
+                    target={contact.key === 'linkedin' || contact.key === 'website' ? '_blank' : undefined}
+                    rel={contact.key === 'linkedin' || contact.key === 'website' ? 'noreferrer' : undefined}
+                    style={{ color: '#6b7280', textDecoration: 'none' }}
+                  >
+                    {contact.text}
+                  </a>
+                ) : (
+                  <span style={{ color: '#6b7280' }}>{contact.text}</span>
+                )}
+                {index < resolvedHeader.contacts.length - 1 && (
+                  <span style={{ color: '#d1d5db', margin: '0 8px' }}>|</span>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        )}
       </header>
 
       {visibleSections.map((section, idx) => {

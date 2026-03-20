@@ -15,6 +15,7 @@ import { JobsService } from './jobs.service';
 import { CreateJobDto } from './dto/create-job.dto';
 import { UpdateJobDto } from './dto/update-job.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AiEnabledGuard } from '../common/guards/ai-enabled.guard';
 
 @Controller('jobs')
 @UseGuards(JwtAuthGuard)
@@ -38,6 +39,7 @@ export class JobsController {
   }
 
   @Get(':id/analysis')
+  @UseGuards(AiEnabledGuard)
   async analyze(@Request() req: any, @Param('id') id: string) {
     return this.jobsService.analyzeJob(id, req.user.id);
   }

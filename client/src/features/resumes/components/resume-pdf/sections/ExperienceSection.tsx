@@ -32,7 +32,7 @@ export default function ExperienceSection({
         <View key={job.id} style={tw('mb-4')}>
           <View style={tw('flex-row justify-between mb-1')}>
             <Text style={tw('text-sm font-bold')}>
-              {job.company} - {job.title}
+              {job.title}{job.company ? ` at ${job.company}` : ''}
             </Text>
             <Text style={tw('text-xs italic text-gray-700')}>
               {formatDate(job.startDate)} - {job.endDate ? formatDate(job.endDate) : 'Present'}

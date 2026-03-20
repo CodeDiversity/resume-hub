@@ -30,6 +30,7 @@ model User {
   state     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  passwordChangedAt DateTime?
 
   bullets   Bullet[]
   jobs      Job[]
@@ -40,20 +41,23 @@ model User {
   skills    Skill[]
   education Education[]
   training Training[]
+  passwordResetTokens PasswordResetToken[]
 
   @@index([email])
 }
 
 model Bullet {
-  id        String   @id @default(cuid())
-  text      String
-  strength  Int      @default(3)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tags      BulletTag[]
+  id            String      @id @default(cuid())
+  text          String
+  originalText  String?
+  isAiOptimized Boolean     @default(false)
+  strength      Int         @default(3)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags          BulletTag[]
   workHistories WorkHistory[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   @@index([userId])
 }
@@ -135,6 +139,15 @@ model Resume {
   fontFamily      String   @default("Roboto")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
+  // Header fields
+  headerDisplayName String?
+  headerTitle       String?
+  headerEmail       String?
+  headerPhone       String?
+  headerLinkedIn    String?
+  headerWebsite     String?
+  headerLocation    String?
 
   applications    Application[]
 
@@ -284,4 +297,17 @@ model Interview {
 
   @@index([applicationId])
   @@index([applicationId, roundNumber])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
 }

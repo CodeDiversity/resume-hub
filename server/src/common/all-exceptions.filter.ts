@@ -62,12 +62,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
       userMessage = (exceptionResponse as any).message || 'Internal server error';
     }
 
+    const errorCode = (exceptionResponse as any).errorCode || null;
+
     const errorResponse = {
       statusCode: status,
       timestamp: new Date().toISOString(),
       path: request.url,
       method: request.method,
       message: userMessage,
+      ...(errorCode && { errorCode }),
       ...(errorDetails && { details: errorDetails }),
     };
 

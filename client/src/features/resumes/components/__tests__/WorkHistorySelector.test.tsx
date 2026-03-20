@@ -1,38 +1,42 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import WorkHistorySelector from '@/features/resumes/components/WorkHistorySelector';
+import * as useFeatureFlagModule from '@/features/feature-flags/useFeatureFlag';
 
-vi.mock('../../../../services/workHistory', () => ({
-  getWorkHistoryList: vi.fn().mockResolvedValue([
-    {
-      id: 'job-1',
-      company: 'Acme',
-      title: 'Engineer',
-      startDate: '2022-01-01',
-      endDate: null,
-      userId: 'u1',
-      createdAt: '2022-01-01',
-      updatedAt: '2022-01-01',
-      bullets: [
-        { id: 'b1', text: 'Bullet 1', strength: 5 },
-        { id: 'b2', text: 'Bullet 2', strength: 4 },
-      ],
-    },
-    {
-      id: 'job-2',
-      company: 'Beta',
-      title: 'Developer',
-      startDate: '2021-01-01',
-      endDate: '2021-12-31',
-      userId: 'u1',
-      createdAt: '2021-01-01',
-      updatedAt: '2021-12-31',
-      bullets: [{ id: 'b3', text: 'Bullet 3', strength: 3 }],
-    },
-  ]),
+// Mock the feature flags module
+vi.mock('@/features/feature-flags/useFeatureFlag', () => ({
+  useAiEnabled: vi.fn(),
 }));
+
+const workHistory = [
+  {
+    id: 'job-1',
+    company: 'Acme',
+    title: 'Engineer',
+    startDate: '2022-01-01',
+    endDate: null,
+    userId: 'u1',
+    createdAt: '2022-01-01',
+    updatedAt: '2022-01-01',
+    bullets: [
+      { id: 'b1', text: 'Bullet 1', strength: 5 },
+      { id: 'b2', text: 'Bullet 2', strength: 4 },
+    ],
+  },
+  {
+    id: 'job-2',
+    company: 'Beta',
+    title: 'Developer',
+    startDate: '2021-01-01',
+    endDate: '2021-12-31',
+    userId: 'u1',
+    createdAt: '2021-01-01',
+    updatedAt: '2021-12-31',
+    bullets: [{ id: 'b3', text: 'Bullet 3', strength: 3 }],
+  },
+];
 
 describe('WorkHistorySelector', () => {
   it('supports deterministic checked and indeterminate job-level transitions', async () => {
@@ -40,7 +44,12 @@ describe('WorkHistorySelector', () => {
     const onSelectionChange = vi.fn();
 
     const { rerender } = render(
-      <WorkHistorySelector selectedBulletIds={['b1']} onSelectionChange={onSelectionChange} sectionVisible />,
+      <WorkHistorySelector
+        selectedBulletIds={['b1']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
     );
 
     await screen.findByText('Acme');
@@ -51,7 +60,14 @@ describe('WorkHistorySelector', () => {
     await user.click(firstJobCheckbox);
     expect(onSelectionChange).toHaveBeenLastCalledWith(['b1', 'b2']);
 
-    rerender(<WorkHistorySelector selectedBulletIds={['b1', 'b2']} onSelectionChange={onSelectionChange} sectionVisible />);
+    rerender(
+      <WorkHistorySelector
+        selectedBulletIds={['b1', 'b2']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
+    );
 
     await waitFor(() => {
       const checkbox = screen.getAllByRole('checkbox')[0];
@@ -65,7 +81,12 @@ describe('WorkHistorySelector', () => {
     const onSelectionChange = vi.fn();
 
     render(
-      <WorkHistorySelector selectedBulletIds={['b1', 'b2', 'b3']} onSelectionChange={onSelectionChange} sectionVisible />,
+      <WorkHistorySelector
+        selectedBulletIds={['b1', 'b2', 'b3']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
     );
 
     await screen.findByText('Acme');
@@ -83,7 +104,12 @@ describe('WorkHistorySelector', () => {
     const onSelectionChange = vi.fn();
 
     render(
-      <WorkHistorySelector selectedBulletIds={['b1', 'b2']} onSelectionChange={onSelectionChange} sectionVisible />,
+      <WorkHistorySelector
+        selectedBulletIds={['b1', 'b2']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
     );
 
     await screen.findByText('Acme');
@@ -103,7 +129,14 @@ describe('WorkHistorySelector', () => {
   it('renders stable focus-target classes for selector controls', async () => {
     const onSelectionChange = vi.fn();
 
-    render(<WorkHistorySelector selectedBulletIds={[]} onSelectionChange={onSelectionChange} sectionVisible />);
+    render(
+      <WorkHistorySelector
+        selectedBulletIds={[]}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
+    );
 
     await screen.findByText('Acme');
 
@@ -120,6 +153,7 @@ describe('WorkHistorySelector', () => {
         selectedBulletIds={['b1', 'b2']}
         onSelectionChange={onSelectionChange}
         sectionVisible
+        workHistory={workHistory}
         expandedWorkHistoryId="job-1"
         highlightedBulletId="b2"
       />,
@@ -138,6 +172,7 @@ describe('WorkHistorySelector', () => {
         selectedBulletIds={['b1', 'b2']}
         onSelectionChange={onSelectionChange}
         sectionVisible
+        workHistory={workHistory}
         expandedWorkHistoryId="job-1"
         highlightedBulletId="b2"
         highlightDurationMs={200}
@@ -159,7 +194,12 @@ describe('WorkHistorySelector', () => {
     const onSelectionChange = vi.fn();
 
     render(
-      <WorkHistorySelector selectedBulletIds={['b1']} onSelectionChange={onSelectionChange} sectionVisible />,
+      <WorkHistorySelector
+        selectedBulletIds={['b1']}
+        onSelectionChange={onSelectionChange}
+        sectionVisible
+        workHistory={workHistory}
+      />,
     );
 
     await screen.findByText('Acme');
@@ -170,5 +210,165 @@ describe('WorkHistorySelector', () => {
     await user.click(bulletCheckbox);
 
     expect(onSelectionChange).toHaveBeenLastCalledWith(['b1', 'b2']);
+  });
+});
+
+describe('WorkHistorySelector - AI Feature Flag', () => {
+  const mockUseAiEnabled = vi.mocked(useFeatureFlagModule.useAiEnabled);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useFeatureFlagModule.useAiEnabled).mockImplementation(mockUseAiEnabled);
+  });
+
+  const workHistoryWithOverrides = [
+    {
+      id: 'job-1',
+      company: 'Acme',
+      title: 'Engineer',
+      startDate: '2022-01-01',
+      endDate: null,
+      userId: 'u1',
+      createdAt: '2022-01-01',
+      updatedAt: '2022-01-01',
+      bullets: [
+        { id: 'b1', text: 'Bullet 1', strength: 5 },
+        { id: 'b2', text: 'Bullet 2', strength: 4, isAiOptimized: true },
+      ],
+    },
+  ];
+
+  describe('when AI is enabled', () => {
+    it('shows AI rewrite trigger button (AutoFixHighIcon) when AI is enabled', async () => {
+      mockUseAiEnabled.mockReturnValue(true);
+      const onSelectionChange = vi.fn();
+      const onAiRewrite = vi.fn();
+
+      render(
+        <WorkHistorySelector
+          selectedBulletIds={['b1', 'b2']}
+          onSelectionChange={onSelectionChange}
+          sectionVisible
+          workHistory={workHistoryWithOverrides}
+          onAiRewrite={onAiRewrite}
+        />,
+      );
+
+      await screen.findByText('Acme');
+      await userEvent.click(screen.getByText('Acme'));
+
+      // The AI rewrite buttons should be present (AutoFixHighIcon buttons)
+      // There are 2 bullets so there should be 2 AI rewrite buttons
+      const aiRewriteButtons = await screen.findAllByRole('button', { name: /AI Rewrite/i });
+      expect(aiRewriteButtons).toHaveLength(2);
+    });
+
+    it('shows Draft chip when bullet has override and AI is enabled', async () => {
+      mockUseAiEnabled.mockReturnValue(true);
+      const onSelectionChange = vi.fn();
+      const bulletOverrides = { b1: { rewrittenText: 'Rewritten 1' } };
+
+      render(
+        <WorkHistorySelector
+          selectedBulletIds={['b1']}
+          onSelectionChange={onSelectionChange}
+          sectionVisible
+          workHistory={workHistoryWithOverrides}
+          bulletOverrides={bulletOverrides}
+        />,
+      );
+
+      await screen.findByText('Acme');
+      await userEvent.click(screen.getByText('Acme'));
+
+      // Draft chip should appear
+      expect(await screen.findByText('Draft')).toBeInTheDocument();
+    });
+
+    it('shows Saved globally chip when bullet is AI optimized without override and AI is enabled', async () => {
+      mockUseAiEnabled.mockReturnValue(true);
+      const onSelectionChange = vi.fn();
+
+      render(
+        <WorkHistorySelector
+          selectedBulletIds={['b2']}
+          onSelectionChange={onSelectionChange}
+          sectionVisible
+          workHistory={workHistoryWithOverrides}
+        />,
+      );
+
+      await screen.findByText('Acme');
+      await userEvent.click(screen.getByText('Acme'));
+
+      // Saved globally chip should appear
+      expect(await screen.findByText('Saved globally')).toBeInTheDocument();
+    });
+  });
+
+  describe('when AI is disabled', () => {
+    it('hides AI rewrite trigger button when AI is disabled', async () => {
+      mockUseAiEnabled.mockReturnValue(false);
+      const onSelectionChange = vi.fn();
+      const onAiRewrite = vi.fn();
+
+      render(
+        <WorkHistorySelector
+          selectedBulletIds={['b1', 'b2']}
+          onSelectionChange={onSelectionChange}
+          sectionVisible
+          workHistory={workHistoryWithOverrides}
+          onAiRewrite={onAiRewrite}
+        />,
+      );
+
+      await screen.findByText('Acme');
+      await userEvent.click(screen.getByText('Acme'));
+
+      // AI rewrite button should not be present
+      expect(screen.queryByRole('button', { name: /AI Rewrite/i })).not.toBeInTheDocument();
+    });
+
+    it('hides Draft chip when AI is disabled', async () => {
+      mockUseAiEnabled.mockReturnValue(false);
+      const onSelectionChange = vi.fn();
+      const bulletOverrides = { b1: { rewrittenText: 'Rewritten 1' } };
+
+      render(
+        <WorkHistorySelector
+          selectedBulletIds={['b1']}
+          onSelectionChange={onSelectionChange}
+          sectionVisible
+          workHistory={workHistoryWithOverrides}
+          bulletOverrides={bulletOverrides}
+        />,
+      );
+
+      await screen.findByText('Acme');
+      await userEvent.click(screen.getByText('Acme'));
+
+      // Draft chip should not appear
+      expect(screen.queryByText('Draft')).not.toBeInTheDocument();
+    });
+
+    it('hides Saved globally chip when AI is disabled', async () => {
+      mockUseAiEnabled.mockReturnValue(false);
+      const onSelectionChange = vi.fn();
+
+      render(
+        <WorkHistorySelector
+          selectedBulletIds={['b2']}
+          onSelectionChange={onSelectionChange}
+          sectionVisible
+          workHistory={workHistoryWithOverrides}
+        />,
+      );
+
+      await screen.findByText('Acme');
+      await userEvent.click(screen.getByText('Acme'));
+
+      // Saved globally chip should not appear
+      expect(screen.queryByText('Saved globally')).not.toBeInTheDocument();
+    });
   });
 });

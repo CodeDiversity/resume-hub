@@ -77,4 +77,19 @@ describe("LoginForm", () => {
       screen.getByRole("button", { name: /sign up/i }),
     ).toBeInTheDocument();
   });
+
+  it("should show error for invalid email format", async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<LoginForm />);
+
+    const emailInput = screen.getByLabelText(/email/i);
+    const passwordInput = screen.getByLabelText(/password/i);
+    const submitButton = screen.getByRole("button", { name: /sign in/i });
+
+    await user.type(emailInput, "invalid-email");
+    await user.type(passwordInput, "password123");
+    await user.click(submitButton);
+
+    expect(screen.getByText(/invalid email format/i)).toBeInTheDocument();
+  });
 });

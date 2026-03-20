@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import {
   Dialog,
   DialogTitle,
@@ -12,19 +15,21 @@ import {
   MenuItem,
   Box,
   Typography,
-} from "@mui/material";
-import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import dayjs, { type Dayjs } from "dayjs";
+} from '@mui/material';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs, { type Dayjs } from 'dayjs';
 import {
   InterviewTypes,
   type Interview,
   type InterviewType,
-  type InterviewOutcome,
   type CreateInterviewDto,
   type UpdateInterviewDto,
-} from "@/features/interviews/types";
+} from '@/features/interviews/types';
+import { InterviewSchema } from '@shared/forms/application-tracking.schema';
+
+type InterviewFormData = z.infer<typeof InterviewSchema>;
 
 interface InterviewFormProps {
   open: boolean;
@@ -44,19 +49,19 @@ const INTERVIEW_TYPES = [
 ] as const;
 
 const INTERVIEW_TYPE_LABELS: Record<InterviewType, string> = {
-  [InterviewTypes.PHONE]: "Phone",
-  [InterviewTypes.VIDEO]: "Video",
-  [InterviewTypes.ONSITE]: "On-site",
-  [InterviewTypes.TECHNICAL]: "Technical",
-  [InterviewTypes.BEHAVIORAL]: "Behavioral",
-  [InterviewTypes.PANEL]: "Panel",
+  [InterviewTypes.PHONE]: 'Phone',
+  [InterviewTypes.VIDEO]: 'Video',
+  [InterviewTypes.ONSITE]: 'On-site',
+  [InterviewTypes.TECHNICAL]: 'Technical',
+  [InterviewTypes.BEHAVIORAL]: 'Behavioral',
+  [InterviewTypes.PANEL]: 'Panel',
 };
 
 const OUTCOMES = [
-  "PENDING",
-  "PASSED",
-  "FAILED",
-  "WITHDRAWN",
+  'PENDING',
+  'PASSED',
+  'FAILED',
+  'WITHDRAWN',
 ] as const;
 
 export function InterviewForm({
@@ -64,12 +69,13 @@ export function InterviewForm({
   onClose,
   onSubmit,
   interview,
+  applicationId,
 }: InterviewFormProps) {
   if (!open) {
     return null;
   }
 
-  const formKey = interview?.id ?? "new";
+  const formKey = interview?.id ?? 'new';
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -78,6 +84,7 @@ export function InterviewForm({
         onClose={onClose}
         onSubmit={onSubmit}
         interview={interview}
+        applicationId={applicationId}
       />
     </LocalizationProvider>
   );
@@ -87,93 +94,108 @@ interface InterviewFormDialogProps {
   onClose: () => void;
   onSubmit: (data: CreateInterviewDto | UpdateInterviewDto) => void;
   interview?: Interview;
+  applicationId: string;
 }
 
 function InterviewFormDialog({
   onClose,
   onSubmit,
   interview,
+  applicationId,
 }: InterviewFormDialogProps) {
   const isEditMode = !!interview;
 
-  const [type, setType] = useState<InterviewType>(
-    () => interview?.type ?? InterviewTypes.PHONE
-  );
-  const [interviewer, setInterviewer] = useState<string>(
-    () => interview?.interviewer ?? ""
-  );
-  const [interviewerEmail, setInterviewerEmail] = useState<string>(
-    () => interview?.interviewerEmail ?? ""
-  );
-  const [scheduledDate, setScheduledDate] = useState<Dayjs | null>(
-    () => (interview?.scheduledDate ? dayjs(interview.scheduledDate) : null)
-  );
-  const [notes, setNotes] = useState<string>(
-    () => interview?.notes ?? ""
-  );
-  const [outcome, setOutcome] = useState<InterviewOutcome>(
-    () => interview?.outcome ?? "PENDING"
-  );
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    control,
+    formState: { errors },
+  } = useForm<InterviewFormData>({
+    resolver: zodResolver(InterviewSchema),
+    mode: 'onBlur',
+    defaultValues: {
+      applicationId: applicationId || '',
+      type: InterviewTypes.PHONE,
+      interviewer: '',
+      interviewerEmail: '',
+      scheduledDate: '',
+      outcome: 'PENDING',
+      notes: '',
+    },
+  });
 
-  const [errors, setErrors] = useState<{
-    interviewer?: string;
-    scheduledDate?: string;
-    type?: string;
-  }>({});
+  const scheduledDateValue = useWatch({
+    control,
+    name: 'scheduledDate',
+    defaultValue: '',
+  });
 
-  const validate = (): boolean => {
-    const newErrors: typeof errors = {};
-
-    if (!interviewer.trim()) {
-      newErrors.interviewer = "Interviewer is required";
+  useEffect(() => {
+    if (interview) {
+      reset({
+        applicationId: interview.applicationId,
+        type: interview.type,
+        interviewer: interview.interviewer,
+        interviewerEmail: interview.interviewerEmail || '',
+        scheduledDate: interview.scheduledDate,
+        outcome: interview.outcome || 'PENDING',
+        notes: interview.notes || '',
+      });
+    } else {
+      reset({
+        applicationId: applicationId || '',
+        type: InterviewTypes.PHONE,
+        interviewer: '',
+        interviewerEmail: '',
+        scheduledDate: '',
+        outcome: 'PENDING',
+        notes: '',
+      });
     }
-    if (!scheduledDate) {
-      newErrors.scheduledDate = "Scheduled date is required";
-    }
+  }, [interview, reset, applicationId]);
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const handleDateChange = (newValue: Dayjs | null) => {
+    setValue('scheduledDate', newValue?.toISOString() || '');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-
-    const data = isEditMode
+  const onFormSubmit = (data: InterviewFormData) => {
+    const submitData = isEditMode
       ? {
-          type,
-          interviewer,
-          interviewerEmail: interviewerEmail || undefined,
-          scheduledDate: scheduledDate?.toISOString() ?? "",
-          outcome,
-          notes: notes || undefined,
+          type: data.type,
+          interviewer: data.interviewer,
+          interviewerEmail: data.interviewerEmail || undefined,
+          scheduledDate: data.scheduledDate,
+          outcome: data.outcome,
+          notes: data.notes || undefined,
         }
       : {
-          type,
-          interviewer,
-          interviewerEmail: interviewerEmail || undefined,
-          scheduledDate: scheduledDate?.toISOString() ?? "",
-          notes: notes || undefined,
+          type: data.type,
+          interviewer: data.interviewer,
+          interviewerEmail: data.interviewerEmail || undefined,
+          scheduledDate: data.scheduledDate,
+          notes: data.notes || undefined,
         };
 
-    onSubmit(data);
+    onSubmit(submitData);
     onClose();
   };
 
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
-        {interview ? "Edit Interview" : "Add Interview"}
+        {interview ? 'Edit Interview' : 'Add Interview'}
       </DialogTitle>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit(onFormSubmit)}>
         <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
             <FormControl fullWidth required error={!!errors.type}>
               <InputLabel>Interview Type</InputLabel>
               <Select
-                value={type}
+                {...register('type')}
                 label="Interview Type"
-                onChange={(e) => setType(e.target.value as InterviewType)}
+                defaultValue={InterviewTypes.PHONE}
               >
                 {INTERVIEW_TYPES.map((t) => (
                   <MenuItem key={t} value={t}>
@@ -183,40 +205,40 @@ function InterviewFormDialog({
               </Select>
               {errors.type && (
                 <Typography color="error" variant="caption">
-                  {errors.type}
+                  {errors.type.message}
                 </Typography>
               )}
             </FormControl>
 
             <TextField
               label="Interviewer Name"
-              value={interviewer}
-              onChange={(e) => setInterviewer(e.target.value)}
+              {...register('interviewer')}
               fullWidth
               required
               error={!!errors.interviewer}
-              helperText={errors.interviewer || ""}
+              helperText={errors.interviewer?.message}
             />
 
             <TextField
               label="Interviewer Email (optional)"
               type="email"
-              value={interviewerEmail}
-              onChange={(e) => setInterviewerEmail(e.target.value)}
+              {...register('interviewerEmail')}
               fullWidth
+              error={!!errors.interviewerEmail}
+              helperText={errors.interviewerEmail?.message}
             />
 
             <FormControl fullWidth required error={!!errors.scheduledDate}>
               <DateTimePicker
                 label="Scheduled Date & Time"
-                value={scheduledDate}
-                onChange={(newValue) => setScheduledDate(newValue)}
+                value={scheduledDateValue ? dayjs(scheduledDateValue) : null}
+                onChange={handleDateChange}
                 slotProps={{
                   textField: {
                     fullWidth: true,
                     required: true,
                     error: !!errors.scheduledDate,
-                    helperText: errors.scheduledDate || "",
+                    helperText: errors.scheduledDate?.message,
                   },
                 }}
               />
@@ -226,9 +248,9 @@ function InterviewFormDialog({
               <FormControl fullWidth>
                 <InputLabel>Outcome</InputLabel>
                 <Select
-                  value={outcome}
+                  {...register('outcome')}
                   label="Outcome"
-                  onChange={(e) => setOutcome(e.target.value as InterviewOutcome)}
+                  defaultValue="PENDING"
                 >
                   {OUTCOMES.map((o) => (
                     <MenuItem key={o} value={o}>
@@ -243,8 +265,7 @@ function InterviewFormDialog({
               label="Notes (optional)"
               multiline
               rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              {...register('notes')}
               fullWidth
             />
           </Box>
@@ -252,7 +273,7 @@ function InterviewFormDialog({
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="contained">
-            {interview ? "Update" : "Add"}
+            {interview ? 'Update' : 'Add'}
           </Button>
         </DialogActions>
       </form>

@@ -6,6 +6,10 @@ interface ExperienceStepProps {
   onSelectionChange: (ids: string[]) => void;
   highlightedBulletId?: string | null;
   expandedWorkHistoryId?: string | null;
+  onAiRewrite?: (bulletId: string, originalText: string) => void;
+  bulletOverrides?: import("@/features/resumes/components/build-resume/types").BulletOverrideMap;
+  workHistory: import("@/services/workHistory").WorkHistoryWithBullets[];
+  onWorkHistoryChange: (wh: import("@/services/workHistory").WorkHistoryWithBullets[]) => void;
 }
 
 export default function ExperienceStep({
@@ -13,6 +17,10 @@ export default function ExperienceStep({
   onSelectionChange,
   highlightedBulletId,
   expandedWorkHistoryId,
+  onAiRewrite,
+  bulletOverrides = {},
+  workHistory,
+  onWorkHistoryChange,
 }: ExperienceStepProps) {
   return (
     <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary })}>
@@ -35,6 +43,10 @@ export default function ExperienceStep({
         highlightedBulletId={highlightedBulletId}
         expandedWorkHistoryId={expandedWorkHistoryId}
         sectionVisible
+        onAiRewrite={onAiRewrite}
+        bulletOverrides={bulletOverrides}
+        workHistory={workHistory}
+        onWorkHistoryChange={onWorkHistoryChange}
       />
     </Box>
   );

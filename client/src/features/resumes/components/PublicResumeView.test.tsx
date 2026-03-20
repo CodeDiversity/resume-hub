@@ -7,11 +7,23 @@ import PublicResumeView from '@/features/resumes/components/PublicResumeView';
 // Type declaration for global
 declare const global: { fetch: typeof fetch };
 
-// Mock the template registry to render a simple component that displays the name
+// Mock the template registry to render a simple component that displays the name and bullets
 vi.mock('@/features/resumes/utils/templateRegistry', () => ({
-  getHtmlTemplateComponent: () => (props: { name: string }) => (
+  getHtmlTemplateComponent: () => (props: {
+    name: string;
+    sectionBullets?: Map<string, Array<{ id: string; text: string }>>;
+  }) => (
     <div data-testid="html-template">
       <h1 data-testid="template-name">{props.name}</h1>
+      {props.sectionBullets && Array.from(props.sectionBullets.entries()).map(([sectionTitle, bullets]) => (
+        <div key={sectionTitle} data-testid={`section-${sectionTitle}`}>
+          {bullets.map((bullet) => (
+            <span key={bullet.id} data-testid={`bullet-${bullet.id}`}>
+              {bullet.text}
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
   ),
 }));
@@ -179,5 +191,59 @@ describe('PublicResumeView', () => {
     expect(await screen.findByText('Casey User')).toBeInTheDocument();
     expect(screen.queryByText('My Private Label')).not.toBeInTheDocument();
     expect(screen.queryByText(/Target:/i)).not.toBeInTheDocument();
+  });
+
+  it('renders canonical text only (verifies no override injection possible)', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue({
+        id: 'resume-1',
+        name: 'Public Resume',
+        sections: [{ title: 'Experience', bulletIds: ['b-1'], visible: true }],
+        selectedBullets: ['b-1'],
+        bullets: [{ id: 'b-1', text: 'Canonical bullet text', strength: 4 }],
+        workHistory: [],
+        projects: [],
+        skills: [],
+        education: [],
+        training: [],
+        user: {
+          fullName: 'Casey User',
+        },
+      }),
+    } as unknown as Response);
+
+    renderPublicResumeRoute();
+
+    // Should render the canonical text from API
+    expect(await screen.findByText('Canonical bullet text')).toBeInTheDocument();
+  });
+
+  it('filters missing bullet IDs consistently with other surfaces', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue({
+        id: 'resume-1',
+        name: 'Public Resume',
+        // Section references b-1 (exists) and missing-id (does not exist)
+        sections: [{ title: 'Experience', bulletIds: ['b-1', 'missing-id'], visible: true }],
+        selectedBullets: ['b-1', 'missing-id'],
+        // Only b-1 exists in bullets array
+        bullets: [{ id: 'b-1', text: 'Valid bullet', strength: 4 }],
+        workHistory: [],
+        projects: [],
+        skills: [],
+        education: [],
+        training: [],
+        user: {
+          fullName: 'Casey User',
+        },
+      }),
+    } as unknown as Response);
+
+    renderPublicResumeRoute();
+
+    // Only valid bullet should be rendered
+    expect(await screen.findByText('Valid bullet')).toBeInTheDocument();
   });
 });

@@ -62,6 +62,42 @@ export class CreateResumeDto {
   @IsEnum(ALLOWED_FONT_FAMILIES)
   @IsOptional()
   fontFamily?: FontFamily;
+
+  // Header fields
+  @IsString()
+  @MaxLength(200)
+  @IsOptional()
+  headerDisplayName?: string | null;
+
+  @IsString()
+  @MaxLength(200)
+  @IsOptional()
+  headerTitle?: string | null;
+
+  @IsString()
+  @MaxLength(255)
+  @IsOptional()
+  headerEmail?: string | null;
+
+  @IsString()
+  @MaxLength(50)
+  @IsOptional()
+  headerPhone?: string | null;
+
+  @IsString()
+  @MaxLength(255)
+  @IsOptional()
+  headerLinkedIn?: string | null;
+
+  @IsString()
+  @MaxLength(255)
+  @IsOptional()
+  headerWebsite?: string | null;
+
+  @IsString()
+  @MaxLength(255)
+  @IsOptional()
+  headerLocation?: string | null;
 }
 
 export class UpdateResumeDto {
@@ -105,6 +141,42 @@ export class UpdateResumeDto {
   @IsEnum(ALLOWED_FONT_FAMILIES)
   @IsOptional()
   fontFamily?: FontFamily;
+
+  // Header fields
+  @IsString()
+  @MaxLength(200)
+  @IsOptional()
+  headerDisplayName?: string | null;
+
+  @IsString()
+  @MaxLength(200)
+  @IsOptional()
+  headerTitle?: string | null;
+
+  @IsString()
+  @MaxLength(255)
+  @IsOptional()
+  headerEmail?: string | null;
+
+  @IsString()
+  @MaxLength(50)
+  @IsOptional()
+  headerPhone?: string | null;
+
+  @IsString()
+  @MaxLength(255)
+  @IsOptional()
+  headerLinkedIn?: string | null;
+
+  @IsString()
+  @MaxLength(255)
+  @IsOptional()
+  headerWebsite?: string | null;
+
+  @IsString()
+  @MaxLength(255)
+  @IsOptional()
+  headerLocation?: string | null;
 }
 
 export class TogglePublicVisibilityDto {

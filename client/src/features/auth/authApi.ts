@@ -2,6 +2,7 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import type { AuthUser, LoginData, RegisterData, AuthResponse } from '@/services/auth';
 import { loginSuccess, logout } from '@/features/auth/authSlice';
 import { baseQuery } from '@/services/rtk';
+import type { ForgotPasswordDto, ResetPasswordDto } from '@shared/forms/auth.schema';
 
 export const authApi = createApi({
   reducerPath: 'authApi',
@@ -49,7 +50,21 @@ export const authApi = createApi({
         dispatch(logout());
       },
     }),
+    forgotPassword: builder.mutation<{ message: string }, ForgotPasswordDto>({
+      query: (data) => ({
+        url: '/auth/forgot-password',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+    resetPassword: builder.mutation<{ message: string }, ResetPasswordDto>({
+      query: (data) => ({
+        url: '/auth/reset-password',
+        method: 'POST',
+        body: data,
+      }),
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useGetCurrentUserQuery, useLogoutMutation } = authApi;
+export const { useLoginMutation, useRegisterMutation, useGetCurrentUserQuery, useLogoutMutation, useForgotPasswordMutation, useResetPasswordMutation } = authApi;

@@ -8,7 +8,7 @@ export const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal'] as const;
 export type TemplateId = (typeof ALLOWED_TEMPLATE_IDS)[number];
 
 // Allowed font families (ATS-safe fonts)
-export const ALLOWED_FONT_FAMILIES = ['Roboto', 'Open Sans', 'Lato', 'Arial'] as const;
+export const ALLOWED_FONT_FAMILIES = ['Roboto', 'Open Sans', 'Lato', 'Arial', 'Inter', 'Source Sans 3', 'Lora', 'Montserrat'] as const;
 export type FontFamily = (typeof ALLOWED_FONT_FAMILIES)[number];
 
 // Default styling package

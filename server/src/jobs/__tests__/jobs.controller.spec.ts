@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 import { JobsController } from '../jobs.controller';
 import { JobsService } from '../jobs.service';
 import { JobAnalysisSchema } from '@shared/analysis.schema';
@@ -54,6 +55,10 @@ describe('JobsController', () => {
         {
           provide: JobsService,
           useValue: jobsService,
+        },
+        {
+          provide: ConfigService,
+          useValue: { get: jest.fn().mockReturnValue('true') },
         },
       ],
     }).compile();

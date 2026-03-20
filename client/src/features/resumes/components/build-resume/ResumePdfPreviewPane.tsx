@@ -11,12 +11,17 @@ import type { Education } from '@/services/education';
 import type { Training } from '@/services/training';
 import type { WorkHistoryWithBullets } from '@/services/workHistory';
 import type { ResumeSection } from '@/services/resumes';
-import type { TemplateId, FontFamily } from '@/features/resumes/components/build-resume/types';
+import type {
+  TemplateId,
+  FontFamily,
+  ResumeBuilderHeader,
+} from '@/features/resumes/components/build-resume/types';
 import ResumePDF from '@/features/resumes/components/ResumePDF';
 
 interface ResumePdfPreviewPaneProps {
   // Resume data
   name: string;
+  header?: ResumeBuilderHeader;
   job?: Job;
   bullets: Bullet[];
   sections: ResumeSection[];
@@ -37,6 +42,7 @@ interface ResumePdfPreviewPaneProps {
 
 export default function ResumePdfPreviewPane({
   name,
+  header,
   job,
   bullets,
   sections,
@@ -75,11 +81,12 @@ export default function ResumePdfPreviewPane({
     }
   };
 
-  // Create the PDF document
+  // Create the PDF document - always renders canonical bullets (never draft overrides)
   const pdfDocument = (
     <Document>
       <ResumePDF
         name={name}
+        header={header}
         job={job}
         bullets={bullets}
         sections={sections}

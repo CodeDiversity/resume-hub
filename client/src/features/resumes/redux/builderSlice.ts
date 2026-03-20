@@ -1,11 +1,13 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import {
   RESUME_BUILDER_STAGES,
+  type ResumeBuilderHeader,
   type ResumeBuilderDraft,
   type ResumeBuilderMetadata,
   type ResumeBuilderStageId,
   type ResumeBuilderStyling,
   type ResumeSectionNode,
+  type BulletOverride,
 } from '@/features/resumes/components/build-resume/types';
 import type { Resume, ResumeSection } from '@/services/resumes';
 
@@ -16,12 +18,43 @@ const DEFAULT_STYLING: ResumeBuilderStyling = {
   fontFamily: 'Roboto',
 };
 
+// Helper to check if a section is a work history section
+const isWorkHistorySection = (section: { type?: string; title?: string }) =>
+  section.type === 'work-history' || section.title === 'Work History';
+
+// Deduplicate work history sections - keep only the first occurrence
+const deduplicateSections = (sections: ResumeSectionNode[]): ResumeSectionNode[] => {
+  const workHistoryIndices: number[] = [];
+  sections.forEach((section, index) => {
+    if (isWorkHistorySection(section)) {
+      workHistoryIndices.push(index);
+    }
+  });
+
+  if (workHistoryIndices.length > 1) {
+    const firstWorkHistoryIndex = workHistoryIndices[0];
+    return sections.filter((_, index) => !workHistoryIndices.includes(index) || index === firstWorkHistoryIndex);
+  }
+  return sections;
+};
+
+const createEmptyHeader = (): ResumeBuilderHeader => ({
+  headerDisplayName: undefined,
+  headerTitle: undefined,
+  headerEmail: undefined,
+  headerPhone: undefined,
+  headerLinkedIn: undefined,
+  headerWebsite: undefined,
+  headerLocation: undefined,
+});
+
 const initialState: ResumeBuilderDraft = {
   currentStep: 'personal-info',
   metadata: {
     name: '',
     jobId: undefined,
   },
+  header: createEmptyHeader(),
   selections: {
     bulletIds: [],
     workHistoryBulletIds: [],
@@ -30,6 +63,7 @@ const initialState: ResumeBuilderDraft = {
   },
   sections: [],
   styling: DEFAULT_STYLING,
+  bulletOverrides: {},
 };
 
 const builderSlice = createSlice({
@@ -55,6 +89,9 @@ const builderSlice = createSlice({
     updateMetadata: (state, action: PayloadAction<Partial<ResumeBuilderMetadata>>) => {
       state.metadata = { ...state.metadata, ...action.payload };
     },
+    updateHeader: (state, action: PayloadAction<Partial<ResumeBuilderHeader>>) => {
+      state.header = { ...state.header, ...action.payload };
+    },
     setSelectedBulletIds: (state, action: PayloadAction<string[]>) => {
       state.selections.bulletIds = action.payload;
     },
@@ -68,7 +105,7 @@ const builderSlice = createSlice({
       state.selections.projectIds = action.payload;
     },
     setSections: (state, action: PayloadAction<ResumeSectionNode[]>) => {
-      state.sections = action.payload;
+      state.sections = deduplicateSections(action.payload);
     },
     reorderSections: (state, action: PayloadAction<{ from: number; to: number }>) => {
       const { from, to } = action.payload;
@@ -91,14 +128,24 @@ const builderSlice = createSlice({
         name: resume.name,
         jobId: resume.jobId,
       };
+      state.header = {
+        headerDisplayName: resume.headerDisplayName,
+        headerTitle: resume.headerTitle,
+        headerEmail: resume.headerEmail,
+        headerPhone: resume.headerPhone,
+        headerLinkedIn: resume.headerLinkedIn,
+        headerWebsite: resume.headerWebsite,
+        headerLocation: resume.headerLocation,
+      };
       
-      state.sections = (resume.sections || []).map((section: ResumeSection, index: number) => ({
+      const mappedSections = (resume.sections || []).map((section: ResumeSection, index: number) => ({
         title: section.title,
         bulletIds: [...(section.bulletIds || [])],
         visible: section.visible !== false,
         type: section.type,
         order: index,
       }));
+      state.sections = deduplicateSections(mappedSections);
 
       // Sync selections from sections
       const workHistorySection = state.sections.find(s => s.type === 'work-history');
@@ -128,6 +175,30 @@ const builderSlice = createSlice({
     resetStyling: (state) => {
       state.styling = DEFAULT_STYLING;
     },
+    // Bullet override actions for reversible AI rewrites
+    setBulletOverride: (state, action: PayloadAction<BulletOverride>) => {
+      const { bulletId } = action.payload;
+      if (!state.bulletOverrides) {
+        state.bulletOverrides = {};
+      }
+      state.bulletOverrides[bulletId] = action.payload;
+    },
+    editBulletOverride: (state, action: PayloadAction<{ bulletId: string; rewrittenText: string }>) => {
+      const { bulletId, rewrittenText } = action.payload;
+      if (state.bulletOverrides?.[bulletId]) {
+        state.bulletOverrides[bulletId].rewrittenText = rewrittenText;
+        state.bulletOverrides[bulletId].timestamp = Date.now();
+      }
+    },
+    removeBulletOverride: (state, action: PayloadAction<string>) => {
+      const bulletId = action.payload;
+      if (state.bulletOverrides) {
+        delete state.bulletOverrides[bulletId];
+      }
+    },
+    clearAllBulletOverrides: (state) => {
+      state.bulletOverrides = {};
+    },
     resetBuilder: () => initialState,
   },
 });
@@ -138,6 +209,7 @@ export const {
   setStep,
   setMetadata,
   updateMetadata,
+  updateHeader,
   setSelectedBulletIds,
   setWorkHistoryBulletIds,
   setSelectedSkillIds,
@@ -152,6 +224,10 @@ export const {
   setFontFamily,
   setStyling,
   resetStyling,
+  setBulletOverride,
+  editBulletOverride,
+  removeBulletOverride,
+  clearAllBulletOverrides,
   resetBuilder,
 } = builderSlice.actions;
 

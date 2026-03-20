@@ -4,6 +4,40 @@ import * as axeMatchers from 'vitest-axe/matchers';
 
 expect.extend(axeMatchers);
 
+// Mock IntersectionObserver for TemplatePreview lazy loading
+class MockIntersectionObserver implements IntersectionObserver {
+  readonly root: Element | null = null;
+  readonly rootMargin: string = '';
+  readonly thresholds: ReadonlyArray<number> = [];
+  private callback: IntersectionObserverCallback;
+  private elements: Set<Element> = new Set();
+
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback;
+  }
+
+  observe(target: Element): void {
+    this.elements.add(target);
+  }
+
+  unobserve(target: Element): void {
+    this.elements.delete(target);
+  }
+
+  disconnect(): void {
+    this.elements.clear();
+  }
+
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+}
+
+Object.defineProperty(window, 'IntersectionObserver', {
+  value: MockIntersectionObserver,
+  configurable: true,
+});
+
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', {
   value: true,
   writable: true,
@@ -16,6 +50,49 @@ Object.defineProperty(window, 'getComputedStyle', {
     pseudoElement
       ? originalGetComputedStyle(element)
       : originalGetComputedStyle(element, pseudoElement),
+});
+
+const defaultDOMRect = {
+  x: 0,
+  y: 0,
+  top: 0,
+  left: 0,
+  bottom: 40,
+  right: 120,
+  width: 120,
+  height: 40,
+  toJSON: () => ({}),
+};
+
+Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
+  configurable: true,
+  value: vi.fn(() => defaultDOMRect),
+});
+
+Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+  configurable: true,
+  get() {
+    return 120;
+  },
+});
+
+Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+  configurable: true,
+  get() {
+    return 40;
+  },
+});
+
+Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+  configurable: true,
+  get() {
+    return this.parentElement ?? document.body;
+  },
+});
+
+Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+  configurable: true,
+  value: vi.fn(),
 });
 
 vi.mock('react-transition-group/Transition', () => ({

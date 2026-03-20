@@ -5,6 +5,7 @@ import reducer, {
   setStep,
   setMetadata,
   updateMetadata,
+  updateHeader,
   setSelectedBulletIds,
   setWorkHistoryBulletIds,
   setSelectedSkillIds,
@@ -36,6 +37,15 @@ describe('builderSlice', () => {
       name: '',
       jobId: undefined,
     },
+    header: {
+      headerDisplayName: undefined,
+      headerTitle: undefined,
+      headerEmail: undefined,
+      headerPhone: undefined,
+      headerLinkedIn: undefined,
+      headerWebsite: undefined,
+      headerLocation: undefined,
+    },
     selections: {
       bulletIds: [],
       workHistoryBulletIds: [],
@@ -48,6 +58,7 @@ describe('builderSlice', () => {
       themeColor: DEFAULT_TEMPLATE_CONFIG.themeColor,
       fontFamily: DEFAULT_TEMPLATE_CONFIG.fontFamily,
     },
+    bulletOverrides: {},
   };
 
   it('should handle initial state', () => {
@@ -56,13 +67,22 @@ describe('builderSlice', () => {
 
   it('should handle nextStep', () => {
     const actual = reducer(initialState, nextStep());
-    expect(actual.currentStep).toBe('experience');
+    expect(actual.currentStep).toBe('contact-header');
   });
 
   it('should handle previousStep', () => {
     const stateWithStep: ResumeBuilderDraft = {
       ...initialState,
       currentStep: 'experience',
+    };
+    const actual = reducer(stateWithStep, previousStep());
+    expect(actual.currentStep).toBe('contact-header');
+  });
+
+  it('should move back to personal-info from contact-header', () => {
+    const stateWithStep: ResumeBuilderDraft = {
+      ...initialState,
+      currentStep: 'contact-header',
     };
     const actual = reducer(stateWithStep, previousStep());
     expect(actual.currentStep).toBe('personal-info');
@@ -82,6 +102,11 @@ describe('builderSlice', () => {
   it('should handle updateMetadata', () => {
     const actual = reducer(initialState, updateMetadata({ name: 'Updated Name' }));
     expect(actual.metadata.name).toBe('Updated Name');
+  });
+
+  it('should handle updateHeader', () => {
+    const actual = reducer(initialState, updateHeader({ headerDisplayName: 'Taylor Jones' }));
+    expect(actual.header.headerDisplayName).toBe('Taylor Jones');
   });
 
   it('should handle setSelectedBulletIds', () => {
@@ -139,6 +164,13 @@ describe('builderSlice', () => {
       id: 'resume-1',
       name: 'Resume 1',
       jobId: 'job-1',
+      headerDisplayName: 'Taylor Jones',
+      headerTitle: 'Engineer',
+      headerEmail: 'taylor@example.com',
+      headerPhone: '(555) 555-5555',
+      headerLinkedIn: 'https://linkedin.com/in/taylor',
+      headerWebsite: 'https://taylor.dev',
+      headerLocation: 'Brooklyn, NY',
       sections: [
         { title: 'Section 1', bulletIds: ['b1'], type: 'work-history', visible: true },
         { title: 'Skills', bulletIds: ['s1'], type: 'skills', visible: true },
@@ -148,6 +180,15 @@ describe('builderSlice', () => {
     const actual = reducer(initialState, setResume(resume as unknown as Resume));
     expect(actual.metadata.name).toBe('Resume 1');
     expect(actual.metadata.jobId).toBe('job-1');
+    expect(actual.header).toEqual({
+      headerDisplayName: 'Taylor Jones',
+      headerTitle: 'Engineer',
+      headerEmail: 'taylor@example.com',
+      headerPhone: '(555) 555-5555',
+      headerLinkedIn: 'https://linkedin.com/in/taylor',
+      headerWebsite: 'https://taylor.dev',
+      headerLocation: 'Brooklyn, NY',
+    });
     expect(actual.sections).toHaveLength(3);
     expect(actual.selections.workHistoryBulletIds).toEqual(['b1']);
     expect(actual.selections.skillIds).toEqual(['s1']);

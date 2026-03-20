@@ -47,6 +47,7 @@ export const mapDraftToResumePayload = (
       templateId,
       themeColor,
       fontFamily,
+      ...draft.header,
     } satisfies CreateResumeDto;
   }
 
@@ -59,5 +60,6 @@ export const mapDraftToResumePayload = (
     templateId,
     themeColor,
     fontFamily,
+    ...draft.header,
   } satisfies UpdateResumeDto;
 };

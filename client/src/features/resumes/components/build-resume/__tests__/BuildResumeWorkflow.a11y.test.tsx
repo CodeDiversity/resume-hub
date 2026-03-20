@@ -73,6 +73,7 @@ vi.mock("@/features/jobs/jobsApi", () => ({
 vi.mock("@/features/bullets/bulletsApi", () => ({
   useGetBulletsQuery: vi.fn(() => ({ data: [], isLoading: false })),
   useCreateBulletMutation: vi.fn(() => [vi.fn()]),
+  useUpdateBulletMutation: vi.fn(() => [vi.fn()]),
   useLinkBulletToWorkHistoryMutation: vi.fn(() => [vi.fn()]),
 }));
 
@@ -167,6 +168,7 @@ describe("BuildResumeWorkflow accessibility", () => {
     });
 
     await screen.findByText(/1 jobs/i);
+    await user.click(screen.getByRole("button", { name: "Next" }));
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Work Experience" }),

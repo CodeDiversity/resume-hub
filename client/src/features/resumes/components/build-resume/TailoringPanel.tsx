@@ -102,11 +102,6 @@ export const TailoringPanel: React.FC<TailoringPanelProps> = ({
           }
         } else {
           actions.setSelectedBulletIds([...draft.selections.bulletIds, bullet.id]);
-          // Auto-toggle visibility for Experience section
-          const expIdx = draft.sections.findIndex(s => s.type === 'experience');
-          if (expIdx !== -1 && !draft.sections[expIdx].visible) {
-            actions.setSectionVisibility(expIdx, true);
-          }
         }
       }
     } else if (source.source === 'Skill') {

@@ -22,7 +22,7 @@ const baseProfile = {
   id: 'user-123',
   email: 'person@example.com',
   fullName: 'Taylor Person',
-  phone: '555-0100',
+  phone: '212-456-7890',
   city: 'San Francisco',
   state: 'CA',
   linkedInUrl: 'https://www.linkedin.com/in/taylor',
@@ -135,6 +135,9 @@ describe('ProfilePage', () => {
     renderProfilePage();
 
     expect(await screen.findByText('Taylor Person')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(getProfileMock).toHaveBeenCalledTimes(1);
+    });
     expect(screen.getByText('person@example.com')).toBeInTheDocument();
     expect(screen.getByText('San Francisco, CA')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit Profile' })).toBeInTheDocument();
@@ -154,7 +157,7 @@ describe('ProfilePage', () => {
     await user.tab();
     await user.click(screen.getByRole('button', { name: 'Save Changes' }));
 
-    expect(await screen.findByText('Enter a valid LinkedIn URL')).toBeInTheDocument();
+    expect(await screen.findByText('Invalid URL format')).toBeInTheDocument();
     expect(updateProfileMock).not.toHaveBeenCalled();
   });
 

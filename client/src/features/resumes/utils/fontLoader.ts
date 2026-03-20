@@ -19,6 +19,7 @@ export const FONT_FAMILIES = {
   openSans: 'Open Sans',
   lato: 'Lato',
   sourceSans3: 'Source Sans 3',
+  montserrat: 'Montserrat',
   // Serif fonts
   lora: 'Lora',
 } as const;
@@ -36,6 +37,7 @@ const GOOGLE_FONTS_URL = [
   'family=Open+Sans:wght@400;600;700',
   'family=Lato:wght@400;700',
   'family=Source+Sans+3:wght@400;600;700',
+  'family=Montserrat:wght@400;600;700',
 ].join('&');
 
 /**
@@ -120,6 +122,16 @@ function registerPdfFonts(): void {
     { src: `${loraBase}/Lora-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
   ] satisfies PdfFontSource[];
   Font.register({ family: 'Lora', fonts: loraFonts });
+
+  // Montserrat - Official google/fonts repository
+  const montserratBase = 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat';
+  const montserratFonts = [
+    { src: `${montserratBase}/Montserrat-Regular.ttf`, fontWeight: 'normal' },
+    { src: `${montserratBase}/Montserrat-Bold.ttf`, fontWeight: 'bold' },
+    { src: `${montserratBase}/Montserrat-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
+    { src: `${montserratBase}/Montserrat-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
+  ] satisfies PdfFontSource[];
+  Font.register({ family: 'Montserrat', fonts: montserratFonts });
 }
 
 /**

@@ -8,36 +8,66 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v3.8 (TBD)
+## Current Milestone: Planning next milestone
 
-**Goal:** To be defined.
+**Previous milestone completed:** v4.2 Template Experience (shipped 2026-03-20)
 
-**Target features:**
-- Run `/gsd:new-milestone` to define next milestone
-
-## Current State
-
-**Last shipped:** v3.7 Profile UX Refresh — 2026-03-13
-
-## Active Requirements
-
-- [ ] User can view profile information in a layout that feels polished and easy to scan
-- [ ] User can edit profile details in sections that are grouped clearly and behave well on smaller screens
-- [ ] User gets clearer visual cues around primary actions, saved state, and incomplete profile content
+---
 
 ## Validated (Shipped)
 
+### v4.2 Template Experience
+
+- ✓ TPL-01: Modern template visual design improved — clean typography header, accent underlines — v4.2
+- ✓ TPL-02: Visual template picker shows actual template preview thumbnails — v4.2
+- ✓ TPL-03: Font family selection from 7 options — v4.2
+- ✓ TPL-04: Section reordering via Up/Down buttons — v4.2
+- ✓ TPL-05: Template customization persists via auto-save — v4.2
+- ✓ LINT-01: ESLint configured with sensible warn-level rules for client/ — v4.2
+
+### v4.1 Legal Pages + Password Reset
+
+- ✓ Privacy Policy page with footer links — v4.1
+- ✓ Terms of Service page with footer links — v4.1
+- ✓ Forgot password flow with rate limiting — v4.1
+- ✓ Reset password with token (bcrypt, 1-hour expiry) — v4.1
+
+### v4.0 One-Paste Job Import
+
+- ✓ JIMP-01 through JIMP-09 — v4.0
+- ✓ INT-01, INT-02 — v4.0
+- ✓ QUAL-01, QUAL-02, QUAL-03 — v4.0
+
+### v3.14 E2E Testing
+
+- ✓ E2E-01 through E2E-05 — v3.14
+- ✓ AUTH-01 through AUTH-05 — v3.14
+- ✓ RES-01, RES-02 — v3.14
+- ✓ EXP-01, EXP-02 — v3.14
+
+### v3.13 Header Auto-Population
+
+- ✓ HEADAP-01 through HEADAP-06 — v3.13
+
+### v3.11 Resume Contact Header
+
+- ✓ HEAD-04, FMT-01 through FMT-03, REND-02 through REND-04 — v3.11
+
+### v3.10 AI Feature Flag
+
+- ✓ FLAG-01 through FLAG-12 — v3.10
+
+### v3.9 Global AI Bullet Rewrites
+
+- ✓ AI-08, AI-09, AI-10, AI-12 — v3.9
+
+### v3.8 AI & Resume Enhancement
+
+- ✓ AI-01 through AI-06 — v3.8
+
 ### v3.7 Profile UX Refresh
 
-- ✓ PROF-01: View profile in labeled sections — v3.7
-- ✓ PROF-02: Scan with visual hierarchy — v3.7
-- ✓ PROF-03: Empty-state cues — v3.7
-- ✓ EDIT-01: Edit in grouped sections — v3.7
-- ✓ EDIT-02: Mobile-width editing — v3.7
-- ✓ EDIT-03: Clear save/cancel affordances — v3.7
-- ✓ SAFE-01: In-page save feedback — v3.7
-- ✓ SAFE-02: URL validation preserved — v3.7
-- ✓ SAFE-03: Unsaved-change protection — v3.7
+- ✓ PROF-01 through PROF-03, EDIT-01 through EDIT-03, SAFE-01 through SAFE-03 — v3.7
 
 ### v3.6 Multiple Resume Templates
 
@@ -45,20 +75,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ### v3.5 Dashboard Improvements & Resume Management
 
-- ✓ DASH-01: User sees application overview with counts by stage — v3.5
-- ✓ DASH-02: User sees quick stats (total applications, response rate, interview rate) — v3.5
-- ✓ DASH-03: User sees recent activity feed — v3.5
-- ✓ DASH-04: User sees upcoming interviews widget — v3.5
-- ✓ RESM-01: User can edit resume from dashboard — v3.5
-- ✓ RESM-02: User can delete resume from dashboard (with confirmation) — v3.5
-- ✓ RESM-03: Delete checks for linked applications and nullifies resumeId — v3.5
+- ✓ DASH-01 through DASH-04, RESM-01 through RESM-03 — v3.5
 
 ### v3.4 Interview Tracking
 
-- ✓ INTM-01 through INTM-09 — v3.4
-- ✓ INTCRUD-01 through INTCRUD-05 — v3.4
-- ✓ IND-01 — v3.4 (indicators)
-- ✓ INSTATS-01 through INSTATS-03 — v3.4
+- ✓ INTM-01 through INTM-09, INTCRUD-01 through INTCRUD-05, IND-01, INSTATS-01 through INSTATS-03 — v3.4
 
 ### v3.3 Applications Refresh
 
@@ -76,10 +97,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 3 major releases (v3.3, v3.4, v3.5) in 2 days.
+Project has shipped 14 releases (v3.1 through v4.2) in 6 days.
 Tech stack: React, RTK Query, Prisma, Express.
-All core application, interview, resume, and dashboard features are now complete.
-The dedicated profile page exists and supports read-only and edit modes, but its presentation is still function-first rather than intentionally designed.
+v4.2 shipped: Template visual improvements, visual template picker, template customization with auto-save, BuildResumeWorkflow refactor, ESLint sensible rules.
+v4.1 shipped: Privacy Policy and Terms of Service pages, password reset flow.
+v4.0 shipped: One-paste job import with AI extraction.
 
 ---
 
@@ -91,9 +113,12 @@ The dedicated profile page exists and supports read-only and edit modes, but its
 | Job alerts/notifications | Out of scope |
 | Resume comparison tool | Low priority |
 | Custom stages | Keep 5 fixed stages for simplicity |
-| Broad account/settings redesign | This milestone is focused on the main profile page experience |
-| New profile schema fields | The goal is UX/UI polish, not expanding profile data |
+| Persisting every generated AI suggestion attempt | This milestone only stores accepted rewrites, not all transient model outputs |
+| Automatic AI overwrite without user confirmation | User trust requires explicit review and acceptance before changing canonical bullet content |
+| Resume-specific AI overrides | This milestone now makes accepted rewrites global to the user's bullet instead of per-resume |
+| Broad resume-builder redesign | This milestone extends the existing AI rewrite flow rather than reworking the full builder UX |
+| Multi-bullet or section-wide AI rewrites | Keep scope on one accepted bullet rewrite at a time |
 
 ---
 
-*Last updated: 2026-03-13 after v3.7 milestone shipped*
+*Last updated: 2026-03-20 after v4.2 milestone completed*

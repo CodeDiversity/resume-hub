@@ -425,6 +425,7 @@ export default function Dashboard() {
                             </Typography>
                           </Stack>
                         }
+                        secondaryTypographyProps={{ component: 'div' }}
                       />
                     </ListItem>
                   );

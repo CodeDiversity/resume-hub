@@ -1,0 +1,45 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: Resume Hub
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - button "Dashboard" [ref=e9] [cursor=pointer]: Dashboard
+          - generic [ref=e11]:
+            - button "Bullets" [ref=e12] [cursor=pointer]
+            - button "Jobs" [ref=e13] [cursor=pointer]
+            - button "Applications" [ref=e14] [cursor=pointer]
+          - button "Build Resume" [ref=e16] [cursor=pointer]
+          - generic [ref=e17]:
+            - button "Profile" [ref=e18] [cursor=pointer]
+            - button "Account Settings" [ref=e19] [cursor=pointer]
+        - generic [ref=e20]:
+          - paragraph [ref=e21]: visual@example.com
+          - button "Logout" [ref=e22] [cursor=pointer]
+  - generic [ref=e24]:
+    - main [ref=e25]:
+      - generic [ref=e26]:
+        - heading "Welcome, visual@example.com!" [level=4] [ref=e27]
+        - paragraph [ref=e28]: Track your job search progress and manage your resumes.
+        - alert [ref=e29]:
+          - img [ref=e31]
+          - generic [ref=e33]: Failed to load dashboard data. Please try again.
+    - contentinfo [ref=e34]:
+      - generic [ref=e35]:
+        - paragraph [ref=e36]: Resume Hub legal information
+        - generic "Legal links" [ref=e37]:
+          - link "Privacy Policy" [ref=e39] [cursor=pointer]:
+            - /url: /privacy
+          - generic [ref=e40]:
+            - generic [ref=e41]: "|"
+            - link "Terms of Service" [ref=e42] [cursor=pointer]:
+              - /url: /terms
+  - alert [ref=e43]:
+    - img [ref=e45]
+    - generic [ref=e47]: The requested resource was not found.
+    - button "Close" [ref=e49] [cursor=pointer]:
+      - img [ref=e50]
+```

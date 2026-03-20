@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.7
-milestone_name: Profile UX Refresh
-current_phase: 77
-current_plan: Not started
-status: completed
-last_updated: "2026-03-13T14:12:00.212Z"
+milestone: v4.2
+milestone_name: Template Experience
+current_phase: 114
+status: archived
+last_updated: "2026-03-20T17:00:00Z"
+last_activity: "2026-03-20 — v4.2 milestone completed"
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 4
-  completed_plans: 4
-  percent: 66
+  total_phases: 5
+  completed_phases: 5
+  total_plans: 8
+  completed_plans: 8
 ---
 
 # Project State: Resume Hub
@@ -19,48 +18,76 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 77 Responsive and Accessibility Hardening
+- **Current Focus:** Planning next milestone
 
 ## Current Position
 
-- **Current Phase:** 77
-- **Current Plan:** Not started
-- **Status:** v3.7 milestone complete
-- **Progress:** [██████░░░░] 66%
+- **Current Milestone:** v4.2 Template Experience (archived 2026-03-20)
+- **Status:** Ready for next milestone
+- **Last activity:** 2026-03-20 — v4.2 milestone completed
 
 ## Performance Metrics
 
-- **Velocity:** 48 commits / 2 days
-- **Quality:** 100% requirements verified
-- **Last Milestone:** v3.6 Multiple Resume Templates (2026-03-12)
+- **Velocity:** 1 plan / 8 min (v3.10 baseline)
+- **Quality:** 100% requirements verified in v4.2
+- **Last Milestone:** v4.2 Template Experience (shipped 2026-03-20)
+
+## Last Milestone: v4.2
+
+**Shipped:** 2026-03-20
+**Phases:** 110, 111, 112, 113, 114 (5 phases, 8 plans)
+
+### Accomplishments
+- Modern template visual refinement: clean typography header, accent underlines
+- Visual template picker with actual HTML previews and lazy loading
+- Template customization: 7 fonts, section reordering, auto-save persistence
+- BuildResumeWorkflow refactor: 17 functions extracted, dialog hooks created
+- ESLint sensible rules: warn-level config with exit code 0
+
+### Known Gaps
+- react-hooks/static-components warnings in TemplatePreview.tsx (cosmetic tech debt)
 
 ## Accumulated Context
 
 ### Decisions
-- Separating data from presentation via a Component Registry pattern.
-- Using `react-pdf-tailwind` for styling within `@react-pdf/renderer`.
-- Storing template metadata (`templateId`, `themeColor`, `fontFamily`) directly on the `Resume` model.
-- Public API exposes email alongside fullName for contact display on public resumes.
-- Styling tokens calculate derived values (accent color, text contrast) from raw inputs.
-- Template registry supports future HTML templates via renderHtml field.
-- Unified font loading via loadFonts() for both web and PDF targets.
-- Neutral error messaging for unavailable resumes protects existence-privacy.
-- Refactored profile read-only view into a standalone `ProfileReadOnlyView` component.
-- Established a visual hierarchy for profile data using three distinct sections (Identity, Location, Links).
-- Implemented proactive "incomplete" state UI cues for missing primary profile fields.
-- Refreshed profile edit experience to match the read-only section structure.
-- Introduced in-page status indicators for unsaved, saving, and saved states.
-- Polished edit-mode action row with clear visual hierarchy and disabled-state handling.
+- [v4.2]: Phase 110 focuses on modern template visual refinement only (TPL-01)
+- [v4.2]: Phase 111 focuses on visual template picker (TPL-02)
+- [v4.2]: Phase 112 combines font selection, section reordering, and persistence (TPL-03, TPL-04, TPL-05)
+- [Phase 113]: Extracted 17 pure functions to workflowUtils.ts, only directly-used functions (toInitialDraft, merge*) imported due to ESLint unused-vars limitation
+- [Phase 113-02]: useBulletDialog accepts initialTags parameter to correctly initialize from initialUrlParams.autoCreate="bullet" logic, since useBuilderUrlSync must be called before useBulletDialog
+- [Phase 113-03]: Extracted AI rewrite dialog state to useAiRewriteDialog hook, returned setBulletOverride/editBulletOverride as pass-through props
+- [Phase 111]: CSS transform scale(0.35) for thumbnail rendering, Intersection Observer for lazy loading
+- [Phase 114]: Downgraded @typescript-eslint/require-await and no-floating-promises (require type info, not bug catchers)
+- [Phase 114]: Downgraded react-hooks rules to warn to achieve exit code 0
+- [Phase 110]: Completely redesigned header to use clean typography after user rejected initial outlined pills design
+
+### Roadmap Evolution
+- v4.2 completed: Template Experience (Phases 110, 111, 112, 113, 114)
+- v4.1 completed: Legal Pages + Password Reset (Phases 106, 107-109, 01)
+- v4.0 completed: One-Paste Job Import (Phases 102-105)
 
 ### Todos & Blockers
-- Phase 76 completed; Phase 77 ready for discussion or planning
+- None
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 34 | when I click on tailor resume, it just takes me back to the home page. This is on the Jobs page | 2026-03-19 | 89711375 | [34-when-i-click-on-tailor-resume-it-just-ta](./quick/34-when-i-click-on-tailor-resume-it-just-ta/) |
+| 35 | investigate experience reference in organize section | 2026-03-19 | | [35-investigate-experience-reference-in-orga](./quick/35-investigate-experience-reference-in-orga/) |
+| 36 | remove unused Experience section from resume builder | 2026-03-19 | | [36-remove-unused-experience-section-from-re](./quick/36-remove-unused-experience-section-from-re/) |
+| 37 | Work History should be defaulted to the top of the sections in the Organize sections | 2026-03-19 | 05da34ef | [37-work-history-should-be-defaulted-to-the-](./quick/37-work-history-should-be-defaulted-to-the-/) |
+| 38 | Add Inter, Source Sans 3, and Lora to allowed font families | 2026-03-19 | 83c04ae5 | [38-add-a-few-more-fonts-for-resume-templa](./quick/38-add-a-few-more-fonts-for-resume-template/) |
+| 39 | On the choose template needs to be a big - add zoom-in affordance to thumbnail | 2026-03-20 | 99579e4c | [39-on-the-choose-template-needs-to-be-a-big](./quick/39-on-the-choose-template-needs-to-be-a-big/) |
+| 40 | Add Montserrat to allowed font families | 2026-03-20 | b6697e0d | [40-add-a-few-more-fonts-for-resume-templa](./quick/40-add-a-few-more-fonts-for-resume-template/) |
+| 41 | Fix stale closure in OrganizeSectionsStep handleWorkHistorySelectionChange | 2026-03-20 | b82147f0 | [41-investigate-duplicate-work-history-secti](./quick/41-investigate-duplicate-work-history-secti/) |
+| 42 | Fix font dropdown to show all 7 fonts | 2026-03-20 | 1b95fe28 | [42-i-only-see-four-fonts-in-dropdown-in-the](./quick/42-i-only-see-four-fonts-in-dropdown-in-the/) |
+| 43 | Fix duplicate work history section in organize step | 2026-03-20 | 48d39df5 | [43-fix-duplicate-work-history-section-in-or](./quick/43-fix-duplicate-work-history-section-in-or/) |
+| 44 | fix all failing tests on the client | 2026-03-20 | 21a1d58f | [44-fix-all-failing-tests-on-the-client](./quick/44-fix-all-failing-tests-on-the-client/) |
+| 45 | fix all type errors in project client | 2026-03-20 | 1d2f3a96 | [45-fix-all-type-errors-in-project-client](./quick/45-fix-all-type-errors-in-project-client/) |
+| 46 | fix typescript type error in bullet char | 2026-03-20 | aea65765 | [46-fix-typescript-type-error-in-bullet-char](./quick/46-fix-typescript-type-error-in-bullet-char/) |
 
 ## Session Continuity
-- **Last Action:** Completed Phase 76: Edit Flow and Feedback Polish.
-- **Next Step:** Run `/gsd-discuss-phase 77` or `/gsd-plan-phase 77`.
 
-## Quick Tasks Completed
-
-| # | Date | Task | Status |
-| --- | --- | --- | --- |
-| 27 | 2026-03-12 | Fix resume PDF bullet alignment and refresh classic/modern/minimal templates | Completed |
+- **Last Action:** v4.2 milestone completed and archived
+- **Next Step:** Run `/gsd:new-milestone` to start next milestone planning

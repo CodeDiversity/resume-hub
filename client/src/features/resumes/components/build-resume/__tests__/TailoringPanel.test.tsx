@@ -82,6 +82,7 @@ const mockDraft: ResumeBuilderDraft = {
     themeColor: '#333333',
     fontFamily: 'Roboto',
   },
+  bulletOverrides: {},
 };
 
 const mockProfile: UserProfileData = {
@@ -136,6 +137,10 @@ const mockProfile: UserProfileData = {
           id: "bullet-1",
           text: "Used React to build apps",
           strength: 0,
+          userId: "",
+          tags: [],
+          createdAt: "",
+          updatedAt: "",
         },
       ],
       startDate: "",
@@ -153,6 +158,10 @@ const mockProfile: UserProfileData = {
           id: "bullet-2",
           text: "Worked with TypeScript",
           strength: 0,
+          userId: "",
+          tags: [],
+          createdAt: "",
+          updatedAt: "",
         },
       ],
       startDate: "",
@@ -182,6 +191,10 @@ const mockActions: ReturnType<typeof useResumeBuilderDraft>["actions"] = {
   setFontFamily: vi.fn(),
   setStyling: vi.fn(),
   resetStyling: vi.fn(),
+  setBulletOverride: vi.fn(),
+  editBulletOverride: vi.fn(),
+  removeBulletOverride: vi.fn(),
+  clearAllBulletOverrides: vi.fn(),
 };
 
 describe("TailoringPanel", () => {

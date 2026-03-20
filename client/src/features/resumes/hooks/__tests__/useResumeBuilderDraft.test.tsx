@@ -40,6 +40,7 @@ describe('useResumeBuilderDraft', () => {
       selections: { bulletIds: ['b-1', 'b-2'], workHistoryBulletIds: ['wh-1'], skillIds: [], projectIds: [] },
       sections: [],
       styling: defaultStyling,
+      bulletOverrides: {},
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
@@ -59,6 +60,7 @@ describe('useResumeBuilderDraft', () => {
       selections: { bulletIds: ['b-1'], workHistoryBulletIds: ['wh-1', 'wh-2'], skillIds: [], projectIds: [] },
       sections: [],
       styling: defaultStyling,
+      bulletOverrides: {},
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
@@ -84,6 +86,7 @@ describe('useResumeBuilderDraft', () => {
       selections: { bulletIds: [], workHistoryBulletIds: [], skillIds: [], projectIds: [] },
       sections: initialSections,
       styling: defaultStyling,
+      bulletOverrides: {},
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
