@@ -20,7 +20,7 @@
 
 - [x] **Phase 110: Modern Template Refinement** — Improve template visual design (TPL-01) - Plan 01 complete
 - [x] **Phase 111: Visual Template Picker** — Show actual template preview thumbnails (TPL-02) - Plan 01 complete
-- [ ] **Phase 112: Template Customization** — Font selection, section reordering with Up/Down buttons, persistence via auto-save (TPL-03, TPL-04, TPL-05)
+- [x] **Phase 112: Template Customization** — Font selection, section reordering with Up/Down buttons, persistence via auto-save (TPL-03, TPL-04, TPL-05) (completed 2026-03-20)
 
 ### Phase Details
 
@@ -76,7 +76,7 @@
 5. Template selection, font, color, and section order auto-save without explicit Save click
 6. Template selection and customization persists when user returns to resume
 
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 - [ ] 112-01-PLAN.md — Auto-save for styling and section order changes
 
 ---
@@ -87,7 +87,7 @@
 |-------|----------------|--------|-----------|
 | 110. Modern Template Refinement | 1/1 | Complete    | 2026-03-19 |
 | 111. Visual Template Picker | 1/1 | Complete    | 2026-03-19 |
-| 112. Template Customization | 0/1 | Not started | - |
+| 112. Template Customization | 1/1 | Complete   | 2026-03-20 |
 
 ---
 
