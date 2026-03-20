@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { showSnackbar } from '@/shared/store/snackbarSlice';
+import { showSnackbar } from '@/features/ui/uiSlice';
 import type { AppDispatch } from '@/store';
 
 interface UseAiRewriteDialogParams {
