@@ -34,7 +34,7 @@ export default function SkillsSection({ tw, themeColor, skills, sectionVariant }
     return (
       <PDFSection tw={tw} themeColor={themeColor} title="Skills" variant={sectionVariant}>
         <View style={tw('flex-row flex-wrap')}>
-          {skills.map((skill, _skillIndex) => (
+          {skills.map((skill) => (
             <View
               key={skill.id}
               style={{
