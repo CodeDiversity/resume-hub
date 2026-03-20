@@ -82,9 +82,10 @@ progress:
 | 38 | Add Inter, Source Sans 3, and Lora to allowed font families | 2026-03-19 | 83c04ae5 | [38-add-a-few-more-fonts-for-resume-templa](./quick/38-add-a-few-more-fonts-for-resume-template/) |
 | 39 | On the choose template needs to be a big - add zoom-in affordance to thumbnail | 2026-03-20 | 99579e4c | [39-on-the-choose-template-needs-to-be-a-big](./quick/39-on-the-choose-template-needs-to-be-a-big/) |
 | 40 | Add Montserrat to allowed font families | 2026-03-20 | b6697e0d | [40-add-a-few-more-fonts-for-resume-templa](./quick/40-add-a-few-more-fonts-for-resume-template/) |
+| 41 | Fix stale closure in OrganizeSectionsStep handleWorkHistorySelectionChange | 2026-03-20 | b82147f0 | [41-investigate-duplicate-work-history-secti](./quick/41-investigate-duplicate-work-history-secti/) |
 | 42 | Fix font dropdown to show all 7 fonts | 2026-03-20 | 1b95fe28 | [42-i-only-see-four-fonts-in-dropdown-in-the](./quick/42-i-only-see-four-fonts-in-dropdown-in-the/) |
 
 ## Session Continuity
 
-- **Last Action:** Completed quick task 42 - Fix font dropdown to show all 7 fonts
+- **Last Action:** Completed quick task 41 - Fix stale closure in OrganizeSectionsStep handleWorkHistorySelectionChange
 - **Next Step:** `/gsd:plan-phase 112` for template customization (TPL-03, TPL-04, TPL-05)
