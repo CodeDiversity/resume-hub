@@ -80,8 +80,9 @@ progress:
 | 36 | remove unused Experience section from resume builder | 2026-03-19 | | [36-remove-unused-experience-section-from-re](./quick/36-remove-unused-experience-section-from-re/) |
 | 37 | Work History should be defaulted to the top of the sections in the Organize sections | 2026-03-19 | 05da34ef | [37-work-history-should-be-defaulted-to-the-](./quick/37-work-history-should-be-defaulted-to-the-/) |
 | 38 | Add Inter, Source Sans 3, and Lora to allowed font families | 2026-03-19 | 83c04ae5 | [38-add-a-few-more-fonts-for-resume-templa](./quick/38-add-a-few-more-fonts-for-resume-template/) |
+| 39 | On the choose template needs to be a big - add zoom-in affordance to thumbnail | 2026-03-20 | 99579e4c | [39-on-the-choose-template-needs-to-be-a-big](./quick/39-on-the-choose-template-needs-to-be-a-big/) |
 
 ## Session Continuity
 
-- **Last Action:** Completed Phase 111-01 - Visual template picker with rendered HTML previews
+- **Last Action:** Completed quick task 39 - add zoom-in affordance to template thumbnail
 - **Next Step:** `/gsd:plan-phase 112` for template customization (TPL-03, TPL-04, TPL-05)
