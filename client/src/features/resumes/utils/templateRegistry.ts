@@ -14,6 +14,8 @@ import MinimalTemplate from '@/features/resumes/components/resume-pdf/templates/
 import ClassicHtml from '@/features/resumes/components/templates/ClassicHtml';
 import ModernHtml from '@/features/resumes/components/templates/ModernHtml';
 import MinimalHtml from '@/features/resumes/components/templates/MinimalHtml';
+import TwoColumnTemplate from '@/features/resumes/components/resume-pdf/templates/TwoColumnTemplate';
+import TwoColumnHtml from '@/features/resumes/components/templates/TwoColumnHtml';
 
 export interface TemplateProps {
   name: string;
@@ -34,7 +36,7 @@ export interface TemplateProps {
   stylingTokens?: StylingTokens;
 }
 
-export type TemplateId = 'classic' | 'modern' | 'minimal';
+export type TemplateId = 'classic' | 'modern' | 'minimal' | 'two-column';
 
 /**
  * Template definition with both HTML and PDF renderers.
@@ -53,6 +55,7 @@ export const templateRegistry: Record<TemplateId, FC<TemplateProps>> = {
   classic: ClassicTemplate,
   modern: ModernTemplate,
   minimal: MinimalTemplate,
+  'two-column': TwoColumnTemplate,
 };
 
 /**
@@ -76,6 +79,12 @@ export const templateDefinitions: TemplateDefinition[] = [
     name: 'Minimal',
     renderPdf: MinimalTemplate,
     renderHtml: MinimalHtml,
+  },
+  {
+    id: 'two-column',
+    name: 'Two-Column',
+    renderPdf: TwoColumnTemplate,
+    renderHtml: TwoColumnHtml,
   },
 ];
 
@@ -118,6 +127,7 @@ export const htmlTemplateRegistry: Record<TemplateId, FC<TemplateProps>> = {
   classic: ClassicHtml,
   modern: ModernHtml,
   minimal: MinimalHtml,
+  'two-column': TwoColumnHtml,
 };
 
 /**
