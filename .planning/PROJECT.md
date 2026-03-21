@@ -16,6 +16,9 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ TPL-20: Bold PDF template with 12px left accent bar, 28px bold name, high-contrast headers — v4.3
 - ✓ TPL-21: Bold HTML template matching Bold PDF layout exactly, semantic HTML for ATS — v4.3
 - ✓ TPL-22: Bold template registered in template system and verified ATS-compliant — v4.3
+- ✓ TPL-24: Executive and Bold templates integrated into ALLOWED_TEMPLATE_IDS — v4.3
+- ✓ TPL-25: Executive and Bold visible in visual template picker (6 templates, 2x3 grid) — v4.3
+- ✓ TPL-26: Arial added to FONT_OPTIONS (8 fonts total) — v4.3
 - ✓ Two-Column template (TPL-16, TPL-17, TPL-18) — v4.3
 
 ### v4.2 Template Experience
@@ -142,4 +145,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-21 after v4.3 milestone completed*
+*Last updated: 2026-03-21 after phase 118 integration completed*
