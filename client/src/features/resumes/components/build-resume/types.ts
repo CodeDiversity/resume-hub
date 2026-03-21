@@ -1,7 +1,7 @@
 // Re-export types from shared config for type safety
 // These must match the values in shared/src/resume-template-config.ts
 import type { Bullet } from '@/services/bullets';
-export type TemplateId = 'classic' | 'modern' | 'minimal' | 'two-column';
+export type TemplateId = 'classic' | 'modern' | 'minimal' | 'two-column' | 'executive' | 'bold';
 export type FontFamily = 'Inter' | 'Roboto' | 'Open Sans' | 'Lato' | 'Source Sans 3' | 'Montserrat' | 'Lora' | 'Arial';
 
 export const RESUME_BUILDER_STAGES = [
