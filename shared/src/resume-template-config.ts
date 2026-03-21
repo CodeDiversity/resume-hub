@@ -4,7 +4,7 @@
  */
 
 // Allowed template IDs
-export const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal'] as const;
+export const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal', 'two-column'] as const;
 export type TemplateId = (typeof ALLOWED_TEMPLATE_IDS)[number];
 
 // Allowed font families (ATS-safe fonts)

@@ -30,6 +30,11 @@ const TEMPLATES = [
     name: 'Minimal',
     description: 'Quiet typography with airy spacing',
   },
+  {
+    id: 'two-column' as TemplateId,
+    name: 'Two-Column',
+    description: 'Left sidebar with contact and skills, right column with experience',
+  },
 ] as const;
 
 export default function TemplateGallery({

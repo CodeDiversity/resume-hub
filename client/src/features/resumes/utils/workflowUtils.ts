@@ -14,7 +14,7 @@ export const DEFAULT_TEMPLATE_CONFIG = {
   fontFamily: 'Roboto',
 } as const;
 
-export const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal'] as const;
+export const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal', 'two-column'] as const;
 export const ALLOWED_FONT_FAMILIES = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Source Sans 3', 'Montserrat', 'Lora'] as const;
 
 export function isValidHexColor(color: string): boolean {
