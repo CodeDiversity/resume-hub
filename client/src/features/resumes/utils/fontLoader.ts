@@ -59,77 +59,89 @@ function loadWebFonts(): void {
 
 /**
  * Register all allowed ATS-safe fonts for react-pdf.
- * Using direct, verified TTF/OTF links from official GitHub repositories
- * to ensure stable access and correct font formats.
+ * All google/fonts-hosted fonts now use variable font format ([wght].ttf).
+ * Variable fonts contain all weights in one file; react-pdf uses font-variation-settings
+ * internally to select the correct weight when fontWeight is specified.
  */
 function registerPdfFonts(): void {
-  // Roboto - Official googlefonts repository
-  const robotoBase = 'https://raw.githubusercontent.com/googlefonts/roboto/main/src/hinted';
+  // Roboto - Variable font (Roboto[wdth,wght].ttf contains all weights)
+  // Note: wdth axis controls width, wght axis controls weight
   Font.register({
     family: 'Roboto',
     fonts: [
-      { src: `${robotoBase}/Roboto-Regular.ttf`, fontWeight: 'normal' },
-      { src: `${robotoBase}/Roboto-Bold.ttf`, fontWeight: 'bold' },
-      { src: `${robotoBase}/Roboto-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
-      { src: `${robotoBase}/Roboto-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/Roboto[wdth,wght].ttf' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/Roboto-Italic[wdth,wght].ttf', fontStyle: 'italic' },
     ] satisfies PdfFontSource[],
   });
 
-  // Inter - Official rsms repository (v3.19)
-  const interBase = 'https://raw.githubusercontent.com/rsms/inter/v3.19/docs/font-files';
-  const interFonts = [
-    { src: `${interBase}/Inter-Regular.otf`, fontWeight: 'normal' },
-    { src: `${interBase}/Inter-Bold.otf`, fontWeight: 'bold' },
-  ] satisfies PdfFontSource[];
-  Font.register({ family: 'Inter', fonts: interFonts });
+  // Inter - Variable font (Inter[opsz,wght].ttf contains all weights)
+  Font.register({
+    family: 'Inter',
+    fonts: [
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter[opsz,wght].ttf' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter-Italic[opsz,wght].ttf', fontStyle: 'italic' },
+    ] satisfies PdfFontSource[],
+  });
 
-  // Open Sans - Official googlefonts repository
-  const openSansBase = 'https://raw.githubusercontent.com/googlefonts/opensans/main/fonts/ttf';
-  const openSansFonts = [
-    { src: `${openSansBase}/OpenSans-Regular.ttf`, fontWeight: 'normal' },
-    { src: `${openSansBase}/OpenSans-Bold.ttf`, fontWeight: 'bold' },
-    { src: `${openSansBase}/OpenSans-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
-    { src: `${openSansBase}/OpenSans-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
-  ] satisfies PdfFontSource[];
-  Font.register({ family: 'Open Sans', fonts: openSansFonts });
-  Font.register({ family: 'Open_Sans', fonts: openSansFonts }); // Compatibility with underscores
+  // Open Sans - Variable font
+  Font.register({
+    family: 'Open Sans',
+    fonts: [
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/opensans/OpenSans[wdth,wght].ttf' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/opensans/OpenSans-Italic[wdth,wght].ttf', fontStyle: 'italic' },
+    ] satisfies PdfFontSource[],
+  });
+  Font.register({
+    family: 'Open_Sans',
+    fonts: [
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/opensans/OpenSans[wdth,wght].ttf' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/opensans/OpenSans-Italic[wdth,wght].ttf', fontStyle: 'italic' },
+    ] satisfies PdfFontSource[],
+  });
 
-  // Lato - Official google/fonts repository
+  // Lato - Static fonts (still available in google/fonts)
   const latoBase = 'https://raw.githubusercontent.com/google/fonts/main/ofl/lato';
-  const latoFonts = [
-    { src: `${latoBase}/Lato-Regular.ttf`, fontWeight: 'normal' },
-    { src: `${latoBase}/Lato-Bold.ttf`, fontWeight: 'bold' },
-    { src: `${latoBase}/Lato-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
-    { src: `${latoBase}/Lato-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
-  ] satisfies PdfFontSource[];
-  Font.register({ family: 'Lato', fonts: latoFonts });
+  Font.register({
+    family: 'Lato',
+    fonts: [
+      { src: `${latoBase}/Lato-Regular.ttf`, fontWeight: 'normal' },
+      { src: `${latoBase}/Lato-Bold.ttf`, fontWeight: 'bold' },
+      { src: `${latoBase}/Lato-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
+      { src: `${latoBase}/Lato-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
+    ] satisfies PdfFontSource[],
+  });
 
-  // Source Sans 3 - Official adobe-fonts repository
-  const sourceSansBase = 'https://raw.githubusercontent.com/adobe-fonts/source-sans/release/OTF';
-  const sourceSansFonts = [
-    { src: `${sourceSansBase}/SourceSans3-Regular.otf`, fontWeight: 'normal' },
-    { src: `${sourceSansBase}/SourceSans3-Bold.otf`, fontWeight: 'bold' },
-  ] satisfies PdfFontSource[];
-  Font.register({ family: 'Source Sans 3', fonts: sourceSansFonts });
-  Font.register({ family: 'Source_Sans_3', fonts: sourceSansFonts }); // Compatibility with underscores
+  // Source Sans 3 - Variable font (from adobe-fonts repository)
+  Font.register({
+    family: 'Source Sans 3',
+    fonts: [
+      { src: 'https://raw.githubusercontent.com/adobe-fonts/source-sans/release/OTF/SourceSans3[wght].ttf' },
+      { src: 'https://raw.githubusercontent.com/adobe-fonts/source-sans/release/OTF/SourceSans3-Italic[wght].ttf', fontStyle: 'italic' },
+    ] satisfies PdfFontSource[],
+  });
+  Font.register({
+    family: 'Source_Sans_3',
+    fonts: [
+      { src: 'https://raw.githubusercontent.com/adobe-fonts/source-sans/release/OTF/SourceSans3[wght].ttf' },
+      { src: 'https://raw.githubusercontent.com/adobe-fonts/source-sans/release/OTF/SourceSans3-Italic[wght].ttf', fontStyle: 'italic' },
+    ] satisfies PdfFontSource[],
+  });
 
-  // Lora - Official google/fonts repository
-  const loraBase = 'https://raw.githubusercontent.com/google/fonts/main/ofl/lora';
-  const loraFonts = [
-    { src: `${loraBase}/Lora-Regular.ttf`, fontWeight: 'normal' },
-    { src: `${loraBase}/Lora-Bold.ttf`, fontWeight: 'bold' },
-    { src: `${loraBase}/Lora-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
-    { src: `${loraBase}/Lora-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
-  ] satisfies PdfFontSource[];
-  Font.register({ family: 'Lora', fonts: loraFonts });
+  // Lora - Variable font
+  Font.register({
+    family: 'Lora',
+    fonts: [
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora[wght].ttf' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora-Italic[wght].ttf', fontStyle: 'italic' },
+    ] satisfies PdfFontSource[],
+  });
 
-  // Montserrat - Official google/fonts repository (variable font format)
-  // Using [wght] variable fonts since Montserrat moved to variable font distribution
+  // Montserrat - Variable font
   Font.register({
     family: 'Montserrat',
     fonts: [
-      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat[wght].ttf', fontWeight: 'normal' },
-      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat[wght].ttf', fontWeight: 'bold' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat[wght].ttf' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat-Italic[wght].ttf', fontStyle: 'italic' },
     ] satisfies PdfFontSource[],
   });
 }
