@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.3
 milestone_name: Template Variety
 current_phase: 115
-status: defining
-last_updated: "2026-03-20T17:30:00Z"
-last_activity: "2026-03-20 — v4.3 milestone started"
+status: planning
+last_updated: "2026-03-20T17:35:00Z"
+last_activity: "2026-03-20 — v4.3 roadmap created, phases 115-118 defined"
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 8
-  completed_plans: 8
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 13
+  completed_plans: 0
 ---
 
 # Project State: Resume Hub
@@ -32,7 +32,19 @@ progress:
 - **Quality:** 100% requirements verified in v4.2
 - **Last Milestone:** v4.2 Template Experience (shipped 2026-03-20)
 
-## Last Milestone: v4.2
+## Last Milestone: v4.3
+
+**Status:** Planning (roadmap created)
+**Phases:** 115, 116, 117, 118 (4 phases, 13 plans)
+
+| Phase | Focus | Requirements |
+|-------|-------|--------------|
+| 115 | Two-Column Template | TPL-14, TPL-15, TPL-16 |
+| 116 | Executive Template | TPL-17, TPL-18, TPL-19 |
+| 117 | Bold Template | TPL-20, TPL-21, TPL-22 |
+| 118 | Integration | TPL-23, TPL-24, TPL-25, TPL-26 |
+
+## Previous Milestone: v4.2
 
 **Shipped:** 2026-03-20
 **Phases:** 110, 111, 112, 113, 114 (5 phases, 8 plans)
@@ -62,7 +74,7 @@ progress:
 - [Phase 110]: Completely redesigned header to use clean typography after user rejected initial outlined pills design
 
 ### Roadmap Evolution
-- v4.3 in progress: Template Variety (adding Two-Column, Executive, Bold templates)
+- v4.3 in progress: Template Variety (Phases 115-118, roadmap created)
 - v4.2 completed: Template Experience (Phases 110, 111, 112, 113, 114)
 - v4.1 completed: Legal Pages + Password Reset (Phases 106, 107-109, 01)
 - v4.0 completed: One-Paste Job Import (Phases 102-105)
@@ -91,6 +103,6 @@ progress:
 
 ## Session Continuity
 
-- **Last Action:** v4.2 milestone completed and archived
-- **Last activity:** 2026-03-21 - Completed quick task 47: the resume preview keeps refreshing/flickering it seems
-- **Next Step:** Run `/gsd:new-milestone` to start next milestone planning
+- **Last Action:** v4.3 roadmap created with phases 115-118
+- **Last activity:** 2026-03-20 — v4.3 roadmap created, phases 115-118 defined
+- **Next Step:** Begin Phase 115 implementation (Two-Column Template)

@@ -61,19 +61,19 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TPL-14 | Phase 1 | Pending |
-| TPL-15 | Phase 1 | Pending |
-| TPL-16 | Phase 1 | Pending |
-| TPL-17 | Phase 2 | Pending |
-| TPL-18 | Phase 2 | Pending |
-| TPL-19 | Phase 2 | Pending |
-| TPL-20 | Phase 3 | Pending |
-| TPL-21 | Phase 3 | Pending |
-| TPL-22 | Phase 3 | Pending |
-| TPL-23 | Phase 4 | Pending |
-| TPL-24 | Phase 4 | Pending |
-| TPL-25 | Phase 4 | Pending |
-| TPL-26 | Phase 4 | Pending |
+| TPL-14 | Phase 115 | Pending |
+| TPL-15 | Phase 115 | Pending |
+| TPL-16 | Phase 115 | Pending |
+| TPL-17 | Phase 116 | Pending |
+| TPL-18 | Phase 116 | Pending |
+| TPL-19 | Phase 116 | Pending |
+| TPL-20 | Phase 117 | Pending |
+| TPL-21 | Phase 117 | Pending |
+| TPL-22 | Phase 117 | Pending |
+| TPL-23 | Phase 118 | Pending |
+| TPL-24 | Phase 118 | Pending |
+| TPL-25 | Phase 118 | Pending |
+| TPL-26 | Phase 118 | Pending |
 
 **Coverage:**
 - v4.3 requirements: 13 total
@@ -82,4 +82,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-20*
-*Last updated: 2026-03-20 after v4.3 milestone started*
+*Last updated: 2026-03-20 — v4.3 roadmap created (phases 115-118)*
