@@ -123,15 +123,15 @@ function registerPdfFonts(): void {
   ] satisfies PdfFontSource[];
   Font.register({ family: 'Lora', fonts: loraFonts });
 
-  // Montserrat - Official google/fonts repository
-  const montserratBase = 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat';
-  const montserratFonts = [
-    { src: `${montserratBase}/Montserrat-Regular.ttf`, fontWeight: 'normal' },
-    { src: `${montserratBase}/Montserrat-Bold.ttf`, fontWeight: 'bold' },
-    { src: `${montserratBase}/Montserrat-Italic.ttf`, fontWeight: 'normal', fontStyle: 'italic' },
-    { src: `${montserratBase}/Montserrat-BoldItalic.ttf`, fontWeight: 'bold', fontStyle: 'italic' },
-  ] satisfies PdfFontSource[];
-  Font.register({ family: 'Montserrat', fonts: montserratFonts });
+  // Montserrat - Official google/fonts repository (variable font format)
+  // Using [wght] variable fonts since Montserrat moved to variable font distribution
+  Font.register({
+    family: 'Montserrat',
+    fonts: [
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat[wght].ttf', fontWeight: 'normal' },
+      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat[wght].ttf', fontWeight: 'bold' },
+    ] satisfies PdfFontSource[],
+  });
 }
 
 /**
