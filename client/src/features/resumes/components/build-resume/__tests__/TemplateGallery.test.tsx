@@ -9,7 +9,7 @@ describe("TemplateGallery", () => {
     vi.clearAllMocks();
   });
 
-  it("renders all three template options", () => {
+  it("renders all four template options", () => {
     render(
       <TemplateGallery
         selectedTemplateId="classic"
@@ -32,7 +32,7 @@ describe("TemplateGallery", () => {
 
     // The Modern card should have primary.main border color (selected)
     const cards = screen.getAllByRole("radio");
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
   });
 
   it("calls onTemplateChange when a template is clicked", () => {
