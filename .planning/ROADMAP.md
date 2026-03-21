@@ -26,14 +26,13 @@
 </details>
 
 ---
-
 <details>
 <summary>🔄 v4.3: Template Variety (Phases 115-118) — IN PROGRESS</summary>
 
 - [x] Phase 115: Two-Column Template — TPL-14, TPL-15, TPL-16 (4 plans)
 - [ ] Phase 116: Executive Template — TPL-17, TPL-18, TPL-19 (3 plans)
 - [ ] Phase 117: Bold Template — TPL-20, TPL-21, TPL-22 (3 plans)
-- [ ] Phase 118: Integration — TPL-23, TPL-24, TPL-25, TPL-26 (4 plans)
+- [ ] Phase 118: Integration — TPL-23, TPL-24, TPL-25, TPL-26 (2 plans)
 
 ### Phase 115 — Two-Column Template
 
@@ -97,17 +96,15 @@
 
 | # | Plan | Verifier |
 |---|------|----------|
-| 118-01 | Register all 3 new templates in templateRegistry.ts, templateDefinitions, htmlTemplateRegistry | All 3 template IDs present in all 3 registries |
-| 118-02 | Add all 3 new template IDs to ALLOWED_TEMPLATE_IDS in resume-template-config.ts | All 6 template IDs (3 existing + 3 new) allowed |
-| 118-03 | Add all 3 new templates to visual picker with preview thumbnails | All 6 templates visible in picker |
-| 118-04 | Verify all 3 new templates support theme color customization and all 8 font families | Theme color picker and font dropdown work for all templates |
+| 118-01 | Update ALLOWED_TEMPLATE_IDS with executive/bold, add templates to TemplateGallery, update TemplatePreview | TPL-24, TPL-25: All 6 templates in picker, all 6 IDs valid |
+| 118-02 | Add Arial to FONT_OPTIONS, create integration tests | TPL-26: All 8 fonts available in ResumeStyleControls |
 
 **Success Criteria:**
-1. All 3 new template IDs appear in templateRegistry.ts, templateDefinitions, and htmlTemplateRegistry
-2. All 3 new template IDs are present in ALLOWED_TEMPLATE_IDS
-3. All 3 new templates appear in visual template picker with preview thumbnails
+1. All 3 new template IDs appear in templateRegistry.ts, templateDefinitions, and htmlTemplateRegistry (TPL-23 - ALREADY DONE)
+2. All 3 new template IDs are present in ALLOWED_TEMPLATE_IDS (TPL-24)
+3. All 3 new templates appear in visual template picker with preview thumbnails (TPL-25)
 4. User can apply theme color customization to all 3 new templates
-5. User can apply all 8 font families to all 3 new templates
+5. User can apply all 8 font families to all 3 new templates (TPL-26)
 6. Resume builder workflow completes end-to-end for all 3 new templates (select, customize, preview, download PDF)
 
 </details>
