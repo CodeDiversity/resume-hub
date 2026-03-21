@@ -8,20 +8,15 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: v4.3 Template Variety
-
-**Goal:** Add 3 new resume template layouts (Two-Column, Executive, Bold) to expand user choice beyond the existing 3 templates.
-
-**Target features:**
-- Two-Column layout template (sidebar + main content)
-- Executive layout template (traditional formal styling)
-- Bold layout template (strong accent bar, high contrast)
-- All new templates require HTML and PDF renderers
-- All new templates must be ATS-friendly
-
----
-
 ## Validated (Shipped)
+
+### v4.3 Template Variety
+
+- ✓ TPL-19: Executive template with centered header, full-width accent line, formal serif name — v4.3
+- ✓ TPL-20: Bold PDF template with 12px left accent bar, 28px bold name, high-contrast headers — v4.3
+- ✓ TPL-21: Bold HTML template matching Bold PDF layout exactly, semantic HTML for ATS — v4.3
+- ✓ TPL-22: Bold template registered in template system and verified ATS-compliant — v4.3
+- ✓ Two-Column template (TPL-16, TPL-17, TPL-18) — v4.3
 
 ### v4.2 Template Experience
 
@@ -147,4 +142,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-20 after v4.3 milestone started*
+*Last updated: 2026-03-21 after v4.3 milestone completed*
