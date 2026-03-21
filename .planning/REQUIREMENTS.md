@@ -64,13 +64,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TPL-14 | Phase 115 | Complete |
 | TPL-15 | Phase 115 | Complete |
 | TPL-16 | Phase 115 | Complete |
-| TPL-17 | Phase 116 | Pending |
-| TPL-18 | Phase 116 | Pending |
-| TPL-19 | Phase 116 | Pending |
+| TPL-17 | Phase 119 | Pending |
+| TPL-18 | Phase 119 | Pending |
+| TPL-19 | Phase 119 | Pending |
 | TPL-20 | Phase 117 | Complete |
 | TPL-21 | Phase 117 | Complete |
 | TPL-22 | Phase 117 | Complete |
-| TPL-23 | Phase 118 | Pending |
+| TPL-23 | Phase 119 | Pending |
 | TPL-24 | Phase 118 | Complete |
 | TPL-25 | Phase 118 | Complete |
 | TPL-26 | Phase 118 | Complete |
@@ -79,7 +79,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 - v4.3 requirements: 13 total
 - Mapped to phases: 13
 - Unmapped: 0 ✓
+- Gap closure: Phase 119 (TPL-17, 18, 19, 23), Phase 119.1 (test fix)
 
 ---
 *Requirements defined: 2026-03-20*
-*Last updated: 2026-03-20 — v4.3 roadmap created (phases 115-118)*
+*Last updated: 2026-03-21 — v4.3 gap closure phases added (119, 119.1)*
