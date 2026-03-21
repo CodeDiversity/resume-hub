@@ -18,6 +18,8 @@ import TwoColumnTemplate from '@/features/resumes/components/resume-pdf/template
 import TwoColumnHtml from '@/features/resumes/components/templates/TwoColumnHtml';
 import ExecutiveTemplate from '@/features/resumes/components/resume-pdf/templates/ExecutiveTemplate';
 import ExecutiveHtml from '@/features/resumes/components/templates/ExecutiveHtml';
+import BoldTemplate from '@/features/resumes/components/resume-pdf/templates/BoldTemplate';
+import BoldHtml from '@/features/resumes/components/templates/BoldHtml';
 
 export interface TemplateProps {
   name: string;
@@ -38,7 +40,7 @@ export interface TemplateProps {
   stylingTokens?: StylingTokens;
 }
 
-export type TemplateId = 'classic' | 'modern' | 'minimal' | 'two-column' | 'executive';
+export type TemplateId = 'classic' | 'modern' | 'minimal' | 'two-column' | 'executive' | 'bold';
 
 /**
  * Template definition with both HTML and PDF renderers.
@@ -59,6 +61,7 @@ export const templateRegistry: Record<TemplateId, FC<TemplateProps>> = {
   minimal: MinimalTemplate,
   'two-column': TwoColumnTemplate,
   'executive': ExecutiveTemplate,
+  'bold': BoldTemplate,
 };
 
 /**
@@ -94,6 +97,12 @@ export const templateDefinitions: TemplateDefinition[] = [
     name: 'Executive',
     renderPdf: ExecutiveTemplate,
     renderHtml: ExecutiveHtml,
+  },
+  {
+    id: 'bold',
+    name: 'Bold',
+    renderPdf: BoldTemplate,
+    renderHtml: BoldHtml,
   },
 ];
 
@@ -138,6 +147,7 @@ export const htmlTemplateRegistry: Record<TemplateId, FC<TemplateProps>> = {
   minimal: MinimalHtml,
   'two-column': TwoColumnHtml,
   'executive': ExecutiveHtml,
+  'bold': BoldHtml,
 };
 
 /**
