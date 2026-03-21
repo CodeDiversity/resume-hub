@@ -124,3 +124,4 @@ Plan: Not started
 - **Last Action:** v4.3 roadmap created with phases 115-118
 - **Last activity:** 2026-03-21
 - **Next Step:** Begin Phase 115 implementation (Two-Column Template)
+| 2026-03-21 | fast | Fix ESLint warning: component creation during render in TemplatePreview.tsx | ✅ |

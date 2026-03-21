@@ -64,13 +64,11 @@ describe("ModernTemplate", () => {
           id: "1",
           title: "Software Engineer",
           company: "Tech Inc",
-          description: "",
+          jobDescription: "",
           userId: "1",
           createdAt: "",
           updatedAt: "",
         }}
-        bullets={[]}
-        sections={[]}
         visibleSections={[]}
         sectionBullets={new Map()}
         workHistory={[]}
@@ -96,13 +94,11 @@ describe("ModernTemplate", () => {
           id: "1",
           title: "Software Engineer",
           company: "Tech Inc",
-          description: "",
+          jobDescription: "",
           userId: "1",
           createdAt: "",
           updatedAt: "",
         }}
-        bullets={[]}
-        sections={[]}
         visibleSections={[]}
         sectionBullets={new Map()}
         workHistory={[]}
@@ -134,13 +130,11 @@ describe("ModernTemplate", () => {
           id: "1",
           title: "Software Engineer",
           company: "Tech Inc",
-          description: "",
+          jobDescription: "",
           userId: "1",
           createdAt: "",
           updatedAt: "",
         }}
-        bullets={[]}
-        sections={[]}
         visibleSections={[]}
         sectionBullets={new Map()}
         workHistory={[]}
