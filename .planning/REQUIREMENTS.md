@@ -10,7 +10,7 @@ Requirements for adding 3 new template layouts. Each template requires both PDF 
 ### Template: Two-Column
 
 - [x] **TPL-14**: Two-Column PDF template — left sidebar (name, contact, skills), right main column (experience, education, etc.)
-- [ ] **TPL-15**: Two-Column HTML template — same layout as PDF, consistent rendering in browser preview
+- [x] **TPL-15**: Two-Column HTML template — same layout as PDF, consistent rendering in browser preview
 - [ ] **TPL-16**: Two-Column template is ATS-friendly (CSS flexbox layout, logical reading order, no HTML tables for structure)
 
 ### Template: Executive
@@ -62,7 +62,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TPL-14 | Phase 115 | Complete |
-| TPL-15 | Phase 115 | Pending |
+| TPL-15 | Phase 115 | Complete |
 | TPL-16 | Phase 115 | Pending |
 | TPL-17 | Phase 116 | Pending |
 | TPL-18 | Phase 116 | Pending |
