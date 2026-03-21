@@ -43,7 +43,7 @@ export const TwoColumnHtml: React.FC<TwoColumnHtmlProps> = ({
       display: 'flex' as const,
       flexDirection: 'row' as const,
       width: '100%',
-      minHeight: '100%',
+      minHeight: '100vh',
     },
     sidebarContainer: {
       width: '30%',
@@ -52,6 +52,8 @@ export const TwoColumnHtml: React.FC<TwoColumnHtmlProps> = ({
       display: 'flex' as const,
       flexDirection: 'column' as const,
       gap: '0px',
+      alignSelf: 'stretch' as const,
+      minWidth: 0,
     },
     sidebarName: {
       fontSize: '20px',

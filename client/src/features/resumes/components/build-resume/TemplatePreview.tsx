@@ -25,6 +25,7 @@ import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 import { ModernHtml } from '@/features/resumes/components/templates/ModernHtml';
 import { ClassicHtml } from '@/features/resumes/components/templates/ClassicHtml';
 import { MinimalHtml } from '@/features/resumes/components/templates/MinimalHtml';
+import { TwoColumnHtml } from '@/features/resumes/components/templates/TwoColumnHtml';
 import { SAMPLE_RESUME_DATA } from '@/features/resumes/components/build-resume/templatePreviewData';
 
 interface TemplatePreviewProps {
@@ -40,6 +41,7 @@ const TEMPLATE_THEME_COLORS: Record<TemplateId, string> = {
   modern: '#2563eb',
   classic: '#334155',
   minimal: '#9a3412',
+  'two-column': '#7c3aed',
 };
 
 /**
@@ -49,6 +51,7 @@ const TEMPLATE_NAMES: Record<TemplateId, string> = {
   modern: 'Modern',
   classic: 'Classic',
   minimal: 'Minimal',
+  'two-column': 'Two-Column',
 };
 
 /**
@@ -62,6 +65,8 @@ function getHtmlTemplateComponent(id: TemplateId) {
       return ClassicHtml;
     case 'minimal':
       return MinimalHtml;
+    case 'two-column':
+      return TwoColumnHtml;
     default:
       return ModernHtml;
   }
@@ -150,7 +155,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   const previewData: TemplateProps = {
     ...SAMPLE_RESUME_DATA,
     themeColor,
-    fontFamily: templateId === 'minimal' ? 'Georgia' : templateId === 'classic' ? 'Roboto' : 'Inter',
+    fontFamily: templateId === 'minimal' ? 'Georgia' : templateId === 'classic' ? 'Roboto' : templateId === 'two-column' ? 'Inter' : 'Inter',
   };
 
   return (
@@ -187,6 +192,8 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
               ? 'linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%)'
               : templateId === 'classic'
               ? 'linear-gradient(135deg, #f9fafb 0%, #e5e7eb 100%)'
+              : templateId === 'two-column'
+              ? 'linear-gradient(135deg, #ede9fe 0%, #f3e8ff 100%)'
               : 'linear-gradient(135deg, #fefce8 0%, #fff7ed 100%)',
             display: 'flex',
             alignItems: 'center',

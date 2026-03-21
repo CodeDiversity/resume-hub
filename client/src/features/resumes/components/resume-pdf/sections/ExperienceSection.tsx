@@ -30,11 +30,11 @@ export default function ExperienceSection({
     <PDFSection tw={tw} themeColor={themeColor} title={WORK_HISTORY_TITLE} variant={sectionVariant}>
       {workHistory.map((job) => (
         <View key={job.id} style={tw('mb-4')}>
-          <View style={tw('flex-row justify-between mb-1')}>
-            <Text style={tw('text-sm font-bold')}>
+          <View style={tw('flex-row flex-wrap items-baseline mb-1')}>
+            <Text style={tw('text-sm font-bold flex-1 mr-2')}>
               {job.title}{job.company ? ` at ${job.company}` : ''}
             </Text>
-            <Text style={tw('text-xs italic text-gray-700')}>
+            <Text style={tw('text-xs italic text-gray-700 shrink-0')}>
               {formatDate(job.startDate)} - {job.endDate ? formatDate(job.endDate) : 'Present'}
             </Text>
           </View>
