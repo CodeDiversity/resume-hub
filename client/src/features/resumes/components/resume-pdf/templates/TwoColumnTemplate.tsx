@@ -31,7 +31,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   fontFamily,
 }) => {
   return (
-    <View style={{ width: '30%', backgroundColor: '#f3f4f6', padding: 20 }}>
+    <View style={{ width: '30%', backgroundColor: '#f3f4f6', padding: 20, flexDirection: 'column' }}>
       {/* Name */}
       {displayName && (
         <Text style={{ fontSize: 20, fontWeight: 'bold', color: themeColor, fontFamily, marginBottom: 4 }}>
