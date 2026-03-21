@@ -35,6 +35,16 @@ const TEMPLATES = [
     name: 'Two-Column',
     description: 'Left sidebar with contact and skills, right column with experience',
   },
+  {
+    id: 'executive' as TemplateId,
+    name: 'Executive',
+    description: 'Traditional formal layout with professional styling',
+  },
+  {
+    id: 'bold' as TemplateId,
+    name: 'Bold',
+    description: 'Strong colored accent bar with high-contrast typography',
+  },
 ] as const;
 
 export default function TemplateGallery({
