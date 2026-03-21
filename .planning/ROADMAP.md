@@ -125,7 +125,7 @@ Plans:
 **Gap Closure:** Closes pre-existing test failure
 
 Plans:
-- [ ] 119.1-01-PLAN.md — Update TemplateGallery.test.tsx to expect 6 templates
+- [x] 119.1-01-PLAN.md — Update TemplateGallery.test.tsx to expect 6 templates
 
 </details>
 
