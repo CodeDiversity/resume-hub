@@ -26,6 +26,8 @@ import { ModernHtml } from '@/features/resumes/components/templates/ModernHtml';
 import { ClassicHtml } from '@/features/resumes/components/templates/ClassicHtml';
 import { MinimalHtml } from '@/features/resumes/components/templates/MinimalHtml';
 import { TwoColumnHtml } from '@/features/resumes/components/templates/TwoColumnHtml';
+import { ExecutiveHtml } from '@/features/resumes/components/templates/ExecutiveHtml';
+import { BoldHtml } from '@/features/resumes/components/templates/BoldHtml';
 import { SAMPLE_RESUME_DATA } from '@/features/resumes/components/build-resume/templatePreviewData';
 
 interface TemplatePreviewProps {
@@ -42,6 +44,8 @@ const TEMPLATE_THEME_COLORS: Record<TemplateId, string> = {
   classic: '#334155',
   minimal: '#9a3412',
   'two-column': '#7c3aed',
+  'executive': '#1e3a5f',
+  'bold': '#dc2626',
 };
 
 /**
@@ -52,6 +56,8 @@ const TEMPLATE_NAMES: Record<TemplateId, string> = {
   classic: 'Classic',
   minimal: 'Minimal',
   'two-column': 'Two-Column',
+  'executive': 'Executive',
+  'bold': 'Bold',
 };
 
 /**
@@ -67,6 +73,10 @@ function getHtmlTemplateComponent(id: TemplateId) {
       return MinimalHtml;
     case 'two-column':
       return TwoColumnHtml;
+    case 'executive':
+      return ExecutiveHtml;
+    case 'bold':
+      return BoldHtml;
     default:
       return ModernHtml;
   }
@@ -194,6 +204,10 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
               ? 'linear-gradient(135deg, #f9fafb 0%, #e5e7eb 100%)'
               : templateId === 'two-column'
               ? 'linear-gradient(135deg, #ede9fe 0%, #f3e8ff 100%)'
+              : templateId === 'executive'
+              ? 'linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 100%)'
+              : templateId === 'bold'
+              ? 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)'
               : 'linear-gradient(135deg, #fefce8 0%, #fff7ed 100%)',
             display: 'flex',
             alignItems: 'center',
