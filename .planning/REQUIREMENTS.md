@@ -15,9 +15,9 @@ Requirements for adding 3 new template layouts. Each template requires both PDF 
 
 ### Template: Executive
 
-- [ ] **TPL-17**: Executive PDF template — traditional formal layout, conservative styling, serif or professional sans-serif feel
-- [ ] **TPL-18**: Executive HTML template — same layout as PDF, consistent rendering in browser preview
-- [ ] **TPL-19**: Executive template is ATS-friendly
+- [x] **TPL-17**: Executive PDF template — traditional formal layout, conservative styling, serif or professional sans-serif feel
+- [x] **TPL-18**: Executive HTML template — same layout as PDF, consistent rendering in browser preview
+- [x] **TPL-19**: Executive template is ATS-friendly
 
 ### Template: Bold
 
@@ -27,7 +27,7 @@ Requirements for adding 3 new template layouts. Each template requires both PDF 
 
 ### Integration
 
-- [ ] **TPL-23**: All 3 new templates registered in templateRegistry.ts (templateRegistry, templateDefinitions, htmlTemplateRegistry)
+- [x] **TPL-23**: All 3 new templates registered in templateRegistry.ts (templateRegistry, templateDefinitions, htmlTemplateRegistry)
 - [x] **TPL-24**: All 3 new template IDs added to ALLOWED_TEMPLATE_IDS in shared/src/resume-template-config.ts
 - [x] **TPL-25**: All 3 new templates appear in visual template picker with preview thumbnails
 - [x] **TPL-26**: All 3 new templates support theme color customization and all 8 font families
@@ -64,13 +64,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TPL-14 | Phase 115 | Complete |
 | TPL-15 | Phase 115 | Complete |
 | TPL-16 | Phase 115 | Complete |
-| TPL-17 | Phase 119 | Pending |
-| TPL-18 | Phase 119 | Pending |
-| TPL-19 | Phase 119 | Pending |
+| TPL-17 | Phase 119 | Complete |
+| TPL-18 | Phase 119 | Complete |
+| TPL-19 | Phase 119 | Complete |
 | TPL-20 | Phase 117 | Complete |
 | TPL-21 | Phase 117 | Complete |
 | TPL-22 | Phase 117 | Complete |
-| TPL-23 | Phase 119 | Pending |
+| TPL-23 | Phase 119 | Complete |
 | TPL-24 | Phase 118 | Complete |
 | TPL-25 | Phase 118 | Complete |
 | TPL-26 | Phase 118 | Complete |

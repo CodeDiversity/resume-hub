@@ -117,7 +117,7 @@
 **Gap Closure:** Closes gaps from v4.3 audit
 
 Plans:
-- [ ] 119-01-PLAN.md — Create 116-VERIFICATION.md to formally verify TPL-17, TPL-18, TPL-19, TPL-23
+- [x] 119-01-PLAN.md — Create 116-VERIFICATION.md to formally verify TPL-17, TPL-18, TPL-19, TPL-23
 
 ### Phase 119.1 — Fix TemplateGallery Test
 
