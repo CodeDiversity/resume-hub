@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v4.3
 milestone_name: milestone
 status: executing
-last_updated: "2026-03-21T02:29:00.067Z"
+last_updated: "2026-03-21T02:50:56.778Z"
 last_activity: 2026-03-21
 progress:
   total_phases: 1
@@ -22,7 +22,7 @@ progress:
 ## Current Position
 
 Phase: 115 (two-column-template) — EXECUTING
-Plan: 3 of 3
+Plan: 2 of 4
 
 ## Performance Metrics
 
@@ -78,6 +78,7 @@ Plan: 3 of 3
 - [Phase 110]: Completely redesigned header to use clean typography after user rejected initial outlined pills design
 - [Phase 115]: Two-Column PDF template uses 30% sidebar with skills as pill badges, 70% main column for sections
 - [Phase 115]: Two-Column templates verified ATS-compliant: flexbox layout, no tables, semantic HTML, logical reading order (TPL-16)
+- [Phase 115]: Two-Column template ID 'two-column' registered in all template system locations (templateRegistry, templateDefinitions, htmlTemplateRegistry, TemplateId type)
 
 ### Roadmap Evolution
 
