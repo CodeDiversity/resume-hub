@@ -51,7 +51,7 @@ export function BulletPreview({ action, result, metrics }: BulletPreviewProps) {
           }}
         >
           {previewText || (
-            <Typography color="text.secondary" fontStyle="italic">
+            <Typography component="span" color="text.secondary" fontStyle="italic">
               Your bullet will appear here as you type...
             </Typography>
           )}
