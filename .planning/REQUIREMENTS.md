@@ -28,8 +28,8 @@ Requirements for adding 3 new template layouts. Each template requires both PDF 
 ### Integration
 
 - [ ] **TPL-23**: All 3 new templates registered in templateRegistry.ts (templateRegistry, templateDefinitions, htmlTemplateRegistry)
-- [ ] **TPL-24**: All 3 new template IDs added to ALLOWED_TEMPLATE_IDS in shared/src/resume-template-config.ts
-- [ ] **TPL-25**: All 3 new templates appear in visual template picker with preview thumbnails
+- [x] **TPL-24**: All 3 new template IDs added to ALLOWED_TEMPLATE_IDS in shared/src/resume-template-config.ts
+- [x] **TPL-25**: All 3 new templates appear in visual template picker with preview thumbnails
 - [ ] **TPL-26**: All 3 new templates support theme color customization and all 8 font families
 
 ## v4.2 Requirements (Shipped)
@@ -71,8 +71,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TPL-21 | Phase 117 | Complete |
 | TPL-22 | Phase 117 | Complete |
 | TPL-23 | Phase 118 | Pending |
-| TPL-24 | Phase 118 | Pending |
-| TPL-25 | Phase 118 | Pending |
+| TPL-24 | Phase 118 | Complete |
+| TPL-25 | Phase 118 | Complete |
 | TPL-26 | Phase 118 | Pending |
 
 **Coverage:**
