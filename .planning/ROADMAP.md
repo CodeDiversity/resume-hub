@@ -26,14 +26,15 @@
 </details>
 
 ---
+
 <details>
 <summary>🔄 v4.3: Template Variety (Phases 115-118) — IN PROGRESS</summary>
 
 - [x] Phase 115: Two-Column Template — TPL-14, TPL-15, TPL-16 (4 plans)
-- [ ] Phase 116: Executive Template — TPL-17, TPL-18, TPL-19 (3 plans)
-- [ ] Phase 117: Bold Template — TPL-20, TPL-21, TPL-22 (3 plans)
-- [ ] Phase 118: Integration — TPL-24, TPL-25, TPL-26 (2 plans)
-- [ ] Phase 119: Gap Closure — TPL-17, TPL-18, TPL-19, TPL-23 (verification)
+- [x] Phase 116: Executive Template — TPL-17, TPL-18, TPL-19 (3 plans)
+- [x] Phase 117: Bold Template — TPL-20, TPL-21, TPL-22 (3 plans)
+- [x] Phase 118: Integration — TPL-24, TPL-25, TPL-26 (2 plans)
+- [ ] Phase 119: Gap Closure — TPL-17, TPL-18, TPL-19, TPL-23 (1/1 plan)
 - [ ] Phase 119.1: Fix TemplateGallery Test — (test fix)
 
 ### Phase 115 — Two-Column Template
@@ -114,6 +115,9 @@
 **Requirements:** TPL-17, TPL-18, TPL-19, TPL-23
 **Goal:** Create VERIFICATION.md for Phase 116 (Executive template) to formally satisfy TPL-17, TPL-18, TPL-19. Also verify TPL-23 (all 3 templates registered).
 **Gap Closure:** Closes gaps from v4.3 audit
+
+Plans:
+- [ ] 119-01-PLAN.md — Create 116-VERIFICATION.md to formally verify TPL-17, TPL-18, TPL-19, TPL-23
 
 ### Phase 119.1 — Fix TemplateGallery Test
 
