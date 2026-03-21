@@ -8,9 +8,16 @@ A SaaS tool that helps tech job seekers build better resumes faster by maintaini
 
 Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
 
-## Current Milestone: Planning next milestone
+## Current Milestone: v4.3 Template Variety
 
-**Previous milestone completed:** v4.2 Template Experience (shipped 2026-03-20)
+**Goal:** Add 3 new resume template layouts (Two-Column, Executive, Bold) to expand user choice beyond the existing 3 templates.
+
+**Target features:**
+- Two-Column layout template (sidebar + main content)
+- Executive layout template (traditional formal styling)
+- Bold layout template (strong accent bar, high contrast)
+- All new templates require HTML and PDF renderers
+- All new templates must be ATS-friendly
 
 ---
 
@@ -121,4 +128,23 @@ v4.0 shipped: One-paste job import with AI extraction.
 
 ---
 
-*Last updated: 2026-03-20 after v4.2 milestone completed*
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd:transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd:complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
+
+---
+
+*Last updated: 2026-03-20 after v4.3 milestone started*

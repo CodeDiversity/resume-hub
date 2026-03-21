@@ -1,11 +1,11 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.2
-milestone_name: Template Experience
-current_phase: 114
-status: archived
-last_updated: "2026-03-20T17:00:00Z"
-last_activity: "2026-03-20 — v4.2 milestone completed"
+milestone: v4.3
+milestone_name: Template Variety
+current_phase: 115
+status: defining
+last_updated: "2026-03-20T17:30:00Z"
+last_activity: "2026-03-20 — v4.3 milestone started"
 progress:
   total_phases: 5
   completed_phases: 5
@@ -22,9 +22,9 @@ progress:
 
 ## Current Position
 
-- **Current Milestone:** v4.2 Template Experience (archived 2026-03-20)
-- **Status:** Ready for next milestone
-- **Last activity:** 2026-03-20 — v4.2 milestone completed
+- **Current Milestone:** v4.3 Template Variety (defining requirements)
+- **Status:** Defining requirements
+- **Last activity:** 2026-03-20 — v4.3 milestone started
 
 ## Performance Metrics
 
@@ -62,6 +62,7 @@ progress:
 - [Phase 110]: Completely redesigned header to use clean typography after user rejected initial outlined pills design
 
 ### Roadmap Evolution
+- v4.3 in progress: Template Variety (adding Two-Column, Executive, Bold templates)
 - v4.2 completed: Template Experience (Phases 110, 111, 112, 113, 114)
 - v4.1 completed: Legal Pages + Password Reset (Phases 106, 107-109, 01)
 - v4.0 completed: One-Paste Job Import (Phases 102-105)
