@@ -138,6 +138,16 @@
 
 **Coverage:** 17/17 requirements mapped (5 complete + 12 pending)
 
+### Phase 1: Two-Column Template
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 0
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 1 to break down)
+
 ---
 
 *Archived milestones in .planning/milestones/*

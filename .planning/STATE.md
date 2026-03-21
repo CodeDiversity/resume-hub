@@ -1,15 +1,14 @@
 ---
 gsd_state_version: 1.0
 milestone: v4.3
-milestone_name: Template Variety
-current_phase: 115
+milestone_name: milestone
 status: planning
-last_updated: "2026-03-20T17:35:00Z"
-last_activity: "2026-03-20 — v4.3 roadmap created, phases 115-118 defined"
+last_updated: "2026-03-21T02:22:10.351Z"
+last_activity: 2026-03-20 — v4.3 roadmap created, phases 115-118 defined
 progress:
-  total_phases: 4
+  total_phases: 1
   completed_phases: 0
-  total_plans: 13
+  total_plans: 0
   completed_plans: 0
 ---
 
@@ -18,13 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Planning next milestone
+- **Current Focus:** Phase 115 — two-column-template
 
 ## Current Position
 
-- **Current Milestone:** v4.3 Template Variety (defining requirements)
-- **Status:** Defining requirements
-- **Last activity:** 2026-03-20 — v4.3 milestone started
+Phase: 115 (two-column-template) — EXECUTING
+Plan: 1 of 3
 
 ## Performance Metrics
 
@@ -43,6 +41,7 @@ progress:
 | 116 | Executive Template | TPL-17, TPL-18, TPL-19 |
 | 117 | Bold Template | TPL-20, TPL-21, TPL-22 |
 | 118 | Integration | TPL-23, TPL-24, TPL-25, TPL-26 |
+| Phase 115 P1 | 5 | 1 tasks | 1 files |
 
 ## Previous Milestone: v4.2
 
@@ -50,6 +49,7 @@ progress:
 **Phases:** 110, 111, 112, 113, 114 (5 phases, 8 plans)
 
 ### Accomplishments
+
 - Modern template visual refinement: clean typography header, accent underlines
 - Visual template picker with actual HTML previews and lazy loading
 - Template customization: 7 fonts, section reordering, auto-save persistence
@@ -57,11 +57,13 @@ progress:
 - ESLint sensible rules: warn-level config with exit code 0
 
 ### Known Gaps
+
 - react-hooks/static-components warnings in TemplatePreview.tsx (cosmetic tech debt)
 
 ## Accumulated Context
 
 ### Decisions
+
 - [v4.2]: Phase 110 focuses on modern template visual refinement only (TPL-01)
 - [v4.2]: Phase 111 focuses on visual template picker (TPL-02)
 - [v4.2]: Phase 112 combines font selection, section reordering, and persistence (TPL-03, TPL-04, TPL-05)
@@ -72,14 +74,17 @@ progress:
 - [Phase 114]: Downgraded @typescript-eslint/require-await and no-floating-promises (require type info, not bug catchers)
 - [Phase 114]: Downgraded react-hooks rules to warn to achieve exit code 0
 - [Phase 110]: Completely redesigned header to use clean typography after user rejected initial outlined pills design
+- [Phase 115]: Two-Column PDF template uses 30% sidebar with skills as pill badges, 70% main column for sections
 
 ### Roadmap Evolution
+
 - v4.3 in progress: Template Variety (Phases 115-118, roadmap created)
 - v4.2 completed: Template Experience (Phases 110, 111, 112, 113, 114)
 - v4.1 completed: Legal Pages + Password Reset (Phases 106, 107-109, 01)
 - v4.0 completed: One-Paste Job Import (Phases 102-105)
 
 ### Todos & Blockers
+
 - None
 
 ### Quick Tasks Completed
