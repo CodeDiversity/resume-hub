@@ -35,7 +35,7 @@
 - [x] Phase 117: Bold Template — TPL-20, TPL-21, TPL-22 (3 plans)
 - [x] Phase 118: Integration — TPL-24, TPL-25, TPL-26 (2 plans)
 - [ ] Phase 119: Gap Closure — TPL-17, TPL-18, TPL-19, TPL-23 (1/1 plan)
-- [ ] Phase 119.1: Fix TemplateGallery Test — (test fix)
+- [ ] Phase 119.1: Fix TemplateGallery Test (1/1 plan)
 
 ### Phase 115 — Two-Column Template
 
@@ -123,6 +123,9 @@ Plans:
 
 **Goal:** Update TemplateGallery.test.tsx to expect 6 cards instead of 4 (post phase-118 integration).
 **Gap Closure:** Closes pre-existing test failure
+
+Plans:
+- [ ] 119.1-01-PLAN.md — Update TemplateGallery.test.tsx to expect 6 templates
 
 </details>
 
