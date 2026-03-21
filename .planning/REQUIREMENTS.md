@@ -21,7 +21,7 @@ Requirements for adding 3 new template layouts. Each template requires both PDF 
 
 ### Template: Bold
 
-- [ ] **TPL-20**: Bold PDF template — strong colored left accent bar, high-contrast name/headers, modern typographic punch
+- [x] **TPL-20**: Bold PDF template — strong colored left accent bar, high-contrast name/headers, modern typographic punch
 - [ ] **TPL-21**: Bold HTML template — same layout as PDF, consistent rendering in browser preview
 - [ ] **TPL-22**: Bold template is ATS-friendly
 
@@ -67,7 +67,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TPL-17 | Phase 116 | Pending |
 | TPL-18 | Phase 116 | Pending |
 | TPL-19 | Phase 116 | Pending |
-| TPL-20 | Phase 117 | Pending |
+| TPL-20 | Phase 117 | Complete |
 | TPL-21 | Phase 117 | Pending |
 | TPL-22 | Phase 117 | Pending |
 | TPL-23 | Phase 118 | Pending |
