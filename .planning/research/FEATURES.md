@@ -1,23 +1,25 @@
-# Feature Research
+# Feature Research: Cover Letter Template Library
 
-**Domain:** Job Application Tracking - One-Paste Job Import
-**Researched:** 2026-03-17
-**Confidence:** HIGH (based on existing codebase analysis)
+**Domain:** Cover letter template management for job application tracking
+**Researched:** 2026-03-21
+**Confidence:** MEDIUM (based on domain expertise and existing codebase patterns; web search unavailable to verify latest competitor features)
 
 ## Feature Landscape
 
 ### Table Stakes (Users Expect These)
 
-Features users assume exist. Missing these = product feels incomplete.
+Features users assume exist. Missing these = product feels broken.
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| **One-paste text input** | Users already copy/paste job descriptions manually; a dedicated input removes friction | LOW | Single textarea for pasting full job description |
-| **Structured field extraction** | Manual entry of title, company, location is repetitive; users expect auto-fill | MEDIUM | Deterministic regex/pattern matching for common formats |
-| **Form prefill with imported values** | After import, users expect fields populated without re-typing | LOW | Wire existing JobForm to accept initial values |
-| **User review before save** | Extraction is never 100% accurate; users must verify imported data | LOW | Existing JobForm already supports editing |
-| **Fallback to empty on low confidence** | Don't guess incorrectly; show empty when uncertain | LOW | Return undefined/null for uncertain extractions |
-| **Preserve original job description** | Job description text should still be saved for later analysis | LOW | Store full text in jobDescription field |
+| Create cover letter from template | Core workflow - users want to start from a base, not blank page | MEDIUM | Template provides structure, user fills in details |
+| Edit cover letter content | Personalization is mandatory - every letter must be customized | LOW | Rich text or textarea editing |
+| Delete cover letter | Remove outdated or unused letters | LOW | Simple delete with confirmation |
+| Save cover letter to library | Reuse successful letters for similar roles | MEDIUM | Need to name and categorize |
+| Link cover letter to application | Track which letter was used for which job | MEDIUM | Extend Application model with coverLetterId |
+| View all cover letters in library | Manage existing letters, see what exists | LOW | Simple list/grid view |
+| Personalization placeholders | Company name, job title inserted automatically | MEDIUM | Template variables like {{company}}, {{jobTitle}} |
+| Copy cover letter for new application | Clone existing letter as starting point | LOW | Creates new instance with slight edits |
 
 ### Differentiators (Competitive Advantage)
 
@@ -25,11 +27,11 @@ Features that set the product apart. Not required, but valuable.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| **AI-assisted extraction behind feature flag** | Higher accuracy extraction when AI enabled; no dependency when disabled | MEDIUM | Reuse existing AI infrastructure from v3.10 |
-| **Keyword/skill extraction for resume tailoring** | Extracted skills feed directly into resume tailoring workflow | MEDIUM | Reuse existing parser.extractKeywords() from parser.service.ts |
-| **Confidence indicators on parsed fields** | Visual cues help users know what to verify (e.g., "85% confident") | LOW | New UI component showing extraction confidence |
-| **Seamless "Import then Apply" flow** | Import job, create application in one streamlined flow | MEDIUM | New combined dialog or wizard step |
-| **Partial extraction handling** | Extract what's possible, leave rest for user; no all-or-nothing | LOW | Already handled by returning undefined for uncertain values |
+| Template variants by role type | Users apply to different roles (technical, management, creative) - one template does not fit all | MEDIUM | Provide variants: Technical, Management, Creative, Short/Email |
+| Cover letter + resume pairing | Users track which resume AND cover letter used for each application | LOW | Natural extension of existing app flow |
+| Template content structure | Greeting, intro paragraph, body paragraph(s), closing - clearly delineated sections | MEDIUM | Users know what to write in each section |
+| Quick-preview before copy/paste | See how letter looks without leaving the library | MEDIUM | In-place preview or modal |
+| Keyword highlighting | Show which job description keywords are addressed | HIGH | Reuses existing keyword extraction from v4.0 |
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
@@ -37,158 +39,236 @@ Features that seem good but create problems.
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| **URL scraping from job board links** | Saves typing, seems like a big win | Complex (different site structures, auth requirements, rate limiting) | Keep as manual paste; consider v2 |
-| **Auto-create job without review** | Faster workflow, fewer clicks | Users distrust auto-creation; errors cause frustration | Always require review step |
-| **Import to application directly (skip job)** | Fewer steps seems better | Job tracking is core feature; skipping loses data | Require job creation first |
-| **Real-time extraction as user types** | Appears impressive | Performance hit on large descriptions; unnecessary | Extract on button click only |
-| **Fully automatic field mapping** | Avoids manual work | Never 100% accurate; silent failures are worse than explicit ones | Confidence-aware with user review |
+| AI-generated cover letters | Sounds like a huge time saver | Quality is poor without extensive prompting, feels impersonal, ATS may flag | Focus on template structure and personalization guidance |
+| Auto-fill all personalization | Seamlessly fill company/hiring manager names | Often wrong or awkward; hiring managers notice generic letters | Placeholder system where user fills in after template selection |
+| One-click apply integration | Submit directly to job boards | Fragile, varies by platform, maintenance burden | Export to PDF for manual upload |
+| Unlimited template variants | More options seems better | Analysis paralysis, harder to choose | 3-5 well-defined variants enough |
 
 ## Feature Dependencies
 
 ```
-[One-Paste Import Entry Point]
-    └──requires──> [Job Description Parser Service]
-                       └──requires──> [Field Extraction (Deterministic)]
-                                         └──enhances──> [AI Extraction (Optional)]
-                                                               └──requires──> [Feature Flag Check]
+[Cover Letter Template Library]
+    └──requires──> [Cover Letter CRUD (Create, Read, Update, Delete)]
+                       └──requires──> [Cover Letter data model in Prisma]
 
-[Form Prefill]
-    └──requires──> [Existing JobForm Component]
+[Link Cover Letter to Application]
+    └──requires──> [Cover Letter CRUD]
+    └──enhances──> [Application model with coverLetterId]
 
-[Keyword Extraction for Tailoring]
-    └──requires──> [Existing parser.extractKeywords()]
+[Template Variants]
+    └──requires──> [Cover Letter Template Library]
+    └──enhances──> [Template Selection UX]
 
-[Review Before Save]
-    └──requires──> [Existing JobForm validation]
-
-[Job + Application Combined Flow]
-    └──requires──> [Job Creation Flow]
-    └──requires──> [Application Creation Flow]
+[Personalization Placeholders]
+    └──requires──> [Template content structure]
 ```
 
 ### Dependency Notes
 
-- **One-Paste Import Entry Point requires Job Description Parser Service:** The parsing logic must exist before building the UI
-- **Form Prefill requires Existing JobForm Component:** The form already accepts `job` prop for editing; same mechanism works for prefill
-- **Keyword Extraction for Tailoring requires Existing parser.extractKeywords():** Server already has this method; just need to call it during import
-- **AI Extraction requires Feature Flag Check:** Reuse v3.10 AI_ENABLED flag to conditionally call AI path
-- **Job + Application Combined Flow requires both creation flows:** Must have job creation working first; application is downstream
+- **Cover Letter CRUD requires data model:** Before any UI, need to add CoverLetterTemplate model to Prisma schema
+- **Link to Application enhances existing flow:** Adding coverLetterId to Application is a simple extension, not a rewrite
+- **Template variants enhance template library:** Users choose variant when creating new letter from template
 
 ## MVP Definition
 
-### Launch With (v4.0)
+### Launch With (v1)
 
-Minimum viable product — what's needed to validate the concept.
+Minimum viable product - what's needed to validate the concept.
 
-- [ ] **One-paste textarea input** — Single place to paste full job description
-- [ ] **Deterministic field extraction** — Regex/pattern matching for title, company, location
-- [ ] **Form prefill with imported values** — JobForm shows extracted values for review
-- [ ] **Confidence-aware fallbacks** — Empty field when extraction uncertain (not guessed)
-- [ ] **Preserve original description** — Full text saved to jobDescription field
-- [ ] **Feature flag for AI enhancement** — Conditional AI path behind existing flag
+- [ ] Cover letter template CRUD - create, read, update, delete templates
+- [ ] Template content structure - greeting, intro, body, closing sections
+- [ ] Link cover letter to application (add coverLetterId to Application model)
+- [ ] Personalization placeholders in templates ({{company}}, {{jobTitle}}, {{hiringManager}})
+- [ ] Select cover letter when creating/viewing application
 
-### Add After Validation (v4.x)
+### Add After Validation (v1.x)
 
 Features to add once core is working.
 
-- [ ] **Keyword/skills extraction** — Extract skills from job description for resume tailoring
-- [ ] **Combined "Import + Apply" flow** — Import job and create application in one flow
-- [ ] **Confidence indicators UI** — Visual markers on fields showing extraction confidence
+- [ ] Template variants (Technical, Management, Creative) - trigger after seeing users want role-specific
+- [ ] Cover letter preview before use - trigger when users ask "what does this look like"
+- [ ] Clone/duplicate cover letter - trigger when users apply to similar roles repeatedly
 
-### Future Consideration (v5+)
+### Future Consideration (v2+)
 
 Features to defer until product-market fit is established.
 
-- [ ] **URL scraping** — Fetch and parse job description from URL (requires per-site adapters)
-- [ ] **Duplicate job detection** — Warn if similar job already exists
-- [ ] **Import history** — Track previously imported jobs for quick re-use
+- [ ] Keyword highlighting in cover letter - needs keyword extraction v4.0 integration
+- [ ] Cover letter comparison with job description - advanced matching
+- [ ] Export to PDF - nice-to-have, most users copy/paste anyway
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| One-paste textarea input | HIGH | LOW | P1 |
-| Deterministic field extraction | HIGH | MEDIUM | P1 |
-| Form prefill with review | HIGH | LOW | P1 |
-| Confidence-aware fallbacks | MEDIUM | LOW | P1 |
-| Feature flag for AI | MEDIUM | MEDIUM | P1 |
-| Keyword extraction for tailoring | MEDIUM | MEDIUM | P2 |
-| Combined import+apply flow | MEDIUM | MEDIUM | P2 |
-| Confidence indicator UI | LOW | LOW | P2 |
-| URL scraping | LOW | HIGH | P3 |
+| Cover letter CRUD | HIGH | MEDIUM | P1 |
+| Template content structure (sections) | HIGH | MEDIUM | P1 |
+| Link to application | HIGH | LOW | P1 |
+| Personalization placeholders | HIGH | MEDIUM | P1 |
+| Template variants | MEDIUM | MEDIUM | P2 |
+| Clone/duplicate cover letter | MEDIUM | LOW | P2 |
+| Preview before use | MEDIUM | MEDIUM | P2 |
+| Keyword highlighting | LOW | HIGH | P3 |
+| Export to PDF | LOW | MEDIUM | P3 |
 
 **Priority key:**
 - P1: Must have for launch
 - P2: Should have, add when possible
 - P3: Nice to have, future consideration
 
-## Integration with Existing Application Forms
-
-### JobForm Fields (Target for Prefill)
-
-From `/client/src/features/jobs/components/JobForm.tsx`:
-
-| Field | Extraction Method | Confidence Signal |
-|-------|------------------|-------------------|
-| title | Look for "Job Title", "Position", "Role" headers; first line of description | HIGH if pattern matched |
-| company | Look for "Company", "Employer", about section | MEDIUM |
-| location | Look for "Location", "City", address patterns | MEDIUM |
-| remoteStatus | Look for "remote", "hybrid", "on-site" keywords | HIGH if keyword found |
-| jobUrl | Extract from pasted text if URL pattern found | HIGH if URL format |
-| jobDescription | Full pasted text | ALWAYS (preserve entire input) |
-| dateFound | Default to today's date | N/A (always set) |
-
-### ApplicationForm Integration
-
-From `/client/src/features/applications/components/ApplicationForm.tsx`:
-
-| Field | Integration Approach | Notes |
-|-------|----------------------|-------|
-| jobId | Create job first, then select in application form | Must be created in sequence |
-| resumeId | User selects manually | No auto-detection possible |
-| stage | Default to "APPLIED" | Hardcoded default |
-| notes | User adds manually | Not part of import |
-| appliedDate | Default to today's date | Hardcoded default |
-
-### Parser Service Integration
-
-Existing service at `/server/src/parser/parser.service.ts`:
-
-| Method | Usage in Import | Reuse |
-|--------|----------------|-------|
-| extractKeywords(text) | Extract skills from job description for tailoring | YES - existing method |
-| extractResponsibilities(text) | Extract bullet points for resume tailoring | YES - existing method |
-| analyzeJobDescription(text, profile, library) | Full analysis for match scoring | YES - existing method |
-
-### Feature Flag Integration
-
-From v3.10 AI Feature Flag:
-
-| Flag | Usage | Reuse |
-|------|-------|-------|
-| AI_ENABLED (server) | Control whether AI extraction endpoint is available | YES |
-| VITE_AI_ENABLED (client) | Show/hide AI enhancement UI elements | YES |
-| useAiEnabled() hook | Client-side flag check | YES |
-| AiFlagWrapper component | Conditional rendering | YES |
-
 ## Competitor Feature Analysis
 
-| Feature | Kickresume | Teal | Rezi | Our Approach |
-|---------|------------|------|------|--------------|
-| Job import | Resume import only | Yes - URL + paste | Paste only | Paste + optional AI |
-| Auto-fill fields | Via LinkedIn import | Yes | Yes | Yes - deterministic + AI |
-| Skills extraction | Yes | Yes | Yes | Yes - reuse existing parser |
-| AI enhancement | Yes | Yes | Yes | Behind feature flag |
-| Review before save | Yes | Yes | Yes | Via existing JobForm |
-| Application linking | No | Yes | No | Yes - via ApplicationForm |
+| Feature | Novoresume | Zety | Resume.io | Our Approach |
+|---------|------------|------|-----------|--------------|
+| Template library | Yes, 4 variants | Yes, 5 variants | Yes, multiple | Start with 3 (Standard, Technical, Creative) |
+| Section structure | Guided sections | Guided sections | Guided sections | Provide greeting/intro/body/closing structure |
+| Personalization | Manual fill | Manual fill | Manual fill | Placeholders user fills in |
+| Linked to application | No | No | No | Yes - key differentiator |
+| Export PDF | Yes | Yes | Yes | Defer to v2 |
+| AI generation | Yes | Yes | Yes | Explicitly not doing |
+
+**Key insight:** No competitor links cover letters to job applications. This is Resume Hub's opportunity - users track which resume AND cover letter was used for each application.
+
+## Cover Letter Content Structure
+
+### Standard Sections
+
+A cover letter template should have these structured sections:
+
+```
+1. HEADER (auto-populated from user's contact info)
+   - Name, email, phone, LinkedIn, location
+
+2. DATE
+   - Static: "March 21, 2026"
+
+3. RECIPIENT
+   - Company name (placeholder: {{company}})
+   - Hiring manager name if known (placeholder: {{hiringManager}} or "Hiring Manager")
+
+4. GREETING
+   - Template: "Dear {{hiringManager}}," or "Dear Hiring Manager,"
+
+5. OPENING PARAGRAPH (HOOK)
+   - Purpose: Express interest, state role, grab attention
+   - Placeholders: {{jobTitle}}, {{company}}, {{source}}
+   - Example: "I am excited to apply for the {{jobTitle}} position at {{company}}. [Hook statement]"
+
+6. BODY PARAGRAPH(S) (QUALIFICATIONS)
+   - 1-2 paragraphs: Relevant experience, skills, achievements
+   - Placeholders: {{relevantExperience}}, {{skills}}
+   - Example: "In my previous role at [Company], I led..."
+
+7. CLOSING PARAGRAPH (CALL TO ACTION)
+   - Purpose: Thank reader, express interest in interview
+   - Placeholders: {{company}}
+   - Example: "Thank you for considering my application. I would welcome the opportunity to discuss..."
+
+8. SIGNATURE
+   - Template: "Sincerely," / "Best regards,"
+   - Auto-populated: User's name
+```
+
+### Template Content as JSON Structure
+
+Store template content as structured JSON to enable section-by-section editing:
+
+```json
+{
+  "sections": [
+    {
+      "id": "greeting",
+      "label": "Greeting",
+      "content": "Dear {{hiringManager}},",
+      "placeholder": true
+    },
+    {
+      "id": "opening",
+      "label": "Opening Paragraph",
+      "content": "I am excited to apply for the {{jobTitle}} position at {{company}. Through my background in...",
+      "placeholders": ["jobTitle", "company", "source"]
+    },
+    {
+      "id": "body",
+      "label": "Body Paragraph",
+      "content": "In my current role, I have developed skills directly relevant to this position...",
+      "placeholders": []
+    },
+    {
+      "id": "closing",
+      "label": "Closing Paragraph",
+      "content": "Thank you for your consideration. I look forward to discussing...",
+      "placeholders": ["company"]
+    }
+  ]
+}
+```
+
+## Typical Number of Variants
+
+### Recommended: 3-5 Variants
+
+| Variant | When to Use | Tone |
+|---------|-------------|------|
+| Standard/Traditional | General applications, corporate roles | Professional, formal |
+| Technical | Engineering, IT, data science roles | Focused on skills, specific technologies |
+| Management | Leadership, director, senior roles | Highlights achievements and team leadership |
+| Creative | Design, marketing, content roles | Shows personality, less rigid |
+| Short/Email | When employer requests brief letter or email-only | Concise, 2-3 paragraphs max |
+
+**Start with 3 variants:** Standard, Technical, and Creative. Add Management and Short/Email based on user feedback.
+
+## Integration with Existing Application Flow
+
+### Current Application Creation Flow
+```
+User browses Jobs -> Clicks "Add Application" -> Selects Job -> Selects Resume (optional) -> Sets Stage -> Saves
+```
+
+### New Flow with Cover Letters
+```
+User browses Jobs -> Clicks "Add Application" -> Selects Job -> Selects Resume (optional) -> Selects Cover Letter (optional) -> Sets Stage -> Saves
+```
+
+### Data Model Changes
+
+**Extend Application model:**
+```prisma
+model Application {
+  // ... existing fields ...
+  coverLetterId  String?
+  coverLetter    CoverLetterTemplate? @relation(fields: [coverLetterId], references: [id], onDelete: SetNull)
+}
+
+model CoverLetterTemplate {
+  id          String   @id @default(cuid())
+  name        String   // e.g., "Technical Role - Google"
+  variant     String   // e.g., "technical", "standard", "creative"
+  content     Json    // Structured sections (greeting, intro, body, closing)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  applications Application[]
+
+  @@index([userId])
+}
+```
+
+### UX Considerations
+
+1. **Cover letter selector in Application form:** Dropdown or search to select from user's library
+2. **"Create new from template" inline:** If no existing letter fits, offer to create one on the spot
+3. **Preview before selecting:** Show letter preview in modal before confirming selection
+4. **Detached letter for edits:** Editing a cover letter template should NOT automatically update letters already used in applications (those were snapshot at use time) - or make this explicit
 
 ## Sources
 
-- Existing codebase analysis: JobForm.tsx, ApplicationForm.tsx, parser.service.ts, parser-engine.service.ts
-- Feature 93 definition from .pm/ROADMAP.md
-- v3.10 AI Feature Flag implementation for conditional AI behavior
+- **Domain expertise:** Standard cover letter writing best practices
+- **Existing codebase patterns:** Resume Hub's bullet library (reuse pattern), application tracking model
+- **Competitor analysis:** Novoresume, Zety, Resume.io cover letter features (training data)
+- **Note:** Web search was unavailable during this research; confidence MEDIUM reflects reliance on training data and codebase patterns rather than live competitor verification
 
 ---
-
-*Feature research for: One-Paste Job Import*
-*Researched: 2026-03-17*
+*Feature research for: Cover Letter Template Library*
+*Researched: 2026-03-21*

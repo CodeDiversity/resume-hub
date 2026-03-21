@@ -1,196 +1,272 @@
-# Stack Research: One-Paste Job Import
+# Stack Research: Cover Letter Templates
 
-**Domain:** Job Description Parsing, Structured Field Extraction, Keyword/Skill Extraction
-**Researched:** 2026-03-17
-**Confidence:** HIGH
+**Domain:** Cover Letter Template Library with Multi-Variant Support
+**Researched:** 2026-03-21
+**Confidence:** MEDIUM
+
+*Note: This research extends the existing Resume Hub stack (React, RTK Query, Prisma, Express, TypeScript). Only new/changed elements for Cover Letters are documented.*
 
 ## Executive Summary
 
-**No new npm packages are required for the MVP.** The existing infrastructure (wink-nlp 2.4.0 + wink-eng-lite-web-model + custom NLP resources) can handle all required parsing tasks:
+**No new npm packages are required for the MVP.** The existing infrastructure can handle all cover letter requirements:
 
-- Regex patterns for structured fields (salary formats, location patterns)
-- wink-nlp's built-in Named Entity Recognition (NER) for company, location, person detection
-- Existing parser engine's `extractKeywords()` method for skill extraction
-- Custom NLP resources (synonyms, implied skills, phrase lexicon) already cover tech domain
+- @react-pdf/renderer (already installed) for PDF generation
+- Plain text with `{{variable}}` token syntax for dynamic content
+- Prisma schema extension for CoverLetter model
+- RTK Query API pattern (mirrors existing features)
 
 ## Recommended Stack
 
-### Core Technologies (Already Installed)
+### Core Technologies (Extension of Existing)
 
-| Technology | Version | Purpose | Why Installed |
-|------------|---------|---------|---------------|
-| wink-nlp | 2.4.0 | NLP pipeline with tokenization, NER, sentence detection | Already in project |
-| wink-eng-lite-web-model | 1.8.1 | English language model for wink-nlp | Already in project |
-| Custom NLP resources | — | Synonyms, implied skills, phrase lexicon for tech skills | Already implemented |
+| Technology | Version | Purpose | Why Recommended |
+|------------|---------|---------|----------------|
+| @react-pdf/renderer | ^4.3.2 | PDF generation | Already in use for resume PDFs. Reuse same library and patterns. Cover letter PDF layout is simpler (single-page letter format). |
+| react-pdf-tailwind | ^3.0.0 | PDF styling | Already in use. Provides familiar tailwind-like syntax for PDF styles. |
 
 ### No New Packages Required
 
 | Category | Recommended | Alternative | Why Not |
 |----------|-------------|-------------|---------|
-| NLP Library | wink-nlp (existing) | compromise | Redundant; adds bundle size for no benefit |
-| Skill Extraction | extractKeywords() (existing) | skill-extractor | skill-extractor v0.0.28 is abandoned; existing method works |
-| Keyword Extraction | keyword-extractor | keyword-extractor v0.0.28 | Outdated; regex + wink-nlp sufficient |
-| Stopword Removal | (not needed initially) | stopword v3.1.5 | Add only if keyword noise becomes problematic |
+| Content storage | Plain text | Rich text editor | ATS readability; cover letters are short-form; matches existing bullet pattern |
+| Variable replacement | String.replace() | Template engine library | Simple find/replace sufficient; no need for Handlebars/Mustache |
+| PDF generation | @react-pdf/renderer (existing) | html-pdf-node | Already installed; same pattern as resume PDFs |
 
-### Optional Enhancement (Only If Needed)
+## Data Model Design
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| stopword | 3.1.5 | Remove common words for cleaner keyword extraction | Only if keyword extraction produces too much noise |
+### Cover Letter Content Approach
 
-## Structured Field Extraction Strategy
+**Plain Text with Token Variables (not rich text):**
+- Cover letter content stored as plain text string with `{{variable}}` placeholders
+- Token replacement happens at render time using string.replace() pipeline
+- Standard tokens: `{{user_name}}`, `{{user_email}}`, `{{company_name}}`, `{{job_title}}`, `{{date}}`
 
-### Fields to Extract
+**Why not rich text:**
+- ATS systems parse plain text more reliably
+- User content (bullets, jobs) already uses plain text in this codebase
+- Cover letters are linear content; formatting overhead not justified
+- PDF rendering applies consistent styling without content-level formatting
 
-| Field | Method | Expected Confidence |
-|-------|--------|---------------------|
-| Company name | wink-nlp NER (organization entity) + heuristic patterns | Medium |
-| Job title | Regex patterns for title formats + wink-nlp POS tagging | Medium-High |
-| Location | Regex for location patterns + wink-nlp NER (location entity) | Medium |
-| Salary | Regex for common salary formats | High (when present) |
-| Skills/Keywords | Existing `extractKeywords()` method | High |
+### Prisma Schema Extension
 
-### Regex Patterns for Structured Fields
+```prisma
+model CoverLetter {
+  id          String   @id @default(cuid())
+  name        String              // User-facing name for the template
+  category    String              // e.g., "Technical", "Management", "Executive"
+  content     String              // Plain text with {{variable}} tokens
+  themeColor  String   @default("#333333")
+  fontFamily  String   @default("Roboto")
+  isDefault   Boolean  @default(false)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-```typescript
-// Salary patterns - captures common formats
-const salaryPatterns = [
-  /\$[\d,]+k?\s*-\s*\$[\d,]+k?/gi,           // $80k - $120k
-  /\$[\d,]+(?:\s*-\s*\$[\d,]+)?/gi,          // $80,000 or $80,000 - $120,000
-  /[\d,]+(?:\s*-\s*[\d,]+)?\s*(?:k|kk)?/gi,  // 80k or 80k-120k
-  /(?:salary|compensation|range)[:\s]*\$[\d,]+/gi
-];
+  // Optional: link specific cover letter instances to applications
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
 
-// Location patterns
-const locationPatterns = [
-  /(?:in|at|located\s+(?:in|at))\s+([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*)/g,
-  /(?:remote|hybrid|on-site|onsite|fully\s+remote)/gi
-];
-
-// Job title patterns
-const titlePatterns = [
-  /(senior|junior|lead|principal|staff|entry(?:\s*level)?)\s+(?:\w+\s+){0,3}\w+/gi,
-  /(?:\w+\s+){0,3}(?:engineer|developer|manager|analyst|designer|specialist|architect)/gi
-];
+  @@index([userId])
+  @@index([category])
+}
 ```
 
-### wink-nlp Integration for NER
+### Application Model Extension
 
-```typescript
-import winkNLP from 'wink-nlp';
-import model from 'wink-eng-lite-web-model';
-
-const nlp = winkNLP(model);
-
-// Extract entities
-const doc = nlp.readDoc(jobDescription);
-
-// Organization (company)
-doc.entities().filter(its.type === 'organization').out(its.value);
-
-// Location
-doc.entities().filter(its.type === 'location').out(its.value);
-
-// Person (for hiring manager)
-doc.entities().filter(its.type === 'person').out(its.value);
+```prisma
+// Add to existing Application model:
+model Application {
+  // ... existing fields ...
+  coverLetterId  String?
+  coverLetter    CoverLetter? @relation(fields: [coverLetterId], references: [id], onDelete: SetNull)
+}
 ```
 
-## Integration with Existing Parser Engine
+## Variable Token System
 
-### Existing Methods (Already Available)
+### Standard Token Set
+
+| Token | Source | Example |
+|-------|--------|---------|
+| `{{user_name}}` | User.fullName | "Jane Smith" |
+| `{{user_email}}` | User.email | "jane@example.com" |
+| `{{user_phone}}` | User.phone | "(555) 123-4567" |
+| `{{user_location}}` | User.city + User.state | "San Francisco, CA" |
+| `{{company_name}}` | Job.company | "Acme Corp" |
+| `{{job_title}}` | Job.title | "Senior Software Engineer" |
+| `{{manager_name}}` | Job.contactName (if extracted) | "John Doe" |
+| `{{date}}` | Runtime | "March 21, 2026" |
+
+### Token Replacement Implementation
 
 ```typescript
-// parser.service.ts already has:
-extractKeywords(text: string): KeywordMatch[]
-extractResponsibilities(text: string): string[]
-analyzeJobDescription(jobDescription: string, profile: UserProfile, library?: BulletLibrary): KeywordAnalysis
-```
-
-### New Methods Needed
-
-```typescript
-// Suggested additions to parser.service.ts
-interface StructuredFields {
-  company?: string;
-  title?: string;
-  location?: string;
-  salary?: string;
-  confidence: {
-    company: 'high' | 'medium' | 'low';
-    title: 'high' | 'medium' | 'low';
-    location: 'high' | 'medium' | 'low';
-    salary: 'high' | 'medium' | 'low';
-  };
+interface TokenContext {
+  user?: { fullName?: string; email?: string; phone?: string; city?: string; state?: string };
+  job?: { company?: string; title?: string; contactName?: string };
+  applicationDate?: Date;
 }
 
-extractStructuredFields(text: string): StructuredFields;
+function replaceTokens(content: string, context: TokenContext): string {
+  let result = content;
+
+  if (context.user) {
+    result = result
+      .replace(/\{\{user_name\}\}/g, context.user.fullName || '')
+      .replace(/\{\{user_email\}\}/g, context.user.email || '')
+      .replace(/\{\{user_phone\}\}/g, context.user.phone || '')
+      .replace(/\{\{user_location\}\}/g, [context.user.city, context.user.state].filter(Boolean).join(', '));
+  }
+
+  if (context.job) {
+    result = result
+      .replace(/\{\{company_name\}\}/g, context.job.company || '')
+      .replace(/\{\{job_title\}\}/g, context.job.title || '')
+      .replace(/\{\{manager_name\}\}/g, context.job.contactName || '');
+  }
+
+  if (context.applicationDate) {
+    result = result.replace(/\{\{date\}\}/g, context.applicationDate.toLocaleDateString('en-US', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    }));
+  }
+
+  return result;
+}
 ```
 
-### Integration with Existing NLP Resources
+## PDF Rendering Approach
 
-The project already has:
-- **Synonyms** — Map variations to canonical skill names
-- **Implied Skills** — Extract skills from context (e.g., "AWS" implies cloud infrastructure)
-- **Phrase Lexicon** — Match role phrases and technical concepts
+### Reuse Existing @react-pdf/renderer Pattern
 
-These can be reused for job description analysis without modification.
+Cover letter PDF rendering follows the same pattern as Resume PDF:
 
-## AI Enhancement Path
+1. **Template Registry**: Create `coverLetterTemplateRegistry` mirroring `templateRegistry` pattern
+2. **CoverLetterPDF Component**: Receives rendered content + styling props, selects template
+3. **Simple Layout**: Cover letters use a single-column letter layout (not multi-section like resume)
 
-When AI is enabled (existing `AI_ENABLED` flag):
+### Cover Letter PDF Layout (New Component)
 
-1. **Current infrastructure:** Ollama integration exists for bullet rewrites
-2. **For Job Import:** Could extend to extract structured fields via LLM prompt
-3. **No new packages needed:** Reuse existing Ollama client
+```
+Document (A4/Letter)
+  └── Page
+        └── View (header area)
+        │     └── Text (user contact info)
+        │     └── Text (date)
+        │     └── Text (recipient info - if available)
+        └── View (greeting)
+        │     └── Text ({{greeting}})
+        └── View (body - pre-rendered content with tokens replaced))
+        └── View (closing)
+              └── Text (signature block)
+```
+
+### Styling Reuse
+
+| Resume Concept | Cover Letter Equivalent |
+|----------------|------------------------|
+| templateId | coverLetterTemplateId (simpler set: "classic", "modern", "minimal") |
+| themeColor | themeColor (reused) |
+| fontFamily | fontFamily (reused) |
+
+## API Design Pattern
+
+### Endpoints (mirrors existing CRUD patterns)
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| GET | /cover-letters | List user's cover letter templates |
+| POST | /cover-letters | Create cover letter template |
+| GET | /cover-letters/:id | Get single cover letter |
+| PATCH | /cover-letters/:id | Update cover letter |
+| DELETE | /cover-letters/:id | Delete cover letter |
+| POST | /cover-letters/:id/render | Render with tokens replaced (returns processed content) |
+
+### DTO Pattern (mirrors existing services)
 
 ```typescript
-// Example: AI-enhanced extraction (behind feature flag)
-async function extractWithAI(jobDescription: string): Promise<StructuredFields> {
-  // Use existing Ollama client
-  const response = await this.ollamaClient.generate({
-    model: 'llama3',
-    prompt: `Extract company, title, location, salary from this job description: ${jobDescription}`
-  });
-  // Parse response into StructuredFields
+// create-cover-letter.dto.ts
+export class CreateCoverLetterDto {
+  @IsString()
+  name: string;
+
+  @IsString()
+  category: string;
+
+  @IsString()
+  content: string;
+
+  @IsOptional()
+  @IsString()
+  themeColor?: string;
+
+  @IsOptional()
+  @IsString()
+  fontFamily?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isDefault?: boolean;
 }
+```
+
+### RTK Query Pattern (mirrors existing features)
+
+```typescript
+// coverLettersApi.ts (mirrors applicationsApi.ts pattern)
+export const coverLettersApi = createApi({
+  reducerPath: 'coverLettersApi',
+  baseQuery: fetchBaseQuery({ baseUrl: `${API_BASE}/cover-letters` }),
+  endpoints: (builder) => ({
+    getCoverLetters: builder.query<CoverLetter[], void>({
+      query: () => '/',
+    }),
+    createCoverLetter: builder.mutation<CoverLetter, CreateCoverLetterDto>({
+      query: (body) => ({ method: 'POST', body }),
+    }),
+    // ... update, delete endpoints
+  }),
+});
 ```
 
 ## Installation
 
-**No new packages required for MVP.**
-
-If stopword is later needed (only if keyword extraction proves too noisy):
-
 ```bash
-cd server && npm install stopword@3.1.5
+# No new packages required
+# All necessary packages (@react-pdf/renderer, react-pdf-tailwind) already installed
 ```
 
-## Version Compatibility
+## Alternatives Considered
 
-| Package | Current | Latest | Status |
-|---------|---------|--------|--------|
-| wink-nlp | 2.4.0 | 2.4.x | Current |
-| wink-eng-lite-web-model | 1.8.1 | 1.8.x | Current |
-| Node.js | 22.x | 22.x+ | Compatible |
-| NestJS | 11.x | 11.x | Compatible |
+| Recommended | Alternative | When to Use Alternative |
+|-------------|-------------|-------------------------|
+| Plain text + tokens | Rich text (HTML/Markdown) | If users demand inline formatting (bolding, lists) |
+| Single category field | Separate variants table | If many variants per template needed (v2+) |
+| Client-side token replace | Server-side render to PDF | If PDF must be pre-generated and stored |
 
-## What NOT to Add
+## What NOT to Use
 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
-| compromise | Redundant with wink-nlp | wink-nlp (existing) |
-| skill-extractor | Abandoned (v0.0.28), no NER | extractKeywords() (existing) |
-| keyword-extractor | Outdated, limited | Regex + wink-nlp |
-| New NLP models | Bundle size, complexity | wink-eng-lite-web-model (existing) |
+| Quill/Draft.js or other rich text editors | Overkill for single-author text content; ATS parsing complexity | Plain text textarea with token autocomplete hints |
+| Block-based content (Notion-style) | Cover letters are linear, not compositional | Single content field with tokens |
+| Pre-generated PDF storage | Simplicity of token replacement at render; storage bloat | Render on-demand at PDF generation time |
+
+## Version Compatibility
+
+| Package | Compatible With | Notes |
+|---------|-----------------|-------|
+| @react-pdf/renderer@^4.3.2 | React 19 | Already in use. No conflict expected. |
+| react-pdf-tailwind@^3.0.0 | @react-pdf/renderer@^4.0.0 | Already in use. No changes needed. |
 
 ## Sources
 
-- [wink-nlp Documentation](https://winkjs.org/wink-nlp/) — NER capabilities confirmed via web fetch
-- [npm: wink-nlp](https://www.npmjs.com/package/wink-nlp) — v2.4.0 verified
-- [npm: stopword](https://www.npmjs.com/package/stopword) — v3.1.5 available (optional)
-- [Existing parser infrastructure](/server/src/parser/) — wink-nlp + custom resources already integrated
+- **Resume Hub existing codebase** — Template registry pattern (templateRegistry.ts), Prisma schema (schema.prisma), Application service (applications.service.ts), PDF layout (PDFLayout.tsx)
+- **@react-pdf/renderer documentation** — PDF generation approach
+- **Existing BulletTemplate model** — Category field pattern for multi-variant support
+- **ResumePdfPreviewPane.tsx** — PDF preview rendering pattern
 
 ---
 
-*Stack research for: One-Paste Job Import (Feature 93)*
-*Researched: 2026-03-17*
+*Stack research for: Cover Letter Template Library (v4.4)*
+*Researched: 2026-03-21*

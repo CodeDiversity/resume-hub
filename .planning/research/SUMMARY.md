@@ -1,145 +1,174 @@
 # Project Research Summary
 
-**Project:** One-Paste Job Import (Feature 93)
-**Domain:** Job Description Parsing, Structured Field Extraction, Keyword/Skill Extraction
-**Researched:** 2026-03-17
-**Confidence:** HIGH
+**Project:** Cover Letter Template Library (v4.4)
+**Domain:** Cover Letter Template System for Resume Builder SaaS
+**Researched:** 2026-03-21
+**Confidence:** MEDIUM
 
 ## Executive Summary
 
-One-Paste Job Import enables users to paste a full job description and automatically extract structured fields (company, title, location, salary) plus keywords for resume tailoring. The feature integrates with the existing Resume Hub architecture by extending the Jobs module with a new parse endpoint that feeds into the existing JobForm and ApplicationForm components.
+Cover letter templates extend the existing Resume Hub infrastructure by adding a new resource type that can be optionally linked to job applications. The architecture mirrors the existing Resume-Application pattern: `CoverLetterTemplate` is a user-owned resource with a simple `coverLetterId` reference added to the `Application` model. No new npm packages are required -- @react-pdf/renderer (already installed) handles PDF generation, and plain text with `{{variable}}` token substitution provides dynamic content.
 
-**No new npm packages are required for the MVP.** The existing infrastructure (wink-nlp 2.4.0 + wink-eng-lite-web-model + custom NLP resources) handles all parsing tasks. Regex patterns extract structured fields, while the existing `parser.extractKeywords()` method handles skill extraction. AI enhancement is available behind the existing v3.10 AI feature flag using the existing Ollama client.
+The key architectural decision is storing cover letter content as structured blocks (salutation, opening, body paragraphs, closing, signature) rather than a single text blob. This enables job-specific customization without content duplication and mirrors how Resume sections work. The recommended approach prioritizes simplicity: a single letter format component rather than a template registry, straightforward CRUD operations following existing NestJS patterns, and RTK Query integration that mirrors `applicationsApi.ts`.
 
-**The recommended approach prioritizes user trust over automation.** Extraction always shows confidence indicators and requires user review before saving. This avoids the critical pitfall of false confidence - users must verify extracted values rather than auto-submitting. The MVP scope is deliberately narrow: paste + deterministic extraction + form prefill + review. Advanced features like URL scraping, combined import+apply flow, and confidence indicator UI are deferred to v4.x.
+Three critical pitfalls must be avoided: personalization failure (unreplaced {{placeholder}} text appearing in final documents), style mismatch between resume and cover letter, and PDF generation inconsistencies. These are addressed through mandatory preview validation, shared design tokens between resume and cover letter templates, and using the same PDF generation engine for both document types.
 
 ## Key Findings
 
 ### Recommended Stack
 
-**Core technologies (already installed):**
-- **wink-nlp 2.4.0** — NLP pipeline with tokenization, NER, sentence detection (already in project)
-- **wink-eng-lite-web-model 1.8.1** — English language model for wink-nlp (already in project)
-- **Custom NLP resources** — Synonyms, implied skills, phrase lexicon for tech skills (already implemented)
-- **Existing ParserService** — Already has `extractKeywords()` method for skill extraction
+The existing stack handles all cover letter requirements without new packages. @react-pdf/renderer (^4.3.2) and react-pdf-tailwind (^3.0.0) are already installed and used for resume PDFs. Cover letters use the same pattern but with a simpler single-column letter layout.
 
-**No new packages required for MVP.** Optional stopword@3.1.5 only if keyword noise becomes problematic later.
+**Core technologies:**
+- @react-pdf/renderer (existing): PDF generation for cover letter output -- same library as resume PDFs
+- Plain text with `{{variable}}` tokens: Content storage with runtime substitution via string.replace()
+- Prisma schema extension: New CoverLetterTemplate model mirroring existing resource patterns
+- RTK Query API: Mirrors applicationsApi.ts pattern for CRUD operations
 
 ### Expected Features
 
 **Must have (table stakes):**
-- One-paste textarea input — Single place to paste full job description
-- Deterministic field extraction — Regex/pattern matching for title, company, location
-- Form prefill with imported values — JobForm shows extracted values for review
-- Confidence-aware fallbacks — Empty field when extraction uncertain (not guessed)
-- Preserve original description — Full text saved to jobDescription field
-- Feature flag for AI enhancement — Conditional AI path behind existing flag
+- Cover letter template CRUD -- create, read, update, delete templates in library
+- Template content structure -- greeting, intro, body, closing sections with clear delineation
+- Link cover letter to application -- coverLetterId on Application model
+- Personalization placeholders -- {{company}}, {{jobTitle}}, {{hiringManager}} substitution
+- Select cover letter when creating or viewing application
 
 **Should have (competitive):**
-- Keyword/skills extraction — Extract skills from job description for resume tailoring
-- Combined "Import + Apply" flow — Import job and create application in one flow
-- Confidence indicators UI — Visual markers on fields showing extraction confidence
+- Template variants by role type -- Technical, Management, Creative categories
+- Cover letter + resume pairing -- natural extension tracking which pair used for each application
+- Quick-preview before use -- in-place preview or modal before selecting
+- Clone/duplicate cover letter -- starting point for similar roles
 
 **Defer (v2+):**
-- URL scraping — Fetch and parse job description from URL (requires per-site adapters)
-- Duplicate job detection — Warn if similar job already exists
-- Import history — Track previously imported jobs for quick re-use
+- Keyword highlighting -- needs keyword extraction v4.0 integration
+- Export to PDF -- most users copy/paste; complex per-template testing
+- AI-generated cover letters -- explicitly not doing; quality poor, feels impersonal
 
 ### Architecture Approach
 
-The feature adds a new `POST /jobs/parse` endpoint to the existing JobsController, which calls a new `parseJobDescription()` method in JobsService leveraging existing ParserService. On the client, a new JobImportDialog component provides the paste UI, then pre-fills the existing JobForm with extracted values for user review.
+Cover letter templates are user-owned resources (like Resumes) that can be optionally linked to Applications. The existing Application model already has `resumeId` -- the pattern mirrors with `coverLetterId`. This keeps architecture consistent, allows reusable templates, and enables per-application customization without duplication.
 
 **Major components:**
-1. **JobsController** — Add POST `/jobs/parse` endpoint with optional AI guard
-2. **JobsService** — Add `parseJobDescription()` method using ParserService
-3. **JobImportDialog** — Modal component for paste + preview + confirm
-4. **JobForm modification** — Accept optional `initialData` prop for prefill
-5. **ApplicationForm modification** — Accept optional `preselectedJobId` prop
+1. CoverLetterTemplate model (Prisma) -- stores structured blocks (salutation, opening, body[], closing, signature) as JSON
+2. CoverLetterTemplatesController/Service (NestJS) -- CRUD endpoints following existing patterns
+3. coverLetterTemplatesApi.ts (RTK Query) -- client-side API with tagTypes for cache invalidation
+4. CoverLetterPDF component -- simple letter layout using @react-pdf/renderer (no registry needed)
+5. Variable substitution utility -- replaces {{tokens}} with application/user/job data at render time
 
 ### Critical Pitfalls
 
-1. **False confidence in extracted fields** — Always show confidence indicators, require user confirmation, don't auto-submit
-2. **HTML/formatting not sanitized** — Users copy from LinkedIn/Indeed with HTML; must strip tags and normalize
-3. **Overwriting user-entered data without warning** — Detect existing form data before importing, show merge dialog
-4. **No graceful fallback when parsing fails** — Differentiate "extraction failed" from "field not found", show partial results
-5. **Skills extraction mismatch with user profile** — Create skill normalization map, allow mapping to existing profile skills
+1. **Personalization failure** -- Unreplaced {{placeholder}} text appearing in final PDFs. Avoid by requiring all merge fields explicitly filled before generation, visual red highlighting for unsubstituted fields, and mandatory preview modal before PDF export.
+
+2. **Style mismatch between resume and cover letter** -- Different fonts, colors, or spacing undermines professionalism. Avoid by sharing design tokens (themeColor, fontFamily) between resume and cover letter templates and bundling "matching set" suggestions.
+
+3. **PDF generation layout breakage** -- Preview looks different from generated PDF. Avoid by using identical PDF engine for both document types, testing each template with realistic content lengths, and implementing overflow detection.
+
+4. **Overly complex template structure** -- Too many variable types, conditional sections overwhelm users. Avoid by limiting to: title, intro paragraph(s), body paragraph(s), closing paragraph. No conditionals in v1.
+
+5. **Cover letter optionality creates abandonment** -- Treating cover letters as optional reduces perceived value. Avoid by showing clear value messaging and pre-populating with application data to reduce friction.
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 1: Import Entry Point
-**Rationale:** Must have a UI to paste job descriptions before any parsing can happen
-**Delivers:** JobImportDialog component with textarea, paste event handling, input sanitization
-**Addresses:** One-paste textarea input (FEATURES.md), HTML sanitization (PITFALLS.md Pitfall 2)
-**Avoids:** Multi-job paste handling, paste event conflicts (Pitfalls 7, 11)
+### Phase 1: Data Model and API Foundation
+**Rationale:** All subsequent work depends on having the CoverLetterTemplate model and CRUD endpoints. Mirrors how resumes were introduced -- data model first, then UI.
 
-### Phase 2: Core Parsing (Backend)
-**Rationale:** Parsing logic must exist before building UI that displays results
-**Delivers:** POST /jobs/parse endpoint, regex patterns for company/title/location/salary, confidence scoring
-**Uses:** wink-nlp NER, existing ParserService.extractKeywords(), regex patterns
-**Implements:** JobDescriptionParser service, parse-job.dto
-**Avoids:** False confidence (Pitfall 1), parsing failure without fallback (Pitfall 4), location/salary unreliability (Pitfall 6)
+**Delivers:** CoverLetterTemplate Prisma model, NestJS controller/service with DTOs, RTK Query API slice, database migration
 
-### Phase 3: Form Integration
-**Rationale:** User needs to review and save imported data using existing forms
-**Delivers:** JobForm prefill with initialData, ApplicationForm preselectedJobId, parse→prefill flow
-**Addresses:** Form prefill with imported values, confidence-aware fallbacks (FEATURES.md)
-**Avoids:** Overwriting user data (Pitfall 3), field mapping mismatch (Pitfall 8), losing original paste (Pitfall 12)
+**Addresses:** Core CRUD features from FEATURES.md, structured blocks from ARCHITECTURE.md
 
-### Phase 4: AI Enhancement & Polish
-**Rationale:** AI path requires base flow working; differentiators add value after core validated
-**Delivers:** AI-enhanced extraction behind feature flag, confidence indicators UI, keyword extraction for tailoring
-**Addresses:** AI-assisted extraction, skills extraction for resume tailoring (FEATURES.md differentiators)
-**Avoids:** AI mode confusion (Pitfall 9), skills mismatch (Pitfall 5)
+**Avoids:** Pitfall 6 (storing too little structure) -- structured blocks from the start
+
+### Phase 2: Template Library UI
+**Rationale:** Users need to create, view, edit, and delete cover letter templates before linking to applications. This is the basic library management flow.
+
+**Delivers:** CoverLetterTemplateList component, CoverLetterTemplateForm component, template editing with structured sections, list/grid view of existing templates
+
+**Addresses:** Create from template, edit, delete, save to library, view library from FEATURES.md
+
+**Avoids:** Pitfall 4 (overly complex templates) -- simple section-based editing
+
+### Phase 3: Application Integration
+**Rationale:** Linking cover letters to applications is the key differentiator. Must build after template CRUD exists but before PDF generation (since PDFs are generated for linked applications).
+
+**Delivers:** Cover letter selector in ApplicationForm, coverLetterId on Application model, Application detail view shows linked cover letter
+
+**Addresses:** Link cover letter to application, select cover letter when creating/viewing application from FEATURES.md
+
+**Avoids:** Pitfall 5 (abandonment) -- make cover letter feel necessary, not optional; pre-populate with application data
+
+### Phase 4: Personalization and Preview
+**Rationale:** Variable substitution and preview are essential for the feature to work correctly. Without these, users get personalization failures (Pitfall 1).
+
+**Delivers:** Variable substitution utility ({{company}}, {{jobTitle}}, etc.), cover letter preview modal, validation that all placeholders are filled before PDF generation
+
+**Addresses:** Personalization placeholders, quick-preview before use from FEATURES.md
+
+**Avoids:** Pitfall 1 (personalization failure) -- mandatory validation and preview gate
+
+### Phase 5: PDF Generation
+**Rationale:** Users need downloadable PDFs. Must come after all other phases since PDF is the final output.
+
+**Delivers:** CoverLetterPDF component using @react-pdf/renderer, PDF generation tied to application context (pulls user profile + job data), ATS-friendly output
+
+**Addresses:** Export to PDF from FEATURES.md (deferred from v1.x to v1)
+
+**Avoids:** Pitfall 2 (style mismatch) -- use same design tokens as resume; Pitfall 3 (PDF layout breakage) -- test with edge cases
 
 ### Phase Ordering Rationale
 
-- **Phases 1-2 before 3:** Can't integrate with forms until parsing works. Logical dependency.
-- **Phase 4 last:** AI enhancement is optional and builds on base flow. Confidence indicators are polish.
-- **Grouping by component:** Backend (Phase 2) before frontend (Phases 1, 3). Integration after both ready.
-- **Avoids critical pitfalls:** Each phase explicitly addresses identified pitfalls through prevention strategies.
+- **Model-first:** Phase 1 creates the data model; all subsequent phases depend on it
+- **CRUD before linking:** Phase 2 establishes template management before Phase 3 links templates to applications
+- **Linking before PDF:** Application context (user + job data) needed for variable substitution in Phase 4, which feeds into PDF generation in Phase 5
+- **Personalization before final output:** Variables must work correctly before generating downloadable document
+- **Grouping prevents abandonment:** Phase 3 integration flow makes cover letters feel integral, not optional
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 3 (Form Integration):** Complex integration with existing JobForm and ApplicationForm - verify field mapping, test prefill with real forms
+- **Phase 4 (Personalization):** Variable substitution edge cases -- what happens if {{managerName}} has no value? Needs UX decision on fallback text
+- **Phase 5 (PDF Generation):** Cover letter PDF not yet attempted in codebase -- may need iteration on layout component
 
 Phases with standard patterns (skip research-phase):
-- **Phase 1 (Import Entry Point):** Standard modal + form patterns, well-documented React patterns
-- **Phase 2 (Core Parsing):** Regex patterns defined in STACK.md, wink-nlp integration already exists in codebase
+- **Phase 1 (Data Model):** Mirrors existing Resume and Application models exactly
+- **Phase 2 (Template Library UI):** Follows existing bullet library patterns in codebase
+- **Phase 3 (Application Integration):** Follows existing resumeId integration pattern
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Existing codebase analysis confirms all required technologies already installed |
-| Features | HIGH | Based on existing codebase analysis, competitor feature mapping, clear MVP scope |
-| Architecture | HIGH | Existing architecture clearly documented, integration points identified |
-| Pitfalls | HIGH | Comprehensive pitfalls research with prevention strategies mapped to phases |
+| Stack | HIGH | Existing codebase verified; @react-pdf/renderer already installed and working |
+| Features | MEDIUM | Based on domain expertise and existing patterns; web search was unavailable |
+| Architecture | HIGH | Mirrors existing Resume-Application pattern exactly; data model changes are straightforward |
+| Pitfalls | MEDIUM | Based on domain expertise and Zety.com source; web search was unavailable |
 
-**Overall confidence:** HIGH
+**Overall confidence:** MEDIUM
 
 ### Gaps to Address
 
-- **Skill normalization:** Research doesn't fully define the skill alias map. Need to validate with real user profiles during Phase 4.
-- **Confidence scoring thresholds:** Regex confidence levels (high/medium/low) are estimates. May need tuning based on real extraction accuracy.
-- **AI extraction quality:** Behind feature flag so not critical for MVP, but should validate AI output quality when enabled.
+- **Competitor verification:** Web search was unavailable; features should be validated against live competitor sites before finalizing
+- **PDF layout specifics:** Cover letter PDF component not yet built; actual rendering approach needs validation during Phase 5
+- **Variable substitution edge cases:** What display text when a placeholder has no value? Needs UX decision
+- **ATS testing:** No ATS parser testing done yet; must validate before launch per Pitfalls.md
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- Existing codebase: server/src/jobs/, client/src/features/jobs/, server/src/parser/
-- wink-nlp Documentation — https://winkjs.org/wink-nlp/ — NER capabilities
-- Existing Feature Flag implementation from v3.10
+- Resume Hub existing codebase -- Template registry pattern, Prisma schema, Application service, PDF layout
+- Existing @react-pdf/renderer integration -- Resume PDF rendering pattern
 
 ### Secondary (MEDIUM confidence)
-- Competitor analysis: Kickresume, Teal, Rezi feature comparisons
-- Job description parsing patterns from common ATS systems
+- Zety.com -- Cover letter template usage mistakes (accessible source during research)
+- Domain expertise in resume builder SaaS systems
+- Competitor analysis from training data (Novoresume, Zety, Resume.io)
 
 ### Tertiary (LOW confidence)
-- Skill extraction research — needs validation with real user data
+- ATS compatibility principles -- needs validation with actual ATS parser tools
 
 ---
-*Research completed: 2026-03-17*
+
+*Research completed: 2026-03-21*
 *Ready for roadmap: yes*
