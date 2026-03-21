@@ -30,7 +30,7 @@
 <details>
 <summary>🔄 v4.3: Template Variety (Phases 115-118) — IN PROGRESS</summary>
 
-- [ ] Phase 115: Two-Column Template — TPL-14, TPL-15, TPL-16 (3 plans)
+- [ ] Phase 115: Two-Column Template — TPL-14, TPL-15, TPL-16 (4 plans)
 - [ ] Phase 116: Executive Template — TPL-17, TPL-18, TPL-19 (3 plans)
 - [ ] Phase 117: Bold Template — TPL-20, TPL-21, TPL-22 (3 plans)
 - [ ] Phase 118: Integration — TPL-23, TPL-24, TPL-25, TPL-26 (4 plans)
@@ -45,6 +45,7 @@
 | 115-01 | Two-Column PDF template with left sidebar (name, contact, skills) and right main column (experience, education) | PDF renders correctly, sidebar/main layout visible |
 | 115-02 | Two-Column HTML template matching PDF layout | HTML preview matches PDF output exactly |
 | 115-03 | Two-Column ATS validation | CSS flexbox layout, logical reading order, no HTML tables for structure |
+| 115-04 | Register Two-Column templates in template system | Templates wired to templateRegistry, htmlTemplateRegistry, and TemplateId type |
 
 **Success Criteria:**
 1. User can select Two-Column template from visual picker and see HTML preview thumbnail
