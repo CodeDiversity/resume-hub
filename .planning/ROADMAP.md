@@ -1,0 +1,161 @@
+# Roadmap: v4.4 Cover Letter Templates
+
+**Milestone:** v4.4
+**Started:** 2026-03-21
+**Granularity:** fine (7 phases)
+
+## Phases
+
+- [ ] **Phase 120: Data Model & Backend CRUD** - Prisma schema, NestJS controller/service, DTOs, RTK Query API
+- [ ] **Phase 121: Template Library UI** - Create/Edit form components, list view with category filter, delete confirmation
+- [ ] **Phase 122: Application Integration** - coverLetterId on Application, selection in ApplicationForm, link/unlink
+- [ ] **Phase 123: Clone Feature** - Duplicate template, category management
+- [ ] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}})
+- [ ] **Phase 125: Preview** - Live preview modal with placeholder substitution display
+- [ ] **Phase 126: PDF Generation** - CoverLetterPDF component, design token matching with resume
+
+## Phase Details
+
+### Phase 120: Data Model & Backend CRUD
+
+**Goal:** Backend foundation for cover letter template management
+
+**Depends on:** Nothing (foundation)
+
+**Requirements:** CL-01, CL-02, CL-03, CL-04, CL-06, APP-01
+
+**Success Criteria** (what must be TRUE):
+1. CoverLetterTemplate model exists in Prisma schema with title, content (JSON structured blocks), and category fields
+2. NestJS CoverLetterTemplatesController exposes create, read, update, delete endpoints following existing patterns
+3. CoverLetterTemplatesService implements business logic with proper validation
+4. DTOs enforce input validation for create/update operations
+5. RTK Query coverLetterTemplatesApi slice provides CRUD operations with tag-based cache invalidation
+6. Application model includes optional coverLetterId field
+
+**Plans:** TBD
+
+---
+
+### Phase 121: Template Library UI
+
+**Goal:** Users can manage cover letter templates through a full UI
+
+**Depends on:** Phase 120
+
+**Requirements:** CL-01, CL-02, CL-03, CL-04, CL-06
+
+**Success Criteria** (what must be TRUE):
+1. User can create a new cover letter template via form with title, category dropdown, and structured content sections
+2. User can view a paginated list of all their templates with title, category badge, and last modified date
+3. User can edit any field of an existing template including all content sections and category
+4. User can delete a template with confirmation dialog that warns about linked applications
+5. User can filter template list by category (Technical, Management, Creative)
+
+**Plans:** TBD
+
+---
+
+### Phase 122: Application Integration
+
+**Goal:** Cover letters are linkable to job applications
+
+**Depends on:** Phase 121
+
+**Requirements:** APP-02, APP-03, APP-04
+
+**Success Criteria** (what must be TRUE):
+1. User can select a cover letter template from a dropdown when creating a new application
+2. User can view which cover letter template is linked to an application from the application detail view
+3. User can swap the linked cover letter template when editing an existing application
+4. User can remove/unlink a cover letter from an application with confirmation
+
+**Plans:** TBD
+
+---
+
+### Phase 123: Clone Feature
+
+**Goal:** Users can duplicate templates as starting points for new ones
+
+**Depends on:** Phase 122
+
+**Requirements:** CL-05
+
+**Success Criteria** (what must be TRUE):
+1. User can clone/duplicate an existing cover letter template with a single click from the template list
+2. Cloned template opens immediately in edit mode with "(Copy)" suffix in title
+3. User can manage template categories (reassign category after clone)
+
+**Plans:** TBD
+
+---
+
+### Phase 124: Personalization Engine
+
+**Goal:** Cover letter content supports dynamic placeholders
+
+**Depends on:** Phase 123
+
+**Requirements:** PER-01, PER-02, PER-03
+
+**Success Criteria** (what must be TRUE):
+1. Cover letter content supports {{company}} placeholder that substitutes with application company name
+2. Cover letter content supports {{jobTitle}} placeholder that substitutes with application job title
+3. Cover letter content supports {{hiringManager}} placeholder that substitutes with hiring manager name (falls back to "Hiring Manager" if blank)
+4. Variable substitution utility is reusable and handles missing values gracefully
+
+**Plans:** TBD
+
+---
+
+### Phase 125: Preview
+
+**Goal:** Users can preview personalized cover letters before generating PDFs
+
+**Depends on:** Phase 124
+
+**Requirements:** PER-04, PER-05
+
+**Success Criteria** (what must be TRUE):
+1. User sees a live preview modal displaying the cover letter with all placeholders substituted with actual values
+2. Preview shows unsubstituted placeholders in red/highlighted styling when values are missing
+3. System blocks PDF generation and shows validation error if any placeholder remains unfilled
+4. User can close preview and return to editing
+
+**Plans:** TBD
+
+---
+
+### Phase 126: PDF Generation
+
+**Goal:** Users can download cover letters as professionally formatted, ATS-friendly PDFs
+
+**Depends on:** Phase 125
+
+**Requirements:** PDF-01, PDF-02, PDF-03
+
+**Success Criteria** (what must be TRUE):
+1. User can trigger PDF download with a single click from preview or application detail view
+2. Cover letter PDF uses identical font family and theme color as the paired resume template
+3. Generated PDF is ATS-friendly with plain text structure and no complex layouts
+
+**Plans:** TBD
+
+---
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 120. Data Model & Backend CRUD | 0/1 | Not started | - |
+| 121. Template Library UI | 0/1 | Not started | - |
+| 122. Application Integration | 0/1 | Not started | - |
+| 123. Clone Feature | 0/1 | Not started | - |
+| 124. Personalization Engine | 0/1 | Not started | - |
+| 125. Preview | 0/1 | Not started | - |
+| 126. PDF Generation | 0/1 | Not started | - |
+
+---
+
+*Created: 2026-03-21*
+*Milestone: v4.4 Cover Letter Templates*

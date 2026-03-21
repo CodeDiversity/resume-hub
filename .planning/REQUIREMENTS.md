@@ -67,30 +67,30 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CL-01 | Phase 1 | Pending |
-| CL-02 | Phase 1 | Pending |
-| CL-03 | Phase 1 | Pending |
-| CL-04 | Phase 1 | Pending |
-| CL-05 | Phase 2 | Pending |
-| CL-06 | Phase 1 | Pending |
-| APP-01 | Phase 1 | Pending |
-| APP-02 | Phase 2 | Pending |
-| APP-03 | Phase 2 | Pending |
-| APP-04 | Phase 2 | Pending |
-| PER-01 | Phase 3 | Pending |
-| PER-02 | Phase 3 | Pending |
-| PER-03 | Phase 3 | Pending |
-| PER-04 | Phase 3 | Pending |
-| PER-05 | Phase 3 | Pending |
-| PDF-01 | Phase 4 | Pending |
-| PDF-02 | Phase 4 | Pending |
-| PDF-03 | Phase 4 | Pending |
+| CL-01 | Phase 120 | Pending |
+| CL-02 | Phase 121 | Pending |
+| CL-03 | Phase 121 | Pending |
+| CL-04 | Phase 121 | Pending |
+| CL-05 | Phase 123 | Pending |
+| CL-06 | Phase 120 | Pending |
+| APP-01 | Phase 120 | Pending |
+| APP-02 | Phase 122 | Pending |
+| APP-03 | Phase 122 | Pending |
+| APP-04 | Phase 122 | Pending |
+| PER-01 | Phase 124 | Pending |
+| PER-02 | Phase 124 | Pending |
+| PER-03 | Phase 124 | Pending |
+| PER-04 | Phase 125 | Pending |
+| PER-05 | Phase 125 | Pending |
+| PDF-01 | Phase 126 | Pending |
+| PDF-02 | Phase 126 | Pending |
+| PDF-03 | Phase 126 | Pending |
 
 **Coverage:**
 - v1 requirements: 18 total
-- Mapped to phases: 0
-- Unmapped: 18
+- Mapped to phases: 18
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-21*
-*Last updated: 2026-03-21 after v4.4 requirements definition*
+*Last updated: 2026-03-21 after v4.4 roadmap revised (7 phases)*
