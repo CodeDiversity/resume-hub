@@ -18,7 +18,7 @@ const ExecutiveHeader: React.FC<{
   contacts: TemplateHeaderContact[];
   themeColor?: string;
   tw: ReturnType<typeof createTw>;
-}> = ({ displayName, title, company, contacts, themeColor, tw }) => {
+}> = ({ displayName, title, company, contacts, themeColor }) => {
   return (
     <View style={{ alignItems: 'center', marginBottom: 20 }}>
       {/* Name - centered, large, bold */}
