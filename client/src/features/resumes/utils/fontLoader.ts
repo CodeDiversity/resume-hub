@@ -136,12 +136,14 @@ function registerPdfFonts(): void {
     ] satisfies PdfFontSource[],
   });
 
-  // Montserrat - Variable font
+  // Montserrat - Static TTF files from Google Fonts (fonts.gstatic.com)
+  // These are properly weighted static fonts that work correctly with react-pdf
   Font.register({
     family: 'Montserrat',
     fonts: [
-      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat[wght].ttf' },
-      { src: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat-Italic[wght].ttf', fontStyle: 'italic' },
+      { src: 'https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtr6Ew-.ttf', fontWeight: 'normal' },
+      { src: 'https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCuM70w-.ttf', fontWeight: 'bold' },
+      { src: 'https://fonts.gstatic.com/s/montserrat/v31/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq6R9aX8.ttf', fontStyle: 'italic' },
     ] satisfies PdfFontSource[],
   });
 }
