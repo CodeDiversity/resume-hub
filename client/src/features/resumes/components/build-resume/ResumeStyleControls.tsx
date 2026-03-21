@@ -15,7 +15,7 @@ interface ResumeStyleControlsProps {
 }
 
 // ATS-safe font presets
-const FONT_OPTIONS: FontFamily[] = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Source Sans 3', 'Montserrat', 'Lora'];
+const FONT_OPTIONS: FontFamily[] = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Source Sans 3', 'Montserrat', 'Lora', 'Arial'];
 
 // Color preset swatches
 const COLOR_PRESETS = [
