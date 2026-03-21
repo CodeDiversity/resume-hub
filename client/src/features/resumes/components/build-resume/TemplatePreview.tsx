@@ -159,7 +159,6 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   );
 
   const themeColor = TEMPLATE_THEME_COLORS[templateId];
-  const TemplateComponent = getHtmlTemplateComponent(templateId);
 
   // Prepare preview data with the appropriate theme color
   const previewData: TemplateProps = {
@@ -254,7 +253,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
                   opacity: 0.9,
                 }}
               >
-                <TemplateComponent {...previewData} />
+                {React.createElement(getHtmlTemplateComponent(templateId), previewData)}
               </Box>
             ) : (
               <SkeletonPlaceholder themeColor={themeColor} />
@@ -316,7 +315,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
             bgcolor: 'background.paper',
           }}
         >
-          <TemplateComponent {...previewData} />
+          {React.createElement(getHtmlTemplateComponent(templateId), previewData)}
         </Box>
       </Dialog>
     </>

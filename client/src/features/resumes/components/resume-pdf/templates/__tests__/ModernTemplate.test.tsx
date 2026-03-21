@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
+import { ModernTemplate } from "@/features/resumes/components/resume-pdf/templates/ModernTemplate";
 import { render, screen } from "@testing-library/react";
 import type { CSSProperties, ReactNode } from "react";
-import { ModernTemplate } from "../ModernTemplate";
+import { describe, expect, it, vi } from "vitest";
 
 // Helper to flatten style arrays (React-PDF uses arrays for style props)
 const flattenStyle = (style: CSSProperties | CSSProperties[] | undefined): CSSProperties => {
@@ -52,11 +52,6 @@ interface MockPdfElementProps {
 }
 
 describe("ModernTemplate", () => {
-  const mockContacts = [
-    { text: "john@example.com", href: "mailto:john@example.com" },
-    { text: "(555) 123-4567", href: "tel:+15551234567" },
-    { text: "New York, NY" },
-  ];
 
   it("does not render 'Resume Snapshot' label in the header", () => {
     const { container } = render(
