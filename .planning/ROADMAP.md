@@ -30,7 +30,7 @@
 <details>
 <summary>🔄 v4.3: Template Variety (Phases 115-118) — IN PROGRESS</summary>
 
-- [ ] Phase 115: Two-Column Template — TPL-14, TPL-15, TPL-16 (4 plans)
+- [x] Phase 115: Two-Column Template — TPL-14, TPL-15, TPL-16 (4 plans)
 - [ ] Phase 116: Executive Template — TPL-17, TPL-18, TPL-19 (3 plans)
 - [ ] Phase 117: Bold Template — TPL-20, TPL-21, TPL-22 (3 plans)
 - [ ] Phase 118: Integration — TPL-23, TPL-24, TPL-25, TPL-26 (4 plans)
@@ -123,9 +123,9 @@
 | TPL-03 | Phase 112 | Complete |
 | TPL-04 | Phase 112 | Complete |
 | TPL-05 | Phase 112 | Complete |
-| TPL-14 | Phase 115 | Pending |
-| TPL-15 | Phase 115 | Pending |
-| TPL-16 | Phase 115 | Pending |
+| TPL-14 | Phase 115 | Complete |
+| TPL-15 | Phase 115 | Complete |
+| TPL-16 | Phase 115 | Complete |
 | TPL-17 | Phase 116 | Pending |
 | TPL-18 | Phase 116 | Pending |
 | TPL-19 | Phase 116 | Pending |
@@ -137,7 +137,7 @@
 | TPL-25 | Phase 118 | Pending |
 | TPL-26 | Phase 118 | Pending |
 
-**Coverage:** 17/17 requirements mapped (5 complete + 12 pending)
+**Coverage:** 17/17 requirements mapped (8 complete + 9 pending)
 
 ### Phase 1: Two-Column Template
 
