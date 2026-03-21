@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Box, Paper, Typography, Drawer, IconButton, useMediaQuery, useTheme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -82,7 +82,8 @@ export default function ResumePdfPreviewPane({
   };
 
   // Create the PDF document - always renders canonical bullets (never draft overrides)
-  const pdfDocument = (
+  // Memoize to prevent PDF preview flicker when parent re-renders
+  const pdfDocument = useMemo(() => (
     <Document>
       <ResumePDF
         name={name}
@@ -100,7 +101,7 @@ export default function ResumePdfPreviewPane({
         fontFamily={fontFamily}
       />
     </Document>
-  );
+  ), [name, header, job, bullets, sections, projects, skills, education, training, workHistory, templateId, themeColor, fontFamily]);
 
   // Desktop: inline preview pane
   if (!isMobile) {
