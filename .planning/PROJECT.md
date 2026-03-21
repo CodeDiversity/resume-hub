@@ -102,8 +102,9 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 14 releases (v3.1 through v4.2) in 6 days.
+Project has shipped 15 releases (v3.1 through v4.3) in 7 days.
 Tech stack: React, RTK Query, Prisma, Express.
+v4.3 shipped: 3 new templates (Two-Column, Executive, Bold), 6 templates total in visual picker, Arial font, stale workflowUtils config fixed.
 v4.2 shipped: Template visual improvements, visual template picker, template customization with auto-save, BuildResumeWorkflow refactor, ESLint sensible rules.
 v4.1 shipped: Privacy Policy and Terms of Service pages, password reset flow.
 v4.0 shipped: One-paste job import with AI extraction.
@@ -145,4 +146,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-21 after phase 118 integration completed*
+*Last updated: 2026-03-21 after v4.3 milestone shipped*

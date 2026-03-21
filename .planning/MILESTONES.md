@@ -1,10 +1,21 @@
 # Milestones
 
+## 4.3 Template Variety (Shipped: 2026-03-21)
+
+**Phases completed:** 0 phases, 0 plans, 0 tasks
+
+**Key accomplishments:**
+
+- (none recorded)
+
+---
+
 ## v4.2 Template Experience (Shipped: 2026-03-20)
 
 **Phases completed:** 5 phases (110-114), 8 plans
 
 **Key accomplishments:**
+
 - Modern template visual refinement: clean typography header, accent underlines, removed "Resume Snapshot" label
 - Visual template picker with actual HTML template previews (lazy loaded via Intersection Observer)
 - Template customization: 7 fonts, section Up/Down reordering, auto-save persistence
@@ -12,6 +23,7 @@
 - ESLint sensible rules: warn-level config with exit code 0
 
 **Known gaps (tech debt):**
+
 - react-hooks/static-components warnings in TemplatePreview.tsx (cosmetic)
 
 ---
@@ -21,6 +33,7 @@
 **Phases completed:** 17 phases, 23 plans, 7 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -30,6 +43,7 @@
 **Phases completed:** 13 phases, 15 plans, 3 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -39,6 +53,7 @@
 **Phases completed:** 1 phases, 1 plans, 0 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -48,6 +63,7 @@
 **Phases completed:** 4 phases, 8 plans, 2 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -57,12 +73,14 @@
 **Phases completed:** 4 phases (82-85), 4 plans, ~20 tasks
 
 **Key accomplishments:**
+
 - Backend feature flag infrastructure: AI_ENABLED env var, AiEnabledGuard on all AI endpoints
 - Frontend feature flag infrastructure: useFeatureFlag hook and AiFlagWrapper component
 - UI conditional rendering: Route guards and component-level hiding of AI elements
 - Graceful degradation: 20 integration tests verifying core features work without AI
 
 **Known gaps (tech debt):**
+
 - AiFlagWrapper component created but not used in production (Phase 84 used hook directly instead)
 - Phase 85 VALIDATION.md shows nyquist_compliant: false (optional validation not completed)
 
@@ -73,6 +91,7 @@
 **Phases completed:** 3 phases (79-81), 8 plans
 
 **Key accomplishments:**
+
 - Two-step accept flow with confirmation dialog (Phase 80)
 - Draft/saved visual markers in builder (Phase 80)
 - Error UX for save failures (Phase 80)
@@ -80,6 +99,7 @@
 - Cross-surface consistency: PDF and public resume use canonical bullets only (Phase 81)
 
 **Known gaps (tech debt):**
+
 - AI-07: Accept AI rewrite → canonical text (Phase 79 verification missing)
 - AI-11: Ownership enforcement (Phase 79 verification missing)
 
@@ -90,6 +110,7 @@
 **Phases completed:** 1 phase, 3 plans
 
 **Key accomplishments:**
+
 - AI bullet rewrite service with local Ollama integration
 - Trust-preserving prompt guard rails (anti-fabrication)
 - Authenticated POST /resumes/ai/bullet-rewrite endpoint
@@ -103,6 +124,7 @@
 **Phases completed:** 3 phases, 4 plans, 6 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -112,6 +134,7 @@
 **Phases completed:** 2 phases, 3 plans
 
 **Key accomplishments:**
+
 - Dashboard metrics with stage counts, quick stats, recent activity feed, upcoming interviews
 - Resume management UI: Edit/Delete with confirmation dialog and linked applications warning
 - Cross-slice RTK invalidation for resume-application consistency
@@ -123,6 +146,7 @@
 **Phases completed:** 4 phases, 8 plans, 0 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -132,6 +156,7 @@
 **Phases completed:** 4 phases, 5 plans, 5 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -141,6 +166,7 @@
 **Phases completed:** 3 phases, 7 plans, 0 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -150,6 +176,7 @@
 **Phases completed:** 5 phases, 15 plans, 7 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -159,6 +186,7 @@
 **Phases completed:** 3 phases, 11 plans
 
 **Key accomplishments:**
+
 - **User Profile Foundation**: Implemented a dedicated profile page for managing personal and contact information.
 - **Account Security**: Developed secure email and password change workflows with bcrypt verification.
 - **Data Portability**: Implemented "Clean Portable" JSON export for user data.
@@ -171,6 +199,7 @@
 **Phases completed:** 6 phases, 9 plans
 
 **Key accomplishments:**
+
 - **Keyword Extraction & Highlighting**: Implemented a robust, non-LLM keyword extraction engine and a UI to highlight matched keywords directly within the job description.
 - **Weighted Match Analysis**: Created a weighted scoring system that provides users with a match score and a side-by-side comparison of matched vs. missing keywords.
 - **Intelligent Content Gaps**: Developed a content gap analysis feature that suggests existing bullets and skills from the user's library to fill gaps in their resume.
@@ -185,6 +214,7 @@
 **Phases completed:** 7 phases, 7 plans, 3 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -194,6 +224,7 @@
 **Phases completed:** 10 phases, 11 plans, 2 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
@@ -203,26 +234,27 @@
 **Phases completed:** 6 phases, 17 plans, 7 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
-
 
 ## v1.1 V1 Completion (Shipped: 2026-02-26)
 
 **Phases completed:** 8 phases, 11 plans, 11 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
-
 
 ## v1.2 Navigation (Shipped: 2026-02-27)
 
 **Phases completed:** 9 phases, 12 plans, 15 tasks
 
 **Key accomplishments:**
+
 - (none recorded)
 
 ---
