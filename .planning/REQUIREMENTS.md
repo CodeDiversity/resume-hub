@@ -1,0 +1,96 @@
+# Requirements: Resume Hub
+
+**Defined:** 2026-03-21
+**Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
+
+## v1 Requirements
+
+Requirements for v4.4. Each maps to roadmap phases.
+
+### Cover Letter Library (CL)
+
+- [ ] **CL-01**: User can create a cover letter template with title, content (structured sections), and category
+- [ ] **CL-02**: User can view a list of all their cover letter templates
+- [ ] **CL-03**: User can edit an existing cover letter template
+- [ ] **CL-04**: User can delete a cover letter template
+- [ ] **CL-05**: User can clone/duplicate an existing cover letter template as a starting point for a new one
+- [ ] **CL-06**: Cover letter templates support categories: Technical, Management, Creative
+
+### Application Integration (APP)
+
+- [ ] **APP-01**: Application model includes optional coverLetterId reference
+- [ ] **APP-02**: User can select a cover letter template when creating or editing an application
+- [ ] **APP-03**: User can view which cover letter is linked to an application from the application detail view
+- [ ] **APP-04**: User can remove a cover letter from an application (unlink)
+
+### Personalization (PER)
+
+- [ ] **PER-01**: Cover letter templates support {{company}} placeholder
+- [ ] **PER-02**: Cover letter templates support {{jobTitle}} placeholder
+- [ ] **PER-03**: Cover letter templates support {{hiringManager}} placeholder
+- [ ] **PER-04**: User can preview a cover letter with substituted values before PDF generation
+- [ ] **PER-05**: System validates all placeholders are filled before PDF generation
+
+### PDF Output (PDF)
+
+- [ ] **PDF-01**: User can download a cover letter as PDF
+- [ ] **PDF-02**: Cover letter PDF uses same design tokens (font, theme color) as the paired resume
+- [ ] **PDF-03**: Cover letter PDF is ATS-friendly (readable by applicant tracking systems)
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Cover Letter Library (CL)
+
+- **CL-07**: Keyword highlighting in cover letter preview (needs keyword extraction integration)
+- **CL-08**: AI-generated cover letter drafts from job description (explicitly deferred)
+
+### Personalization (PER)
+
+- **PER-06**: Additional placeholder types ({{senderName}}, {{date}}, {{companyAddress}})
+
+## Out of Scope
+
+Explicitly excluded. Documented to prevent scope creep.
+
+| Feature | Reason |
+|---------|--------|
+| AI-generated cover letters | Quality poor, feels impersonal; user trust requires authentic voice |
+| Custom cover letter templates (user-designed layouts) | Single letter format sufficient for v1 |
+| Per-application cover letter snapshots | Templates linked, not snapshots — reduces storage, increases reuse |
+| Cover letter public sharing (like resumes) | Defer until core library workflow is validated |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| CL-01 | Phase 1 | Pending |
+| CL-02 | Phase 1 | Pending |
+| CL-03 | Phase 1 | Pending |
+| CL-04 | Phase 1 | Pending |
+| CL-05 | Phase 2 | Pending |
+| CL-06 | Phase 1 | Pending |
+| APP-01 | Phase 1 | Pending |
+| APP-02 | Phase 2 | Pending |
+| APP-03 | Phase 2 | Pending |
+| APP-04 | Phase 2 | Pending |
+| PER-01 | Phase 3 | Pending |
+| PER-02 | Phase 3 | Pending |
+| PER-03 | Phase 3 | Pending |
+| PER-04 | Phase 3 | Pending |
+| PER-05 | Phase 3 | Pending |
+| PDF-01 | Phase 4 | Pending |
+| PDF-02 | Phase 4 | Pending |
+| PDF-03 | Phase 4 | Pending |
+
+**Coverage:**
+- v1 requirements: 18 total
+- Mapped to phases: 0
+- Unmapped: 18
+
+---
+*Requirements defined: 2026-03-21*
+*Last updated: 2026-03-21 after v4.4 requirements definition*
