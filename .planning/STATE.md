@@ -1,12 +1,12 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.3
-milestone_name: milestone
-status: completed
-last_updated: "2026-03-21T16:08:51.656Z"
+milestone: v4.4
+milestone_name: Cover Letters
+status: defining_requirements
+last_updated: "2026-03-21T20:46:00.000Z"
 last_activity: 2026-03-21
 progress:
-  total_phases: 1
+  total_phases: 0
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,7 +17,7 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 119.1 — fix-template-gallery-test
+- **Current Focus:** Defining requirements for v4.4 Cover Letters
 
 ## Current Position
 

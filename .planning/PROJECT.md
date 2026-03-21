@@ -111,6 +111,18 @@ v4.0 shipped: One-paste job import with AI extraction.
 
 ---
 
+## Current Milestone: v4.4 Cover Letters
+
+**Goal:** Let users build, store, and reuse cover letter templates linked to job applications.
+
+**Target features:**
+- Cover letter template library with multiple variants (e.g., Technical, Management)
+- CRUD for cover letter templates with title and content
+- Integration with Application flow — select cover letter alongside resume when applying
+- Edit and update cover letter templates from library
+
+---
+
 ## Out of Scope
 
 | Feature | Reason |
@@ -146,4 +158,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-21 after v4.3 milestone shipped*
+*Last updated: 2026-03-21 after v4.4 milestone started*
