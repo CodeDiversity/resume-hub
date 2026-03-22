@@ -108,7 +108,7 @@ describe('ApplicationsService', () => {
           appliedDate: new Date(createApplicationDto.appliedDate),
           userId: 'user-123',
         },
-        include: { job: true },
+        include: { job: true, coverLetter: true },
       });
     });
 
@@ -132,7 +132,7 @@ describe('ApplicationsService', () => {
       expect(result).toEqual(applications);
       expect(mockPrismaApplication.findMany).toHaveBeenCalledWith({
         where: { userId: 'user-123' },
-        include: { job: true },
+        include: { job: true, coverLetter: true },
         orderBy: { appliedDate: 'desc' },
       });
     });
@@ -156,7 +156,7 @@ describe('ApplicationsService', () => {
       expect(result).toEqual(applications);
       expect(mockPrismaApplication.findMany).toHaveBeenCalledWith({
         where: { userId: 'user-123', stage: 'APPLIED' },
-        include: { job: true },
+        include: { job: true, coverLetter: true },
         orderBy: { appliedDate: 'desc' },
       });
     });
@@ -171,7 +171,7 @@ describe('ApplicationsService', () => {
       expect(result).toEqual(mockApplication);
       expect(mockPrismaApplication.findFirst).toHaveBeenCalledWith({
         where: { id: 'app-123', userId: 'user-123' },
-        include: { job: true },
+        include: { job: true, coverLetter: true },
       });
     });
 

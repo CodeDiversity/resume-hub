@@ -10,7 +10,7 @@ export class ApplicationsService {
   constructor(private prisma: PrismaService) { }
 
   async create(userId: string, createApplicationDto: CreateApplicationDto) {
-    const { jobId, resumeId } = createApplicationDto;
+    const { jobId, resumeId, coverLetterId } = createApplicationDto;
 
     // Verify job exists and belongs to authenticated user
     const job = await this.prisma.job.findFirst({
@@ -32,6 +32,16 @@ export class ApplicationsService {
       }
     }
 
+    // Verify coverLetterId belongs to authenticated user (if provided)
+    if (coverLetterId) {
+      const template = await this.prisma.coverLetterTemplate.findFirst({
+        where: { id: coverLetterId, userId },
+      });
+      if (!template) {
+        throw new BadRequestException('Cover letter template not found or does not belong to user');
+      }
+    }
+
     try {
       // Convert date string to ISO-8601 DateTime if needed
       const appliedDate = new Date(createApplicationDto.appliedDate);
@@ -44,6 +54,7 @@ export class ApplicationsService {
         },
         include: {
           job: true,
+          coverLetter: true,
         },
       });
     } catch (error) {
@@ -57,6 +68,7 @@ export class ApplicationsService {
       where: { userId },
       include: {
         job: true,
+        coverLetter: true,
       },
       orderBy: {
         appliedDate: 'desc',
@@ -72,6 +84,7 @@ export class ApplicationsService {
       },
       include: {
         job: true,
+        coverLetter: true,
       },
       orderBy: {
         appliedDate: 'desc',
@@ -84,6 +97,7 @@ export class ApplicationsService {
       where: { id, userId },
       include: {
         job: true,
+        coverLetter: true,
       },
     });
 
@@ -95,7 +109,7 @@ export class ApplicationsService {
   }
 
   async update(id: string, userId: string, updateApplicationDto: UpdateApplicationDto) {
-    const { jobId, resumeId } = updateApplicationDto;
+    const { jobId, resumeId, coverLetterId } = updateApplicationDto;
 
     // Verify ownership first
     await this.findOne(id, userId);
@@ -120,6 +134,16 @@ export class ApplicationsService {
       }
     }
 
+    // Verify coverLetterId belongs to user if being updated
+    if (coverLetterId) {
+      const template = await this.prisma.coverLetterTemplate.findFirst({
+        where: { id: coverLetterId, userId },
+      });
+      if (!template) {
+        throw new BadRequestException('Cover letter template not found or does not belong to user');
+      }
+    }
+
     try {
       // Convert appliedDate to Date object if provided
       const updateData: any = { ...updateApplicationDto };
@@ -140,6 +164,7 @@ export class ApplicationsService {
         data: updateData,
         include: {
           job: true,
+          coverLetter: true,
         },
       });
     } catch (error) {
