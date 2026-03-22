@@ -84,6 +84,7 @@ function ApplicationFormDialog({
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<ApplicationFormData>({
     resolver: zodResolver(ApplicationSchema),
@@ -97,6 +98,11 @@ function ApplicationFormDialog({
       appliedDate: new Date().toISOString().split('T')[0],
     },
   });
+
+  const watchedJobId = watch('jobId');
+  const watchedResumeId = watch('resumeId');
+  const watchedCoverLetterId = watch('coverLetterId');
+  const watchedStage = watch('stage');
 
   useEffect(() => {
     if (application) {
@@ -144,6 +150,7 @@ function ApplicationFormDialog({
               <InputLabel>Job</InputLabel>
               <Select
                 {...register('jobId')}
+                value={watchedJobId}
                 label="Job"
                 defaultValue=""
               >
@@ -164,6 +171,7 @@ function ApplicationFormDialog({
               <InputLabel>Resume (optional)</InputLabel>
               <Select
                 {...register('resumeId')}
+                value={watchedResumeId}
                 label="Resume (optional)"
                 defaultValue=""
               >
@@ -180,6 +188,7 @@ function ApplicationFormDialog({
               <InputLabel>Cover Letter (optional)</InputLabel>
               <Select
                 {...register('coverLetterId')}
+                value={watchedCoverLetterId}
                 label="Cover Letter (optional)"
                 defaultValue=""
               >
@@ -196,6 +205,7 @@ function ApplicationFormDialog({
               <InputLabel>Stage</InputLabel>
               <Select
                 {...register('stage')}
+                value={watchedStage}
                 label="Stage"
                 defaultValue="APPLIED"
               >
