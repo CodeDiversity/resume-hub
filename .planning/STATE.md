@@ -83,6 +83,7 @@ Plan: Not started
 
 ### Roadmap Evolution
 
+- Phase 127 added: opportunity to refactor the tempalte for resume feature and make it more seamless to add new templates in the future
 - v4.4 in progress: Cover Letter Templates (Phases 120-126, 7 phases, roadmap revised)
 - v4.3 completed: Template Variety (Phases 115, 116, 117, 118)
 - v4.2 completed: Template Experience (Phases 110, 111, 112, 113, 114)

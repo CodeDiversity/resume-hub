@@ -169,6 +169,16 @@ Plans:
 | 125. Preview | 0/1 | Not started | - |
 | 126. PDF Generation | 0/1 | Not started | - |
 
+### Phase 127: opportunity to refactor the tempalte for resume feature and make it more seamless to add new templates in the future
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 126
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 127 to break down)
+
 ---
 
 *Created: 2026-03-21*
