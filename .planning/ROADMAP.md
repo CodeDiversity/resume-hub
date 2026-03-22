@@ -198,7 +198,7 @@ Plans:
 | 124. Personalization Engine | 0/1 | Not started | - |
 | 125. Preview | 0/1 | Not started | - |
 | 126. PDF Generation | 0/1 | Not started | - |
-| 127. Template Registration Refactor | 3/8 | In Progress|  |
+| 127. Template Registration Refactor | 4/8 | In Progress|  |
 
 ---
 
