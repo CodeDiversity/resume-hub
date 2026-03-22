@@ -22,7 +22,7 @@ progress:
 ## Current Position
 
 Phase: 127
-Plan: 06 - completed (next: 07 - Bold template migration)
+Plan: 07 - completed (next: 08 - Cleanup: delete legacy template files)
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Plan: 06 - completed (next: 07 - Bold template migration)
 | Phase 127 P04 | ~2 | 2 tasks | 4 files |
 | Phase 127 P05 | ~3 | 2 tasks | 4 files |
 | Phase 127 P06 | ~2 | 2 tasks | 4 files |
+| Phase 127 P07 | 5min | 2 tasks | 4 files |
 
 ## Current Milestone: v4.4
 
@@ -92,6 +93,7 @@ Plan: 06 - completed (next: 07 - Bold template migration)
 - [Phase 127]: Modern template migrated with themeColor #2563eb, same per-template folder pattern
 - [Phase 127]: Minimal template migrated with themeColor #9a3412, same per-template folder pattern
 - [Phase 127]: TwoColumn template migrated with themeColor #7c3aed, same per-template folder pattern
+- [Phase 127]: Bold template migrated with themeColor #dc2626, same per-template folder pattern
 - [Phase 127]: Executive template migrated with themeColor #1e3a5f, same per-template folder pattern
 
 ### Roadmap Evolution
@@ -127,6 +129,6 @@ Plan: 06 - completed (next: 07 - Bold template migration)
 
 ## Session Continuity
 
-- **Last Action:** Completed 127-06 - Executive template migration to per-template folder
+- **Last Action:** Completed 127-07 - Bold template migration to per-template folder
 - **Last activity:** 2026-03-22
-- **Next Step:** Continue with 127-07 (Bold template migration)
+- **Next Step:** Continue with 127-08 (Cleanup: delete legacy template files)
