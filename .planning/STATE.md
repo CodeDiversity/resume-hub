@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
-status: verifying
-last_updated: "2026-03-22T21:49:25.407Z"
+status: milestone_complete
+last_updated: "2026-03-22T21:51:00.000Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 8
@@ -17,11 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 126 — pdf-generation
+- **Current Focus:** v4.4 milestone complete — all phases verified
 
 ## Current Position
 
-Phase: 126 (pdf-generation) — EXECUTING
+Milestone: v4.4 (Cover Letter Templates) — COMPLETE
+Phase: 126 (pdf-generation) — VERIFIED
 Plan: 1 of 1
 
 ## Performance Metrics
@@ -30,10 +31,10 @@ Plan: 1 of 1
 - **Quality:** 100% requirements verified in v4.3
 - **Last Milestone:** v4.3 Template Variety (shipped 2026-03-21)
 
-## Last Milestone: v4.3
+## Last Milestone: v4.4
 
-**Status:** Phase complete — ready for verification
-**Phases:** 115, 116, 117, 118 (4 phases, 13 plans)
+**Status:** Complete — all phases verified
+**Phases:** 120, 121, 122, 123, 124, 125, 126 (7 phases)
 
 | Phase | Focus | Requirements |
 |-------|-------|--------------|
@@ -137,6 +138,6 @@ Plan: 1 of 1
 
 ## Session Continuity
 
-- **Last Action:** Completed 125-01 - Cover letter preview with placeholder validation
+- **Last Action:** Completed 126-01 - Cover letter PDF download with design token matching
 - **Last activity:** 2026-03-22
-- **Next Step:** Phase 126 (PDF Generation) — cover letter PDF export
+- **Next Step:** v4.4 milestone complete — ready for /gsd:audit-milestone or /gsd:new-milestone
