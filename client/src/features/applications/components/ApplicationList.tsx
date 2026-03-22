@@ -21,6 +21,7 @@ import {
 } from "@/features/interviews/interviewsApi";
 import { EmptyState } from "@/features/applications/components/EmptyState";
 import type { Application } from "@/services/applications";
+import { useGetCoverLetterTemplatesQuery } from "@/features/coverLetters/coverLetterTemplatesApi";
 
 interface ApplicationListProps {
   applications: Application[];
@@ -90,6 +91,12 @@ export function ApplicationList({
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
 
+  const { data: coverLetterTemplates = [] } = useGetCoverLetterTemplatesQuery();
+  const templateNameMap = coverLetterTemplates.reduce((acc, t) => {
+    acc[t.id] = `${t.category}: ${t.name}`;
+    return acc;
+  }, {} as Record<string, string>);
+
   // Sort applications by appliedDate descending (newest first)
   const sortedApplications = [...applications].sort(
     (a, b) =>
@@ -118,6 +125,7 @@ export function ApplicationList({
               <TableCell>Stage</TableCell>
               <TableCell>Applied Date</TableCell>
               <TableCell>Notes</TableCell>
+              <TableCell>Cover Letter</TableCell>
               <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
@@ -150,6 +158,12 @@ export function ApplicationList({
                   >
                     {application.notes || "-"}
                   </Typography>
+                </TableCell>
+                <TableCell>
+                  {application.coverLetterId
+                    ? templateNameMap[application.coverLetterId] ?? 'Unknown'
+                    : <Typography variant="body2" color="text.secondary">—</Typography>
+                  }
                 </TableCell>
                 <TableCell align="right">
                   <>
