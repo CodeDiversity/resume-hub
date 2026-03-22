@@ -140,7 +140,10 @@ Plans:
 3. System blocks PDF generation and shows validation error if any placeholder remains unfilled
 4. User can close preview and return to editing
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
+
+Plans:
+- [x] 125-01-PLAN.md -- Cover letter preview: detectUnfilledPlaceholders utility, CoverLetterPreviewModal, ApplicationList integration
 
 ---
 
@@ -199,7 +202,7 @@ Plans:
 | 122. Application Integration | 2/2 | Complete    | 2026-03-22 |
 | 123. Clone Feature | 1/1 | Complete    | 2026-03-22 |
 | 124. Personalization Engine | 1/1 | Complete    | 2026-03-22 |
-| 125. Preview | 0/1 | Not started | - |
+| 125. Preview | 1/1 | In progress | - |
 | 126. PDF Generation | 0/1 | Not started | - |
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
 
