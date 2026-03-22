@@ -19,6 +19,7 @@ import { EducationModule } from './education/education.module';
 import { TrainingModule } from './training/training.module';
 import { HealthModule } from './health/health.module';
 import { AiModule } from './ai/ai.module';
+import { CoverLetterTemplatesModule } from './cover-letter-templates/cover-letter-templates.module';
 import { LoggingInterceptor } from './common/logging.interceptor';
 import { CorrelationIdMiddleware } from './common/correlation-id.middleware';
 
@@ -46,6 +47,7 @@ import { CorrelationIdMiddleware } from './common/correlation-id.middleware';
     EducationModule,
     TrainingModule,
     AiModule,
+    CoverLetterTemplatesModule,
   ],
   controllers: [],
   providers: [
