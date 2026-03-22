@@ -135,6 +135,7 @@ Plan: 1 of 1
 | 45 | fix all type errors in project client | 2026-03-20 | 1d2f3a96 |
 | 46 | fix typescript type error in bullet char | 2026-03-20 | aea65765 |
 | 47 | the resume preview keeps refreshing/flickering | 2026-03-21 | 5fd3cd3f |
+| 48 | Add Cover Letter Templates link to Dashboard | 2026-03-22 | d49657b9 |
 
 ## Session Continuity
 
