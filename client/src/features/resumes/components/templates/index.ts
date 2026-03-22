@@ -3,6 +3,6 @@
 export { classicDefinition } from './ClassicTemplate/definition';
 export { modernDefinition } from './ModernTemplate/definition';
 export { minimalDefinition } from './MinimalTemplate/definition';
-// Future: export { twoColumnDefinition } from './TwoColumnTemplate/definition';
+export { twoColumnDefinition } from './TwoColumnTemplate/definition';
 // Future: export { executiveDefinition } from './ExecutiveTemplate/definition';
 // Future: export { boldDefinition } from './BoldTemplate/definition';
