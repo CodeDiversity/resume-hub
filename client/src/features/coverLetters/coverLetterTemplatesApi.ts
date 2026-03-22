@@ -41,6 +41,13 @@ export const coverLetterTemplatesApi = createApi({
       }),
       invalidatesTags: ['CoverLetterTemplate'],
     }),
+    cloneCoverLetterTemplate: builder.mutation<CoverLetterTemplate, string>({
+      query: (id) => ({
+        url: `/cover-letter-templates/${id}/clone`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['CoverLetterTemplate'],
+    }),
   }),
 });
 
@@ -50,4 +57,5 @@ export const {
   useCreateCoverLetterTemplateMutation,
   useUpdateCoverLetterTemplateMutation,
   useDeleteCoverLetterTemplateMutation,
+  useCloneCoverLetterTemplateMutation,
 } = coverLetterTemplatesApi;
