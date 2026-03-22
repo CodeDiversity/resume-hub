@@ -1,17 +1,11 @@
 import type { FC } from 'react';
 import type { TemplateProps, TemplateDefinition } from './templateProps';
-import ClassicTemplate from '@/features/resumes/components/resume-pdf/templates/ClassicTemplate';
-import ModernTemplate from '@/features/resumes/components/resume-pdf/templates/ModernTemplate';
-import MinimalTemplate from '@/features/resumes/components/resume-pdf/templates/MinimalTemplate';
-import ClassicHtml from '@/features/resumes/components/templates/ClassicHtml';
-import ModernHtml from '@/features/resumes/components/templates/ModernHtml';
-import MinimalHtml from '@/features/resumes/components/templates/MinimalHtml';
-import TwoColumnTemplate from '@/features/resumes/components/resume-pdf/templates/TwoColumnTemplate';
-import TwoColumnHtml from '@/features/resumes/components/templates/TwoColumnHtml';
-import ExecutiveTemplate from '@/features/resumes/components/resume-pdf/templates/ExecutiveTemplate';
-import ExecutiveHtml from '@/features/resumes/components/templates/ExecutiveHtml';
-import BoldTemplate from '@/features/resumes/components/resume-pdf/templates/BoldTemplate';
-import BoldHtml from '@/features/resumes/components/templates/BoldHtml';
+import { classicDefinition } from '@/features/resumes/components/templates/ClassicTemplate/definition';
+import { modernDefinition } from '@/features/resumes/components/templates/ModernTemplate/definition';
+import { minimalDefinition } from '@/features/resumes/components/templates/MinimalTemplate/definition';
+import { twoColumnDefinition } from '@/features/resumes/components/templates/TwoColumnTemplate/definition';
+import { executiveDefinition } from '@/features/resumes/components/templates/ExecutiveTemplate/definition';
+import { boldDefinition } from '@/features/resumes/components/templates/BoldTemplate/definition';
 
 // Re-export types from templateProps for consumers
 export type { TemplateProps, TemplateDefinition } from './templateProps';
@@ -20,12 +14,12 @@ export type { TemplateProps, TemplateDefinition } from './templateProps';
  * Maps template IDs to their respective React-PDF component implementations.
  */
 export const templateRegistry: Record<string, FC<TemplateProps>> = {
-  classic: ClassicTemplate,
-  modern: ModernTemplate,
-  minimal: MinimalTemplate,
-  'two-column': TwoColumnTemplate,
-  'executive': ExecutiveTemplate,
-  'bold': BoldTemplate,
+  classic: classicDefinition.renderPdf,
+  modern: modernDefinition.renderPdf,
+  minimal: minimalDefinition.renderPdf,
+  'two-column': twoColumnDefinition.renderPdf,
+  'executive': executiveDefinition.renderPdf,
+  'bold': boldDefinition.renderPdf,
 };
 
 /**
@@ -33,48 +27,12 @@ export const templateRegistry: Record<string, FC<TemplateProps>> = {
  * D-02: Every template requires both PDF and HTML variants.
  */
 export const templateDefinitions: TemplateDefinition[] = [
-  {
-    id: 'classic',
-    name: 'Classic',
-    renderPdf: ClassicTemplate,
-    renderHtml: ClassicHtml,
-    themeColor: '#334155',
-  },
-  {
-    id: 'modern',
-    name: 'Modern',
-    renderPdf: ModernTemplate,
-    renderHtml: ModernHtml,
-    themeColor: '#2563eb',
-  },
-  {
-    id: 'minimal',
-    name: 'Minimal',
-    renderPdf: MinimalTemplate,
-    renderHtml: MinimalHtml,
-    themeColor: '#9a3412',
-  },
-  {
-    id: 'two-column',
-    name: 'Two-Column',
-    renderPdf: TwoColumnTemplate,
-    renderHtml: TwoColumnHtml,
-    themeColor: '#7c3aed',
-  },
-  {
-    id: 'executive',
-    name: 'Executive',
-    renderPdf: ExecutiveTemplate,
-    renderHtml: ExecutiveHtml,
-    themeColor: '#1e3a5f',
-  },
-  {
-    id: 'bold',
-    name: 'Bold',
-    renderPdf: BoldTemplate,
-    renderHtml: BoldHtml,
-    themeColor: '#dc2626',
-  },
+  classicDefinition,
+  modernDefinition,
+  minimalDefinition,
+  twoColumnDefinition,
+  executiveDefinition,
+  boldDefinition,
 ];
 
 /**
