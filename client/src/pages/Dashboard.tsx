@@ -436,6 +436,26 @@ export default function Dashboard() {
         </>
       )}
 
+      {/* Cover Letter Templates Section */}
+      <Divider sx={{ my: 4 }} />
+
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Typography variant="h5">
+          Cover Letter Templates
+        </Typography>
+        <Button
+          variant="outlined"
+          startIcon={<AddIcon />}
+          onClick={() => navigate('/cover-letter-templates')}
+        >
+          Manage Templates
+        </Button>
+      </Box>
+
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+        Create and manage reusable cover letter templates for your job applications.
+      </Typography>
+
       <Snackbar
         open={shareToast.open}
         autoHideDuration={7000}
