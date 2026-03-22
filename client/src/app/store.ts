@@ -6,6 +6,7 @@ import { resumesApi } from '@/features/resumes/resumesApi';
 import { applicationsApi } from '@/features/applications/applicationsApi';
 import { skillsApi } from '@/features/skills/skillsApi';
 import { interviewsApi } from '@/features/interviews/interviewsApi';
+import { coverLetterTemplatesApi } from '@/features/coverLetters/coverLetterTemplatesApi';
 import authReducer from '@/features/auth/authSlice';
 import jobsReducer from '@/features/jobs/jobsSlice';
 import bulletsReducer from '@/features/bullets/bulletsSlice';
@@ -30,6 +31,7 @@ export const store = configureStore({
     [applicationsApi.reducerPath]: applicationsApi.reducer,
     [skillsApi.reducerPath]: skillsApi.reducer,
     [interviewsApi.reducerPath]: interviewsApi.reducer,
+    [coverLetterTemplatesApi.reducerPath]: coverLetterTemplatesApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
@@ -43,7 +45,8 @@ export const store = configureStore({
       resumesApi.middleware,
       applicationsApi.middleware,
       skillsApi.middleware,
-      interviewsApi.middleware
+      interviewsApi.middleware,
+      coverLetterTemplatesApi.middleware
     ),
 });
 
