@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
 status: planning
-last_updated: "2026-03-22T16:13:00.000Z"
+last_updated: "2026-03-22T16:37:50.330Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 8
-  completed_phases: 4
+  completed_phases: 8
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 17
 ---
 
 # Project State: Resume Hub
@@ -22,7 +22,7 @@ progress:
 ## Current Position
 
 Phase: 127
-Plan: 07 - completed (next: 08 - Cleanup: delete legacy template files)
+Plan: 08 - completed (Phase 127 complete)
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Plan: 07 - completed (next: 08 - Cleanup: delete legacy template files)
 | Phase 127 P05 | ~3 | 2 tasks | 4 files |
 | Phase 127 P06 | ~2 | 2 tasks | 4 files |
 | Phase 127 P07 | 5min | 2 tasks | 4 files |
+| Phase 127 P08 | ~15min | 4 tasks | 5 files |
 
 ## Current Milestone: v4.4
 
@@ -95,6 +96,7 @@ Plan: 07 - completed (next: 08 - Cleanup: delete legacy template files)
 - [Phase 127]: TwoColumn template migrated with themeColor #7c3aed, same per-template folder pattern
 - [Phase 127]: Bold template migrated with themeColor #dc2626, same per-template folder pattern
 - [Phase 127]: Executive template migrated with themeColor #1e3a5f, same per-template folder pattern
+- [Phase 127 P08]: Legacy flat template files deleted, templateRegistry updated to import from per-template folders
 
 ### Roadmap Evolution
 
@@ -129,6 +131,6 @@ Plan: 07 - completed (next: 08 - Cleanup: delete legacy template files)
 
 ## Session Continuity
 
-- **Last Action:** Completed 127-07 - Bold template migration to per-template folder
+- **Last Action:** Completed 127-08 - Cleanup: deleted legacy flat template files
 - **Last activity:** 2026-03-22
-- **Next Step:** Continue with 127-08 (Cleanup: delete legacy template files)
+- **Next Step:** Phase 127 complete - all template refactoring done

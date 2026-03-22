@@ -13,7 +13,7 @@
 - [ ] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}})
 - [ ] **Phase 125: Preview** - Live preview modal with placeholder substitution display
 - [ ] **Phase 126: PDF Generation** - CoverLetterPDF component, design token matching with resume
-- [x] **Phase 127: Template Registration Refactor** - Refactor resume template system for easier template addition (planned 2026-03-22)
+- [x] **Phase 127: Template Registration Refactor** - Refactor resume template system for easier template addition (completed 2026-03-22)
 
 ## Phase Details
 
@@ -173,7 +173,7 @@ Plans:
 4. Adding a new template requires only: folder + definition.ts + components + one registry import
 5. All 6 existing templates migrated to new structure
 
-**Plans:** 7/8 plans executed
+**Plans:** 8/8 plans executed
 
 Plans:
 - [x] 127-01-PLAN.md -- Wave 0: Foundation (templateProps.ts, TemplatePreview refactor, test updates)
@@ -183,7 +183,7 @@ Plans:
 - [x] 127-05-PLAN.md -- Wave 4: TwoColumn template migration
 - [x] 127-06-PLAN.md -- Wave 5: Executive template migration
 - [x] 127-07-PLAN.md -- Wave 6: Bold template migration
-- [ ] 127-08-PLAN.md -- Wave 7: Cleanup (delete old flat files)
+- [x] 127-08-PLAN.md -- Wave 7: Cleanup (delete old flat files)
 
 ---
 
@@ -198,7 +198,7 @@ Plans:
 | 124. Personalization Engine | 0/1 | Not started | - |
 | 125. Preview | 0/1 | Not started | - |
 | 126. PDF Generation | 0/1 | Not started | - |
-| 127. Template Registration Refactor | 7/8 | In Progress|  |
+| 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
 
 ---
 
