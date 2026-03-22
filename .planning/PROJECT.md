@@ -18,6 +18,9 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ CL-04: User can delete a cover letter template — phase 120 + 121 (UI)
 - ✓ CL-06: Cover letter templates support categories — phase 120 + 121 (UI)
 - ✓ APP-01: Application model includes optional coverLetterId reference — phase 120
+- ✓ APP-02: User can select a cover letter template from a dropdown when creating/editing an application — phase 122
+- ✓ APP-03: User can view which cover letter template is linked to an application from the list view — phase 122
+- ✓ APP-04: User can remove/unlink a cover letter by selecting "No cover letter" option — phase 122
 - ✓ CL-05: Cover letter template library UI (list, create/edit/delete dialogs, routing) — phase 121
 
 ### v4.3 Template Variety
@@ -168,4 +171,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-22 after phase 121 (template library UI) complete*
+*Last updated: 2026-03-22 after phase 122 (application integration) complete*
