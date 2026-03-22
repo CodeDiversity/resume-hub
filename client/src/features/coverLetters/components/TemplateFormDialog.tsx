@@ -45,6 +45,7 @@ interface TemplateFormDialogProps {
   open: boolean;
   onClose: () => void;
   editingTemplate?: CoverLetterTemplate | null;
+  isCloning?: boolean;
 }
 
 const defaultContent: CoverLetterContent = {
@@ -59,6 +60,7 @@ export default function TemplateFormDialog({
   open,
   onClose,
   editingTemplate,
+  isCloning,
 }: TemplateFormDialogProps) {
   const dispatch = useAppDispatch();
   const [createTemplate, { isLoading: creating }] = useCreateCoverLetterTemplateMutation();
@@ -103,7 +105,7 @@ export default function TemplateFormDialog({
 
   const onSubmit = async (data: TemplateFormData) => {
     try {
-      if (editingTemplate) {
+      if (editingTemplate && !isCloning) {
         await updateTemplate({ id: editingTemplate.id, data }).unwrap();
         dispatch(showSnackbar({ message: 'Template updated', severity: 'success' }));
       } else {
@@ -118,7 +120,7 @@ export default function TemplateFormDialog({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{editingTemplate ? 'Edit Template' : 'Create Template'}</DialogTitle>
+      <DialogTitle>{isCloning ? 'Create Template' : editingTemplate ? 'Edit Template' : 'Create Template'}</DialogTitle>
       <DialogContent>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
           {/* Template Name */}
@@ -172,7 +174,7 @@ export default function TemplateFormDialog({
           variant="contained"
           disabled={isLoading}
         >
-          {isLoading ? <CircularProgress size={24} /> : editingTemplate ? 'Save' : 'Create'}
+          {isLoading ? <CircularProgress size={24} /> : isCloning ? 'Create' : editingTemplate ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </Dialog>
