@@ -81,4 +81,11 @@ describe('CoverLetterTemplatesService', () => {
     it.todo('should delete a template if it belongs to the user');
     it.todo('should return null if template does not belong to user');
   });
+
+  describe('clone (CL-05)', () => {
+    it.todo('should create a new template with (Copy) suffix in name');
+    it.todo('should preserve category from original template');
+    it.todo('should preserve content from original template');
+    it.todo('should return null if template does not belong to user');
+  });
 });
