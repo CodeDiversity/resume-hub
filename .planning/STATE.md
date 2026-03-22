@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
 status: executing
-last_updated: "2026-03-22T15:44:20.210Z"
+last_updated: "2026-03-22T15:46:02.336Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 17
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State: Resume Hub
@@ -22,7 +22,7 @@ progress:
 ## Current Position
 
 Phase: 127 (opportunity-to-refactor-the-tempalte-for-resume-feature-and-make-it-more-seamless-to-add-new-templates-in-the-future) — EXECUTING
-Plan: 1 of 8
+Plan: 2 of 8
 
 ## Performance Metrics
 
@@ -32,7 +32,7 @@ Plan: 1 of 8
 
 ## Last Milestone: v4.3
 
-**Status:** Executing Phase 127
+**Status:** Ready to execute
 **Phases:** 115, 116, 117, 118 (4 phases, 13 plans)
 
 | Phase | Focus | Requirements |
@@ -83,6 +83,7 @@ Plan: 1 of 8
 - [Phase 123]: Clone creates new template via API call, then opens pre-filled create dialog (not edit dialog)
 - [Phase 123]: isCloning flag changes dialog title to Create Template and button to Create
 - [Phase 123]: (Copy) suffix added by backend service, not frontend
+- [Phase 127]: Classic template migrated to per-template folder structure with definition.ts co-located
 
 ### Roadmap Evolution
 
