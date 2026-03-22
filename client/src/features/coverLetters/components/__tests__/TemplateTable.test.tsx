@@ -19,3 +19,8 @@ describe('TemplateTable', () => {
     render(<div data-testid="template-table-mock" />);
   });
 });
+
+describe('clone', () => {
+  it.todo('should render clone button in actions column');
+  it.todo('should call onClone with template when clone button is clicked');
+});
