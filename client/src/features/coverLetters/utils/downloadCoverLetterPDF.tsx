@@ -1,5 +1,4 @@
 import { pdf } from '@react-pdf/renderer';
-import { Document } from '@react-pdf/renderer';
 import { CoverLetterPDF } from '@/features/coverLetters/components/cover-letter-pdf/CoverLetterPDF';
 import { getResume } from '@/services/resumes';
 import { registerFonts } from '@/features/resumes/utils/fontLoader';
@@ -36,14 +35,12 @@ export async function downloadCoverLetterPDF(
 
     // Create the PDF document
     const doc = (
-      <Document title={`${senderName} - Cover Letter`} author={senderName}>
-        <CoverLetterPDF
-          name={senderName}
-          content={content}
-          themeColor={themeColor}
-          fontFamily={fontFamily}
-        />
-      </Document>
+      <CoverLetterPDF
+        name={senderName}
+        content={content}
+        themeColor={themeColor}
+        fontFamily={fontFamily}
+      />
     );
 
     // Generate blob and trigger download

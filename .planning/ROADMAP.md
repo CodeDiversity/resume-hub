@@ -209,6 +209,26 @@ Plans:
 | 126. PDF Generation | 1/1 | Complete   | 2026-03-22 |
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
 
+### Phase 128: cover letter integration into build resume flow
+
+**Goal:** Integrate cover letter creation into BuildResumeWorkflow as a new optional step (checkbox to skip). Improve authoring guidance with job-linked keyword prompts. Block structure (salutation/opening/body[]/closing/signature) remains.
+**Requirements**: TBD
+**Depends on:** Phase 127
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 128 to break down)
+
+### Phase 129: ai assistance for cover letters
+
+**Goal:** AI-powered "Help me start" (job description analysis → keyword suggestions) and "Write a draft" (fills block structure from template + job context). User-initiated, not auto-generated.
+**Requirements**: TBD
+**Depends on:** Phase 128
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 129 to break down)
+
 ---
 
 *Created: 2026-03-21*
