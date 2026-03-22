@@ -1,7 +1,7 @@
 import { Box, TextField, Button, IconButton, Stack, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { useForm, UseFormSetValue, UseFormWatch, Controller, Control } from 'react-hook-form';
+import { type UseFormSetValue, type UseFormWatch, Controller, type Control } from 'react-hook-form';
 import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
 
 type FormErrors = {
@@ -105,8 +105,8 @@ export default function TemplateContentEditor({ control, setValue, watch, errors
                     multiline
                     rows={4}
                     fullWidth
-                    error={!!errors.content?.body?.[index]?.message}
-                    helperText={errors.content?.body?.[index]?.message}
+                    error={!!(errors.content?.body as Record<number, { message?: string }>)?.[index]?.message}
+                    helperText={(errors.content?.body as Record<number, { message?: string }>)?.[index]?.message}
                   />
                 )}
               />
