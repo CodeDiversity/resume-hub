@@ -25,6 +25,7 @@ import MainLayout from '@/layouts/MainLayout';
 import PublicLayout from '@/layouts/PublicLayout';
 import PublicResumeView from '@/features/resumes/components/PublicResumeView';
 import { AiRouteGuard } from '@/features/feature-flags';
+import CoverLetterTemplateListPage from '@/pages/CoverLetterTemplateListPage';
 import PrivacyPolicyPage from '@/features/legal/pages/PrivacyPolicyPage';
 import TermsOfServicePage from '@/features/legal/pages/TermsOfServicePage';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
@@ -57,6 +58,7 @@ export const routes = [
       { path: '/jobs/:id/analysis', element: <AiRouteGuard fallbackPath="/jobs"><JobAnalysisPage /></AiRouteGuard> },
       { path: '/jobs/:id/parse', element: <AiRouteGuard fallbackPath="/jobs"><ParseJDPage /></AiRouteGuard> },
       { path: '/applications', element: <ApplicationsPage /> },
+      { path: '/cover-letter-templates', element: <CoverLetterTemplateListPage /> },
       { path: '/resumes/build', element: <BuildResumePage /> },
       { path: '/onboarding', element: <OnboardingPage /> },
       { path: '/profile', element: <ProfilePage /> },
