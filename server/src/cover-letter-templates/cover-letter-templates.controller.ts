@@ -51,4 +51,10 @@ export class CoverLetterTemplatesController {
   async remove(@Request() req: any, @Param('id') id: string) {
     return this.service.remove(id, req.user.id);
   }
+
+  @Post(':id/clone')
+  @HttpCode(HttpStatus.CREATED)
+  async clone(@Request() req: any, @Param('id') id: string) {
+    return this.service.clone(id, req.user.id);
+  }
 }
