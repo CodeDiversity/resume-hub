@@ -160,7 +160,10 @@ Plans:
 2. Cover letter PDF uses identical font family and theme color as the paired resume template
 3. Generated PDF is ATS-friendly with plain text structure and no complex layouts
 
-**Plans:** TBD
+**Plans:** 1/1 plan created
+
+Plans:
+- [ ] 126-01-PLAN.md -- PDF generation: CoverLetterPDF component, download utility, modal button integration
 
 ---
 
