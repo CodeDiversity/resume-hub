@@ -1,6 +1,7 @@
 import { Box, Typography, Alert, Button, Dialog, DialogTitle, DialogContent, DialogActions, Tooltip } from '@mui/material';
 import { substitutePlaceholders } from '@/features/coverLetters/utils/substitutePlaceholders';
 import { detectUnfilledPlaceholders } from '@/features/coverLetters/utils/detectUnfilledPlaceholders';
+import { downloadCoverLetterPDF } from '@/features/coverLetters/utils/downloadCoverLetterPDF';
 import type { Application } from '@/services/applications';
 import type { CoverLetterTemplate } from '@/features/coverLetters/types/coverLetter';
 
@@ -17,7 +18,7 @@ interface CoverLetterPreviewModalProps {
  * - Substitutes {{company}}, {{jobTitle}}, {{hiringManager}} using application data
  * - Highlights unfilled {{company}} or {{jobTitle}} in red
  * - Shows validation error when any required placeholders are unfilled
- * - "Download PDF" button is stubbed (disabled with tooltip) for Phase 126
+ * - "Download PDF" button enabled when all placeholders are filled
  */
 export function CoverLetterPreviewModal({
   open,
@@ -96,11 +97,13 @@ export function CoverLetterPreviewModal({
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Close</Button>
-        <Tooltip
-          title={unfilled.length > 0 ? 'Fill in all placeholders before downloading' : 'Download PDF (coming in Phase 126)'}
-        >
+        <Tooltip title={unfilled.length > 0 ? 'Fill in all placeholders before downloading' : ''}>
           <span>
-            <Button variant="contained" disabled={unfilled.length > 0}>
+            <Button
+              variant="contained"
+              disabled={unfilled.length > 0}
+              onClick={() => downloadCoverLetterPDF(application, coverLetterTemplate, substitutedContent)}
+            >
               Download PDF
             </Button>
           </span>
