@@ -19,9 +19,9 @@ Requirements for v4.4. Each maps to roadmap phases.
 ### Application Integration (APP)
 
 - [x] **APP-01**: Application model includes optional coverLetterId reference
-- [ ] **APP-02**: User can select a cover letter template when creating or editing an application
-- [ ] **APP-03**: User can view which cover letter is linked to an application from the application detail view
-- [ ] **APP-04**: User can remove a cover letter from an application (unlink)
+- [x] **APP-02**: User can select a cover letter template when creating or editing an application
+- [x] **APP-03**: User can view which cover letter is linked to an application from the application detail view
+- [x] **APP-04**: User can remove a cover letter from an application (unlink)
 
 ### Personalization (PER)
 
@@ -74,9 +74,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CL-05 | Phase 123 | Pending |
 | CL-06 | Phase 120 | Complete |
 | APP-01 | Phase 120 | Complete |
-| APP-02 | Phase 122 | Pending |
-| APP-03 | Phase 122 | Pending |
-| APP-04 | Phase 122 | Pending |
+| APP-02 | Phase 122 | Complete |
+| APP-03 | Phase 122 | Complete |
+| APP-04 | Phase 122 | Complete |
 | PER-01 | Phase 124 | Pending |
 | PER-02 | Phase 124 | Pending |
 | PER-03 | Phase 124 | Pending |
