@@ -10,6 +10,10 @@ export class UpdateApplicationDto {
   @IsOptional()
   resumeId?: string;
 
+  @IsString()
+  @IsOptional()
+  coverLetterId?: string;
+
   @IsEnum(ApplicationStage)
   @IsOptional()
   stage?: ApplicationStage;
