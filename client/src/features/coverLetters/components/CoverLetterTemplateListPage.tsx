@@ -5,6 +5,7 @@ import {
   useCreateCoverLetterTemplateMutation,
   useUpdateCoverLetterTemplateMutation,
   useDeleteCoverLetterTemplateMutation,
+  useCloneCoverLetterTemplateMutation,
 } from '@/features/coverLetters/coverLetterTemplatesApi';
 import type { CoverLetterTemplate } from '@/features/coverLetters/types/coverLetter';
 import { useAppDispatch } from '@/app/hooks';
@@ -17,16 +18,30 @@ export default function CoverLetterTemplateListPage() {
   const dispatch = useAppDispatch();
   const [formOpen, setFormOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<CoverLetterTemplate | null>(null);
+  const [cloningTemplate, setCloningTemplate] = useState<CoverLetterTemplate | null>(null);
+  const [isCloning, setIsCloning] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingTemplate, setDeletingTemplate] = useState<CoverLetterTemplate | null>(null);
 
   const [createTemplate] = useCreateCoverLetterTemplateMutation();
   const [updateTemplate] = useUpdateCoverLetterTemplateMutation();
   const [deleteTemplate] = useDeleteCoverLetterTemplateMutation();
+  const [cloneTemplate] = useCloneCoverLetterTemplateMutation();
 
   const handleEdit = (template: CoverLetterTemplate) => {
     setEditingTemplate(template);
     setFormOpen(true);
+  };
+
+  const handleCloneClick = async (template: CoverLetterTemplate) => {
+    try {
+      const result = await cloneTemplate(template.id).unwrap();
+      setCloningTemplate(result);
+      setIsCloning(true);
+      setFormOpen(true);
+    } catch {
+      dispatch(showSnackbar({ message: 'Failed to clone template', severity: 'error' }));
+    }
   };
 
   const handleDeleteClick = (template: CoverLetterTemplate) => {
@@ -37,6 +52,8 @@ export default function CoverLetterTemplateListPage() {
   const handleFormClose = () => {
     setFormOpen(false);
     setEditingTemplate(null);
+    setCloningTemplate(null);
+    setIsCloning(false);
   };
 
   const handleDeleteClose = () => {
@@ -64,12 +81,13 @@ export default function CoverLetterTemplateListPage() {
         </Button>
       </Box>
 
-      <TemplateTable onEdit={handleEdit} onDelete={handleDeleteClick} />
+      <TemplateTable onEdit={handleEdit} onDelete={handleDeleteClick} onClone={handleCloneClick} />
 
       <TemplateFormDialog
         open={formOpen}
         onClose={handleFormClose}
-        editingTemplate={editingTemplate}
+        editingTemplate={cloningTemplate || editingTemplate}
+        isCloning={isCloning}
       />
 
       <DeleteTemplateDialog
