@@ -12,7 +12,7 @@
 - [x] **Phase 123: Clone Feature** - Duplicate template, category management (completed 2026-03-22)
 - [x] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}}) (completed 2026-03-22)
 - [x] **Phase 125: Preview** - Live preview modal with placeholder substitution display (completed 2026-03-22)
-- [ ] **Phase 126: PDF Generation** - CoverLetterPDF component, design token matching with resume
+- [x] **Phase 126: PDF Generation** - CoverLetterPDF component, design token matching with resume (completed 2026-03-22)
 - [x] **Phase 127: Template Registration Refactor** - Refactor resume template system for easier template addition (completed 2026-03-22)
 
 ## Phase Details
@@ -160,10 +160,10 @@ Plans:
 2. Cover letter PDF uses identical font family and theme color as the paired resume template
 3. Generated PDF is ATS-friendly with plain text structure and no complex layouts
 
-**Plans:** 1/1 plan created
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 126-01-PLAN.md -- PDF generation: CoverLetterPDF component, download utility, modal button integration
+- [x] 126-01-PLAN.md -- PDF generation: CoverLetterPDF component, download utility, modal button integration
 
 ---
 
@@ -206,7 +206,7 @@ Plans:
 | 123. Clone Feature | 1/1 | Complete    | 2026-03-22 |
 | 124. Personalization Engine | 1/1 | Complete    | 2026-03-22 |
 | 125. Preview | 1/1 | Complete   | 2026-03-22 |
-| 126. PDF Generation | 0/1 | Not started | - |
+| 126. PDF Generation | 1/1 | Complete   | 2026-03-22 |
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
 
 ---

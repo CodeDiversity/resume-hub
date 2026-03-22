@@ -33,9 +33,9 @@ Requirements for v4.4. Each maps to roadmap phases.
 
 ### PDF Output (PDF)
 
-- [ ] **PDF-01**: User can download a cover letter as PDF
-- [ ] **PDF-02**: Cover letter PDF uses same design tokens (font, theme color) as the paired resume
-- [ ] **PDF-03**: Cover letter PDF is ATS-friendly (readable by applicant tracking systems)
+- [x] **PDF-01**: User can download a cover letter as PDF
+- [x] **PDF-02**: Cover letter PDF uses same design tokens (font, theme color) as the paired resume
+- [x] **PDF-03**: Cover letter PDF is ATS-friendly (readable by applicant tracking systems)
 
 ## v2 Requirements
 
@@ -82,9 +82,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PER-03 | Phase 124 | Complete |
 | PER-04 | Phase 125 | Complete |
 | PER-05 | Phase 125 | Complete |
-| PDF-01 | Phase 126 | Pending |
-| PDF-02 | Phase 126 | Pending |
-| PDF-03 | Phase 126 | Pending |
+| PDF-01 | Phase 126 | Complete |
+| PDF-02 | Phase 126 | Complete |
+| PDF-03 | Phase 126 | Complete |
 
 **Coverage:**
 - v1 requirements: 18 total

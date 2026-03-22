@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
-status: milestone_v44_in_progress
-last_updated: "2026-03-22T20:52:00.000Z"
+status: verifying
+last_updated: "2026-03-22T21:49:25.407Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 8
   completed_phases: 8
-  total_plans: 19
-  completed_plans: 19
+  total_plans: 20
+  completed_plans: 20
 ---
 
 # Project State: Resume Hub
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Milestone v4.4 ready for Phase 126
+- **Current Focus:** Phase 126 — pdf-generation
 
 ## Current Position
 
-Phase: 125 (preview) — COMPLETE
-Plan: 1 of 1 (100%)
+Phase: 126 (pdf-generation) — EXECUTING
+Plan: 1 of 1
 
 ## Performance Metrics
 
@@ -55,6 +55,7 @@ Plan: 1 of 1 (100%)
 | Phase 127 P07 | 5min | 2 tasks | 4 files |
 | Phase 127 P08 | ~15min | 4 tasks | 5 files |
 | Phase 125 P01 | 380 | 3 tasks | 5 files | ✓ 100% |
+| Phase 126 P01 | 997 | 5 tasks | 6 files |
 
 ## Current Milestone: v4.4
 
@@ -99,6 +100,9 @@ Plan: 1 of 1 (100%)
 - [Phase 127]: Executive template migrated with themeColor #1e3a5f, same per-template folder pattern
 - [Phase 127 P08]: Legacy flat template files deleted, templateRegistry updated to import from per-template folders
 - [Phase 125]: Cover letter preview uses substitutePlaceholders from Phase 124, highlights unfilled placeholders in red, shows validation error, Download PDF stubbed for Phase 126
+- [Phase 126]: downloadCoverLetterPDF.tsx uses .tsx extension for JSX support
+- [Phase 126]: Paired resume styling (themeColor, fontFamily) fetched via getResume(application.resumeId)
+- [Phase 126]: senderName defaults to application.job.company if resume.headerDisplayName not set
 
 ### Roadmap Evolution
 
