@@ -18,6 +18,7 @@ import {
 } from '@mui/material';
 import { useGetJobsQuery } from '@/features/jobs/jobsApi';
 import { useGetResumesQuery } from '@/features/resumes/resumesApi';
+import { useGetCoverLetterTemplatesQuery } from '@/features/coverLetters/coverLetterTemplatesApi';
 import type {
   CreateApplicationDto,
   UpdateApplicationDto,
@@ -77,6 +78,7 @@ function ApplicationFormDialog({
 }: ApplicationFormDialogProps) {
   const { data: jobs = [] } = useGetJobsQuery();
   const { data: resumes = [] } = useGetResumesQuery();
+  const { data: coverLetterTemplates = [] } = useGetCoverLetterTemplatesQuery();
 
   const {
     register,
@@ -89,6 +91,7 @@ function ApplicationFormDialog({
     defaultValues: {
       jobId: '',
       resumeId: '',
+      coverLetterId: '',
       stage: 'APPLIED',
       notes: '',
       appliedDate: new Date().toISOString().split('T')[0],
@@ -100,6 +103,7 @@ function ApplicationFormDialog({
       reset({
         jobId: application.jobId,
         resumeId: application.resumeId || '',
+        coverLetterId: application.coverLetterId || '',
         stage: application.stage,
         notes: application.notes || '',
         appliedDate: application.appliedDate.split('T')[0],
@@ -119,6 +123,7 @@ function ApplicationFormDialog({
     const submitData: CreateApplicationDto | UpdateApplicationDto = {
       jobId: data.jobId,
       resumeId: data.resumeId || undefined,
+      coverLetterId: data.coverLetterId || undefined,
       stage: data.stage,
       notes: data.notes || undefined,
       appliedDate: data.appliedDate,
@@ -166,6 +171,22 @@ function ApplicationFormDialog({
                 {resumes.map((resume) => (
                   <MenuItem key={resume.id} value={resume.id}>
                     {resume.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth>
+              <InputLabel>Cover Letter (optional)</InputLabel>
+              <Select
+                {...register('coverLetterId')}
+                label="Cover Letter (optional)"
+                defaultValue=""
+              >
+                <MenuItem value="">No cover letter</MenuItem>
+                {coverLetterTemplates.map((template) => (
+                  <MenuItem key={template.id} value={template.id}>
+                    {template.category}: {template.name}
                   </MenuItem>
                 ))}
               </Select>
