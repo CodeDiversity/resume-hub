@@ -32,7 +32,7 @@
 5. RTK Query coverLetterTemplatesApi slice provides CRUD operations with tag-based cache invalidation
 6. Application model includes optional coverLetterId field
 
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 
 Plans:
 - [x] 120-01-PLAN.md -- Prisma schema + test scaffolds
@@ -151,7 +151,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 120. Data Model & Backend CRUD | 0/2 | Not started | - |
+| 120. Data Model & Backend CRUD | 1/2 | In Progress|  |
 | 121. Template Library UI | 0/1 | Not started | - |
 | 122. Application Integration | 0/1 | Not started | - |
 | 123. Clone Feature | 0/1 | Not started | - |

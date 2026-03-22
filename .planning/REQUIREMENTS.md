@@ -9,16 +9,16 @@ Requirements for v4.4. Each maps to roadmap phases.
 
 ### Cover Letter Library (CL)
 
-- [ ] **CL-01**: User can create a cover letter template with title, content (structured sections), and category
-- [ ] **CL-02**: User can view a list of all their cover letter templates
-- [ ] **CL-03**: User can edit an existing cover letter template
-- [ ] **CL-04**: User can delete a cover letter template
+- [x] **CL-01**: User can create a cover letter template with title, content (structured sections), and category
+- [x] **CL-02**: User can view a list of all their cover letter templates
+- [x] **CL-03**: User can edit an existing cover letter template
+- [x] **CL-04**: User can delete a cover letter template
 - [ ] **CL-05**: User can clone/duplicate an existing cover letter template as a starting point for a new one
-- [ ] **CL-06**: Cover letter templates support categories: Technical, Management, Creative
+- [x] **CL-06**: Cover letter templates support categories: Technical, Management, Creative
 
 ### Application Integration (APP)
 
-- [ ] **APP-01**: Application model includes optional coverLetterId reference
+- [x] **APP-01**: Application model includes optional coverLetterId reference
 - [ ] **APP-02**: User can select a cover letter template when creating or editing an application
 - [ ] **APP-03**: User can view which cover letter is linked to an application from the application detail view
 - [ ] **APP-04**: User can remove a cover letter from an application (unlink)
@@ -67,13 +67,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CL-01 | Phase 120 | Pending |
-| CL-02 | Phase 121 | Pending |
-| CL-03 | Phase 121 | Pending |
-| CL-04 | Phase 121 | Pending |
+| CL-01 | Phase 120 | Complete |
+| CL-02 | Phase 121 | Complete |
+| CL-03 | Phase 121 | Complete |
+| CL-04 | Phase 121 | Complete |
 | CL-05 | Phase 123 | Pending |
-| CL-06 | Phase 120 | Pending |
-| APP-01 | Phase 120 | Pending |
+| CL-06 | Phase 120 | Complete |
+| APP-01 | Phase 120 | Complete |
 | APP-02 | Phase 122 | Pending |
 | APP-03 | Phase 122 | Pending |
 | APP-04 | Phase 122 | Pending |

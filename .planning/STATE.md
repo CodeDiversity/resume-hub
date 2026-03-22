@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
 milestone: v4.4
-milestone_name: Cover Letter Templates
-status: roadmap_created
-last_updated: "2026-03-21"
-last_activity: 2026-03-21
+milestone_name: milestone
+status: executing
+last_updated: "2026-03-22T00:10:18.073Z"
+last_activity: 2026-03-22
 progress:
   total_phases: 7
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 2
+  completed_plans: 1
 ---
 
 # Project State: Resume Hub
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** v4.4 Cover Letter Templates
+- **Current Focus:** Phase 120 — data-model-backend-crud
 
 ## Current Position
 
-Phase: 120
-Plan: Not started
+Phase: 120 (data-model-backend-crud) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
@@ -32,7 +32,7 @@ Plan: Not started
 
 ## Last Milestone: v4.3
 
-**Status:** 4.3 milestone complete
+**Status:** Ready to execute
 **Phases:** 115, 116, 117, 118 (4 phases, 13 plans)
 
 | Phase | Focus | Requirements |
@@ -41,6 +41,7 @@ Plan: Not started
 | 116 | Executive Template | TPL-17, TPL-18, TPL-19 |
 | 117 | Bold Template | TPL-20, TPL-21, TPL-22 |
 | 118 | Integration | TPL-23, TPL-24, TPL-25, TPL-26 |
+| Phase 120 P01 | 5 | 4 tasks | 5 files |
 
 ## Current Milestone: v4.4
 
@@ -70,6 +71,9 @@ Plan: Not started
 - [v4.3]: Two-Column template verified ATS-compliant: flexbox layout, no tables, semantic HTML
 - [v4.3]: Bold template uses 12px full-height left accent bar, single-column layout
 - [v4.3]: Executive template with centered header, full-width accent line, formal serif name
+- [Phase 120]: CoverLetterTemplate content stored as JSON with structured blocks (salutation, opening, body, closing, signature)
+- [Phase 120]: Category is open string field (not enum) for flexibility
+- [Phase 120]: Template names NOT unique per user per D-06
 
 ### Roadmap Evolution
 
@@ -104,5 +108,5 @@ Plan: Not started
 ## Session Continuity
 
 - **Last Action:** v4.4 roadmap revised - split from 4 to 7 phases for finer granularity
-- **Last activity:** 2026-03-21
+- **Last activity:** 2026-03-22
 - **Next Step:** Begin Phase 120 implementation (Data Model & Backend CRUD)
