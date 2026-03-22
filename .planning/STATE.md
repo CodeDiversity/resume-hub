@@ -136,9 +136,10 @@ Plan: 1 of 1
 | 46 | fix typescript type error in bullet char | 2026-03-20 | aea65765 |
 | 47 | the resume preview keeps refreshing/flickering | 2026-03-21 | 5fd3cd3f |
 | 48 | Add Cover Letter Templates link to Dashboard | 2026-03-22 | d49657b9 |
+| 49 | Fix kanban application click not prefilling job info | 2026-03-22 | 092ea7d0 |
 
 ## Session Continuity
 
-- **Last Action:** Completed 126-01 - Cover letter PDF download with design token matching
+- **Last Action:** Fixed ApplicationForm dropdowns — Select components now properly show selected values when editing
 - **Last activity:** 2026-03-22
 - **Next Step:** v4.4 milestone complete — ready for /gsd:audit-milestone or /gsd:new-milestone
