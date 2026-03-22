@@ -2,8 +2,8 @@
 phase: 126
 slug: pdf-generation
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-03-22
 ---
 
@@ -38,7 +38,11 @@ created: 2026-03-22
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
+| 126-01-00 | 01 | 0 | PDF-01 | scaffold | `ls test files exist` | N/A | ⬜ pending |
 | 126-01-01 | 01 | 1 | PDF-01 | unit | `npm test -- --run src/__tests__/coverLetterPDF` | ✅ W0 | ⬜ pending |
+| 126-01-02 | 01 | 1 | PDF-01 | unit | `npm test -- --run src/__tests__/coverLetterPDF` | ✅ W0 | ⬜ pending |
+| 126-01-03 | 01 | 1 | PDF-01 | unit | `npm test -- --run src/__tests__/coverLetterPDF` | ✅ W0 | ⬜ pending |
+| 126-01-04 | 01 | 1 | PDF-01 | unit | `npm test -- --run src/__tests__/coverLetterPDF` | N/A | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -46,9 +50,9 @@ created: 2026-03-22
 
 ## Wave 0 Requirements
 
-- [ ] `src/__tests__/coverLetterPDF/` — test stubs for CoverLetterPDF, CoverLetterPDFTheme, downloadCoverLetterPDF
-- [ ] `vitest.config.ts` — verify coverage enabled if not present
-- [ ] `src/__tests__/` — ensure directory exists before task execution
+- [x] `src/__tests__/coverLetterPDF/` — test stubs for CoverLetterPDF, CoverLetterPDFTheme, downloadCoverLetterPDF (created in Task 0)
+- [x] `vitest.config.ts` — verify coverage enabled if not present
+- [x] `src/__tests__/` — ensure directory exists before task execution
 
 *If none: "Existing infrastructure covers all phase requirements."*
 
@@ -67,11 +71,11 @@ created: 2026-03-22
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
