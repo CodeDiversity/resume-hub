@@ -1,13 +1,5 @@
 import type { FC } from 'react';
-import type { Bullet } from '@/services/bullets';
-import type { Job } from '@/services/jobs';
-import type { Project } from '@/services/projects';
-import type { Skill } from '@/services/skills';
-import type { Education } from '@/services/education';
-import type { Training } from '@/services/training';
-import type { WorkHistoryRenderItem, RenderSectionInput } from '@/features/resumes/utils/resumeRenderModel';
-import type { StylingTokens } from '@/features/resumes/utils/stylingTokens';
-import type { ResumeBuilderHeader } from '@/features/resumes/components/build-resume/types';
+import type { TemplateProps, TemplateDefinition } from './templateProps';
 import ClassicTemplate from '@/features/resumes/components/resume-pdf/templates/ClassicTemplate';
 import ModernTemplate from '@/features/resumes/components/resume-pdf/templates/ModernTemplate';
 import MinimalTemplate from '@/features/resumes/components/resume-pdf/templates/MinimalTemplate';
@@ -21,41 +13,13 @@ import ExecutiveHtml from '@/features/resumes/components/templates/ExecutiveHtml
 import BoldTemplate from '@/features/resumes/components/resume-pdf/templates/BoldTemplate';
 import BoldHtml from '@/features/resumes/components/templates/BoldHtml';
 
-export interface TemplateProps {
-  name: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-  header?: ResumeBuilderHeader;
-  job?: Job;
-  visibleSections: RenderSectionInput[];
-  sectionBullets: Map<string, Bullet[]>;
-  workHistory: WorkHistoryRenderItem[];
-  skills: Skill[];
-  projects: Project[];
-  education?: Education[];
-  training?: Training[];
-  themeColor?: string;
-  fontFamily?: string;
-  stylingTokens?: StylingTokens;
-}
-
-export type TemplateId = 'classic' | 'modern' | 'minimal' | 'two-column' | 'executive' | 'bold';
-
-/**
- * Template definition with both HTML and PDF renderers.
- */
-export interface TemplateDefinition {
-  id: TemplateId;
-  name: string;
-  renderPdf: FC<TemplateProps>;
-  renderHtml?: FC<TemplateProps>;
-}
+// Re-export types from templateProps for consumers
+export type { TemplateProps, TemplateDefinition } from './templateProps';
 
 /**
  * Maps template IDs to their respective React-PDF component implementations.
  */
-export const templateRegistry: Record<TemplateId, FC<TemplateProps>> = {
+export const templateRegistry: Record<string, FC<TemplateProps>> = {
   classic: ClassicTemplate,
   modern: ModernTemplate,
   minimal: MinimalTemplate,
@@ -66,6 +30,7 @@ export const templateRegistry: Record<TemplateId, FC<TemplateProps>> = {
 
 /**
  * Full template registry with dual-target (HTML/PDF) support.
+ * D-02: Every template requires both PDF and HTML variants.
  */
 export const templateDefinitions: TemplateDefinition[] = [
   {
@@ -73,36 +38,42 @@ export const templateDefinitions: TemplateDefinition[] = [
     name: 'Classic',
     renderPdf: ClassicTemplate,
     renderHtml: ClassicHtml,
+    themeColor: '#334155',
   },
   {
     id: 'modern',
     name: 'Modern',
     renderPdf: ModernTemplate,
     renderHtml: ModernHtml,
+    themeColor: '#2563eb',
   },
   {
     id: 'minimal',
     name: 'Minimal',
     renderPdf: MinimalTemplate,
     renderHtml: MinimalHtml,
+    themeColor: '#9a3412',
   },
   {
     id: 'two-column',
     name: 'Two-Column',
     renderPdf: TwoColumnTemplate,
     renderHtml: TwoColumnHtml,
+    themeColor: '#7c3aed',
   },
   {
     id: 'executive',
     name: 'Executive',
     renderPdf: ExecutiveTemplate,
     renderHtml: ExecutiveHtml,
+    themeColor: '#1e3a5f',
   },
   {
     id: 'bold',
     name: 'Bold',
     renderPdf: BoldTemplate,
     renderHtml: BoldHtml,
+    themeColor: '#dc2626',
   },
 ];
 
@@ -110,7 +81,7 @@ export const templateDefinitions: TemplateDefinition[] = [
  * Retrieves a template definition by ID.
  */
 export function getTemplateDefinition(id?: string): TemplateDefinition | undefined {
-  const templateId = (id as TemplateId) || 'classic';
+  const templateId = id || 'classic';
   return templateDefinitions.find((t) => t.id === templateId);
 }
 
@@ -118,7 +89,7 @@ export function getTemplateDefinition(id?: string): TemplateDefinition | undefin
  * Retrieves a template component by ID for PDF rendering, falling back to 'classic' if not found.
  */
 export function getTemplate(id?: string): FC<TemplateProps> {
-  const templateId = (id as TemplateId) || 'classic';
+  const templateId = id || 'classic';
   return templateRegistry[templateId] || templateRegistry.classic;
 }
 
@@ -136,24 +107,4 @@ export function getHtmlTemplate(id?: string): FC<TemplateProps> | undefined {
  */
 export function getPdfTemplate(id?: string): FC<TemplateProps> {
   return getTemplate(id);
-}
-
-/**
- * HTML Registry for quick access to HTML template components.
- */
-export const htmlTemplateRegistry: Record<TemplateId, FC<TemplateProps>> = {
-  classic: ClassicHtml,
-  modern: ModernHtml,
-  minimal: MinimalHtml,
-  'two-column': TwoColumnHtml,
-  'executive': ExecutiveHtml,
-  'bold': BoldHtml,
-};
-
-/**
- * Retrieves an HTML template component by ID, falling back to 'classic' if not found.
- */
-export function getHtmlTemplateComponent(id?: string): FC<TemplateProps> {
-  const templateId = (id as TemplateId) || 'classic';
-  return htmlTemplateRegistry[templateId] || htmlTemplateRegistry.classic;
 }
