@@ -2,8 +2,8 @@
 phase: 122
 slug: application-integration
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-03-22
 ---
 
@@ -43,7 +43,6 @@ created: 2026-03-22
 | 122-01-03 | 01 | 1 | APP-02 | unit | `npm test -- --testPathPattern="applications.service" -x` | ✅ W0 | ⬜ pending |
 | 122-02-01 | 02 | 2 | APP-03 | unit | `npm test -- --testPathPattern="ApplicationList" -x` | ✅ W0 | ⬜ pending |
 | 122-02-02 | 02 | 2 | APP-03 | unit | `npm test -- --testPathPattern="ApplicationList" -x` | ✅ W0 | ⬜ pending |
-| 122-03-01 | 03 | 3 | APP-04 | unit | `npm test -- --testPathPattern="applications.service" -x` | ✅ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 

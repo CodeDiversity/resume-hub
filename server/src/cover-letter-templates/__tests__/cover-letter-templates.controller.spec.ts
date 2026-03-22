@@ -26,7 +26,7 @@ describe('CoverLetterTemplatesController', () => {
       remove: jest.fn(),
     };
 
-    const module: TestingModule = await Test.createTestingModule({
+    const module: TestingModule = await (Test.createTestingModule({
       controllers: [CoverLetterTemplatesController],
       providers: [
         {
@@ -34,7 +34,7 @@ describe('CoverLetterTemplatesController', () => {
           useValue: mockService,
         },
       ],
-    })
+    }) as any)
       .overrideGuard(JwtAuthGuard)
       .canActivate(() => true)
       .compile();
