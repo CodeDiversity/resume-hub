@@ -11,10 +11,12 @@ import {
   type ChipProps,
   IconButton,
   Typography,
+  Box,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import EventIcon from "@mui/icons-material/Event";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { InterviewModal } from "@/features/interviews/components/InterviewModal";
 import {
   useGetInterviewsByApplicationQuery,
@@ -22,6 +24,7 @@ import {
 import { EmptyState } from "@/features/applications/components/EmptyState";
 import type { Application } from "@/services/applications";
 import { useGetCoverLetterTemplatesQuery } from "@/features/coverLetters/coverLetterTemplatesApi";
+import { CoverLetterPreviewModal } from "@/features/coverLetters/components/CoverLetterPreviewModal";
 
 interface ApplicationListProps {
   applications: Application[];
@@ -90,6 +93,8 @@ export function ApplicationList({
   const [interviewModalOpen, setInterviewModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [selectedAppForPreview, setSelectedAppForPreview] = useState<Application | null>(null);
 
   const { data: coverLetterTemplates = [] } = useGetCoverLetterTemplatesQuery();
   const templateNameMap = coverLetterTemplates.reduce((acc, t) => {
@@ -160,10 +165,22 @@ export function ApplicationList({
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  {application.coverLetterId
-                    ? templateNameMap[application.coverLetterId] ?? 'Unknown'
-                    : <Typography variant="body2" color="text.secondary">—</Typography>
-                  }
+                  {application.coverLetterId ? (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="body2">{templateNameMap[application.coverLetterId]}</Typography>
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          setSelectedAppForPreview(application);
+                          setPreviewModalOpen(true);
+                        }}
+                      >
+                        <VisibilityIcon fontSize="small" />
+                      </IconButton>
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">—</Typography>
+                  )}
                 </TableCell>
                 <TableCell align="right">
                   <>
@@ -204,6 +221,14 @@ export function ApplicationList({
         applicationJobTitle={selectedApplication?.job.title}
         applicationCompany={selectedApplication?.job.company}
       />
+      {selectedAppForPreview && selectedAppForPreview.coverLetterId && (
+        <CoverLetterPreviewModal
+          open={previewModalOpen}
+          onClose={() => setPreviewModalOpen(false)}
+          application={selectedAppForPreview}
+          coverLetterTemplate={coverLetterTemplates.find(t => t.id === selectedAppForPreview.coverLetterId)!}
+        />
+      )}
     </>
   );
 }
