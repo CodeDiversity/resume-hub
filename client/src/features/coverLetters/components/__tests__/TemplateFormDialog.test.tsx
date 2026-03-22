@@ -27,3 +27,9 @@ describe('TemplateFormDialog', () => {
     );
   });
 });
+
+describe('clone mode', () => {
+  it.todo('should pre-fill form with cloned template data');
+  it.todo('should call createTemplate (not updateTemplate) when saving in clone mode');
+  it.todo('should show Template created toast after successful clone save');
+});
