@@ -5,7 +5,7 @@
 
 ## v1 Requirements
 
-Requirements for v4.4. Each maps to roadmap phases.
+Requirements for the current cover-letter roadmap. Each maps to roadmap phases.
 
 ### Cover Letter Library (CL)
 
@@ -36,6 +36,12 @@ Requirements for v4.4. Each maps to roadmap phases.
 - [x] **PDF-01**: User can download a cover letter as PDF
 - [x] **PDF-02**: Cover letter PDF uses same design tokens (font, theme color) as the paired resume
 - [x] **PDF-03**: Cover letter PDF is ATS-friendly (readable by applicant tracking systems)
+
+### Build Resume Workflow (BRW)
+
+- **BRW-01**: User can include or skip cover-letter authoring inside Build Resume via an explicit checkbox without blocking resume completion
+- **BRW-02**: User can start from an existing cover letter template inside Build Resume and edit the structured block content before review/export
+- **BRW-03**: Build Resume cover-letter authoring shows job-linked prompts/examples without auto-generating the letter body
 
 ## v2 Requirements
 
@@ -85,12 +91,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PDF-01 | Phase 126 | Complete |
 | PDF-02 | Phase 126 | Complete |
 | PDF-03 | Phase 126 | Complete |
+| BRW-01 | Phase 128 | Planned |
+| BRW-02 | Phase 128 | Planned |
+| BRW-03 | Phase 128 | Planned |
 
 **Coverage:**
-- v1 requirements: 18 total
-- Mapped to phases: 18
+- v1 requirements: 21 total
+- Mapped to phases: 21
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-21*
-*Last updated: 2026-03-21 after v4.4 roadmap revised (7 phases)*
+*Last updated: 2026-03-22 after adding Phase 128 build-resume cover-letter requirements*

@@ -212,17 +212,19 @@ Plans:
 ### Phase 128: cover letter integration into build resume flow
 
 **Goal:** Integrate cover letter creation into BuildResumeWorkflow as a new optional step (checkbox to skip). Improve authoring guidance with job-linked keyword prompts. Block structure (salutation/opening/body[]/closing/signature) remains.
-**Requirements**: TBD
+**Requirements**: BRW-01, BRW-02, BRW-03
 **Depends on:** Phase 127
-**Plans:** 0 plans
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 128 to break down)
+- [ ] 128-01 - Builder workflow foundation and cover-letter draft plumbing
+- [ ] 128-02 - Shared cover-letter editor and preview primitives
+- [ ] 128-03 - Final CoverLetterStep integration, guidance, preview, and save flow
 
 ### Phase 129: ai assistance for cover letters
 
 **Goal:** AI-powered "Help me start" (job description analysis → keyword suggestions) and "Write a draft" (fills block structure from template + job context). User-initiated, not auto-generated.
-**Requirements**: TBD
+**Requirements**: CL-08
 **Depends on:** Phase 128
 **Plans:** 0 plans
 
