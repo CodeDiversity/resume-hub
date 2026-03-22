@@ -9,10 +9,11 @@
 - [x] **Phase 120: Data Model & Backend CRUD** - Prisma schema, NestJS controller/service, DTOs, RTK Query API (completed 2026-03-22)
 - [x] **Phase 121: Template Library UI** - Create/Edit form components, list view with category filter, delete confirmation (completed 2026-03-22)
 - [x] **Phase 122: Application Integration** - coverLetterId on Application, selection in ApplicationForm, link/unlink (completed 2026-03-22)
-- [ ] **Phase 123: Clone Feature** - Duplicate template, category management
+- [x] **Phase 123: Clone Feature** - Duplicate template, category management (completed 2026-03-22)
 - [ ] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}})
 - [ ] **Phase 125: Preview** - Live preview modal with placeholder substitution display
 - [ ] **Phase 126: PDF Generation** - CoverLetterPDF component, design token matching with resume
+- [x] **Phase 127: Template Registration Refactor** - Refactor resume template system for easier template addition (planned 2026-03-22)
 
 ## Phase Details
 
@@ -100,7 +101,7 @@ Plans:
 2. Cloned template opens immediately in edit mode with "(Copy)" suffix in title
 3. User can manage template categories (reassign category after clone)
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -157,6 +158,35 @@ Plans:
 
 ---
 
+### Phase 127: Template Registration Refactor
+
+**Goal:** Refactor resume template registration system to reduce friction when adding new templates. Currently requires editing 5+ files per new template. Target: single-point-of-registration with co-located metadata per template folder.
+
+**Depends on:** None (runs parallel to v4.4)
+
+**Requirements:** None (internal refactor, no user-facing requirements)
+
+**Success Criteria** (what must be TRUE):
+1. Each resume template has its own folder with co-located definition.ts
+2. TemplatePreview uses dynamic lookup from templateDefinitions (no hardcoded switch)
+3. TemplateGallery renders from templateDefinitions array (no hardcoded TEMPLATES array)
+4. Adding a new template requires only: folder + definition.ts + components + one registry import
+5. All 6 existing templates migrated to new structure
+
+**Plans:** 8/8 plans complete
+
+Plans:
+- [x] 127-01-PLAN.md -- Wave 0: Foundation (templateProps.ts, TemplatePreview refactor, test updates)
+- [x] 127-02-PLAN.md -- Wave 1: Classic template migration
+- [x] 127-03-PLAN.md -- Wave 2: Modern template migration
+- [x] 127-04-PLAN.md -- Wave 3: Minimal template migration
+- [x] 127-05-PLAN.md -- Wave 4: TwoColumn template migration
+- [x] 127-06-PLAN.md -- Wave 5: Executive template migration
+- [x] 127-07-PLAN.md -- Wave 6: Bold template migration
+- [x] 127-08-PLAN.md -- Wave 7: Cleanup (delete old flat files)
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -164,20 +194,11 @@ Plans:
 | 120. Data Model & Backend CRUD | 2/2 | Complete    | 2026-03-22 |
 | 121. Template Library UI | 4/4 | Complete    | 2026-03-22 |
 | 122. Application Integration | 2/2 | Complete    | 2026-03-22 |
-| 123. Clone Feature | 0/1 | Not started | - |
+| 123. Clone Feature | 1/1 | Complete   | 2026-03-22 |
 | 124. Personalization Engine | 0/1 | Not started | - |
 | 125. Preview | 0/1 | Not started | - |
 | 126. PDF Generation | 0/1 | Not started | - |
-
-### Phase 127: opportunity to refactor the tempalte for resume feature and make it more seamless to add new templates in the future
-
-**Goal:** [To be planned]
-**Requirements**: TBD
-**Depends on:** Phase 126
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (run /gsd:plan-phase 127 to break down)
+| 127. Template Registration Refactor | 8/8 | Planned | 2026-03-22 |
 
 ---
 

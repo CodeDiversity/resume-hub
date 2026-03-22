@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
-status: planning
-last_updated: "2026-03-22T05:11:26.676Z"
+status: executing
+last_updated: "2026-03-22T15:44:20.210Z"
 last_activity: 2026-03-22
 progress:
-  total_phases: 7
-  completed_phases: 3
-  total_plans: 8
-  completed_plans: 8
+  total_phases: 8
+  completed_phases: 4
+  total_plans: 17
+  completed_plans: 9
 ---
 
 # Project State: Resume Hub
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 122 — application-integration
+- **Current Focus:** Phase 127 — opportunity-to-refactor-the-tempalte-for-resume-feature-and-make-it-more-seamless-to-add-new-templates-in-the-future
 
 ## Current Position
 
-Phase: 123
-Plan: Not started
+Phase: 127 (opportunity-to-refactor-the-tempalte-for-resume-feature-and-make-it-more-seamless-to-add-new-templates-in-the-future) — EXECUTING
+Plan: 1 of 8
 
 ## Performance Metrics
 
@@ -32,7 +32,7 @@ Plan: Not started
 
 ## Last Milestone: v4.3
 
-**Status:** Ready to plan
+**Status:** Executing Phase 127
 **Phases:** 115, 116, 117, 118 (4 phases, 13 plans)
 
 | Phase | Focus | Requirements |
@@ -80,6 +80,9 @@ Plan: Not started
 - [Phase 120]: Category is open string field (not enum) for flexibility
 - [Phase 120]: Template names NOT unique per user per D-06
 - [Phase 122]: Cover letter dropdown uses 'Category: Template Name' format for clear identification
+- [Phase 123]: Clone creates new template via API call, then opens pre-filled create dialog (not edit dialog)
+- [Phase 123]: isCloning flag changes dialog title to Create Template and button to Create
+- [Phase 123]: (Copy) suffix added by backend service, not frontend
 
 ### Roadmap Evolution
 

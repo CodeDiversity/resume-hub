@@ -13,7 +13,7 @@ Requirements for v4.4. Each maps to roadmap phases.
 - [x] **CL-02**: User can view a list of all their cover letter templates
 - [x] **CL-03**: User can edit an existing cover letter template
 - [x] **CL-04**: User can delete a cover letter template
-- [ ] **CL-05**: User can clone/duplicate an existing cover letter template as a starting point for a new one
+- [x] **CL-05**: User can clone/duplicate an existing cover letter template as a starting point for a new one
 - [x] **CL-06**: Cover letter templates support categories: Technical, Management, Creative
 
 ### Application Integration (APP)
@@ -71,7 +71,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CL-02 | Phase 121 | Complete |
 | CL-03 | Phase 121 | Complete |
 | CL-04 | Phase 121 | Complete |
-| CL-05 | Phase 123 | Pending |
+| CL-05 | Phase 123 | Complete |
 | CL-06 | Phase 120 | Complete |
 | APP-01 | Phase 120 | Complete |
 | APP-02 | Phase 122 | Complete |
