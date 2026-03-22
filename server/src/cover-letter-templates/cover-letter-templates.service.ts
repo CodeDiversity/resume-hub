@@ -56,4 +56,19 @@ export class CoverLetterTemplatesService {
     });
     return existing;
   }
+
+  async clone(id: string, userId: string) {
+    const existing = await this.prisma.coverLetterTemplate.findFirst({
+      where: { id, userId },
+    });
+    if (!existing) return null;
+    return this.prisma.coverLetterTemplate.create({
+      data: {
+        name: `${existing.name} (Copy)`,
+        category: existing.category,
+        content: existing.content as any,
+        userId,
+      },
+    });
+  }
 }
