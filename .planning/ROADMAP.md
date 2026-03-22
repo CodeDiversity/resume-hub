@@ -55,12 +55,12 @@ Plans:
 4. User can delete a template with confirmation dialog that warns about linked applications
 5. User can filter template list by category (Technical, Management, Creative)
 
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 - [x] 121-00-PLAN.md -- Test scaffolds for TemplateTable, TemplateFormDialog, DeleteTemplateDialog, CoverLetterTemplateListPage
 - [x] 121-01-PLAN.md -- CategoryChip + TemplateContentEditor (foundation components)
-- [ ] 121-02-PLAN.md -- TemplateTable + TemplateFormDialog (list view + create/edit form)
+- [x] 121-02-PLAN.md -- TemplateTable + TemplateFormDialog (list view + create/edit form)
 - [ ] 121-03-PLAN.md -- DeleteTemplateDialog + CoverLetterTemplateListPage + route registration
 
 ---
@@ -158,7 +158,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 120. Data Model & Backend CRUD | 2/2 | Complete    | 2026-03-22 |
-| 121. Template Library UI | 2/4 | In Progress|  |
+| 121. Template Library UI | 3/4 | In Progress|  |
 | 122. Application Integration | 0/1 | Not started | - |
 | 123. Clone Feature | 0/1 | Not started | - |
 | 124. Personalization Engine | 0/1 | Not started | - |
