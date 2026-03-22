@@ -21,13 +21,8 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import type { TemplateId } from '@/features/resumes/components/build-resume/types';
-import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
-import { ModernHtml } from '@/features/resumes/components/templates/ModernHtml';
-import { ClassicHtml } from '@/features/resumes/components/templates/ClassicHtml';
-import { MinimalHtml } from '@/features/resumes/components/templates/MinimalHtml';
-import { TwoColumnHtml } from '@/features/resumes/components/templates/TwoColumnHtml';
-import { ExecutiveHtml } from '@/features/resumes/components/templates/ExecutiveHtml';
-import { BoldHtml } from '@/features/resumes/components/templates/BoldHtml';
+import type { TemplateProps } from '@/features/resumes/utils/templateProps';
+import { getTemplateDefinition } from '@/features/resumes/utils/templateRegistry';
 import { SAMPLE_RESUME_DATA } from '@/features/resumes/components/build-resume/templatePreviewData';
 
 interface TemplatePreviewProps {
@@ -37,49 +32,15 @@ interface TemplatePreviewProps {
 }
 
 /**
- * Theme colors for each template.
+ * Gets the HTML template component for a given template ID via dynamic lookup.
+ * D-02: All templates require both PDF and HTML variants.
  */
-const TEMPLATE_THEME_COLORS: Record<TemplateId, string> = {
-  modern: '#2563eb',
-  classic: '#334155',
-  minimal: '#9a3412',
-  'two-column': '#7c3aed',
-  'executive': '#1e3a5f',
-  'bold': '#dc2626',
-};
-
-/**
- * Template display names.
- */
-const TEMPLATE_NAMES: Record<TemplateId, string> = {
-  modern: 'Modern',
-  classic: 'Classic',
-  minimal: 'Minimal',
-  'two-column': 'Two-Column',
-  'executive': 'Executive',
-  'bold': 'Bold',
-};
-
-/**
- * Gets the HTML template component for a given template ID.
- */
-function getHtmlTemplateComponent(id: TemplateId) {
-  switch (id) {
-    case 'modern':
-      return ModernHtml;
-    case 'classic':
-      return ClassicHtml;
-    case 'minimal':
-      return MinimalHtml;
-    case 'two-column':
-      return TwoColumnHtml;
-    case 'executive':
-      return ExecutiveHtml;
-    case 'bold':
-      return BoldHtml;
-    default:
-      return ModernHtml;
+function getHtmlTemplateComponent(id: TemplateId): React.FC<TemplateProps> {
+  const def = getTemplateDefinition(id);
+  if (!def?.renderHtml) {
+    throw new Error(`Template ${id} is missing HTML renderer -- all templates require both PDF and HTML (D-02)`);
   }
+  return def.renderHtml;
 }
 
 /**
@@ -158,7 +119,10 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
     [onSelect]
   );
 
-  const themeColor = TEMPLATE_THEME_COLORS[templateId];
+  // Dynamic lookup from templateDefinitions
+  const templateDef = getTemplateDefinition(templateId);
+  const themeColor = templateDef?.themeColor || '#333333';
+  const templateName = templateDef?.name || templateId;
 
   // Prepare preview data with the appropriate theme color
   const previewData: TemplateProps = {
@@ -191,7 +155,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
         role="radio"
         aria-checked={isSelected}
         tabIndex={0}
-        aria-label={`${TEMPLATE_NAMES[templateId]} template preview`}
+        aria-label={`${templateName} template preview`}
       >
         {/* Preview area - fixed height to match original thumbnail */}
         <Box
@@ -272,7 +236,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
               color: isSelected ? themeColor : 'text.primary',
             }}
           >
-            {TEMPLATE_NAMES[templateId]}
+            {templateName}
           </Typography>
         </CardContent>
       </Card>
@@ -301,7 +265,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
           }}
         >
           <Typography variant="h6" component="h2" sx={{ fontWeight: 600 }}>
-            {TEMPLATE_NAMES[templateId]} Template Preview
+            {templateName} Template Preview
           </Typography>
           <IconButton onClick={handleCloseModal} size="small" aria-label="Close preview">
             <CloseIcon />
