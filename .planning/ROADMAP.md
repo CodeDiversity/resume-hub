@@ -7,7 +7,7 @@
 ## Phases
 
 - [x] **Phase 120: Data Model & Backend CRUD** - Prisma schema, NestJS controller/service, DTOs, RTK Query API (completed 2026-03-22)
-- [ ] **Phase 121: Template Library UI** - Create/Edit form components, list view with category filter, delete confirmation
+- [x] **Phase 121: Template Library UI** - Create/Edit form components, list view with category filter, delete confirmation (completed 2026-03-22)
 - [ ] **Phase 122: Application Integration** - coverLetterId on Application, selection in ApplicationForm, link/unlink
 - [ ] **Phase 123: Clone Feature** - Duplicate template, category management
 - [ ] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}})
@@ -55,13 +55,13 @@ Plans:
 4. User can delete a template with confirmation dialog that warns about linked applications
 5. User can filter template list by category (Technical, Management, Creative)
 
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 - [x] 121-00-PLAN.md -- Test scaffolds for TemplateTable, TemplateFormDialog, DeleteTemplateDialog, CoverLetterTemplateListPage
 - [x] 121-01-PLAN.md -- CategoryChip + TemplateContentEditor (foundation components)
 - [x] 121-02-PLAN.md -- TemplateTable + TemplateFormDialog (list view + create/edit form)
-- [ ] 121-03-PLAN.md -- DeleteTemplateDialog + CoverLetterTemplateListPage + route registration
+- [x] 121-03-PLAN.md -- DeleteTemplateDialog + CoverLetterTemplateListPage + route registration
 
 ---
 
@@ -158,7 +158,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 120. Data Model & Backend CRUD | 2/2 | Complete    | 2026-03-22 |
-| 121. Template Library UI | 3/4 | In Progress|  |
+| 121. Template Library UI | 4/4 | Complete    | 2026-03-22 |
 | 122. Application Integration | 0/1 | Not started | - |
 | 123. Clone Feature | 0/1 | Not started | - |
 | 124. Personalization Engine | 0/1 | Not started | - |
