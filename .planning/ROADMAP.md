@@ -55,7 +55,12 @@ Plans:
 4. User can delete a template with confirmation dialog that warns about linked applications
 5. User can filter template list by category (Technical, Management, Creative)
 
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 121-01-PLAN.md -- CategoryChip + TemplateContentEditor (foundation components)
+- [ ] 121-02-PLAN.md -- TemplateTable + TemplateFormDialog (list view + create/edit form)
+- [ ] 121-03-PLAN.md -- DeleteTemplateDialog + CoverLetterTemplateListPage + route registration
 
 ---
 
@@ -152,7 +157,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 120. Data Model & Backend CRUD | 2/2 | Complete    | 2026-03-22 |
-| 121. Template Library UI | 0/1 | Not started | - |
+| 121. Template Library UI | 0/3 | Not started | - |
 | 122. Application Integration | 0/1 | Not started | - |
 | 123. Clone Feature | 0/1 | Not started | - |
 | 124. Personalization Engine | 0/1 | Not started | - |
