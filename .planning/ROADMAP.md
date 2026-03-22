@@ -11,7 +11,7 @@
 - [x] **Phase 122: Application Integration** - coverLetterId on Application, selection in ApplicationForm, link/unlink (completed 2026-03-22)
 - [x] **Phase 123: Clone Feature** - Duplicate template, category management (completed 2026-03-22)
 - [x] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}}) (completed 2026-03-22)
-- [ ] **Phase 125: Preview** - Live preview modal with placeholder substitution display
+- [x] **Phase 125: Preview** - Live preview modal with placeholder substitution display (completed 2026-03-22)
 - [ ] **Phase 126: PDF Generation** - CoverLetterPDF component, design token matching with resume
 - [x] **Phase 127: Template Registration Refactor** - Refactor resume template system for easier template addition (completed 2026-03-22)
 
@@ -202,7 +202,7 @@ Plans:
 | 122. Application Integration | 2/2 | Complete    | 2026-03-22 |
 | 123. Clone Feature | 1/1 | Complete    | 2026-03-22 |
 | 124. Personalization Engine | 1/1 | Complete    | 2026-03-22 |
-| 125. Preview | 1/1 | In progress | - |
+| 125. Preview | 1/1 | Complete   | 2026-03-22 |
 | 126. PDF Generation | 0/1 | Not started | - |
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
 

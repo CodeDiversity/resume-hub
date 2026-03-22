@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
-status: planning
-last_updated: "2026-03-22T20:25:00.777Z"
+status: verifying
+last_updated: "2026-03-22T20:50:21.645Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 8
-  completed_phases: 6
-  total_plans: 18
-  completed_plans: 18
+  completed_phases: 7
+  total_plans: 19
+  completed_plans: 19
 ---
 
 # Project State: Resume Hub
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 124 — personalization-engine
+- **Current Focus:** Phase 125 — preview
 
 ## Current Position
 
-Phase: 127
-Plan: Not started
+Phase: 125 (preview) — EXECUTING
+Plan: 1 of 1
 
 ## Performance Metrics
 
@@ -32,7 +32,7 @@ Plan: Not started
 
 ## Last Milestone: v4.3
 
-**Status:** Ready to plan
+**Status:** Phase complete — ready for verification
 **Phases:** 115, 116, 117, 118 (4 phases, 13 plans)
 
 | Phase | Focus | Requirements |
@@ -54,6 +54,7 @@ Plan: Not started
 | Phase 127 P06 | ~2 | 2 tasks | 4 files |
 | Phase 127 P07 | 5min | 2 tasks | 4 files |
 | Phase 127 P08 | ~15min | 4 tasks | 5 files |
+| Phase 125 P01 | 380 | 3 tasks | 5 files |
 
 ## Current Milestone: v4.4
 
@@ -97,6 +98,7 @@ Plan: Not started
 - [Phase 127]: Bold template migrated with themeColor #dc2626, same per-template folder pattern
 - [Phase 127]: Executive template migrated with themeColor #1e3a5f, same per-template folder pattern
 - [Phase 127 P08]: Legacy flat template files deleted, templateRegistry updated to import from per-template folders
+- [Phase 125]: Cover letter preview uses substitutePlaceholders from Phase 124, highlights unfilled placeholders in red, shows validation error, Download PDF stubbed for Phase 126
 
 ### Roadmap Evolution
 

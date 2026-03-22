@@ -28,8 +28,8 @@ Requirements for v4.4. Each maps to roadmap phases.
 - [x] **PER-01**: Cover letter templates support {{company}} placeholder
 - [x] **PER-02**: Cover letter templates support {{jobTitle}} placeholder
 - [x] **PER-03**: Cover letter templates support {{hiringManager}} placeholder
-- [ ] **PER-04**: User can preview a cover letter with substituted values before PDF generation
-- [ ] **PER-05**: System validates all placeholders are filled before PDF generation
+- [x] **PER-04**: User can preview a cover letter with substituted values before PDF generation
+- [x] **PER-05**: System validates all placeholders are filled before PDF generation
 
 ### PDF Output (PDF)
 
@@ -80,8 +80,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PER-01 | Phase 124 | Complete |
 | PER-02 | Phase 124 | Complete |
 | PER-03 | Phase 124 | Complete |
-| PER-04 | Phase 125 | Pending |
-| PER-05 | Phase 125 | Pending |
+| PER-04 | Phase 125 | Complete |
+| PER-05 | Phase 125 | Complete |
 | PDF-01 | Phase 126 | Pending |
 | PDF-02 | Phase 126 | Pending |
 | PDF-03 | Phase 126 | Pending |
