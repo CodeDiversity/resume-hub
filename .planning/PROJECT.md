@@ -10,6 +10,15 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Validated (Shipped)
 
+### v4.4 Cover Letters (in progress)
+
+- ✓ CL-01: User can create a cover letter template — phase 120
+- ✓ CL-02: User can view a list of all their cover letter templates — phase 120
+- ✓ CL-03: User can edit an existing cover letter template — phase 120
+- ✓ CL-04: User can delete a cover letter template — phase 120
+- ✓ CL-06: Cover letter templates support categories — phase 120
+- ✓ APP-01: Application model includes optional coverLetterId reference — phase 120
+
 ### v4.3 Template Variety
 
 - ✓ TPL-19: Executive template with centered header, full-width accent line, formal serif name — v4.3
@@ -158,4 +167,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-21 after v4.4 milestone started*
+*Last updated: 2026-03-22 after phase 120 (data model + backend CRUD) complete*
