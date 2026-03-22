@@ -15,6 +15,7 @@ export interface Application {
   stage: 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED' | 'GHOSTED';
   respondedAt?: string;
   notes?: string;
+  hiringManager?: string;  // NEW: cover letter personalization (per D-08)
   appliedDate: string;
   userId: string;
   createdAt: string;
@@ -27,6 +28,7 @@ export interface CreateApplicationDto {
   coverLetterId?: string;
   stage: 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED' | 'GHOSTED';
   notes?: string;
+  hiringManager?: string;  // NEW: cover letter personalization (per D-08)
   appliedDate: string;
 }
 
@@ -36,6 +38,7 @@ export interface UpdateApplicationDto {
   coverLetterId?: string;
   stage?: 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED' | 'GHOSTED';
   notes?: string;
+  hiringManager?: string;  // NEW: cover letter personalization (per D-08)
   appliedDate?: string;
 }
 

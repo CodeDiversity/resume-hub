@@ -130,6 +130,7 @@ model Application {
   stage        ApplicationStage @default(APPLIED)
   respondedAt  DateTime?
   notes        String?       @db.Text
+  hiringManager String?       // NEW: cover letter personalization (per D-04, D-08)
   appliedDate  DateTime
   userId       String
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)

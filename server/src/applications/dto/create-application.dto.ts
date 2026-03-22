@@ -20,6 +20,10 @@ export class CreateApplicationDto {
   @IsOptional()
   notes?: string;
 
+  @IsString()
+  @IsOptional()
+  hiringManager?: string;  // NEW: cover letter personalization (per D-08)
+
   @IsDateString()
   appliedDate: string;
 }
