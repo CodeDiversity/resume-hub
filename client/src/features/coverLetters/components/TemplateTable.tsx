@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import ContentCopy from '@mui/icons-material/ContentCopy';
 import { useGetCoverLetterTemplatesQuery } from '@/features/coverLetters/coverLetterTemplatesApi';
 import type { CoverLetterTemplate } from '@/features/coverLetters/types/coverLetter';
 import CategoryChip from './CategoryChip';
@@ -26,9 +27,10 @@ const CATEGORIES = ['All', 'Technical', 'Management', 'Creative'];
 interface TemplateTableProps {
   onEdit: (template: CoverLetterTemplate) => void;
   onDelete: (template: CoverLetterTemplate) => void;
+  onClone: (template: CoverLetterTemplate) => void;
 }
 
-export default function TemplateTable({ onEdit, onDelete }: TemplateTableProps) {
+export default function TemplateTable({ onEdit, onDelete, onClone }: TemplateTableProps) {
   const [tabValue, setTabValue] = useState('All');
 
   const { data: templates = [], isLoading, error } = useGetCoverLetterTemplatesQuery();
@@ -130,6 +132,13 @@ export default function TemplateTable({ onEdit, onDelete }: TemplateTableProps) 
                     {new Date(template.updatedAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
+                    <IconButton
+                      onClick={() => onClone(template)}
+                      size="small"
+                      title="Duplicate"
+                    >
+                      <ContentCopy />
+                    </IconButton>
                     <IconButton
                       onClick={() => onEdit(template)}
                       size="small"
