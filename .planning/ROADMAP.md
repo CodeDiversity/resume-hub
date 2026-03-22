@@ -8,7 +8,7 @@
 
 - [x] **Phase 120: Data Model & Backend CRUD** - Prisma schema, NestJS controller/service, DTOs, RTK Query API (completed 2026-03-22)
 - [x] **Phase 121: Template Library UI** - Create/Edit form components, list view with category filter, delete confirmation (completed 2026-03-22)
-- [ ] **Phase 122: Application Integration** - coverLetterId on Application, selection in ApplicationForm, link/unlink
+- [x] **Phase 122: Application Integration** - coverLetterId on Application, selection in ApplicationForm, link/unlink (completed 2026-03-22)
 - [ ] **Phase 123: Clone Feature** - Duplicate template, category management
 - [ ] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}})
 - [ ] **Phase 125: Preview** - Live preview modal with placeholder substitution display
@@ -79,11 +79,11 @@ Plans:
 3. User can swap the linked cover letter template when editing an existing application
 4. User can remove/unlink a cover letter from an application with confirmation
 
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 - [x] 122-01-PLAN.md -- Backend DTOs, service validation, client types, zod schema
-- [ ] 122-02-PLAN.md -- Frontend: ApplicationForm selector + ApplicationList column
+- [x] 122-02-PLAN.md -- Frontend: ApplicationForm selector + ApplicationList column
 
 ---
 
@@ -163,7 +163,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 120. Data Model & Backend CRUD | 2/2 | Complete    | 2026-03-22 |
 | 121. Template Library UI | 4/4 | Complete    | 2026-03-22 |
-| 122. Application Integration | 1/2 | In Progress|  |
+| 122. Application Integration | 2/2 | Complete   | 2026-03-22 |
 | 123. Clone Feature | 0/1 | Not started | - |
 | 124. Personalization Engine | 0/1 | Not started | - |
 | 125. Preview | 0/1 | Not started | - |
