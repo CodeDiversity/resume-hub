@@ -22,7 +22,7 @@ progress:
 ## Current Position
 
 Phase: 127
-Plan: 04 - completed (next: 05 - TwoColumn template migration)
+Plan: 05 - completed (next: 06 - Executive template migration)
 
 ## Performance Metrics
 
@@ -50,6 +50,7 @@ Plan: 04 - completed (next: 05 - TwoColumn template migration)
 | Phase 127 P01 | 180 | 5 tasks | 5 files |
 | Phase 127 P03 | 211 | 2 tasks | 4 files |
 | Phase 127 P04 | ~2 | 2 tasks | 4 files |
+| Phase 127 P05 | ~3 | 2 tasks | 4 files |
 
 ## Current Milestone: v4.4
 
@@ -89,6 +90,7 @@ Plan: 04 - completed (next: 05 - TwoColumn template migration)
 - [Phase 127]: Classic template migrated to per-template folder structure with definition.ts co-located
 - [Phase 127]: Modern template migrated with themeColor #2563eb, same per-template folder pattern
 - [Phase 127]: Minimal template migrated with themeColor #9a3412, same per-template folder pattern
+- [Phase 127]: TwoColumn template migrated with themeColor #7c3aed, same per-template folder pattern
 
 ### Roadmap Evolution
 
@@ -123,6 +125,6 @@ Plan: 04 - completed (next: 05 - TwoColumn template migration)
 
 ## Session Continuity
 
-- **Last Action:** Completed 127-04 - Minimal template migration to per-template folder
+- **Last Action:** Completed 127-05 - TwoColumn template migration to per-template folder
 - **Last activity:** 2026-03-22
-- **Next Step:** Continue with 127-05 (TwoColumn template migration)
+- **Next Step:** Continue with 127-06 (Executive template migration)
