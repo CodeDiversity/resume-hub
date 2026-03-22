@@ -9,6 +9,10 @@ export class CreateApplicationDto {
   @IsOptional()
   resumeId?: string;
 
+  @IsString()
+  @IsOptional()
+  coverLetterId?: string;
+
   @IsEnum(ApplicationStage)
   stage: ApplicationStage;
 
