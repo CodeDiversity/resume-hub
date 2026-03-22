@@ -15,6 +15,7 @@ export const JobSchema = z.object({
 export const ApplicationSchema = z.object({
   jobId: z.string().min(1, 'Job is required'),
   resumeId: z.string().optional(),
+  coverLetterId: z.string().optional(),
   stage: z.enum(['APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED', 'GHOSTED'], {
     errorMap: () => ({ message: 'Stage is required' }),
   }),

@@ -11,6 +11,7 @@ export interface Application {
     title: string;
   };
   resumeId?: string;
+  coverLetterId?: string;
   stage: 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED' | 'GHOSTED';
   respondedAt?: string;
   notes?: string;
@@ -23,6 +24,7 @@ export interface Application {
 export interface CreateApplicationDto {
   jobId: string;
   resumeId?: string;
+  coverLetterId?: string;
   stage: 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED' | 'GHOSTED';
   notes?: string;
   appliedDate: string;
@@ -31,6 +33,7 @@ export interface CreateApplicationDto {
 export interface UpdateApplicationDto {
   jobId?: string;
   resumeId?: string;
+  coverLetterId?: string;
   stage?: 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED' | 'GHOSTED';
   notes?: string;
   appliedDate?: string;
