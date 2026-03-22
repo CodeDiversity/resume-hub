@@ -22,6 +22,9 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ APP-03: User can view which cover letter template is linked to an application from the list view — phase 122
 - ✓ APP-04: User can remove/unlink a cover letter by selecting "No cover letter" option — phase 122
 - ✓ CL-05: Cover letter template library UI (list, create/edit/delete dialogs, routing) — phase 121
+- ✓ PER-01: {{company}} placeholder substitution — phase 124
+- ✓ PER-02: {{jobTitle}} placeholder substitution — phase 124
+- ✓ PER-03: {{hiringManager}} placeholder with "Hiring Manager" fallback — phase 124
 
 ### v4.3 Template Variety
 
@@ -162,6 +165,10 @@ This document evolves at phase transitions and milestone boundaries.
 3. New requirements emerged? → Add to Active
 4. Decisions to log? → Add to Key Decisions
 5. "What This Is" still accurate? → Update if drifted
+
+---
+
+*Last updated: 2026-03-22 (Phase 124 complete)*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
