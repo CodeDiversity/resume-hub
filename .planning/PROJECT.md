@@ -25,6 +25,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ PER-01: {{company}} placeholder substitution — phase 124
 - ✓ PER-02: {{jobTitle}} placeholder substitution — phase 124
 - ✓ PER-03: {{hiringManager}} placeholder with "Hiring Manager" fallback — phase 124
+- ✓ PER-04: Live preview modal shows personalized cover letter with substituted values — phase 125
+- ✓ PER-05: Validation error shown when {{company}}/{{jobTitle}} placeholders are unfilled — phase 125
 
 ### v4.3 Template Variety
 
