@@ -9,7 +9,7 @@ declare const global: { fetch: typeof fetch };
 
 // Mock the template registry to render a simple component that displays the name and bullets
 vi.mock('@/features/resumes/utils/templateRegistry', () => ({
-  getHtmlTemplateComponent: () => (props: {
+  getHtmlTemplate: () => (props: {
     name: string;
     sectionBullets?: Map<string, Array<{ id: string; text: string }>>;
   }) => (

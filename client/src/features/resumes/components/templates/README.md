@@ -2,46 +2,52 @@
 
 This directory contains HTML template implementations for the resume builder.
 
+## Template Architecture
+
+- **HTML Templates**: Used for preview in the UI and web viewing
+- **PDF Templates**: Used for generating downloadable PDF resumes
+- Both templates receive the same `TemplateProps` data model
+- The `templateDefinitions` array in `templateRegistry.ts` links PDF and HTML versions together
+- Each template has its own subdirectory with an `definition.ts` file that exports both render functions
+
 ## Adding a New Template
 
 Adding a new template requires updates in **multiple files** across the codebase. This guide walks through each location.
 
-### 1. Create the HTML Template
+### 1. Create the Template Subdirectory
 
-Create a new file in `client/src/features/resumes/components/templates/`:
+Create a new directory in `client/src/features/resumes/components/templates/`:
+
+```
+YourTemplate/
+  definition.ts    # Exports id, name, description, renderPdf, renderHtml, themeColor
+  YourTemplateHtml.tsx
+```
+
+### 2. Create the HTML Template
+
+File: `client/src/features/resumes/components/templates/YourTemplate/YourTemplateHtml.tsx`
 
 ```tsx
 import React from 'react';
-import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
-import { formatDate } from '@/utils/dateFormatter';
-import { WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
-import { resolveTemplateHeader } from '@/features/resumes/utils/templateHeader';
+import type { TemplateProps } from '@/features/resumes/utils/templateProps';
 
-interface YourTemplateHtmlProps extends Omit<TemplateProps, 'stylingTokens'> {
-  themeColor?: string;
-  fontFamily?: string;
-}
-
-export const YourTemplateHtml: React.FC<YourTemplateHtmlProps> = ({
-  // ... props
-}) => {
+export const YourTemplateHtml: React.FC<TemplateProps> = (props) => {
   // Your template implementation
   return <div>...</div>;
 };
 ```
 
-### 2. Create the PDF Template
+### 3. Create the PDF Template
 
-Create a corresponding PDF template in `client/src/features/resumes/components/resume-pdf/templates/`:
+File: `client/src/features/resumes/components/resume-pdf/templates/YourTemplate/YourTemplatePdf.tsx`
 
 ```tsx
 import React from 'react';
 import { Page, View, Text } from '@react-pdf/renderer';
-import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
+import type { TemplateProps } from '@/features/resumes/utils/templateProps';
 
-export const YourTemplatePdf: React.FC<TemplateProps> = ({
-  // ... props
-}) => {
+export const YourTemplatePdf: React.FC<TemplateProps> = (props) => {
   return (
     <Page size="A4">
       {/* Your PDF template implementation */}
@@ -50,56 +56,71 @@ export const YourTemplatePdf: React.FC<TemplateProps> = ({
 };
 ```
 
-### 3. Register in templateRegistry.ts
+### 4. Create the Definition File
+
+File: `client/src/features/resumes/components/templates/YourTemplate/definition.ts`
+
+```tsx
+import type { FC } from 'react';
+import type { TemplateProps } from '@/features/resumes/utils/templateProps';
+import { YourTemplateHtml } from './YourTemplateHtml';
+import { YourTemplatePdf } from '../../resume-pdf/templates/YourTemplate/YourTemplatePdf';
+
+export const yourTemplateDefinition = {
+  id: 'your-template' as const,
+  name: 'Your Template',
+  description: 'Description of your template',
+  renderPdf: YourTemplatePdf,
+  renderHtml: YourTemplateHtml,
+  themeColor: '#your-color',
+};
+```
+
+### 5. Register in templateRegistry.ts
 
 File: `client/src/features/resumes/utils/templateRegistry.ts`
 
-**Add imports:**
+**Add import:**
 ```tsx
-import YourTemplateHtml from '@/features/resumes/components/templates/YourTemplateHtml';
-import YourTemplatePdf from '@/features/resumes/components/resume-pdf/templates/YourTemplatePdf';
+import { yourTemplateDefinition } from '@/features/resumes/components/templates/YourTemplate/definition';
 ```
 
-**Update TemplateId type:**
+**Add to templateDefinitions array:**
 ```tsx
-export type TemplateId = 'classic' | 'modern' | 'minimal' | 'your-template';
-```
-
-**Add to templateRegistry:**
-```tsx
-export const templateRegistry: Record<TemplateId, FC<TemplateProps>> = {
+export const templateDefinitions: TemplateDefinition[] = [
   // ... existing entries
-  'your-template': YourTemplatePdf,
-};
+  yourTemplateDefinition,
+];
 ```
 
-**Add to templateDefinitions:**
+Note: `templateRegistry` (for PDF) and the HTML lookup functions (`getHtmlTemplate`, `getTemplateDefinition`) are automatically derived from `templateDefinitions`. No separate registration needed.
+
+### 6. Update TemplateId Type (AUTHORITATIVE SOURCE)
+
+File: `shared/src/resume-template-config.ts`
+
 ```tsx
-{
-  id: 'your-template',
-  name: 'Your Template',
-  renderPdf: YourTemplatePdf,
-  renderHtml: YourTemplateHtml,
-},
+export const ALLOWED_TEMPLATE_IDS = [
+  'classic', 'modern', 'minimal', 'two-column', 'executive', 'bold', 'your-template'
+] as const;
+export type TemplateId = (typeof ALLOWED_TEMPLATE_IDS)[number];
 ```
 
-**Add to htmlTemplateRegistry:**
-```tsx
-export const htmlTemplateRegistry: Record<TemplateId, FC<TemplateProps>> = {
-  // ... existing entries
-  'your-template': YourTemplateHtml,
-};
-```
+This is the **authoritative source** for TemplateId. It is re-exported from:
+- `client/src/features/resumes/components/build-resume/types.ts`
+- `shared/src/resumes.schema.ts` (for validation)
 
-### 4. Update UI Type Definitions
+### 7. Update Client Type Re-export
 
 File: `client/src/features/resumes/components/build-resume/types.ts`
 
 ```tsx
-export type TemplateId = 'classic' | 'modern' | 'minimal' | 'your-template';
+// Re-export types from shared config for type safety
+// These must match the values in shared/src/resume-template-config.ts
+export type TemplateId = 'classic' | 'modern' | 'minimal' | 'two-column' | 'executive' | 'bold' | 'your-template';
 ```
 
-### 5. Add to Template Gallery
+### 8. Add to Template Gallery
 
 File: `client/src/features/resumes/components/build-resume/TemplateGallery.tsx`
 
@@ -114,16 +135,13 @@ const TEMPLATES = [
 ] as const;
 ```
 
-### 6. Update TemplatePreview Component
+### 9. Update TemplatePreview (Optional — only if custom theme or name needed)
 
 File: `client/src/features/resumes/components/build-resume/TemplatePreview.tsx`
 
-**Add import:**
-```tsx
-import { YourTemplateHtml } from '@/features/resumes/components/templates/YourTemplateHtml';
-```
+TemplatePreview automatically looks up templates via `getTemplateDefinition(id)` — no manual registration needed. However, if you need custom theme colors or display names for the preview, update these:
 
-**Add theme color:**
+**Add theme color (if custom):**
 ```tsx
 const TEMPLATE_THEME_COLORS: Record<TemplateId, string> = {
   // ... existing
@@ -131,7 +149,7 @@ const TEMPLATE_THEME_COLORS: Record<TemplateId, string> = {
 };
 ```
 
-**Add display name:**
+**Add display name (if different from definition):**
 ```tsx
 const TEMPLATE_NAMES: Record<TemplateId, string> = {
   // ... existing
@@ -139,60 +157,34 @@ const TEMPLATE_NAMES: Record<TemplateId, string> = {
 };
 ```
 
-**Add to switch in getHtmlTemplateComponent:**
-```tsx
-function getHtmlTemplateComponent(id: TemplateId) {
-  switch (id) {
-    // ... existing cases
-    case 'your-template':
-      return YourTemplateHtml;
-    default:
-      return ModernHtml;
-  }
-}
-```
+The `getHtmlTemplateComponent` function in TemplatePreview uses `getTemplateDefinition(id)` internally and requires no changes when adding new templates.
 
-**Add gradient background (optional):**
-Update the `background` style in the preview area to handle your template's gradient.
-
-**Update fontFamily assignment:**
-```tsx
-fontFamily: templateId === 'minimal' ? 'Georgia'
-  : templateId === 'classic' ? 'Roboto'
-  : templateId === 'your-template' ? 'YourFont'
-  : 'Inter',
-```
-
-### 7. Update Shared Config (if server validates template IDs)
-
-File: `shared/src/resume-template-config.ts`
-
-```tsx
-export const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal', 'your-template'] as const;
-```
+### 10. Update workflowUtils.ts
 
 File: `client/src/features/resumes/utils/workflowUtils.ts`
 
 ```tsx
-export const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal', 'your-template'] as const;
+export const ALLOWED_TEMPLATE_IDS = ['classic', 'modern', 'minimal', 'two-column', 'executive', 'bold', 'your-template'] as const;
 ```
 
 ### Summary of Files to Update
 
 | File | What to Change |
 |------|----------------|
-| `client/src/features/resumes/components/templates/YourTemplate.tsx` | Create new file |
-| `client/src/features/resumes/components/resume-pdf/templates/YourTemplate.tsx` | Create new file |
-| `client/src/features/resumes/utils/templateRegistry.ts` | Import, type, registry entries |
-| `client/src/features/resumes/components/build-resume/types.ts` | TemplateId type |
-| `client/src/features/resumes/components/build-resume/TemplateGallery.tsx` | TEMPLATES array |
-| `client/src/features/resumes/components/build-resume/TemplatePreview.tsx` | Theme colors, names, component switch |
-| `shared/src/resume-template-config.ts` | ALLOWED_TEMPLATE_IDS |
-| `client/src/features/resumes/utils/workflowUtils.ts` | ALLOWED_TEMPLATE_IDS |
+| `client/src/features/resumes/components/templates/YourTemplate/` | Create directory with definition.ts and Html component |
+| `client/src/features/resumes/components/resume-pdf/templates/YourTemplate/YourTemplatePdf.tsx` | Create PDF component |
+| `client/src/features/resumes/utils/templateRegistry.ts` | Import definition, add to templateDefinitions array |
+| `shared/src/resume-template-config.ts` | Add to ALLOWED_TEMPLATE_IDS (authoritative source) |
+| `client/src/features/resumes/components/build-resume/types.ts` | Re-export TemplateId type |
+| `client/src/features/resumes/components/build-resume/TemplateGallery.tsx` | Add to TEMPLATES array |
+| `client/src/features/resumes/utils/workflowUtils.ts` | Add to ALLOWED_TEMPLATE_IDS |
 
-## Template Architecture
+## Template Discovery
 
-- **HTML Templates**: Used for preview in the UI and web viewing
-- **PDF Templates**: Used for generating downloadable PDF resumes
-- Both templates receive the same `TemplateProps` data model
-- The `templateDefinitions` array in `templateRegistry.ts` links the PDF and HTML versions together
+Templates are **self-registering** via the `templateDefinitions` array. Adding to this array automatically provides:
+- PDF rendering via `templateRegistry` and `getPdfTemplate()`
+- HTML rendering via `getHtmlTemplate()`
+- Template metadata via `getTemplateDefinition()`
+- Type safety via the `TemplateDefinition` type
+
+No switch statements or manual registry updates are needed for new templates — only import the definition and add it to the array.

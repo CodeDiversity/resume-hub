@@ -12,7 +12,7 @@ import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import ResumePDF from '@/features/resumes/components/ResumePDF';
 import { buildResumeRenderModel } from '@/features/resumes/utils/resumeRenderModel';
-import { getHtmlTemplateComponent } from '@/features/resumes/utils/templateRegistry';
+import { getHtmlTemplate } from '@/features/resumes/utils/templateRegistry';
 import type { Bullet } from '@/services/bullets';
 import type { ResumeSection } from '@/services/resumes';
 import type { Job } from '@/services/jobs';
@@ -167,7 +167,7 @@ export default function PublicResumeView() {
   );
 
   // Get the HTML template component
-  const HtmlTemplate = getHtmlTemplateComponent(templateId);
+  const HtmlTemplate = getHtmlTemplate(templateId);
 
   const publicPdfDocument = useMemo(
     () => (

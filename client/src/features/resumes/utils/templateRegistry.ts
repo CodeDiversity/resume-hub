@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { TemplateProps, TemplateDefinition } from './templateProps';
+import type { TemplateProps, TemplateDefinition } from '@/features/resumes/utils/templateProps';
 import { classicDefinition } from '@/features/resumes/components/templates/ClassicTemplate/definition';
 import { modernDefinition } from '@/features/resumes/components/templates/ModernTemplate/definition';
 import { minimalDefinition } from '@/features/resumes/components/templates/MinimalTemplate/definition';
@@ -8,7 +8,7 @@ import { executiveDefinition } from '@/features/resumes/components/templates/Exe
 import { boldDefinition } from '@/features/resumes/components/templates/BoldTemplate/definition';
 
 // Re-export types from templateProps for consumers
-export type { TemplateProps, TemplateDefinition } from './templateProps';
+export type { TemplateProps, TemplateDefinition } from '@/features/resumes/utils/templateProps';
 
 /**
  * Maps template IDs to their respective React-PDF component implementations.
@@ -53,11 +53,11 @@ export function getTemplate(id?: string): FC<TemplateProps> {
 
 /**
  * Retrieves a template component by ID for HTML rendering.
- * Returns undefined if HTML rendering is not available for the template.
+ * Falls back to 'classic' template if not found or if HTML rendering is unavailable.
  */
-export function getHtmlTemplate(id?: string): FC<TemplateProps> | undefined {
+export function getHtmlTemplate(id?: string): FC<TemplateProps> {
   const definition = getTemplateDefinition(id);
-  return definition?.renderHtml;
+  return definition?.renderHtml ?? templateRegistry.classic;
 }
 
 /**
