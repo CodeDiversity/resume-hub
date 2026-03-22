@@ -1,4 +1,4 @@
-import { ModernTemplate } from "@/features/resumes/components/resume-pdf/templates/ModernTemplate";
+import { ModernPdf } from "@/features/resumes/components/resume-pdf/templates/ModernTemplate/ModernPdf";
 import { render, screen } from "@testing-library/react";
 import type { CSSProperties, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -51,11 +51,11 @@ interface MockPdfElementProps {
   src?: string;
 }
 
-describe("ModernTemplate", () => {
+describe("ModernPdf", () => {
 
   it("does not render 'Resume Snapshot' label in the header", () => {
     const { container } = render(
-      <ModernTemplate
+      <ModernPdf
         name="John Doe"
         email="john@example.com"
         phone="(555) 123-4567"
@@ -85,7 +85,7 @@ describe("ModernTemplate", () => {
 
   it("renders contacts as inline text without pill styling", () => {
     render(
-      <ModernTemplate
+      <ModernPdf
         name="John Doe"
         email="john@example.com"
         phone="(555) 123-4567"
@@ -121,7 +121,7 @@ describe("ModernTemplate", () => {
 
   it("renders name and title in header", () => {
     render(
-      <ModernTemplate
+      <ModernPdf
         name="John Doe"
         email="john@example.com"
         phone="(555) 123-4567"

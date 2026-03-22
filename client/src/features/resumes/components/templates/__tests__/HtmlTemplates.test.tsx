@@ -1,8 +1,8 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import ClassicHtml from '@/features/resumes/components/templates/ClassicHtml';
-import ModernHtml from '@/features/resumes/components/templates/ModernHtml';
-import MinimalHtml from '@/features/resumes/components/templates/MinimalHtml';
+import { ClassicHtml } from '@/features/resumes/components/templates/ClassicTemplate/ClassicHtml';
+import { ModernHtml } from '@/features/resumes/components/templates/ModernTemplate/ModernHtml';
+import { MinimalHtml } from '@/features/resumes/components/templates/MinimalTemplate/MinimalHtml';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 
 describe('HTML Templates', () => {

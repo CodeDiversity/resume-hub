@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import ClassicHtml from '@/features/resumes/components/templates/ClassicHtml';
-import MinimalHtml from '@/features/resumes/components/templates/MinimalHtml';
-import ModernHtml from '@/features/resumes/components/templates/ModernHtml';
+import { ClassicHtml } from '@/features/resumes/components/templates/ClassicTemplate/ClassicHtml';
+import { MinimalHtml } from '@/features/resumes/components/templates/MinimalTemplate/MinimalHtml';
+import { ModernHtml } from '@/features/resumes/components/templates/ModernTemplate/ModernHtml';
 import type { TemplateProps } from '@/features/resumes/utils/templateRegistry';
 
 const templateCases = [

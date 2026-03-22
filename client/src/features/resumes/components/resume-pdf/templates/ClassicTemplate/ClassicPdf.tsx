@@ -52,7 +52,7 @@ const ClassicHeader: React.FC<{
   );
 };
 
-export const ClassicTemplate: React.FC<TemplateProps> = ({ 
+export const ClassicPdf: React.FC<TemplateProps> = ({
   name, 
   email, 
   phone, 
@@ -181,4 +181,4 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({
   );
 };
 
-export default ClassicTemplate;
+export default ClassicPdf;
