@@ -10,7 +10,7 @@
 - [x] **Phase 121: Template Library UI** - Create/Edit form components, list view with category filter, delete confirmation (completed 2026-03-22)
 - [x] **Phase 122: Application Integration** - coverLetterId on Application, selection in ApplicationForm, link/unlink (completed 2026-03-22)
 - [x] **Phase 123: Clone Feature** - Duplicate template, category management (completed 2026-03-22)
-- [ ] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}})
+- [x] **Phase 124: Personalization Engine** - Variable substitution utility ({{company}}, {{jobTitle}}, {{hiringManager}}) (completed 2026-03-22)
 - [ ] **Phase 125: Preview** - Live preview modal with placeholder substitution display
 - [ ] **Phase 126: PDF Generation** - CoverLetterPDF component, design token matching with resume
 - [x] **Phase 127: Template Registration Refactor** - Refactor resume template system for easier template addition (completed 2026-03-22)
@@ -119,10 +119,10 @@ Plans:
 3. Cover letter content supports {{hiringManager}} placeholder that substitutes with hiring manager name (falls back to "Hiring Manager" if blank)
 4. Variable substitution utility is reusable and handles missing values gracefully
 
-**Plans:** 1/1 plans
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 124-01-PLAN.md -- Personalization engine: substitutePlaceholders utility, PersonalizationValues type, hiringManager field
+- [x] 124-01-PLAN.md -- Personalization engine: substitutePlaceholders utility, PersonalizationValues type, hiringManager field
 
 ---
 
@@ -198,7 +198,7 @@ Plans:
 | 121. Template Library UI | 4/4 | Complete    | 2026-03-22 |
 | 122. Application Integration | 2/2 | Complete    | 2026-03-22 |
 | 123. Clone Feature | 1/1 | Complete    | 2026-03-22 |
-| 124. Personalization Engine | 1/1 | Not started | - |
+| 124. Personalization Engine | 1/1 | Complete   | 2026-03-22 |
 | 125. Preview | 0/1 | Not started | - |
 | 126. PDF Generation | 0/1 | Not started | - |
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
