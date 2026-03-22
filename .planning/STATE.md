@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
 status: planning
-last_updated: "2026-03-22T15:48:28.575Z"
+last_updated: "2026-03-22T15:52:45.656Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 17
-  completed_plans: 11
+  completed_plans: 12
 ---
 
 # Project State: Resume Hub
@@ -22,7 +22,7 @@ progress:
 ## Current Position
 
 Phase: 127
-Plan: Not started
+Plan: 03 - completed (next: 04 - Minimal template migration)
 
 ## Performance Metrics
 
@@ -48,6 +48,7 @@ Plan: Not started
 | Phase 122 P01 | 3 | 4 tasks | 6 files |
 | Phase 122 P122-02 | 220 | 2 tasks | 2 files |
 | Phase 127 P01 | 180 | 5 tasks | 5 files |
+| Phase 127 P03 | 211 | 2 tasks | 4 files |
 
 ## Current Milestone: v4.4
 
@@ -85,6 +86,7 @@ Plan: Not started
 - [Phase 123]: isCloning flag changes dialog title to Create Template and button to Create
 - [Phase 123]: (Copy) suffix added by backend service, not frontend
 - [Phase 127]: Classic template migrated to per-template folder structure with definition.ts co-located
+- [Phase 127]: Modern template migrated with themeColor #2563eb, same per-template folder pattern
 
 ### Roadmap Evolution
 
@@ -119,6 +121,6 @@ Plan: Not started
 
 ## Session Continuity
 
-- **Last Action:** Completed 121-00 - test scaffolds for cover letter template UI components
+- **Last Action:** Completed 127-03 - Modern template migration to per-template folder
 - **Last activity:** 2026-03-22
-- **Next Step:** Continue with 121-01 (CategoryChip and TemplateContentEditor components)
+- **Next Step:** Continue with 127-04 (Minimal template migration)

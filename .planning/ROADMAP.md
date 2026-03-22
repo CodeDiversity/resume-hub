@@ -173,7 +173,7 @@ Plans:
 4. Adding a new template requires only: folder + definition.ts + components + one registry import
 5. All 6 existing templates migrated to new structure
 
-**Plans:** 2/8 plans executed
+**Plans:** 3/8 plans executed
 
 Plans:
 - [x] 127-01-PLAN.md -- Wave 0: Foundation (templateProps.ts, TemplatePreview refactor, test updates)
@@ -198,7 +198,7 @@ Plans:
 | 124. Personalization Engine | 0/1 | Not started | - |
 | 125. Preview | 0/1 | Not started | - |
 | 126. PDF Generation | 0/1 | Not started | - |
-| 127. Template Registration Refactor | 2/8 | In Progress|  |
+| 127. Template Registration Refactor | 3/8 | In Progress|  |
 
 ---
 
