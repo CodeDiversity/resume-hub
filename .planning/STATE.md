@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
-status: verifying
-last_updated: "2026-03-22T20:50:21.645Z"
+status: milestone_v44_in_progress
+last_updated: "2026-03-22T20:52:00.000Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 8
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 19
   completed_plans: 19
 ---
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 125 — preview
+- **Current Focus:** Milestone v4.4 ready for Phase 126
 
 ## Current Position
 
-Phase: 125 (preview) — EXECUTING
-Plan: 1 of 1
+Phase: 125 (preview) — COMPLETE
+Plan: 1 of 1 (100%)
 
 ## Performance Metrics
 
@@ -54,7 +54,7 @@ Plan: 1 of 1
 | Phase 127 P06 | ~2 | 2 tasks | 4 files |
 | Phase 127 P07 | 5min | 2 tasks | 4 files |
 | Phase 127 P08 | ~15min | 4 tasks | 5 files |
-| Phase 125 P01 | 380 | 3 tasks | 5 files |
+| Phase 125 P01 | 380 | 3 tasks | 5 files | ✓ 100% |
 
 ## Current Milestone: v4.4
 
@@ -133,6 +133,6 @@ Plan: 1 of 1
 
 ## Session Continuity
 
-- **Last Action:** Completed 127-08 - Cleanup: deleted legacy flat template files
+- **Last Action:** Completed 125-01 - Cover letter preview with placeholder validation
 - **Last activity:** 2026-03-22
-- **Next Step:** Phase 127 complete - all template refactoring done
+- **Next Step:** Phase 126 (PDF Generation) — cover letter PDF export
