@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import TemplateGallery from "@/features/resumes/components/build-resume/TemplateGallery";
+import { templateDefinitions } from "@/features/resumes/utils/templateRegistry";
 
 describe("TemplateGallery", () => {
   const mockOnTemplateChange = vi.fn();
@@ -9,7 +10,7 @@ describe("TemplateGallery", () => {
     vi.clearAllMocks();
   });
 
-  it("renders all six template options", () => {
+  it("renders all available template options", () => {
     render(
       <TemplateGallery
         selectedTemplateId="classic"
@@ -17,12 +18,10 @@ describe("TemplateGallery", () => {
       />,
     );
 
-    expect(screen.getByText("Classic")).toBeDefined();
-    expect(screen.getByText("Modern")).toBeDefined();
-    expect(screen.getByText("Minimal")).toBeDefined();
-    expect(screen.getByText("Two-Column")).toBeDefined();
-    expect(screen.getByText("Executive")).toBeDefined();
-    expect(screen.getByText("Bold")).toBeDefined();
+    // Verify all templates from templateDefinitions are rendered
+    templateDefinitions.forEach(template => {
+      expect(screen.getByText(template.name)).toBeDefined();
+    });
   });
 
   it("shows selected state for the active template", () => {
@@ -35,7 +34,7 @@ describe("TemplateGallery", () => {
 
     // The Modern card should have primary.main border color (selected)
     const cards = screen.getAllByRole("radio");
-    expect(cards).toHaveLength(6);
+    expect(cards).toHaveLength(templateDefinitions.length);
   });
 
   it("calls onTemplateChange when a template is clicked", () => {
@@ -76,7 +75,7 @@ describe("TemplateGallery", () => {
     expect(mockOnTemplateChange).toHaveBeenCalledWith("modern");
   });
 
-  it("displays template names", () => {
+  it("displays template names from templateDefinitions", () => {
     render(
       <TemplateGallery
         selectedTemplateId="classic"
@@ -84,13 +83,9 @@ describe("TemplateGallery", () => {
       />,
     );
 
-    // TemplateGallery renders template names via TemplatePreview
-    // Descriptions exist in TEMPLATES data but are not displayed in the UI
-    expect(screen.getByText("Classic")).toBeInTheDocument();
-    expect(screen.getByText("Modern")).toBeInTheDocument();
-    expect(screen.getByText("Minimal")).toBeInTheDocument();
-    expect(screen.getByText("Two-Column")).toBeInTheDocument();
-    expect(screen.getByText("Executive")).toBeInTheDocument();
-    expect(screen.getByText("Bold")).toBeInTheDocument();
+    // Verify all template names from templateDefinitions are displayed
+    templateDefinitions.forEach(template => {
+      expect(screen.getByText(template.name)).toBeInTheDocument();
+    });
   });
 });
