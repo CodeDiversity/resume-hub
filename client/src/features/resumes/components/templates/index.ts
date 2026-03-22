@@ -5,4 +5,4 @@ export { modernDefinition } from './ModernTemplate/definition';
 export { minimalDefinition } from './MinimalTemplate/definition';
 export { twoColumnDefinition } from './TwoColumnTemplate/definition';
 export { executiveDefinition } from './ExecutiveTemplate/definition';
-// Future: export { boldDefinition } from './BoldTemplate/definition';
+export { boldDefinition } from './BoldTemplate/definition';
