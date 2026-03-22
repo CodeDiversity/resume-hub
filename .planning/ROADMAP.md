@@ -119,7 +119,10 @@ Plans:
 3. Cover letter content supports {{hiringManager}} placeholder that substitutes with hiring manager name (falls back to "Hiring Manager" if blank)
 4. Variable substitution utility is reusable and handles missing values gracefully
 
-**Plans:** TBD
+**Plans:** 1/1 plans
+
+Plans:
+- [ ] 124-01-PLAN.md -- Personalization engine: substitutePlaceholders utility, PersonalizationValues type, hiringManager field
 
 ---
 
@@ -195,7 +198,7 @@ Plans:
 | 121. Template Library UI | 4/4 | Complete    | 2026-03-22 |
 | 122. Application Integration | 2/2 | Complete    | 2026-03-22 |
 | 123. Clone Feature | 1/1 | Complete    | 2026-03-22 |
-| 124. Personalization Engine | 0/1 | Not started | - |
+| 124. Personalization Engine | 1/1 | Not started | - |
 | 125. Preview | 0/1 | Not started | - |
 | 126. PDF Generation | 0/1 | Not started | - |
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
