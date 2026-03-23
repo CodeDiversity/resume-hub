@@ -12,6 +12,8 @@ import {
   type UseFormWatch,
 } from 'react-hook-form';
 
+import { BlockHighlightWrapper } from './BlockHighlightWrapper';
+
 const PLACEHOLDERS = {
   salutation: 'Dear Hiring Manager,',
   opening: 'I am writing to express my interest in the position...',
@@ -31,6 +33,10 @@ interface CoverLetterContentFieldsProps<TFieldValues extends FieldValues> {
     closing: Path<TFieldValues>;
     signature: Path<TFieldValues>;
   };
+  /** When true, wrap each block with BlockHighlightWrapper to show AI-modified highlighting */
+  showReviewBanner?: boolean;
+  /** Overall confidence level from AI generation, passed to each block's dot indicator */
+  overallConfidence?: 'high' | 'medium' | 'low' | null;
 }
 
 function getMessageAtPath(source: unknown, path: string): string | undefined {
@@ -64,6 +70,8 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
   watch,
   errors,
   fieldNames,
+  showReviewBanner = false,
+  overallConfidence = null,
 }: CoverLetterContentFieldsProps<TFieldValues>) {
   const bodySections = (watch(fieldNames.body) as string[] | undefined) ?? [''];
 
@@ -98,16 +106,22 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
         control={control}
         defaultValue={'' as PathValue<TFieldValues, typeof fieldNames.salutation>}
         render={({ field }) => (
-          <TextField
-            {...field}
+          <BlockHighlightWrapper
             label="Salutation"
-            placeholder={PLACEHOLDERS.salutation}
-            multiline
-            rows={2}
-            fullWidth
-            error={!!getMessageAtPath(errors, fieldNames.salutation)}
-            helperText={getMessageAtPath(errors, fieldNames.salutation)}
-          />
+            isModified={showReviewBanner}
+            confidence={overallConfidence ?? undefined}
+          >
+            <TextField
+              {...field}
+              label="Salutation"
+              placeholder={PLACEHOLDERS.salutation}
+              multiline
+              rows={2}
+              fullWidth
+              error={!!getMessageAtPath(errors, fieldNames.salutation)}
+              helperText={getMessageAtPath(errors, fieldNames.salutation)}
+            />
+          </BlockHighlightWrapper>
         )}
       />
 
@@ -116,16 +130,22 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
         control={control}
         defaultValue={'' as PathValue<TFieldValues, typeof fieldNames.opening>}
         render={({ field }) => (
-          <TextField
-            {...field}
+          <BlockHighlightWrapper
             label="Opening"
-            placeholder={PLACEHOLDERS.opening}
-            multiline
-            rows={3}
-            fullWidth
-            error={!!getMessageAtPath(errors, fieldNames.opening)}
-            helperText={getMessageAtPath(errors, fieldNames.opening)}
-          />
+            isModified={showReviewBanner}
+            confidence={overallConfidence ?? undefined}
+          >
+            <TextField
+              {...field}
+              label="Opening"
+              placeholder={PLACEHOLDERS.opening}
+              multiline
+              rows={3}
+              fullWidth
+              error={!!getMessageAtPath(errors, fieldNames.opening)}
+              helperText={getMessageAtPath(errors, fieldNames.opening)}
+            />
+          </BlockHighlightWrapper>
         )}
       />
 
@@ -135,35 +155,42 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
         </Typography>
         <Stack spacing={2}>
           {bodySections.map((_, index) => (
-            <Box key={index} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-              <Controller
-                name={`${fieldNames.body}.${index}` as Path<TFieldValues>}
-                control={control}
-                defaultValue={'' as PathValue<TFieldValues, Path<TFieldValues>>}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label={`Body Section ${index + 1}`}
-                    placeholder="Enter a body paragraph..."
-                    multiline
-                    rows={4}
-                    fullWidth
-                    error={!!getMessageAtPath(errors, `${fieldNames.body}.${index}`)}
-                    helperText={getMessageAtPath(errors, `${fieldNames.body}.${index}`)}
-                  />
+            <BlockHighlightWrapper
+              key={index}
+              label={`Body Section ${index + 1}`}
+              isModified={showReviewBanner}
+              confidence={overallConfidence ?? undefined}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                <Controller
+                  name={`${fieldNames.body}.${index}` as Path<TFieldValues>}
+                  control={control}
+                  defaultValue={'' as PathValue<TFieldValues, Path<TFieldValues>>}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      label={`Body Section ${index + 1}`}
+                      placeholder="Enter a body paragraph..."
+                      multiline
+                      rows={4}
+                      fullWidth
+                      error={!!getMessageAtPath(errors, `${fieldNames.body}.${index}`)}
+                      helperText={getMessageAtPath(errors, `${fieldNames.body}.${index}`)}
+                    />
+                  )}
+                />
+                {bodySections.length > 1 && (
+                  <IconButton
+                    aria-label={`Remove body section ${index + 1}`}
+                    onClick={() => removeBodySection(index)}
+                    sx={{ mt: 1 }}
+                    size="small"
+                  >
+                    <DeleteIcon />
+                  </IconButton>
                 )}
-              />
-              {bodySections.length > 1 && (
-                <IconButton
-                  aria-label={`Remove body section ${index + 1}`}
-                  onClick={() => removeBodySection(index)}
-                  sx={{ mt: 1 }}
-                  size="small"
-                >
-                  <DeleteIcon />
-                </IconButton>
-              )}
-            </Box>
+              </Box>
+            </BlockHighlightWrapper>
           ))}
         </Stack>
         <Button startIcon={<AddIcon />} onClick={addBodySection} sx={{ mt: 1 }} size="small" type="button">
@@ -176,16 +203,22 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
         control={control}
         defaultValue={'' as PathValue<TFieldValues, typeof fieldNames.closing>}
         render={({ field }) => (
-          <TextField
-            {...field}
+          <BlockHighlightWrapper
             label="Closing"
-            placeholder={PLACEHOLDERS.closing}
-            multiline
-            rows={2}
-            fullWidth
-            error={!!getMessageAtPath(errors, fieldNames.closing)}
-            helperText={getMessageAtPath(errors, fieldNames.closing)}
-          />
+            isModified={showReviewBanner}
+            confidence={overallConfidence ?? undefined}
+          >
+            <TextField
+              {...field}
+              label="Closing"
+              placeholder={PLACEHOLDERS.closing}
+              multiline
+              rows={2}
+              fullWidth
+              error={!!getMessageAtPath(errors, fieldNames.closing)}
+              helperText={getMessageAtPath(errors, fieldNames.closing)}
+            />
+          </BlockHighlightWrapper>
         )}
       />
 
@@ -194,16 +227,22 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
         control={control}
         defaultValue={'' as PathValue<TFieldValues, typeof fieldNames.signature>}
         render={({ field }) => (
-          <TextField
-            {...field}
+          <BlockHighlightWrapper
             label="Signature"
-            placeholder={PLACEHOLDERS.signature}
-            multiline
-            rows={2}
-            fullWidth
-            error={!!getMessageAtPath(errors, fieldNames.signature)}
-            helperText={getMessageAtPath(errors, fieldNames.signature)}
-          />
+            isModified={showReviewBanner}
+            confidence={overallConfidence ?? undefined}
+          >
+            <TextField
+              {...field}
+              label="Signature"
+              placeholder={PLACEHOLDERS.signature}
+              multiline
+              rows={2}
+              fullWidth
+              error={!!getMessageAtPath(errors, fieldNames.signature)}
+              helperText={getMessageAtPath(errors, fieldNames.signature)}
+            />
+          </BlockHighlightWrapper>
         )}
       />
     </Box>
