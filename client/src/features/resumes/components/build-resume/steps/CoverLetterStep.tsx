@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   Alert,
   Box,
@@ -18,6 +18,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { AutoFixHigh as AiIcon } from "@mui/icons-material";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { useAppDispatch } from "@/app/hooks";
@@ -27,6 +28,8 @@ import {
   useCreateCoverLetterTemplateMutation,
   useGetCoverLetterTemplatesQuery,
 } from "@/features/coverLetters/coverLetterTemplatesApi";
+import { AiCoverLetterAssistDialog } from "@/features/coverLetters/components/AiCoverLetterAssistDialog";
+import { AiFlagWrapper } from "@/features/feature-flags/AiFlagWrapper";
 import type { CoverLetterContent } from "@/features/coverLetters/types/coverLetter";
 import { showSnackbar } from "@/features/ui/uiSlice";
 import type { Job } from "@/services/jobs";
@@ -124,6 +127,16 @@ export default function CoverLetterStep({
   const watchedCategory = useWatch({ control, name: "category" });
   const watchedContent = useWatch({ control, name: "content" });
 
+  const [showAiDialog, setShowAiDialog] = useState(false);
+
+  const handleAcceptDraft = useCallback((content: CoverLetterContent) => {
+    setValue('content', content, { shouldDirty: true });
+    onDraftChange({
+      content,
+      dirty: true,
+    });
+  }, [setValue, onDraftChange]);
+
   useEffect(() => {
     if (!coverLetter.enabled) {
       return;
@@ -217,9 +230,20 @@ export default function CoverLetterStep({
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="h4" component="h2" gutterBottom>
-          Cover Letter
-        </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+          <Typography variant="h4" component="h2">
+            Cover Letter
+          </Typography>
+          <AiFlagWrapper>
+            <Button
+              startIcon={<AiIcon />}
+              onClick={() => setShowAiDialog(true)}
+              size="small"
+            >
+              Need help?
+            </Button>
+          </AiFlagWrapper>
+        </Box>
         <Typography color="text.secondary">
           Optionally add a cover letter before review/export. Start from one of your saved templates, use the
           job context for prompts, and save a new version when you are happy with the draft.
@@ -422,6 +446,16 @@ export default function CoverLetterStep({
           </Box>
         </>
       )}
+
+      <AiCoverLetterAssistDialog
+        open={showAiDialog}
+        onClose={() => setShowAiDialog(false)}
+        templateBlocks={watchedContent}
+        jobDescription={selectedJob?.jobDescription ?? ''}
+        jobTitle={selectedJob?.title ?? ''}
+        company={selectedJob?.company ?? ''}
+        onAcceptDraft={handleAcceptDraft}
+      />
     </Stack>
   );
 }
