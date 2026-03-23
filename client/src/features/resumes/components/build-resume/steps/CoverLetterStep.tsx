@@ -519,6 +519,8 @@ export default function CoverLetterStep({
                       closing: "content.closing",
                       signature: "content.signature",
                     }}
+                    showReviewBanner={showReviewBanner}
+                    overallConfidence={overallConfidence}
                   />
                 </Paper>
 
