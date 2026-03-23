@@ -284,7 +284,7 @@ export default function CoverLetterStep({
       } else {
         resumeBullets = selectBulletsKeywordMatch(bullets, selectedJob.jobDescription ?? '', workHistoryBulletIds);
       }
-    } catch (err) {
+    } catch (_err) {
       // Bullet selection failure is non-blocking — warn and proceed with empty bullets
       dispatch(showSnackbar({
         message: "Couldn't select relevant bullets. Generating with general content.",

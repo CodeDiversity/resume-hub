@@ -84,7 +84,7 @@ export async function selectBulletsLLMAssisted(
     .map((b, i) => `${i + 1}. ${b.text}`)
     .join('\n');
 
-  const prompt = `Given this job description:
+  const _prompt = `Given this job description:
 ---
 Title: ${job.title ?? ''}
 Company: ${job.company ?? ''}
