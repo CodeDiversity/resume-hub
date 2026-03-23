@@ -10,23 +10,30 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Validated (Shipped)
 
-### v4.4 Cover Letters (in progress)
+### v4.4 Cover Letters
 
 - ✓ CL-01: User can create a cover letter template — phase 120
-- ✓ CL-02: User can view a list of all their cover letter templates — phase 120 + 121 (UI)
-- ✓ CL-03: User can edit an existing cover letter template — phase 120 + 121 (UI)
-- ✓ CL-04: User can delete a cover letter template — phase 120 + 121 (UI)
-- ✓ CL-06: Cover letter templates support categories — phase 120 + 121 (UI)
+- ✓ CL-02: User can view a list of all their cover letter templates — phase 120 + 121
+- ✓ CL-03: User can edit an existing cover letter template — phase 120 + 121
+- ✓ CL-04: User can delete a cover letter template — phase 120 + 121
+- ✓ CL-05: Cover letter template library UI (list, create/edit/delete dialogs, routing) — phase 121
+- ✓ CL-06: Cover letter templates support categories (Technical, Management, Creative) — phase 120 + 121
 - ✓ APP-01: Application model includes optional coverLetterId reference — phase 120
 - ✓ APP-02: User can select a cover letter template from a dropdown when creating/editing an application — phase 122
 - ✓ APP-03: User can view which cover letter template is linked to an application from the list view — phase 122
 - ✓ APP-04: User can remove/unlink a cover letter by selecting "No cover letter" option — phase 122
-- ✓ CL-05: Cover letter template library UI (list, create/edit/delete dialogs, routing) — phase 121
 - ✓ PER-01: {{company}} placeholder substitution — phase 124
 - ✓ PER-02: {{jobTitle}} placeholder substitution — phase 124
 - ✓ PER-03: {{hiringManager}} placeholder with "Hiring Manager" fallback — phase 124
 - ✓ PER-04: Live preview modal shows personalized cover letter with substituted values — phase 125
-- ✓ PER-05: Validation error shown when {{company}}/{{jobTitle}} placeholders are unfilled — phase 125
+- ✓ PER-05: Validation error shown when placeholders are unfilled before PDF generation — phase 125
+- ✓ PDF-01: User can download a cover letter as PDF — phase 126
+- ✓ PDF-02: Cover letter PDF uses same design tokens (font, theme color) as paired resume — phase 126 + 130
+- ✓ PDF-03: Cover letter PDF is ATS-friendly — phase 126
+- ✓ BRW-01: User can include or skip cover-letter authoring inside Build Resume via explicit checkbox — phase 128
+- ✓ BRW-02: User can start from a saved cover-letter template and edit structured block content — phase 128
+- ✓ BRW-03: Build Resume cover-letter authoring shows job-linked prompts without auto-generating — phase 128
+- ✓ CL-08: AI-generated cover letter drafts from job description (explicitly added) — phase 129
 
 ### v4.3 Template Variety
 
@@ -120,24 +127,17 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 15 releases (v3.1 through v4.3) in 7 days.
-Tech stack: React, RTK Query, Prisma, Express.
-v4.3 shipped: 3 new templates (Two-Column, Executive, Bold), 6 templates total in visual picker, Arial font, stale workflowUtils config fixed.
-v4.2 shipped: Template visual improvements, visual template picker, template customization with auto-save, BuildResumeWorkflow refactor, ESLint sensible rules.
-v4.1 shipped: Privacy Policy and Terms of Service pages, password reset flow.
-v4.0 shipped: One-paste job import with AI extraction.
+Project has shipped 16 releases (v3.1 through v4.4) in under a week.
+Tech stack: React, RTK Query, Prisma, Express, Ollama (local AI).
+v4.4 shipped: Full cover letter system — template library, CRUD, clone, personalization ({{company}}, {{jobTitle}}, {{hiringManager}}), preview with substitution, PDF generation, Build Resume workflow integration, and AI assistance (keywords + draft generation). 11 phases, 25+ plans, 192 commits.
+v4.3 shipped: 3 new templates (Two-Column, Executive, Bold), 6 templates total in visual picker, Arial font.
+v4.2 shipped: Template visual improvements, visual template picker, template customization with auto-save, ESLint sensible rules.
 
 ---
 
-## Current Milestone: v4.4 Cover Letters
+## Current Milestone: v4.5 (Planning)
 
-**Goal:** Let users build, store, and reuse cover letter templates linked to job applications.
-
-**Target features:**
-- Cover letter template library with multiple variants (e.g., Technical, Management)
-- CRUD for cover letter templates with title and content
-- Integration with Application flow — select cover letter alongside resume when applying
-- Edit and update cover letter templates from library
+**Next milestone not yet defined.** Run `/gsd:new-milestone` to start planning.
 
 ---
 
@@ -154,6 +154,8 @@ v4.0 shipped: One-paste job import with AI extraction.
 | Resume-specific AI overrides | This milestone now makes accepted rewrites global to the user's bullet instead of per-resume |
 | Broad resume-builder redesign | This milestone extends the existing AI rewrite flow rather than reworking the full builder UX |
 | Multi-bullet or section-wide AI rewrites | Keep scope on one accepted bullet rewrite at a time |
+| Keyword highlighting in cover letter preview | Needs keyword extraction integration (CL-07) |
+| Additional placeholders ({{senderName}}, {{date}}, {{companyAddress}}) | PER-06 deferred to future release |
 
 ---
 
@@ -170,7 +172,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-22 (Phase 124 complete)*
+*Last updated: 2026-03-23 after v4.4 milestone completion*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections

@@ -164,6 +164,55 @@
 
 ---
 
+## Milestone: v4.4 — Cover Letters
+
+**Shipped:** 2026-03-23
+**Phases:** 11 | **Plans:** 27 | **Tasks:** ~192 commits
+
+### What Was Built
+- Full cover letter template system: CRUD library (Phase 120-121), clone feature (Phase 123)
+- Application integration: link/unlink cover letters to job applications (Phase 122)
+- Personalization engine: {{company}}, {{jobTitle}}, {{hiringManager}} placeholders with substitution (Phase 124)
+- Preview modal with unfilled placeholder highlighting and validation (Phase 125)
+- PDF generation with ATS-friendly output matching resume design tokens (Phase 126)
+- Template registration refactor: per-template folder structure with co-located definition.ts (Phase 127)
+- Build Resume integration: CoverLetterStep as optional checkbox-gated step (Phase 128)
+- AI assistance: keyword extraction and draft generation via Ollama (Phase 129)
+- Font family selector: independent cover letter typography (Phase 130)
+
+### What Worked
+- 11 phases executed in 2 days (2026-03-21 to 2026-03-23)
+- Phase 127 template refactor (8 plans) completed smoothly despite complexity
+- Audit phase before milestone completion caught missing Phase 129 VERIFICATION.md
+- Integration checker verified all 14 cross-phase exports wired correctly
+- Shared primitives pattern (CoverLetterContentFields, CoverLetterPreviewContent) enabled reuse across flows
+
+### What Was Inefficient
+- Phase 129 lacked VERIFICATION.md — integration claims had to be verified manually
+- CL-08 was marked deferred in REQUIREMENTS.md but implemented in Phase 129 (doc discrepancy)
+- Builder export uses unsubstituted content — intentional per design but not clearly documented
+- Phase 130 had two directories (.planning/phases/130 cover-letter-formatting... and .planning/phases/130-cover-letter...) causing some confusion
+
+### Patterns Established
+- Structured JSON content blocks (salutation, opening, body[], closing, signature) for flexible cover letter templates
+- Independent fontFamily per document type (resume vs cover letter)
+- contactParts array for PDF header rendering (per-line contact info)
+- AI service abstraction with callOllamaWithTimeout pattern for local Ollama integration
+- prevContentRef pattern to prevent infinite re-render loops in reactive forms
+
+### Key Lessons
+1. Always create VERIFICATION.md at phase end — missing verification requires manual re-verification
+2. Deferred requirements must be explicitly un-deferred before implementation to avoid confusion
+3. Intentional design decisions (like unsubstituted builder export) should be documented in plan NOTES
+4. Phase directory naming: avoid spaces in directory names
+
+### Cost Observations
+- Model mix: primarily Sonnet for execution, Opus for verification/planning
+- Sessions: ~8
+- Notable: Largest milestone by phase count (11), completed in 2 days
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -175,6 +224,7 @@
 | v2.1 | ~8 | 8 | Work History Integration with gap closure |
 | v3.3 | ~4 | 4 | Applications Refresh |
 | v3.5 | ~2 | 2 | Dashboard Improvements & Resume Management |
+| v4.4 | ~8 | 11 | Full cover letter system (templates, personalization, PDF, AI) |
 
 ### Cumulative Quality
 
