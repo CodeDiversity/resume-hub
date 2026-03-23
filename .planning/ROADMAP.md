@@ -26,7 +26,7 @@
 
 ### v4.5 AI Auto-Pilot Cover Letters
 
-- [ ] **Phase 131: Auto-Pilot Core Infrastructure** - Single-click trigger, all-blocks generation, edit-lock
+- [x] **Phase 131: Auto-Pilot Core Infrastructure** - Single-click trigger, all-blocks generation, edit-lock (completed 2026-03-23)
 - [ ] **Phase 132: Resume Bullets Wiring** - Pass resume bullets to AI, smart bullet selection
 - [ ] **Phase 133: Per-Block Review UI** - Review UX, confidence indicators, individual block regeneration
 - [ ] **Phase 134: Accept All + Fabrication Prevention** - Accept/Reject All, diff visibility, fabrication warnings
@@ -47,7 +47,7 @@
 2. AI generates all blocks (salutation, opening, body paragraphs, closing, signature) in a single API call
 3. Auto-generation is blocked when user has manually edited cover letter content (edit-lock)
 
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 - [ ] 131-01-PLAN.md - Types, state tracking, API wiring, Auto-Pilot button with disabled conditions
 - [ ] 131-02-PLAN.md - CoverLetterReviewBanner, BlockHighlightWrapper, inline draft display
 
@@ -137,7 +137,7 @@
 | 128 | v4.4 | 3/3 | Complete | 2026-03-22 |
 | 129 | v4.4 | 2/2 | Complete | 2026-03-23 |
 | 130 | v4.4 | 2/2 | Complete | 2026-03-23 |
-| 131 | 1/2 | In Progress|  | - |
+| 131 | 2/2 | Complete   | 2026-03-23 | - |
 | 132 | v4.5 | 0/? | Not started | - |
 | 133 | v4.5 | 0/? | Not started | - |
 | 134 | v4.5 | 0/? | Not started | - |

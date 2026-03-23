@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v4.5
 milestone_name: AI Auto-Pilot Cover Letters
 status: completed
-last_updated: "2026-03-23T17:35:44.182Z"
+last_updated: "2026-03-23T17:39:22.552Z"
 last_activity: 2026-03-23
 progress:
   total_phases: 5
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State: Resume Hub
@@ -22,8 +22,8 @@ progress:
 ## Current Position
 
 Milestone: v4.5 (AI Auto-Pilot Cover Letters) — Planning
-Phase: Not started
-Plan: —
+Phase: 131 (Auto-Pilot Core Infrastructure)
+Plan: 02 (complete)
 
 ## Performance Metrics
 
@@ -43,6 +43,8 @@ Plan: —
 | 128 | Build Resume integration | Cover letter step in builder workflow |
 | 129 | AI assistance | Keywords + draft generation |
 | 130 | Font independence | Cover letter font independent from resume |
+| Phase 131 P01 | Auto-Pilot button and generateDraft wiring | 2 files |
+| Phase 131 P02 | Review Draft Banner and per-block highlighting | 1 min | 3 tasks | 3 files |
 
 ## Current Milestone: v4.5
 
@@ -96,6 +98,11 @@ Plan: —
 - [Phase 128]: Build Resume owns optional cover-letter draft state and inserts a dedicated cover-letter step before review/export
 - [Phase 128]: Builder cover-letter guidance is job-linked and non-generative; saving from the builder creates a new template instead of mutating the source
 - [Phase 130]: Cover letter font family is independent from resume font (per-plan truth)
+- [Phase 131 P01]: generateDraft API wired to handleAutoPilot button in CoverLetterStep
+- [Phase 131 P02]: Banner displays at top of content area after successful Auto-Pilot generation
+- [Phase 131 P02]: Accept All applies generatedDraft to form and marks hasUserEdited=true
+- [Phase 131 P02]: Edit dismisses banner but keeps draft for manual user review
+- [Phase 131 P02]: Discard clears draft, overallConfidence, and banner (hasUserEdited preserved)
 
 ### Roadmap Evolution
 
@@ -142,6 +149,6 @@ Plan: —
 
 ## Session Continuity
 
-- **Last Action:** Created v4.5 roadmap (5 phases, 15 requirements mapped)
+- **Last Action:** Completed 131-02: Review Draft Banner UI and Per-Block Highlighting
 - **Last activity:** 2026-03-23
-- **Next Step:** Plan Phase 131 with `/gsd:plan-phase 131`
+- **Next Step:** Execute `/gsd:execute-phase 131-03` for per-block review UI
