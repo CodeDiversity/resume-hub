@@ -29,6 +29,8 @@ import {
   useGetCoverLetterTemplatesQuery,
 } from "@/features/coverLetters/coverLetterTemplatesApi";
 import { AiCoverLetterAssistDialog } from "@/features/coverLetters/components/AiCoverLetterAssistDialog";
+import { generateDraft } from "@/features/coverLetters/coverLetterAi";
+import type { GenerateDraftResponse } from "@/features/coverLetters/coverLetterAi";
 import { AiFlagWrapper } from "@/features/feature-flags/AiFlagWrapper";
 import type { CoverLetterContent } from "@/features/coverLetters/types/coverLetter";
 import type { FontFamily } from "@/features/resumes/components/build-resume/types";
@@ -136,12 +138,17 @@ export default function CoverLetterStep({
   const prevContentRef = useRef<{ templateName: string; category: string; content: CoverLetterContent; fontFamily?: FontFamily } | null>(null);
 
   const [showAiDialog, setShowAiDialog] = useState(false);
+  const [isAutoPilotLoading, setIsAutoPilotLoading] = useState(false);
+  const [isAutoPilotError, setIsAutoPilotError] = useState<string | null>(null);
+  const [generatedDraft, setGeneratedDraft] = useState<CoverLetterContent | null>(null);
+  const [overallConfidence, setOverallConfidence] = useState<'high' | 'medium' | 'low' | null>(null);
 
   const handleAcceptDraft = useCallback((content: CoverLetterContent) => {
     setValue('content', content, { shouldDirty: true });
     onDraftChange({
       content,
       dirty: true,
+      hasUserEdited: true,  // User explicitly accepted AI content
     });
   }, [setValue, onDraftChange]);
 
@@ -174,6 +181,7 @@ export default function CoverLetterStep({
       content: watchedContent,
       fontFamily: watchedFontFamily,
       dirty: true,
+      hasUserEdited: true,
     });
   }, [coverLetter.enabled, onDraftChange, watchedCategory, watchedContent, watchedName, watchedFontFamily]);
 
@@ -186,6 +194,14 @@ export default function CoverLetterStep({
     if (!template) {
       return;
     }
+
+    // Update ref BEFORE setValue to prevent useEffect override of hasUserEdited: false
+    prevContentRef.current = {
+      templateName: `${template.name} - ${selectedJob?.company ?? "Builder"}`,
+      category: template.category,
+      content: template.content,
+      fontFamily: watchedFontFamily,
+    };
 
     setValue("name", `${template.name} - ${selectedJob?.company ?? "Builder"}`, {
       shouldDirty: true,
@@ -207,8 +223,39 @@ export default function CoverLetterStep({
       category: template.category,
       content: template.content,
       dirty: true,
+      hasUserEdited: false,  // Reset edit-lock when selecting fresh template
     });
   };
+
+  const handleAutoPilot = useCallback(async () => {
+    if (!selectedJob) {
+      setIsAutoPilotError('Select a job first to use Auto-Pilot.');
+      return;
+    }
+
+    setIsAutoPilotLoading(true);
+    setIsAutoPilotError(null);
+    setGeneratedDraft(null);
+
+    try {
+      const currentValues = getValues();
+      const result = await generateDraft({
+        templateBlocks: currentValues.content,
+        jobDescription: selectedJob.jobDescription ?? '',
+        jobTitle: selectedJob.title ?? '',
+        company: selectedJob.company ?? '',
+        resumeBullets: [],  // Phase 132
+      });
+      setGeneratedDraft(result.content);
+      setOverallConfidence(result.confidence);
+      // Store the draft for the banner - don't auto-apply
+    } catch (err) {
+      setIsAutoPilotError(err instanceof Error ? err.message : 'Generation failed. Please try again.');
+      // Do NOT populate blocks on error - per Phase 131 spec
+    } finally {
+      setIsAutoPilotLoading(false);
+    }
+  }, [selectedJob, getValues]);
 
   const handleSaveAsNewTemplate = async () => {
     const values = getValues();
