@@ -209,6 +209,8 @@ Plans:
 | 126. PDF Generation | 1/1 | Complete   | 2026-03-22 |
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
 | 128. Cover Letter Integration Into Build Resume Flow | 3/3 | Complete | 2026-03-22 |
+| 129. AI Assistance for Cover Letters | 2/2 | Complete | 2026-03-23 |
+| 130. Cover Letter Formatting, Styling, and Contents | 0/2 | In Progress | 2026-03-23 |
 
 ### Phase 128: cover letter integration into build resume flow
 
@@ -224,7 +226,7 @@ Plans:
 
 ### Phase 129: ai assistance for cover letters
 
-**Goal:** AI-powered "Help me start" (job description analysis → keyword suggestions) and "Write a draft" (fills block structure from template + job context). User-initiated, not auto-generated.
+**Goal:** AI-powered "Help me start" (job description analysis -> keyword suggestions) and "Write a draft" (fills block structure from template + job context). User-initiated, not auto-generated.
 **Requirements**: CL-08
 **Depends on:** Phase 128
 **Plans:** 2/2 plans complete
@@ -235,13 +237,14 @@ Plans:
 
 ### Phase 130: cover letter formatting and styling and contents
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** Fix cover letter formatting, styling, and content issues: PDF header format with bullet-separated contact parts on separate lines, AI fallback content cleaning, independent font selection for cover letters, and preview-to-PDF fidelity.
+**Requirements**: None (bug fixes and enhancements to existing functionality)
 **Depends on:** Phase 129
-**Plans:** 0 plans
+**Plans:** 2/2 plans created
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 130 to break down)
+- [ ] 130-01-PLAN.md -- Wave 1: Backend AI fallback fix, CoverLetterPDF contactParts refactor, fontFamily type addition
+- [ ] 130-02-PLAN.md -- Wave 2: Font selector UI in CoverLetterStep, preview fidelity
 
 ---
 
