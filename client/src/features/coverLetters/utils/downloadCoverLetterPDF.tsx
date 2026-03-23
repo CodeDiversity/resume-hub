@@ -40,13 +40,12 @@ export async function downloadCoverLetterPDF(
       header?.linkedInUrl,
       header?.websiteUrl,
     ].filter(Boolean);
-    const contactInfo = contactParts.join(' • ');
 
     // Create the PDF document
     const doc = (
       <CoverLetterPDF
         name={senderName}
-        contactInfo={contactInfo}
+        contactParts={contactParts}
         recipientCompany={application.job.company}
         content={content}
         themeColor={themeColor}

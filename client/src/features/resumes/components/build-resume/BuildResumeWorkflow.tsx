@@ -557,14 +557,13 @@ export default function BuildResumeWorkflow({
       draft.header.headerLinkedIn,
       draft.header.headerWebsite,
     ].filter(Boolean);
-    const contactInfo = contactParts.join(' • ');
 
     // Recipient company from selected job
     const recipientCompany = selectedJob?.company;
 
     // Use styling from draft for themeColor and fontFamily
     const themeColor = draft.styling.themeColor;
-    const fontFamily = draft.styling.fontFamily;
+    const fontFamily = draft.coverLetter.fontFamily ?? draft.styling.fontFamily;
 
     // Create the PDF document using CoverLetterPDF
     // Note: CoverLetterPDF already returns a <Document>, so no outer wrapper needed
@@ -573,7 +572,7 @@ export default function BuildResumeWorkflow({
     const doc = (
       <CoverLetterPDF
         name={senderName}
-        contactInfo={contactInfo}
+        contactParts={contactParts}
         recipientCompany={recipientCompany}
         content={draft.coverLetter.content}
         themeColor={themeColor}
