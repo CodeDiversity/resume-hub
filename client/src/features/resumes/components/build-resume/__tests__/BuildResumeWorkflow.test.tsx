@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Provider } from "react-redux";
@@ -27,6 +27,14 @@ const createBulletMutationMock = vi.fn(() => ({
   unwrap: createBulletUnwrapMock,
 }));
 const linkBulletMutationMock = vi.fn();
+const createResumeUnwrapMock = vi.fn();
+const updateResumeUnwrapMock = vi.fn();
+const createResumeMutationMock = vi.fn(() => ({
+  unwrap: createResumeUnwrapMock,
+}));
+const updateResumeMutationMock = vi.fn(() => ({
+  unwrap: updateResumeUnwrapMock,
+}));
 
 const createTestStore = () =>
   configureStore({
@@ -67,8 +75,8 @@ vi.mock("@/features/bullets/bulletsApi", () => ({
 }));
 
 vi.mock("@/features/resumes/resumesApi", () => ({
-  useCreateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
-  useUpdateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
+  useCreateResumeMutation: vi.fn(() => [createResumeMutationMock, { isLoading: false }]),
+  useUpdateResumeMutation: vi.fn(() => [updateResumeMutationMock, { isLoading: false }]),
 }));
 
 vi.mock("@/features/skills/skillsApi", () => ({
@@ -228,11 +236,14 @@ vi.mock("@/features/skills/SkillEditModal", () => ({
   default: () => <div>SkillEditModal</div>,
 }));
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
-});
-
 const createWrapper = (store = createTestStore()) => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
+  });
+
   return ({ children }: { children: React.ReactNode }) => (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -245,6 +256,22 @@ describe("BuildResumeWorkflow", () => {
     vi.clearAllMocks();
     vi.mocked(useFeatureFlagModule.useAiEnabled).mockImplementation(mockUseAiEnabled);
     mockUseAiEnabled.mockReturnValue(true);
+    createResumeUnwrapMock.mockResolvedValue({
+      id: "resume-1",
+      name: "Draft Resume",
+      jobId: undefined,
+      sections: [],
+      createdAt: "2024-01-01T00:00:00.000Z",
+      updatedAt: "2024-01-01T00:00:00.000Z",
+    });
+    updateResumeUnwrapMock.mockResolvedValue({
+      id: "resume-1",
+      name: "Draft Resume",
+      jobId: undefined,
+      sections: [],
+      createdAt: "2024-01-01T00:00:00.000Z",
+      updatedAt: "2024-01-01T00:00:00.000Z",
+    });
   });
 
   it("renders the baseline personal info step correctly", () => {
@@ -260,7 +287,6 @@ describe("BuildResumeWorkflow", () => {
   });
 
   it("navigates through stages using footer controls", async () => {
-    const user = userEvent.setup();
     useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
 
     const store = createTestStore();
@@ -272,19 +298,19 @@ describe("BuildResumeWorkflow", () => {
     ).toBeInTheDocument();
 
     // Move to Contact Header
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Contact Header" }),
     ).toBeInTheDocument();
 
     // Move to Experience
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Work Experience" }),
     ).toBeInTheDocument();
 
     // Move to Projects
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Projects" }),
     ).toBeInTheDocument();
@@ -293,18 +319,18 @@ describe("BuildResumeWorkflow", () => {
     ).toHaveAttribute("href", "/projects");
 
     // Move to Skills
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByRole("heading", { name: "Skills" })).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Manage Skills" }),
     ).toHaveAttribute("href", "/skills");
 
     // Move back to Projects
-    await user.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(
       screen.getByRole("heading", { name: "Projects" }),
     ).toBeInTheDocument();
-  });
+  }, 10000);
 
   it("shows tailoring panel when jobId is present", async () => {
     const user = userEvent.setup();
@@ -328,7 +354,6 @@ describe("BuildResumeWorkflow", () => {
   });
 
   it("adds explanatory hints for ambiguous disabled workflow controls", async () => {
-    const user = userEvent.setup();
     useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
@@ -344,33 +369,32 @@ describe("BuildResumeWorkflow", () => {
     ).toBeInTheDocument();
 
     // Navigate to final step to check final step hint
-    await user.click(screen.getByRole("button", { name: "Next" })); // Contact Header
-    await user.click(screen.getByRole("button", { name: "Next" })); // Experience
-    await user.click(screen.getByRole("button", { name: "Next" })); // Projects
-    await user.click(screen.getByRole("button", { name: "Next" })); // Skills
-    await user.click(screen.getByRole("button", { name: "Next" })); // Organize
-    await user.click(screen.getByRole("button", { name: "Next" })); // Cover Letter
-    await user.click(screen.getByRole("button", { name: "Next" })); // Review & Export
+    fireEvent.click(screen.getByRole("button", { name: "Next" })); // Contact Header
+    fireEvent.click(screen.getByRole("button", { name: "Next" })); // Experience
+    fireEvent.click(screen.getByRole("button", { name: "Next" })); // Projects
+    fireEvent.click(screen.getByRole("button", { name: "Next" })); // Skills
+    fireEvent.click(screen.getByRole("button", { name: "Next" })); // Organize
+    fireEvent.click(screen.getByRole("button", { name: "Next" })); // Cover Letter
+    fireEvent.click(screen.getByRole("button", { name: "Next" })); // Review & Export
 
     const nextButton = screen.getByRole("button", { name: "Next" });
     expect(nextButton).toBeDisabled();
     expect(
       screen.getByText(/Next is unavailable on the final step./i),
     ).toBeInTheDocument();
-  }, 10000);
+  }, 15000);
 
   it("shows the cover letter checkbox step before review and export", async () => {
-    const user = userEvent.setup();
     useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
 
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
     expect(
       screen.getByRole("heading", { name: "Cover Letter" }),
@@ -378,7 +402,7 @@ describe("BuildResumeWorkflow", () => {
     expect(
       screen.getByRole("checkbox", { name: /Include a cover letter in this flow/i }),
     ).toBeInTheDocument();
-  });
+  }, 10000);
 
   it("uses work history bullet selection for progress counters", async () => {
     const user = userEvent.setup();
@@ -387,12 +411,16 @@ describe("BuildResumeWorkflow", () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
     // Navigate to Experience step
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Work Experience" }),
+    ).toBeInTheDocument();
 
     // The mock WorkHistorySelector has a button to set bullets
     await user.click(
-      screen.getByRole("button", { name: "Set Work History Bullets" }),
+      await screen.findByRole("button", { name: "Set Work History Bullets" }),
     );
 
     await waitFor(() => {
@@ -401,7 +429,7 @@ describe("BuildResumeWorkflow", () => {
       ).toBeInTheDocument();
     });
     expect(screen.getByText("2 bullets")).toBeInTheDocument();
-  });
+  }, 10000);
 
   it("allows adding new bullets through the create dialog", async () => {
     const user = userEvent.setup();

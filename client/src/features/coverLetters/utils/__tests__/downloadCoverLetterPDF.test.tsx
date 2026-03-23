@@ -1,12 +1,15 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { ReactNode } from 'react';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Application } from '@/services/applications';
+import type { CoverLetterContent, CoverLetterTemplate } from '@/features/coverLetters/types/coverLetter';
 
 // Mock pdf function at module scope so we can configure it in tests
 const mockPdfFn = vi.hoisted(() => vi.fn());
 
 vi.mock('@react-pdf/renderer', () => ({
   pdf: mockPdfFn,
-  Document: ({ children }: any) => <>{children}</>,
-  StyleSheet: { create: (styles: any) => styles },
+  Document: ({ children }: { children?: ReactNode }) => <>{children}</>,
+  StyleSheet: { create: <T extends object>(styles: T) => styles },
   Font: { register: vi.fn() },
 }));
 
@@ -21,11 +24,46 @@ vi.mock('@/features/resumes/utils/fontLoader', () => ({
 // Store original URL methods for cleanup
 const originalCreateObjectURL = URL.createObjectURL;
 const originalRevokeObjectURL = URL.revokeObjectURL;
+const originalCreateElement = document.createElement.bind(document);
 
 // Store the created link for inspection
-let createdLink: any = null;
-const originalAppendChild = document.body.appendChild.bind(document.body);
-const originalRemove = document.body.removeChild?.bind(document.body);
+let createdLink: HTMLAnchorElement | null = null;
+
+const createApplication = (overrides: Partial<Application> = {}): Application => ({
+  id: '1',
+  jobId: '1',
+  job: { id: '1', company: 'Acme Corp', title: 'Developer' },
+  stage: 'APPLIED',
+  appliedDate: '2024-01-01',
+  userId: 'user-1',
+  createdAt: '2024-01-01T00:00:00.000Z',
+  updatedAt: '2024-01-01T00:00:00.000Z',
+  ...overrides,
+});
+
+const template: CoverLetterTemplate = {
+  id: 'template-1',
+  name: 'Template',
+  userId: 'user-1',
+  category: 'Technical',
+  content: {
+    salutation: '',
+    opening: '',
+    body: [],
+    closing: '',
+    signature: '',
+  },
+  createdAt: '2024-01-01T00:00:00.000Z',
+  updatedAt: '2024-01-01T00:00:00.000Z',
+};
+
+const content: CoverLetterContent = {
+  salutation: '',
+  opening: '',
+  body: [],
+  closing: '',
+  signature: '',
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -34,27 +72,18 @@ beforeEach(() => {
   // Spy on document.createElement to capture the created link
   vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
     if (tagName === 'a') {
-      createdLink = {
-        href: '',
-        download: '',
-        click: vi.fn(),
-        remove: vi.fn(),
-      };
+      createdLink = originalCreateElement('a');
+      vi.spyOn(createdLink, 'click').mockImplementation(() => undefined);
+      vi.spyOn(createdLink, 'remove').mockImplementation(() => undefined);
       return createdLink;
     }
-    return document.createElement(tagName);
+    return originalCreateElement(tagName);
   });
 
   // Spy on document.body.appendChild to handle the link
-  vi.spyOn(document.body, 'appendChild').mockImplementation((node: any) => {
-    // Just return the node - the important thing is it doesn't throw
+  vi.spyOn(document.body, 'appendChild').mockImplementation((node: Node) => {
     return node;
   });
-
-  // Spy on document.body.removeChild
-  if (vi.spyOn) {
-    vi.spyOn(document.body, 'removeChild').mockImplementation((node: any) => node);
-  }
 
   URL.createObjectURL = vi.fn().mockReturnValue('blob:test-url');
   URL.revokeObjectURL = vi.fn();
@@ -66,8 +95,8 @@ afterAll(() => {
   URL.revokeObjectURL = originalRevokeObjectURL;
 });
 
-import { downloadCoverLetterPDF } from '../downloadCoverLetterPDF';
 import { getResume } from '@/services/resumes';
+import { downloadCoverLetterPDF } from '@/features/coverLetters/utils/downloadCoverLetterPDF';
 
 describe('downloadCoverLetterPDF', () => {
   it('generates correct filename format for company name', async () => {
@@ -75,21 +104,18 @@ describe('downloadCoverLetterPDF', () => {
     const mockPdfInstance = { toBlob: vi.fn().mockResolvedValue(mockBlob) };
     mockPdfFn.mockReturnValue(mockPdfInstance);
 
-    (getResume as any).mockResolvedValue({
+    vi.mocked(getResume).mockResolvedValue({
       themeColor: '#2563eb',
       fontFamily: 'Roboto',
       headerDisplayName: 'John Doe',
     });
 
     await downloadCoverLetterPDF(
-      {
-        id: '1',
-        jobId: '1',
-        job: { id: '1', company: 'Acme Corp', title: 'Developer' },
+      createApplication({
         resumeId: 'r1',
-      } as any,
-      {} as any,
-      { salutation: '', opening: '', body: [], closing: '', signature: '' } as any
+      }),
+      template,
+      content,
     );
 
     expect(createdLink?.download).toMatch(/^cover-letter-acme-corp\.pdf$/);
@@ -101,13 +127,9 @@ describe('downloadCoverLetterPDF', () => {
     mockPdfFn.mockReturnValue(mockPdfInstance);
 
     await downloadCoverLetterPDF(
-      {
-        id: '1',
-        jobId: '1',
-        job: { id: '1', company: 'Acme Corp', title: 'Developer' },
-      } as any,
-      {} as any,
-      { salutation: '', opening: '', body: [], closing: '', signature: '' } as any
+      createApplication(),
+      template,
+      content,
     );
 
     // getResume should not have been called since there's no resumeId
@@ -121,21 +143,19 @@ describe('downloadCoverLetterPDF', () => {
     const mockPdfInstance = { toBlob: vi.fn().mockResolvedValue(mockBlob) };
     mockPdfFn.mockReturnValue(mockPdfInstance);
 
-    (getResume as any).mockResolvedValue({
+    vi.mocked(getResume).mockResolvedValue({
       themeColor: '#2563eb',
       fontFamily: 'Roboto',
       headerDisplayName: 'John Doe',
     });
 
     await downloadCoverLetterPDF(
-      {
-        id: '1',
-        jobId: '1',
+      createApplication({
         job: { id: '1', company: 'Test & Co. (USA)', title: 'Developer' },
         resumeId: 'r1',
-      } as any,
-      {} as any,
-      { salutation: '', opening: '', body: [], closing: '', signature: '' } as any
+      }),
+      template,
+      content,
     );
 
     expect(createdLink?.download).toMatch(/^cover-letter-test-co-usa\.pdf$/);

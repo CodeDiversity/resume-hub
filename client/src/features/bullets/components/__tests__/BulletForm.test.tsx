@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { fireEvent, render, screen } from "@testing-library/react";
 import BulletForm from "@/features/bullets/components/BulletForm";
 import { getWorkHistoryList } from "@/services/workHistory";
 
@@ -10,8 +9,6 @@ vi.mock("@/services/workHistory", () => ({
 
 describe("BulletForm", () => {
   it("allows typing in the bullet text field while create dialog is open", async () => {
-    const user = userEvent.setup();
-
     render(
       <BulletForm
         open
@@ -21,14 +18,14 @@ describe("BulletForm", () => {
     );
 
     const bulletText = await screen.findByLabelText(/bullet text/i);
-    await user.type(bulletText, "Implemented a reliable migration path");
+    fireEvent.change(bulletText, {
+      target: { value: "Implemented a reliable migration path" },
+    });
 
     expect(bulletText).toHaveValue("Implemented a reliable migration path");
   }, 10000);
 
   it("normalizes non-array initialTags values without crashing", async () => {
-    const user = userEvent.setup();
-
     render(
       <BulletForm
         open
@@ -39,7 +36,9 @@ describe("BulletForm", () => {
     );
 
     const bulletText = await screen.findByLabelText(/bullet text/i);
-    await user.type(bulletText, "Shipped a resilient migration rollout");
+    fireEvent.change(bulletText, {
+      target: { value: "Shipped a resilient migration rollout" },
+    });
 
     expect(bulletText).toHaveValue("Shipped a resilient migration rollout");
     expect(screen.getAllByText("impact").length).toBeGreaterThan(0);

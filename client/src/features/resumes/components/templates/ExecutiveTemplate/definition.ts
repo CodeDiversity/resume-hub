@@ -1,7 +1,5 @@
-import type { FC } from 'react';
-import type { TemplateProps } from '@/features/resumes/utils/templateProps';
-import { ExecutiveHtml } from './ExecutiveHtml';
-import { ExecutivePdf } from '../../resume-pdf/templates/ExecutiveTemplate/ExecutivePdf';
+import { ExecutiveHtml } from '@/features/resumes/components/templates/ExecutiveTemplate/ExecutiveHtml';
+import { ExecutivePdf } from '@/features/resumes/components/resume-pdf/templates/ExecutiveTemplate/ExecutivePdf';
 
 export const executiveDefinition = {
   id: 'executive' as const,
@@ -12,4 +10,4 @@ export const executiveDefinition = {
   themeColor: '#1e3a5f',
 };
 
-export type { TemplateProps };
+export type { TemplateProps } from '@/features/resumes/utils/templateProps';

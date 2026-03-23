@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { substitutePlaceholders } from '../substitutePlaceholders';
 import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
 import type { PersonalizationValues } from '@/features/coverLetters/types/personalization';
+import { substitutePlaceholders } from '@/features/coverLetters/utils/substitutePlaceholders';
 
 const sampleContent: CoverLetterContent = {
   salutation: 'Dear {{hiringManager}},',

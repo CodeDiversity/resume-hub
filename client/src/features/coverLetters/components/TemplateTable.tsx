@@ -20,7 +20,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import ContentCopy from '@mui/icons-material/ContentCopy';
 import { useGetCoverLetterTemplatesQuery } from '@/features/coverLetters/coverLetterTemplatesApi';
 import type { CoverLetterTemplate } from '@/features/coverLetters/types/coverLetter';
-import CategoryChip from './CategoryChip';
+import CategoryChip from '@/features/coverLetters/components/CategoryChip';
 
 const CATEGORIES = ['All', 'Technical', 'Management', 'Creative'];
 

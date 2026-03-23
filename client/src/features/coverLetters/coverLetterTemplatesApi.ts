@@ -1,6 +1,10 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '@/services/rtk';
-import type { CoverLetterTemplate, CreateCoverLetterTemplateDto, UpdateCoverLetterTemplateDto } from './types/coverLetter';
+import type {
+  CoverLetterTemplate,
+  CreateCoverLetterTemplateDto,
+  UpdateCoverLetterTemplateDto,
+} from '@/features/coverLetters/types/coverLetter';
 
 export const coverLetterTemplatesApi = createApi({
   reducerPath: 'coverLetterTemplatesApi',

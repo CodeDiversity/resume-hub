@@ -1,7 +1,5 @@
-import type { FC } from 'react';
-import type { TemplateProps } from '@/features/resumes/utils/templateProps';
-import { ModernHtml } from './ModernHtml';
-import { ModernPdf } from '../../resume-pdf/templates/ModernTemplate/ModernPdf';
+import { ModernHtml } from '@/features/resumes/components/templates/ModernTemplate/ModernHtml';
+import { ModernPdf } from '@/features/resumes/components/resume-pdf/templates/ModernTemplate/ModernPdf';
 
 export const modernDefinition = {
   id: 'modern' as const,
@@ -12,4 +10,4 @@ export const modernDefinition = {
   themeColor: '#2563eb',
 };
 
-export type { TemplateProps };
+export type { TemplateProps } from '@/features/resumes/utils/templateProps';

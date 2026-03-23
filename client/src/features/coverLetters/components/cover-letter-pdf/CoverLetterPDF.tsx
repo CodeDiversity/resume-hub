@@ -1,6 +1,6 @@
 import { Document, Page, Text, View } from '@react-pdf/renderer';
-import { pdfStyles } from './CoverLetterPDFTheme';
 import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
+import { pdfStyles } from '@/features/coverLetters/components/cover-letter-pdf/CoverLetterPDFTheme';
 
 export interface CoverLetterPDFProps {
   name: string;

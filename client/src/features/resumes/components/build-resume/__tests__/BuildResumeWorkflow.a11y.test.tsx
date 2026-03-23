@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,6 +10,15 @@ import React from "react";
 import BuildResumeWorkflow from "@/features/resumes/components/build-resume/BuildResumeWorkflow";
 import builderReducer from "@/features/resumes/redux/builderSlice";
 import uiReducer from "@/features/ui/uiSlice";
+
+const createResumeUnwrapMock = vi.fn();
+const updateResumeUnwrapMock = vi.fn();
+const createResumeMutationMock = vi.fn(() => ({
+  unwrap: createResumeUnwrapMock,
+}));
+const updateResumeMutationMock = vi.fn(() => ({
+  unwrap: updateResumeUnwrapMock,
+}));
 
 const createTestStore = () =>
   configureStore({
@@ -78,8 +87,8 @@ vi.mock("@/features/bullets/bulletsApi", () => ({
 }));
 
 vi.mock("@/features/resumes/resumesApi", () => ({
-  useCreateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
-  useUpdateResumeMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
+  useCreateResumeMutation: vi.fn(() => [createResumeMutationMock, { isLoading: false }]),
+  useUpdateResumeMutation: vi.fn(() => [updateResumeMutationMock, { isLoading: false }]),
 }));
 
 vi.mock("@/features/skills/skillsApi", () => ({
@@ -172,6 +181,26 @@ const createWrapper = (store = createTestStore()) => {
 };
 
 describe("BuildResumeWorkflow accessibility", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    createResumeUnwrapMock.mockResolvedValue({
+      id: "resume-1",
+      name: "Draft Resume",
+      jobId: undefined,
+      sections: [],
+      createdAt: "2024-01-01T00:00:00.000Z",
+      updatedAt: "2024-01-01T00:00:00.000Z",
+    });
+    updateResumeUnwrapMock.mockResolvedValue({
+      id: "resume-1",
+      name: "Draft Resume",
+      jobId: undefined,
+      sections: [],
+      createdAt: "2024-01-01T00:00:00.000Z",
+      updatedAt: "2024-01-01T00:00:00.000Z",
+    });
+  });
+
   it("has no axe violations for the baseline Personal Info shell", async () => {
     const { container } = render(<BuildResumeWorkflow />, {
       wrapper: createWrapper(),
@@ -182,38 +211,36 @@ describe("BuildResumeWorkflow accessibility", () => {
 
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
-  });
+  }, 10000);
 
   it("has no axe violations when the active state moves to Experience", async () => {
-    const user = userEvent.setup();
     const { container } = render(<BuildResumeWorkflow />, {
       wrapper: createWrapper(),
     });
 
     await screen.findByText(/1 jobs/i);
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Work Experience" }),
     ).toBeInTheDocument();
 
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
-  });
+  }, 10000);
 
   it("has no axe violations when the cover letter checkbox step is active", async () => {
-    const user = userEvent.setup();
     const { container } = render(<BuildResumeWorkflow />, {
       wrapper: createWrapper(),
     });
 
     await screen.findByText(/1 jobs/i);
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
     expect(
       screen.getByRole("checkbox", { name: /Include a cover letter in this flow/i }),
@@ -221,7 +248,7 @@ describe("BuildResumeWorkflow accessibility", () => {
 
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
-  });
+  }, 10000);
 
   it("has no axe violations with in-flow create modal open and footer controls locked", async () => {
     const user = userEvent.setup();

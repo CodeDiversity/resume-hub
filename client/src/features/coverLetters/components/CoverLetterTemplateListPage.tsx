@@ -2,17 +2,14 @@ import { useState } from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import {
-  useCreateCoverLetterTemplateMutation,
-  useUpdateCoverLetterTemplateMutation,
-  useDeleteCoverLetterTemplateMutation,
   useCloneCoverLetterTemplateMutation,
 } from '@/features/coverLetters/coverLetterTemplatesApi';
 import type { CoverLetterTemplate } from '@/features/coverLetters/types/coverLetter';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
-import TemplateTable from './TemplateTable';
-import TemplateFormDialog from './TemplateFormDialog';
-import DeleteTemplateDialog from './DeleteTemplateDialog';
+import TemplateTable from '@/features/coverLetters/components/TemplateTable';
+import TemplateFormDialog from '@/features/coverLetters/components/TemplateFormDialog';
+import DeleteTemplateDialog from '@/features/coverLetters/components/DeleteTemplateDialog';
 
 export default function CoverLetterTemplateListPage() {
   const dispatch = useAppDispatch();
@@ -23,9 +20,6 @@ export default function CoverLetterTemplateListPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingTemplate, setDeletingTemplate] = useState<CoverLetterTemplate | null>(null);
 
-  const [createTemplate] = useCreateCoverLetterTemplateMutation();
-  const [updateTemplate] = useUpdateCoverLetterTemplateMutation();
-  const [deleteTemplate] = useDeleteCoverLetterTemplateMutation();
   const [cloneTemplate] = useCloneCoverLetterTemplateMutation();
 
   const handleEdit = (template: CoverLetterTemplate) => {

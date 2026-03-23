@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { detectUnfilledPlaceholders } from '../detectUnfilledPlaceholders';
 import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
+import { detectUnfilledPlaceholders } from '@/features/coverLetters/utils/detectUnfilledPlaceholders';
 
 describe('detectUnfilledPlaceholders', () => {
   const createContent = (overrides: Partial<CoverLetterContent> = {}): CoverLetterContent => ({

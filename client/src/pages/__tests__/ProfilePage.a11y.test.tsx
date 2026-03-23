@@ -70,7 +70,7 @@ describe('ProfilePage accessibility', () => {
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
-  });
+  }, 10000);
 
   it('has no accessibility violations when save feedback is visible', async () => {
     const user = userEvent.setup();

@@ -1,7 +1,5 @@
-import type { FC } from 'react';
-import type { TemplateProps } from '@/features/resumes/utils/templateProps';
-import { ClassicHtml } from './ClassicHtml';
-import { ClassicPdf } from '../../resume-pdf/templates/ClassicTemplate/ClassicPdf';
+import { ClassicHtml } from '@/features/resumes/components/templates/ClassicTemplate/ClassicHtml';
+import { ClassicPdf } from '@/features/resumes/components/resume-pdf/templates/ClassicTemplate/ClassicPdf';
 
 export const classicDefinition = {
   id: 'classic' as const,
@@ -12,4 +10,4 @@ export const classicDefinition = {
   themeColor: '#334155',
 };
 
-export type { TemplateProps };
+export type { TemplateProps } from '@/features/resumes/utils/templateProps';

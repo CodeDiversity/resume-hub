@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -84,7 +84,7 @@ function ApplicationFormDialog({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ApplicationFormData>({
     resolver: zodResolver(ApplicationSchema),
@@ -99,10 +99,10 @@ function ApplicationFormDialog({
     },
   });
 
-  const watchedJobId = watch('jobId');
-  const watchedResumeId = watch('resumeId');
-  const watchedCoverLetterId = watch('coverLetterId');
-  const watchedStage = watch('stage');
+  const watchedJobId = useWatch({ control, name: 'jobId' });
+  const watchedResumeId = useWatch({ control, name: 'resumeId' });
+  const watchedCoverLetterId = useWatch({ control, name: 'coverLetterId' });
+  const watchedStage = useWatch({ control, name: 'stage' });
 
   useEffect(() => {
     if (application) {

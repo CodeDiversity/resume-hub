@@ -1,15 +1,16 @@
+import type { ReactNode } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 
 vi.mock('@react-pdf/renderer', () => ({
-  Document: ({ children }: any) => <>{children}</>,
-  Page: ({ children }: any) => <>{children}</>,
-  Text: ({ children }: any) => <span>{children}</span>,
-  View: ({ children }: any) => <>{children}</>,
-  StyleSheet: { create: (styles: any) => styles },
+  Document: ({ children }: { children?: ReactNode }) => <>{children}</>,
+  Page: ({ children }: { children?: ReactNode }) => <>{children}</>,
+  Text: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
+  View: ({ children }: { children?: ReactNode }) => <>{children}</>,
+  StyleSheet: { create: <T extends object>(styles: T) => styles },
 }));
 
-import { CoverLetterPDF } from '../CoverLetterPDF';
+import { CoverLetterPDF } from '@/features/coverLetters/components/cover-letter-pdf/CoverLetterPDF';
 
 describe('CoverLetterPDF', () => {
   const mockContent = {

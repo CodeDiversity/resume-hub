@@ -1,28 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { coverLetterTemplatesApi } from '../coverLetterTemplatesApi';
-
-// Type matching CoverLetterTemplate per D-01, D-03, D-05
-const mockTemplate = {
-  id: 'template-123',
-  name: 'Technical Application',
-  userId: 'user-123',
-  category: 'Technical',
-  content: {
-    salutation: 'Dear Hiring Manager,',
-    opening: 'I am excited to apply...',
-    body: ['I have 5 years of experience...'],
-    closing: 'Thank you for your consideration.',
-    signature: 'Best regards',
-  },
-  createdAt: '2024-01-01T00:00:00.000Z',
-  updatedAt: '2024-01-01T00:00:00.000Z',
-};
+import { describe, it, expect } from 'vitest';
+import { coverLetterTemplatesApi } from '@/features/coverLetters/coverLetterTemplatesApi';
 
 // Stub tests for RTK Query API
 describe('coverLetterTemplatesApi', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.stubGlobal('fetch', vi.fn());
+  it('exposes the expected reducer path', () => {
+    expect(coverLetterTemplatesApi.reducerPath).toBe('coverLetterTemplatesApi');
   });
 
   // NOTE: These are STUBS - placeholder tests that will be implemented in Plan 02

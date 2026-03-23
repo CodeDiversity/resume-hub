@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 
 // Mock component (scaffold - component will be implemented in 121-03)
@@ -24,5 +23,6 @@ describe('DeleteTemplateDialog', () => {
     render(
       <div data-testid="delete-template-dialog-mock" />
     );
+    expect(screen.getByTestId('delete-template-dialog-mock')).toBeInTheDocument();
   });
 });

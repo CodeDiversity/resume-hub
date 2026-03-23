@@ -1,7 +1,5 @@
-import type { FC } from 'react';
-import type { TemplateProps } from '@/features/resumes/utils/templateProps';
-import { MinimalHtml } from './MinimalHtml';
-import { MinimalPdf } from '../../resume-pdf/templates/MinimalTemplate/MinimalPdf';
+import { MinimalHtml } from '@/features/resumes/components/templates/MinimalTemplate/MinimalHtml';
+import { MinimalPdf } from '@/features/resumes/components/resume-pdf/templates/MinimalTemplate/MinimalPdf';
 
 export const minimalDefinition = {
   id: 'minimal' as const,
@@ -12,4 +10,4 @@ export const minimalDefinition = {
   themeColor: '#9a3412',
 };
 
-export type { TemplateProps };
+export type { TemplateProps } from '@/features/resumes/utils/templateProps';

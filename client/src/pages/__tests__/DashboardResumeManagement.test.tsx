@@ -303,7 +303,9 @@ describe('Dashboard Resume Management', () => {
       // Check that delete button shows cooldown
       const deleteButton = await screen.findByRole('button', { name: /Delete \(1s\)/ });
       expect(deleteButton).toBeInTheDocument();
-      expect(deleteButton).toBeDisabled();
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /Delete \(1s\)/ })).toBeDisabled();
+      });
     });
 
     it('shows warning alert for INTERVIEW stage applications', async () => {

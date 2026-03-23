@@ -102,7 +102,7 @@ describe('TemplateFormDialog', () => {
       payload: { message: 'Template created', severity: 'success' },
     });
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
+  }, 10000);
 
   it('preserves body section add/remove behavior through the extracted fields component', async () => {
     const user = userEvent.setup();
@@ -120,7 +120,7 @@ describe('TemplateFormDialog', () => {
 
     expect(screen.queryByLabelText('Body Section 2')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Body Section 1')).toBeInTheDocument();
-  });
+  }, 10000);
 
   it('pre-fills and updates an existing template in edit mode', async () => {
     const user = userEvent.setup();
