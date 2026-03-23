@@ -301,6 +301,14 @@ export default function CoverLetterStep({
     }
   };
 
+  // Auto-Pilot button state: disabled when no job, cover letter disabled, or user has edited
+  const canAutoPilot = coverLetter.enabled && selectedJob && !coverLetter.hasUserEdited;
+  const autoPilotTooltip = !selectedJob
+    ? 'Select a job first'
+    : coverLetter.hasUserEdited
+      ? 'Unlock to Auto-Pilot'
+      : '';
+
   return (
     <Stack spacing={3}>
       <Box>
@@ -310,11 +318,13 @@ export default function CoverLetterStep({
           </Typography>
           <AiFlagWrapper>
             <Button
-              startIcon={<AiIcon />}
-              onClick={() => setShowAiDialog(true)}
-              size="small"
+              variant="contained"
+              startIcon={isAutoPilotLoading ? <CircularProgress size={20} color="inherit" /> : <AiIcon />}
+              onClick={handleAutoPilot}
+              disabled={!canAutoPilot || isAutoPilotLoading}
+              title={autoPilotTooltip}
             >
-              Need help?
+              {isAutoPilotLoading ? 'Generating...' : 'Auto-Pilot'}
             </Button>
           </AiFlagWrapper>
         </Box>
