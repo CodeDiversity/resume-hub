@@ -544,6 +544,10 @@ export default function BuildResumeWorkflow({
   const exportCoverLetter = async () => {
     if (!draft.coverLetter.enabled) return;
 
+    // Ensure fonts are loaded
+    const { registerFonts } = await import('@/features/resumes/utils/fontLoader');
+    registerFonts();
+
     // Sender info from header
     const senderName = draft.header.headerDisplayName || "Applicant";
     const contactParts = [
@@ -563,35 +567,42 @@ export default function BuildResumeWorkflow({
     const fontFamily = draft.styling.fontFamily;
 
     // Create the PDF document using CoverLetterPDF
+    // Note: CoverLetterPDF already returns a <Document>, so no outer wrapper needed
     const { CoverLetterPDF } = await import('@/features/coverLetters/components/cover-letter-pdf/CoverLetterPDF');
 
     const doc = (
-      <Document>
-        <CoverLetterPDF
-          name={senderName}
-          contactInfo={contactInfo}
-          recipientCompany={recipientCompany}
-          content={draft.coverLetter.content}
-          themeColor={themeColor}
-          fontFamily={fontFamily}
-        />
-      </Document>
+      <CoverLetterPDF
+        name={senderName}
+        contactInfo={contactInfo}
+        recipientCompany={recipientCompany}
+        content={draft.coverLetter.content}
+        themeColor={themeColor}
+        fontFamily={fontFamily}
+      />
     );
 
-    const blob = await pdf(doc).toBlob();
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    const fileNameBase = (draft.coverLetter.templateName || draft.metadata.name || 'cover-letter')
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '') || 'cover-letter';
-    link.href = url;
-    link.download = `${fileNameBase}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    try {
+      const blob = await pdf(doc).toBlob();
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      const fileNameBase = (draft.coverLetter.templateName || draft.metadata.name || 'cover-letter')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '') || 'cover-letter';
+      link.href = url;
+      link.download = `${fileNameBase}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to generate cover letter PDF:', err);
+      dispatch(showSnackbar({
+        message: 'Failed to generate cover letter PDF. Please try again.',
+        severity: 'error',
+      }));
+    }
   };
 
   return (
