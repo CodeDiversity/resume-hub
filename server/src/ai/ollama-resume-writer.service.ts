@@ -68,7 +68,46 @@ export class OllamaResumeWriterService implements OnModuleInit {
   }
 
   /**
-   * Call Ollama API with timeout handling
+   * Call Ollama API with custom timeout handling
+   * @param prompt The prompt to send to Ollama
+   * @param timeoutMs Custom timeout in milliseconds
+   */
+  async callOllamaWithTimeout(prompt: object, timeoutMs: number): Promise<unknown> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch(`${this.config.baseUrl}/api/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(prompt),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      clearTimeout(timeoutId);
+
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          throw new Error('Request timeout');
+        }
+        throw error;
+      }
+      throw new Error('Unknown error during fetch');
+    }
+  }
+
+  /**
+   * Call Ollama API with default timeout handling
    */
   private async callOllama(prompt: ReturnType<typeof buildOllamaPrompt>): Promise<unknown> {
     const controller = new AbortController();

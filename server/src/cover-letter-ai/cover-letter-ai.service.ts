@@ -1,0 +1,191 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { OllamaResumeWriterService } from '../ai/ollama-resume-writer.service';
+import { ExtractKeywordsDto } from './dto/extract-keywords.dto';
+import { GenerateDraftDto } from './dto/generate-draft.dto';
+import { buildKeywordsPrompt, buildDraftPrompt } from './cover-letter-ai.prompt';
+
+interface KeywordsResponse {
+  keywords: string[];
+  suggestions: string[];
+}
+
+interface DraftResponse {
+  content: {
+    salutation: string;
+    opening: string;
+    body: string[];
+    closing: string;
+    signature: string;
+  };
+  confidence: 'high' | 'medium' | 'low';
+}
+
+@Injectable()
+export class CoverLetterAiService {
+  private readonly logger = new Logger(CoverLetterAiService.name);
+
+  constructor(private readonly ollamaWriterService: OllamaResumeWriterService) {}
+
+  async extractKeywords(userId: string, dto: ExtractKeywordsDto): Promise<KeywordsResponse> {
+    this.logger.log(`Extracting keywords for user ${userId}`);
+
+    // Truncate job description if too long to avoid timeout
+    const truncatedDescription = dto.jobDescription.substring(0, 3000);
+    const prompt = buildKeywordsPrompt({ jobDescription: truncatedDescription });
+
+    try {
+      // Use a longer timeout for cover letter operations (60s vs default 30s)
+      const result = await this.ollamaWriterService.callOllamaWithTimeout(prompt, 60000);
+
+      if (!result || typeof result !== 'object') {
+        this.logger.error('Invalid response from Ollama');
+        return { keywords: [], suggestions: [] };
+      }
+
+      const parsed = this.parseKeywordsResponse(result);
+      return parsed;
+    } catch (error) {
+      this.logger.error(`Keywords extraction failed: ${error}`);
+      return { keywords: [], suggestions: [] };
+    }
+  }
+
+  async generateDraft(userId: string, dto: GenerateDraftDto): Promise<DraftResponse> {
+    this.logger.log(`Generating draft for user ${userId}`);
+
+    // Truncate job description if too long
+    const truncatedDescription = dto.jobDescription.substring(0, 3000);
+    const prompt = buildDraftPrompt({
+      templateBlocks: dto.templateBlocks,
+      jobDescription: truncatedDescription,
+      jobTitle: dto.jobTitle,
+      company: dto.company,
+      resumeBullets: dto.resumeBullets,
+    });
+
+    try {
+      const result = await this.ollamaWriterService.callOllamaWithTimeout(prompt, 60000);
+
+      if (!result || typeof result !== 'object') {
+        this.logger.error('Invalid response from Ollama');
+        return {
+          content: dto.templateBlocks,
+          confidence: 'low',
+        };
+      }
+
+      const parsed = this.parseDraftResponse(result, dto.templateBlocks);
+      return parsed;
+    } catch (error) {
+      this.logger.error(`Draft generation error: ${error}`);
+      return {
+        content: dto.templateBlocks,
+        confidence: 'low',
+      };
+    }
+  }
+
+  private parseKeywordsResponse(data: unknown): KeywordsResponse {
+    if (!data || typeof data !== 'object') {
+      return { keywords: [], suggestions: [] };
+    }
+
+    const obj = data as Record<string, unknown>;
+
+    // Handle Ollama response format: { model, message: { role, content } }
+    // Also handle test mock format: { success: true, data: { message: { content } } }
+    let content: string | undefined;
+
+    if (typeof obj.message === 'object' && obj.message !== null) {
+      const message = obj.message as { content?: string };
+      content = message.content;
+    } else if (typeof obj.data === 'object' && obj.data !== null) {
+      const data = obj.data as { message?: { content?: string } };
+      if (typeof data.message === 'object' && data.message !== null) {
+        content = data.message.content;
+      }
+    }
+
+    if (!content) {
+      return { keywords: [], suggestions: [] };
+    }
+
+    try {
+      // Try to extract JSON from the response
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        return {
+          keywords: Array.isArray(parsed.keywords) ? parsed.keywords.slice(0, 10) : [],
+          suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions.slice(0, 5) : [],
+        };
+      }
+    } catch {
+      this.logger.warn('Failed to parse keywords response');
+    }
+
+    return { keywords: [], suggestions: [] };
+  }
+
+  private parseDraftResponse(
+    data: unknown,
+    fallback: { salutation: string; opening: string; body: string[]; closing: string; signature: string },
+  ): DraftResponse {
+    if (!data || typeof data !== 'object') {
+      return { content: fallback, confidence: 'low' };
+    }
+
+    const obj = data as Record<string, unknown>;
+
+    // Handle Ollama response format: { model, message: { role, content } }
+    // Also handle test mock format: { success: true, data: { message: { content } } }
+    let content: string | undefined;
+
+    if (typeof obj.message === 'object' && obj.message !== null) {
+      const message = obj.message as { content?: string };
+      content = message.content;
+    } else if (typeof obj.data === 'object' && obj.data !== null) {
+      const data = obj.data as { message?: { content?: string } };
+      if (typeof data.message === 'object' && data.message !== null) {
+        content = data.message.content;
+      }
+    }
+
+    if (!content) {
+      return { content: fallback, confidence: 'low' };
+    }
+
+    try {
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        return {
+          content: {
+            salutation: parsed.salutation || fallback.salutation,
+            opening: parsed.opening || fallback.opening,
+            body: Array.isArray(parsed.body) ? parsed.body : fallback.body,
+            closing: parsed.closing || fallback.closing,
+            signature: parsed.signature || fallback.signature,
+          },
+          confidence: this.estimateConfidence(parsed),
+        };
+      }
+    } catch {
+      this.logger.warn('Failed to parse draft response');
+    }
+
+    return { content: fallback, confidence: 'low' };
+  }
+
+  private estimateConfidence(parsed: unknown): 'high' | 'medium' | 'low' {
+    if (!parsed || typeof parsed !== 'object') return 'low';
+
+    const obj = parsed as Record<string, unknown>;
+    const hasAllFields = obj.salutation && obj.opening && obj.body && obj.closing && obj.signature;
+    const hasSubstantialBody = Array.isArray(obj.body) && obj.body.length >= 1;
+
+    if (hasAllFields && hasSubstantialBody) return 'high';
+    if (hasAllFields) return 'medium';
+    return 'low';
+  }
+}
