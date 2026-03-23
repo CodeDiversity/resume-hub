@@ -233,6 +233,16 @@ Plans:
 - [x] 129-01-PLAN.md -- Backend: CoverLetterAiController + CoverLetterAiService + DTOs + module wiring
 - [x] 129-02-PLAN.md -- Frontend: AiCoverLetterAssistDialog + coverLetterAi transport + CoverLetterStep integration
 
+### Phase 130: cover letter formatting and styling and contents
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 129
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 130 to break down)
+
 ---
 
 *Created: 2026-03-21*

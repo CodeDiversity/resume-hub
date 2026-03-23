@@ -111,6 +111,7 @@ Plan: 3 of 3
 
 ### Roadmap Evolution
 
+- Phase 130 added: cover letter formatting and styling and contents
 - Phase 129 added: ai assistance for cover letters in build resume flow
 - Phase 128 added: cover letter integration into build resume flow (split from original scope — AI assistance moved to Phase 129)
 - Phase 127 added: opportunity to refactor the tempalte for resume feature and make it more seamless to add new templates in the future
