@@ -100,6 +100,10 @@ export class OllamaResumeWriterService implements OnModuleInit {
         if (error.name === 'AbortError') {
           throw new Error('Request timeout');
         }
+        if (error.message.includes('ECONNREFUSED') || error.message.includes('fetch')) {
+          this.logger.error(`Ollama connection failed - is Ollama running at ${this.config.baseUrl}?`);
+          throw new Error(`Ollama connection failed - is Ollama running at ${this.config.baseUrl}?`);
+        }
         throw error;
       }
       throw new Error('Unknown error during fetch');

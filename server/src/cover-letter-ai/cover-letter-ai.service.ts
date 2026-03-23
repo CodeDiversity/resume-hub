@@ -78,8 +78,17 @@ export class CoverLetterAiService {
       return parsed;
     } catch (error) {
       this.logger.error(`Draft generation error: ${error}`);
+      // Generate placeholder content instead of returning empty template
       return {
-        content: dto.templateBlocks,
+        content: {
+          salutation: dto.templateBlocks.salutation || 'Dear [Hiring Manager],',
+          opening: 'I am excited to apply for this position. With my relevant experience, I believe I would be a strong candidate for this role.',
+          body: dto.templateBlocks.body.length > 0 && dto.templateBlocks.body[0] !== ''
+            ? dto.templateBlocks.body
+            : ['I have the skills and experience necessary to excel in this position. My background has prepared me to contribute effectively to your team.'],
+          closing: dto.templateBlocks.closing || 'Thank you for considering my application. I look forward to hearing from you.',
+          signature: dto.templateBlocks.signature || 'Sincerely,\n[Your Name]',
+        },
         confidence: 'low',
       };
     }
@@ -152,6 +161,7 @@ export class CoverLetterAiService {
     }
 
     if (!content) {
+      this.logger.warn('No content in Ollama draft response, using fallback');
       return { content: fallback, confidence: 'low' };
     }
 
