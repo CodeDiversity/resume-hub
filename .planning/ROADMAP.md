@@ -47,7 +47,9 @@
 2. AI generates all blocks (salutation, opening, body paragraphs, closing, signature) in a single API call
 3. Auto-generation is blocked when user has manually edited cover letter content (edit-lock)
 
-**Plans:** TBD
+**Plans:** 2 plans
+- [ ] 131-01-PLAN.md - Types, state tracking, API wiring, Auto-Pilot button with disabled conditions
+- [ ] 131-02-PLAN.md - CoverLetterReviewBanner, BlockHighlightWrapper, inline draft display
 
 ---
 
@@ -135,7 +137,7 @@
 | 128 | v4.4 | 3/3 | Complete | 2026-03-22 |
 | 129 | v4.4 | 2/2 | Complete | 2026-03-23 |
 | 130 | v4.4 | 2/2 | Complete | 2026-03-23 |
-| 131 | v4.5 | 0/? | Not started | - |
+| 131 | v4.5 | 2/? | Not started | - |
 | 132 | v4.5 | 0/? | Not started | - |
 | 133 | v4.5 | 0/? | Not started | - |
 | 134 | v4.5 | 0/? | Not started | - |
