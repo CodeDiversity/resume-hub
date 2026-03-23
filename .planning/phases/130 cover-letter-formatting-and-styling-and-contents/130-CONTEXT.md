@@ -31,6 +31,11 @@ Fix cover letter formatting, styling, and content issues across the build-resume
 ### Preview fidelity
 - Live preview should match PDF output
 - Use same component/formatting in preview and export
+
+### Font selection
+- Cover letter needs independent font selection (separate from resume styling)
+- Should use available fonts from fontLoader utility
+- User should be able to select font family in the cover letter step UI
 </decisions>
 
 <codebase_context>
