@@ -62,6 +62,7 @@ export interface ResumeBuilderCoverLetterDraft {
   content: CoverLetterContent;
   fontFamily?: FontFamily;
   dirty: boolean;
+  hasUserEdited?: boolean;
 }
 
 export const createEmptyCoverLetterContent = (): CoverLetterContent => ({
@@ -80,6 +81,7 @@ export const createEmptyCoverLetterDraft = (): ResumeBuilderCoverLetterDraft => 
   content: createEmptyCoverLetterContent(),
   fontFamily: undefined,
   dirty: false,
+  hasUserEdited: false,
 });
 
 export interface ResumeBuilderDraft {
