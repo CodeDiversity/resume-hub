@@ -8,6 +8,7 @@ interface CoverLetterPreviewContentProps {
   content: CoverLetterContent;
   personalizationValues: PersonalizationValues;
   templateName?: string;
+  fontFamily?: string;
   allowDownload?: boolean;
   onDownload?: (personalizedContent: CoverLetterContent) => void;
 }
@@ -44,6 +45,7 @@ export function CoverLetterPreviewContent({
   content,
   personalizationValues,
   templateName,
+  fontFamily = 'Roboto',
   allowDownload = false,
   onDownload,
 }: CoverLetterPreviewContentProps) {
@@ -60,25 +62,25 @@ export function CoverLetterPreviewContent({
       )}
 
       <Box sx={{ whiteSpace: 'pre-wrap' }}>
-        <Typography variant="body1" sx={{ mb: 2 }}>
+        <Typography variant="body1" sx={{ mb: 2, fontFamily }}>
           {renderHighlightedText(personalizedContent.salutation)}
         </Typography>
 
-        <Typography variant="body1" sx={{ mb: 2 }}>
+        <Typography variant="body1" sx={{ mb: 2, fontFamily }}>
           {renderHighlightedText(personalizedContent.opening)}
         </Typography>
 
         {personalizedContent.body.map((paragraph, index) => (
-          <Typography key={`${paragraph}-${index}`} variant="body1" sx={{ mb: 2 }}>
+          <Typography key={`${paragraph}-${index}`} variant="body1" sx={{ mb: 2, fontFamily }}>
             {renderHighlightedText(paragraph)}
           </Typography>
         ))}
 
-        <Typography variant="body1" sx={{ mb: 2 }}>
+        <Typography variant="body1" sx={{ mb: 2, fontFamily }}>
           {renderHighlightedText(personalizedContent.closing)}
         </Typography>
 
-        <Typography variant="body1">{renderHighlightedText(personalizedContent.signature)}</Typography>
+        <Typography variant="body1" sx={{ fontFamily }}>{renderHighlightedText(personalizedContent.signature)}</Typography>
       </Box>
 
       {canDownload && (
