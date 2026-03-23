@@ -10,6 +10,10 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Validated (Shipped)
 
+### v4.5 AI Auto-Pilot Cover Letters
+
+- (in progress)
+
 ### v4.4 Cover Letters
 
 - ✓ CL-01: User can create a cover letter template — phase 120
@@ -135,9 +139,17 @@ v4.2 shipped: Template visual improvements, visual template picker, template cus
 
 ---
 
-## Current Milestone: v4.5 (Planning)
+## Current Milestone: v4.5 AI Auto-Pilot Cover Letters
 
-**Next milestone not yet defined.** Run `/gsd:new-milestone` to start planning.
+**Goal:** Make cover letter creation quicker and easier with AI auto-pilot — full draft generation with resume-aware personalization, single-click trigger, and Accept All review UX.
+
+**Target features:**
+- Full draft auto-generation (all blocks in one call)
+- Resume bullets wiring for personalized content
+- Smart bullet selection (LLM-assisted when AI enabled, keyword-based when off)
+- Accept All / Reject All with diff visibility and fabrication prevention
+- Confidence-conditional Accept All gate
+- Explicit error handling (no silent Ollama failures)
 
 ---
 

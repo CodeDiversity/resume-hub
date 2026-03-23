@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.4
-milestone_name: milestone
-status: completed
-last_updated: "2026-03-23T15:32:11.939Z"
+milestone: v4.5
+milestone_name: AI Auto-Pilot Cover Letters
+status: not_started
+last_updated: "2026-03-23T18:30:00.000Z"
 last_activity: 2026-03-23
 progress:
-  total_phases: 12
-  completed_phases: 11
-  total_plans: 27
-  completed_plans: 27
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State: Resume Hub
@@ -17,65 +17,45 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 129 planning after Phase 128 builder-integrated cover-letter delivery
+- **Current Focus:** Phase 131 planning for v4.5 AI Auto-Pilot Cover Letters
 
 ## Current Position
 
-Milestone: v4.4 (Cover Letter Templates) — ACTIVE
-Phase: 130 (cover-letter-formatting-and-styling-and-contents) — COMPLETE
-Plan: 2 of 2
+Milestone: v4.5 (AI Auto-Pilot Cover Letters) — Not started
+Phase: Not started (defining requirements)
+Plan: —
 
 ## Performance Metrics
 
 - **Velocity:** 1 plan / 8 min (v3.10 baseline)
-- **Quality:** 100% requirements verified in v4.3
-- **Last Milestone:** v4.3 Template Variety (shipped 2026-03-21)
+- **Quality:** 100% requirements verified in v4.4
+- **Last Milestone:** v4.4 Cover Letters (shipped 2026-03-23)
 
 ## Last Milestone: v4.4
 
 **Status:** v4.4 milestone complete
-**Phases:** 120, 121, 122, 123, 124, 125, 126 (7 phases)
+**Phases:** 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130 (11 phases)
+
+| Phase | Focus | Notes |
+|-------|-------|-------|
+| 120-126 | Core cover letter system | Templates, CRUD, personalization, preview, PDF |
+| 127 | Template folder refactor | Per-template folder structure |
+| 128 | Build Resume integration | Cover letter step in builder workflow |
+| 129 | AI assistance | Keywords + draft generation |
+| 130 | Font independence | Cover letter font independent from resume |
+
+## Current Milestone: v4.5
+
+**Status:** Requirements defined, roadmap in progress
+**Phases:** 131, 132, 133, 134, 135 (planned)
 
 | Phase | Focus | Requirements |
 |-------|-------|--------------|
-| 115 | Two-Column Template | TPL-14, TPL-15, TPL-16 |
-| 116 | Executive Template | TPL-17, TPL-18, TPL-19 |
-| 117 | Bold Template | TPL-20, TPL-21, TPL-22 |
-| 118 | Integration | TPL-23, TPL-24, TPL-25, TPL-26 |
-| Phase 120 P01 | 5 | 4 tasks | 5 files |
-| Phase 121 P01 | 47 | 2 tasks | 2 files |
-| Phase 121 P02 | 1 | 2 tasks | 2 files |
-| Phase 121 P03 | 330 | 3 tasks | 4 files |
-| Phase 122 P01 | 3 | 4 tasks | 6 files |
-| Phase 122 P122-02 | 220 | 2 tasks | 2 files |
-| Phase 127 P01 | 180 | 5 tasks | 5 files |
-| Phase 127 P03 | 211 | 2 tasks | 4 files |
-| Phase 127 P04 | ~2 | 2 tasks | 4 files |
-| Phase 127 P05 | ~3 | 2 tasks | 4 files |
-| Phase 127 P06 | ~2 | 2 tasks | 4 files |
-| Phase 127 P07 | 5min | 2 tasks | 4 files |
-| Phase 127 P08 | ~15min | 4 tasks | 5 files |
-| Phase 125 P01 | 380 | 3 tasks | 5 files | ✓ 100% |
-| Phase 126 P01 | 997 | 5 tasks | 6 files |
-| Phase 129 P01 | 6 min | 4 tasks | 9 files |
-| Phase 129 P02 | 4 min | 3 tasks | 3 files |
-| Phase 130 P01 | 100s | 4 tasks | 6 files |
-| Phase 130 P02 | 2 | 3 tasks | 2 files |
-
-## Current Milestone: v4.4
-
-**Status:** Roadmap created (revised - split into 7 phases)
-**Phases:** 120, 121, 122, 123, 124, 125, 126 (7 phases)
-
-| Phase | Focus | Requirements |
-|-------|-------|--------------|
-| 120 | Data Model & Backend CRUD | CL-01, CL-02, CL-03, CL-04, CL-06, APP-01 |
-| 121 | Template Library UI | CL-01, CL-02, CL-03, CL-04, CL-06 |
-| 122 | Application Integration | APP-02, APP-03, APP-04 |
-| 123 | Clone Feature | CL-05 |
-| 124 | Personalization Engine | PER-01, PER-02, PER-03 |
-| 125 | Preview | PER-04, PER-05 |
-| 126 | PDF Generation | PDF-01, PDF-02, PDF-03 |
+| 131 | Auto-Pilot Core Infrastructure | APLT-01, APLT-02, APLT-08 |
+| 132 | Resume Bullets Wiring | APLT-03, APLT-04 |
+| 133 | Auto-Pilot Trigger + Review UI | APLT-05, APLT-06, APLT-07 |
+| 134 | Accept All + Fabrication Prevention | APLT-09, APLT-10, APLT-11, APLT-12, APLT-13 |
+| 135 | Error Handling | APLT-14, APLT-15 |
 
 ## Accumulated Context
 
