@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { CoverLetterAiService } from '../cover-letter-ai/cover-letter-ai.service';
-import { OllamaResumeWriterService } from './ollama-resume-writer.service';
+import { CoverLetterAiService } from '../../cover-letter-ai/cover-letter-ai.service';
+import { OllamaResumeWriterService } from '../ollama-resume-writer.service';
 
 describe('CoverLetterAiService', () => {
   let service: CoverLetterAiService;

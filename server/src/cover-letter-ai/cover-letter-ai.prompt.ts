@@ -1,4 +1,4 @@
-import type { CoverLetterContentDto } from '../../cover-letter-templates/dto/cover-letter-content.dto';
+import type { CoverLetterContentDto } from '../cover-letter-templates/dto/cover-letter-content.dto';
 
 interface KeywordsPromptParams {
   jobDescription: string;

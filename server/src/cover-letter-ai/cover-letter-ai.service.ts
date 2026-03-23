@@ -4,12 +4,12 @@ import { ExtractKeywordsDto } from './dto/extract-keywords.dto';
 import { GenerateDraftDto } from './dto/generate-draft.dto';
 import { buildKeywordsPrompt, buildDraftPrompt } from './cover-letter-ai.prompt';
 
-interface KeywordsResponse {
+export interface KeywordsResponse {
   keywords: string[];
   suggestions: string[];
 }
 
-interface DraftResponse {
+export interface DraftResponse {
   content: {
     salutation: string;
     opening: string;
