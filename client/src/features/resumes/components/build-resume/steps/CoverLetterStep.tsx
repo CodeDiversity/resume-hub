@@ -29,8 +29,8 @@ import {
   useGetCoverLetterTemplatesQuery,
 } from "@/features/coverLetters/coverLetterTemplatesApi";
 import { AiCoverLetterAssistDialog } from "@/features/coverLetters/components/AiCoverLetterAssistDialog";
+import { CoverLetterReviewBanner } from "@/features/coverLetters/components/CoverLetterReviewBanner";
 import { generateDraft } from "@/features/coverLetters/coverLetterAi";
-import type { GenerateDraftResponse } from "@/features/coverLetters/coverLetterAi";
 import { AiFlagWrapper } from "@/features/feature-flags/AiFlagWrapper";
 import type { CoverLetterContent } from "@/features/coverLetters/types/coverLetter";
 import type { FontFamily } from "@/features/resumes/components/build-resume/types";
@@ -142,6 +142,7 @@ export default function CoverLetterStep({
   const [isAutoPilotError, setIsAutoPilotError] = useState<string | null>(null);
   const [generatedDraft, setGeneratedDraft] = useState<CoverLetterContent | null>(null);
   const [overallConfidence, setOverallConfidence] = useState<'high' | 'medium' | 'low' | null>(null);
+  const [showReviewBanner, setShowReviewBanner] = useState(false);
 
   const handleAcceptDraft = useCallback((content: CoverLetterContent) => {
     setValue('content', content, { shouldDirty: true });
@@ -151,6 +152,33 @@ export default function CoverLetterStep({
       hasUserEdited: true,  // User explicitly accepted AI content
     });
   }, [setValue, onDraftChange]);
+
+  const handleAcceptAll = useCallback(() => {
+    if (generatedDraft) {
+      setValue('content', generatedDraft, { shouldDirty: true });
+      onDraftChange({
+        content: generatedDraft,
+        dirty: true,
+        hasUserEdited: true,  // User accepted AI content
+      });
+      setShowReviewBanner(false);
+      setGeneratedDraft(null);
+    }
+  }, [generatedDraft, setValue, onDraftChange]);
+
+  const handleEdit = useCallback(() => {
+    // User wants to edit the draft - show inline but don't apply
+    // Stay in current state, user can manually edit
+    setShowReviewBanner(false);
+  }, []);
+
+  const handleDiscard = useCallback(() => {
+    setGeneratedDraft(null);
+    setOverallConfidence(null);
+    setShowReviewBanner(false);
+    // Do NOT clear hasUserEdited - user's manual edits remain
+    // hasUserEdited only clears on template re-select or explicit revert
+  }, []);
 
   useEffect(() => {
     if (!coverLetter.enabled) {
@@ -248,6 +276,7 @@ export default function CoverLetterStep({
       });
       setGeneratedDraft(result.content);
       setOverallConfidence(result.confidence);
+      setShowReviewBanner(true);
       // Store the draft for the banner - don't auto-apply
     } catch (err) {
       setIsAutoPilotError(err instanceof Error ? err.message : 'Generation failed. Please try again.');
@@ -492,6 +521,24 @@ export default function CoverLetterStep({
                     }}
                   />
                 </Paper>
+
+                {showReviewBanner && generatedDraft && overallConfidence && (
+                  <CoverLetterReviewBanner
+                    confidence={overallConfidence}
+                    onAcceptAll={handleAcceptAll}
+                    onEdit={handleEdit}
+                    onDiscard={handleDiscard}
+                  />
+                )}
+
+                {isAutoPilotError && (
+                  <Alert severity="error" sx={{ mb: 2 }}>
+                    {isAutoPilotError}
+                    <Button size="small" onClick={() => setIsAutoPilotError(null)} sx={{ ml: 2 }}>
+                      Dismiss
+                    </Button>
+                  </Alert>
+                )}
               </Stack>
             </Grid>
 
