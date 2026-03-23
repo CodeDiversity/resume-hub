@@ -60,6 +60,7 @@ export interface ResumeBuilderCoverLetterDraft {
   templateName?: string | null;
   category?: string | null;
   content: CoverLetterContent;
+  fontFamily?: FontFamily;
   dirty: boolean;
 }
 
@@ -77,6 +78,7 @@ export const createEmptyCoverLetterDraft = (): ResumeBuilderCoverLetterDraft => 
   templateName: null,
   category: null,
   content: createEmptyCoverLetterContent(),
+  fontFamily: undefined,
   dirty: false,
 });
 
