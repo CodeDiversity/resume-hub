@@ -1,4 +1,4 @@
-import { IsString, IsArray, IsOptional, MaxLength } from 'class-validator';
+import { IsString, IsArray, IsOptional, MaxLength, IsDefined } from 'class-validator';
 import { CoverLetterContentDto } from '../../cover-letter-templates/dto/cover-letter-content.dto';
 
 export class GenerateDraftDto {
@@ -14,6 +14,7 @@ export class GenerateDraftDto {
   @MaxLength(10000)
   jobDescription: string;
 
+  @IsDefined()
   templateBlocks: CoverLetterContentDto;
 
   @IsOptional()
