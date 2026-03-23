@@ -243,7 +243,7 @@ Plans:
 **Plans:** 2/2 plans created
 
 Plans:
-- [ ] 130-01-PLAN.md -- Wave 1: Backend AI fallback fix, CoverLetterPDF contactParts refactor, fontFamily type addition
+- [x] 130-01-PLAN.md -- Wave 1: Backend AI fallback fix, CoverLetterPDF contactParts refactor, fontFamily type addition
 - [ ] 130-02-PLAN.md -- Wave 2: Font selector UI in CoverLetterStep, preview fidelity
 
 ---
