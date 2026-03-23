@@ -36,12 +36,17 @@ import type { CoverLetterContent } from "@/features/coverLetters/types/coverLett
 import type { FontFamily } from "@/features/resumes/components/build-resume/types";
 import { showSnackbar } from "@/features/ui/uiSlice";
 import type { Job } from "@/services/jobs";
+import type { Bullet } from "@/services/bullets";
 import type { ResumeBuilderCoverLetterDraft } from "@/features/resumes/components/build-resume/types";
+import { useAiEnabled } from "@/features/feature-flags/useFeatureFlag";
+import { selectBulletsKeywordMatch, selectBulletsLLMAssisted } from "@/features/resumes/utils/bulletSelection";
 
 interface CoverLetterStepProps {
   coverLetter: ResumeBuilderCoverLetterDraft;
   onDraftChange: (update: Partial<ResumeBuilderCoverLetterDraft>) => void;
   selectedJob?: Job;
+  bullets: Bullet[];
+  workHistoryBulletIds: string[];
 }
 
 interface CoverLetterFormValues {
@@ -109,11 +114,14 @@ export default function CoverLetterStep({
   coverLetter,
   onDraftChange,
   selectedJob,
+  bullets,
+  workHistoryBulletIds,
 }: CoverLetterStepProps) {
   const dispatch = useAppDispatch();
   const { data: templates = [], isLoading: isTemplatesLoading } = useGetCoverLetterTemplatesQuery();
   const [createTemplate, { isLoading: isSavingTemplate }] = useCreateCoverLetterTemplateMutation();
   const keywordPrompts = buildKeywordPrompts(selectedJob);
+  const aiEnabled = useAiEnabled();
 
   const {
     control,
@@ -139,6 +147,7 @@ export default function CoverLetterStep({
 
   const [showAiDialog, setShowAiDialog] = useState(false);
   const [isAutoPilotLoading, setIsAutoPilotLoading] = useState(false);
+  const [isSelectingBullets, setIsSelectingBullets] = useState(false);
   const [isAutoPilotError, setIsAutoPilotError] = useState<string | null>(null);
   const [generatedDraft, setGeneratedDraft] = useState<CoverLetterContent | null>(null);
   const [overallConfidence, setOverallConfidence] = useState<'high' | 'medium' | 'low' | null>(null);
@@ -264,6 +273,27 @@ export default function CoverLetterStep({
     setIsAutoPilotLoading(true);
     setIsAutoPilotError(null);
     setGeneratedDraft(null);
+    setIsSelectingBullets(true);
+
+    let resumeBullets: string[] = [];
+
+    try {
+      // Select bullets based on AI feature flag (aiEnabled is called at component top level, not inside this callback)
+      if (aiEnabled) {
+        resumeBullets = await selectBulletsLLMAssisted(bullets, selectedJob, workHistoryBulletIds);
+      } else {
+        resumeBullets = selectBulletsKeywordMatch(bullets, selectedJob.jobDescription ?? '', workHistoryBulletIds);
+      }
+    } catch (err) {
+      // Bullet selection failure is non-blocking — warn and proceed with empty bullets
+      dispatch(showSnackbar({
+        message: "Couldn't select relevant bullets. Generating with general content.",
+        severity: 'warning',
+      }));
+      resumeBullets = [];
+    } finally {
+      setIsSelectingBullets(false);
+    }
 
     try {
       const currentValues = getValues();
@@ -272,7 +302,7 @@ export default function CoverLetterStep({
         jobDescription: selectedJob.jobDescription ?? '',
         jobTitle: selectedJob.title ?? '',
         company: selectedJob.company ?? '',
-        resumeBullets: [],  // Phase 132
+        resumeBullets,
       });
       setGeneratedDraft(result.content);
       setOverallConfidence(result.confidence);
@@ -284,7 +314,7 @@ export default function CoverLetterStep({
     } finally {
       setIsAutoPilotLoading(false);
     }
-  }, [selectedJob, getValues]);
+  }, [selectedJob, bullets, workHistoryBulletIds, getValues, dispatch, aiEnabled]);
 
   const handleSaveAsNewTemplate = async () => {
     const values = getValues();
@@ -353,7 +383,7 @@ export default function CoverLetterStep({
               disabled={!canAutoPilot || isAutoPilotLoading}
               title={autoPilotTooltip}
             >
-              {isAutoPilotLoading ? 'Generating...' : 'Auto-Pilot'}
+              {isAutoPilotLoading ? (isSelectingBullets ? 'Selecting bullets...' : 'Generating...') : 'Auto-Pilot'}
             </Button>
           </AiFlagWrapper>
         </Box>
