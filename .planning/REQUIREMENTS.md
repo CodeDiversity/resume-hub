@@ -9,14 +9,14 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Auto-Pilot (APLT-01 through APLT-08)
 
-- [ ] **APLT-01**: User can trigger full cover letter auto-generation with a single click/toggle after selecting a job
-- [ ] **APLT-02**: AI generates all blocks (salutation, opening, body paragraphs, closing, signature) in a single call
+- [x] **APLT-01**: User can trigger full cover letter auto-generation with a single click/toggle after selecting a job
+- [x] **APLT-02**: AI generates all blocks (salutation, opening, body paragraphs, closing, signature) in a single call
 - [ ] **APLT-03**: Resume bullets are passed to the AI generation endpoint for personalized content
 - [ ] **APLT-04**: When AI feature flag is ON, bullet selection is LLM-assisted (ranked by job relevance); when OFF, keyword-based matching
 - [ ] **APLT-05**: Per-block review UI shows generated content before committing to editor
 - [ ] **APLT-06**: Block-level confidence indicator is displayed for each generated block
 - [ ] **APLT-07**: User can regenerate individual blocks without regenerating the full letter
-- [ ] **APLT-08**: Auto-generation is blocked if user has manually edited cover letter content (edit-lock)
+- [x] **APLT-08**: Auto-generation is blocked if user has manually edited cover letter content (edit-lock)
 
 ### Review UX (APLT-09 through APLT-13)
 
@@ -59,14 +59,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| APLT-01 | Phase 131 | Pending |
-| APLT-02 | Phase 131 | Pending |
+| APLT-01 | Phase 131 | Complete |
+| APLT-02 | Phase 131 | Complete |
 | APLT-03 | Phase 132 | Pending |
 | APLT-04 | Phase 132 | Pending |
 | APLT-05 | Phase 133 | Pending |
 | APLT-06 | Phase 133 | Pending |
 | APLT-07 | Phase 133 | Pending |
-| APLT-08 | Phase 131 | Pending |
+| APLT-08 | Phase 131 | Complete |
 | APLT-09 | Phase 134 | Pending |
 | APLT-10 | Phase 134 | Pending |
 | APLT-11 | Phase 134 | Pending |
