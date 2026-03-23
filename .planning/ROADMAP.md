@@ -210,7 +210,7 @@ Plans:
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
 | 128. Cover Letter Integration Into Build Resume Flow | 3/3 | Complete | 2026-03-22 |
 | 129. AI Assistance for Cover Letters | 2/2 | Complete | 2026-03-23 |
-| 130. Cover Letter Formatting, Styling, and Contents | 0/2 | In Progress | 2026-03-23 |
+| 130. Cover Letter Formatting, Styling, and Contents | 0/2 | Complete    | 2026-03-23 |
 
 ### Phase 128: cover letter integration into build resume flow
 
