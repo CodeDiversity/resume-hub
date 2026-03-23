@@ -108,6 +108,29 @@ vi.mock(
   }),
 );
 
+vi.mock("@/features/resumes/components/build-resume/steps/CoverLetterStep", () => ({
+  default: ({
+    coverLetter,
+    onDraftChange,
+  }: {
+    coverLetter: { enabled: boolean };
+    onDraftChange: (update: { enabled: boolean }) => void;
+  }) => (
+    <div>
+      <h2>Cover Letter</h2>
+      <label>
+        <input
+          aria-label="Include a cover letter in this flow"
+          checked={coverLetter.enabled}
+          onChange={(event) => onDraftChange({ enabled: event.target.checked })}
+          type="checkbox"
+        />
+        Include a cover letter in this flow
+      </label>
+    </div>
+  ),
+}));
+
 vi.mock("@/features/resumes/components/ResumePreview", () => ({
   default: () => <div>ResumePreview</div>,
 }));
@@ -172,6 +195,28 @@ describe("BuildResumeWorkflow accessibility", () => {
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
       screen.getByRole("heading", { name: "Work Experience" }),
+    ).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it("has no axe violations when the cover letter checkbox step is active", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BuildResumeWorkflow />, {
+      wrapper: createWrapper(),
+    });
+
+    await screen.findByText(/1 jobs/i);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(
+      screen.getByRole("checkbox", { name: /Include a cover letter in this flow/i }),
     ).toBeInTheDocument();
 
     const results = await axe(container);

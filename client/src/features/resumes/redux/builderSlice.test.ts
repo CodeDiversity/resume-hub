@@ -19,8 +19,12 @@ import reducer, {
   setFontFamily,
   setStyling,
   resetStyling,
+  updateCoverLetterDraft,
 } from '@/features/resumes/redux/builderSlice';
-import { type ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
+import {
+  createEmptyCoverLetterDraft,
+  type ResumeBuilderDraft,
+} from '@/features/resumes/components/build-resume/types';
 import type { Resume } from '@/services/resumes';
 
 // Define default config values locally for tests
@@ -58,6 +62,7 @@ describe('builderSlice', () => {
       themeColor: DEFAULT_TEMPLATE_CONFIG.themeColor,
       fontFamily: DEFAULT_TEMPLATE_CONFIG.fontFamily,
     },
+    coverLetter: createEmptyCoverLetterDraft(),
     bulletOverrides: {},
   };
 
@@ -235,5 +240,48 @@ describe('builderSlice', () => {
       themeColor: DEFAULT_TEMPLATE_CONFIG.themeColor,
       fontFamily: DEFAULT_TEMPLATE_CONFIG.fontFamily,
     });
+  });
+
+  it('should initialize cover letter draft state', () => {
+    const actual = reducer(undefined, { type: 'unknown' });
+    expect(actual.coverLetter).toEqual(createEmptyCoverLetterDraft());
+  });
+
+  it('should handle updateCoverLetterDraft', () => {
+    const actual = reducer(initialState, updateCoverLetterDraft({
+      enabled: true,
+      templateId: 'template-1',
+      templateName: 'Technical Starter',
+      category: 'Technical',
+      dirty: true,
+      content: {
+        salutation: 'Dear Hiring Manager,',
+        opening: 'I am excited to apply.',
+      },
+    }));
+
+    expect(actual.coverLetter.enabled).toBe(true);
+    expect(actual.coverLetter.templateId).toBe('template-1');
+    expect(actual.coverLetter.content.salutation).toBe('Dear Hiring Manager,');
+    expect(actual.coverLetter.content.opening).toBe('I am excited to apply.');
+    expect(actual.coverLetter.content.body).toEqual(['']);
+  });
+
+  it('should move to cover-letter before review-export', () => {
+    const stateWithStep: ResumeBuilderDraft = {
+      ...initialState,
+      currentStep: 'education',
+    };
+    const actual = reducer(stateWithStep, nextStep());
+    expect(actual.currentStep).toBe('cover-letter');
+  });
+
+  it('should move back to cover-letter from review-export', () => {
+    const stateWithStep: ResumeBuilderDraft = {
+      ...initialState,
+      currentStep: 'review-export',
+    };
+    const actual = reducer(stateWithStep, previousStep());
+    expect(actual.currentStep).toBe('cover-letter');
   });
 });

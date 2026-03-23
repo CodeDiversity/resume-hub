@@ -23,7 +23,7 @@ import {
 import type { CoverLetterTemplate, CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
-import TemplateContentEditor from './TemplateContentEditor';
+import { CoverLetterContentFields } from '@/features/coverLetters/components/CoverLetterContentFields';
 
 const CATEGORIES = ['Technical', 'Management', 'Creative'];
 
@@ -48,13 +48,13 @@ interface TemplateFormDialogProps {
   isCloning?: boolean;
 }
 
-const defaultContent: CoverLetterContent = {
+const createDefaultContent = (): CoverLetterContent => ({
   salutation: '',
   opening: '',
   body: [''],
   closing: '',
   signature: '',
-};
+});
 
 export default function TemplateFormDialog({
   open,
@@ -79,7 +79,7 @@ export default function TemplateFormDialog({
     defaultValues: {
       name: '',
       category: '',
-      content: defaultContent,
+      content: createDefaultContent(),
     },
     mode: 'onBlur',
   });
@@ -91,13 +91,13 @@ export default function TemplateFormDialog({
         reset({
           name: editingTemplate.name,
           category: editingTemplate.category,
-          content: editingTemplate.content ?? defaultContent,
+          content: editingTemplate.content ?? createDefaultContent(),
         });
       } else {
         reset({
           name: '',
           category: '',
-          content: { ...defaultContent, body: [''] },
+          content: createDefaultContent(),
         });
       }
     }
@@ -156,12 +156,18 @@ export default function TemplateFormDialog({
             )}
           />
 
-          {/* Content Sections */}
-          <TemplateContentEditor
+          <CoverLetterContentFields
             control={control}
             setValue={setValue}
             watch={watch}
             errors={errors}
+            fieldNames={{
+              salutation: 'content.salutation',
+              opening: 'content.opening',
+              body: 'content.body',
+              closing: 'content.closing',
+              signature: 'content.signature',
+            }}
           />
         </Box>
       </DialogContent>

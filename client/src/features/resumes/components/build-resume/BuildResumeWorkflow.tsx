@@ -51,6 +51,7 @@ import ExperienceStep from "@/features/resumes/components/build-resume/steps/Exp
 import ProjectsStep from "@/features/resumes/components/build-resume/steps/ProjectsStep";
 import SkillsStep from "@/features/resumes/components/build-resume/steps/SkillsStep";
 import EducationStep from "@/features/resumes/components/build-resume/steps/EducationStep";
+import CoverLetterStep from "@/features/resumes/components/build-resume/steps/CoverLetterStep";
 import ReviewExportStep from "@/features/resumes/components/build-resume/steps/ReviewExportStep";
 import ResumePdfPreviewPane from "@/features/resumes/components/build-resume/ResumePdfPreviewPane";
 import ResumePDF from "@/features/resumes/components/ResumePDF";
@@ -74,6 +75,7 @@ const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
   { id: "education", label: "Organize" },
+  { id: "cover-letter", label: "Cover Letter" },
   { id: "review-export", label: "Review & Export" },
 ];
 
@@ -552,8 +554,8 @@ export default function BuildResumeWorkflow({
       >
         <Stack spacing={1}>
           <Typography variant="body2" color="text.secondary">
-            Move through each step to select evidence, organize sections, and
-            export a polished resume.
+            Move through each step to select evidence, organize sections,
+            optionally include a cover letter, and export a polished resume.
           </Typography>
           {draft.metadata.jobId && (
             <Box sx={{ mt: 1 }}>
@@ -661,6 +663,14 @@ export default function BuildResumeWorkflow({
               <EducationStep
                 sections={draft.sections}
                 onSectionsChange={actions.setSections}
+              />
+            )}
+
+            {draft.currentStep === "cover-letter" && (
+              <CoverLetterStep
+                coverLetter={draft.coverLetter}
+                onDraftChange={actions.updateCoverLetterDraft}
+                selectedJob={selectedJob}
               />
             )}
 

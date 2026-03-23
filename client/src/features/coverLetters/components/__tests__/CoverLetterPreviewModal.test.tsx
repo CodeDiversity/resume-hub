@@ -1,9 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { CoverLetterPreviewModal } from '../CoverLetterPreviewModal';
+import { CoverLetterPreviewModal } from '@/features/coverLetters/components/CoverLetterPreviewModal';
 import type { Application } from '@/services/applications';
 import type { CoverLetterTemplate } from '@/features/coverLetters/types/coverLetter';
+
+const { mockDownloadCoverLetterPDF } = vi.hoisted(() => ({
+  mockDownloadCoverLetterPDF: vi.fn(),
+}));
+
+vi.mock('@/features/coverLetters/utils/downloadCoverLetterPDF', () => ({
+  downloadCoverLetterPDF: mockDownloadCoverLetterPDF,
+}));
 
 const createMockApplication = (overrides: Partial<Application> = {}): Application => ({
   id: 'app-1',
@@ -94,5 +102,73 @@ describe('CoverLetterPreviewModal', () => {
     // The content should contain the substituted values from the application
     expect(screen.getByText(/Acme Corp/)).toBeInTheDocument();
     expect(screen.getByText(/Software Engineer/)).toBeInTheDocument();
+  });
+
+  it('highlights unresolved placeholders and blocks download when personalization is incomplete', async () => {
+    render(
+      <CoverLetterPreviewModal
+        {...defaultProps}
+        application={createMockApplication({
+          job: { id: 'job-1', company: '', title: '' },
+        })}
+        coverLetterTemplate={createMockTemplate({
+          content: {
+            salutation: 'Dear {{hiringManager}},',
+            opening: 'I am excited to apply for the {{jobTitle}} position at {{company}}.',
+            body: ['I can help {{company}} deliver results.'],
+            closing: 'Thank you for your consideration.',
+            signature: 'Best regards',
+          },
+        })}
+      />,
+    );
+
+    expect(screen.getByText('Missing personalization: company, jobTitle')).toBeInTheDocument();
+    expect(screen.getAllByText('{{company}}').length).toBeGreaterThan(0);
+    expect(screen.getByText('{{jobTitle}}')).toBeInTheDocument();
+
+    const downloadButton = screen.getByRole('button', { name: 'Download PDF' });
+    expect(downloadButton).toBeDisabled();
+    expect(mockDownloadCoverLetterPDF).not.toHaveBeenCalled();
+  });
+
+  it('allows download once personalization is complete and passes personalized content to the PDF helper', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <CoverLetterPreviewModal
+        {...defaultProps}
+        application={createMockApplication({ hiringManager: 'Jordan Lee' })}
+        coverLetterTemplate={createMockTemplate({
+          content: {
+            salutation: 'Dear {{hiringManager}},',
+            opening: 'I am excited to apply for the {{jobTitle}} position at {{company}}.',
+            body: ['I would love to help {{company}} scale its platform.'],
+            closing: 'Thank you for your consideration.',
+            signature: 'Best regards',
+          },
+        })}
+      />,
+    );
+
+    const downloadButton = screen.getByRole('button', { name: 'Download PDF' });
+    expect(downloadButton).toBeEnabled();
+
+    await user.click(downloadButton);
+
+    expect(mockDownloadCoverLetterPDF).toHaveBeenCalledWith(
+      expect.objectContaining({
+        job: expect.objectContaining({ company: 'Acme Corp', title: 'Software Engineer' }),
+        hiringManager: 'Jordan Lee',
+      }),
+      expect.objectContaining({ name: 'Technical Cover Letter' }),
+      {
+        salutation: 'Dear Jordan Lee,',
+        opening: 'I am excited to apply for the Software Engineer position at Acme Corp.',
+        body: ['I would love to help Acme Corp scale its platform.'],
+        closing: 'Thank you for your consideration.',
+        signature: 'Best regards',
+      },
+    );
   });
 });

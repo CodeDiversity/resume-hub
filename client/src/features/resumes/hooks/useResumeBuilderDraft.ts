@@ -20,6 +20,7 @@ import {
   setFontFamily,
   setStyling,
   resetStyling,
+  updateCoverLetterDraft,
   setBulletOverride,
   editBulletOverride,
   removeBulletOverride,
@@ -35,6 +36,7 @@ import type {
   TemplateId,
   FontFamily,
   BulletOverride,
+  type ResumeBuilderCoverLetterDraft,
 } from '@/features/resumes/components/build-resume/types';
 
 export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
@@ -74,6 +76,8 @@ export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
       setFontFamily: (fontFamily: FontFamily) => dispatch(setFontFamily(fontFamily)),
       setStyling: (styling: ResumeBuilderStyling) => dispatch(setStyling(styling)),
       resetStyling: () => dispatch(resetStyling()),
+      updateCoverLetterDraft: (coverLetter: Partial<ResumeBuilderCoverLetterDraft>) =>
+        dispatch(updateCoverLetterDraft(coverLetter)),
       // Bullet override actions for reversible AI rewrites
       setBulletOverride: (override: BulletOverride) => dispatch(setBulletOverride(override)),
       editBulletOverride: (bulletId: string, rewrittenText: string) =>

@@ -115,6 +115,29 @@ vi.mock(
   }),
 );
 
+vi.mock("@/features/resumes/components/build-resume/steps/CoverLetterStep", () => ({
+  default: ({
+    coverLetter,
+    onDraftChange,
+  }: {
+    coverLetter: { enabled: boolean };
+    onDraftChange: (update: { enabled: boolean }) => void;
+  }) => (
+    <div>
+      <h2>Cover Letter</h2>
+      <label>
+        <input
+          aria-label="Include a cover letter in this flow"
+          checked={coverLetter.enabled}
+          onChange={(event) => onDraftChange({ enabled: event.target.checked })}
+          type="checkbox"
+        />
+        Include a cover letter in this flow
+      </label>
+    </div>
+  ),
+}));
+
 vi.mock("@/features/resumes/components/ResumePreview", () => ({
   default: () => <div>ResumePreview</div>,
 }));
@@ -310,7 +333,7 @@ describe("BuildResumeWorkflow", () => {
     render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
 
     const upcomingStepButton = screen.getByRole("button", {
-      name: /Step 7 Review & Export Upcoming/i,
+      name: /Step 8 Review & Export Upcoming/i,
     });
     expect(upcomingStepButton).toBeDisabled();
     expect(upcomingStepButton).toHaveAttribute("aria-describedby");
@@ -326,6 +349,7 @@ describe("BuildResumeWorkflow", () => {
     await user.click(screen.getByRole("button", { name: "Next" })); // Projects
     await user.click(screen.getByRole("button", { name: "Next" })); // Skills
     await user.click(screen.getByRole("button", { name: "Next" })); // Organize
+    await user.click(screen.getByRole("button", { name: "Next" })); // Cover Letter
     await user.click(screen.getByRole("button", { name: "Next" })); // Review & Export
 
     const nextButton = screen.getByRole("button", { name: "Next" });
@@ -334,6 +358,27 @@ describe("BuildResumeWorkflow", () => {
       screen.getByText(/Next is unavailable on the final step./i),
     ).toBeInTheDocument();
   }, 10000);
+
+  it("shows the cover letter checkbox step before review and export", async () => {
+    const user = userEvent.setup();
+    useGetJobsQueryMock.mockReturnValue({ data: [], isLoading: false });
+
+    render(<BuildResumeWorkflow />, { wrapper: createWrapper() });
+
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Cover Letter" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: /Include a cover letter in this flow/i }),
+    ).toBeInTheDocument();
+  });
 
   it("uses work history bullet selection for progress counters", async () => {
     const user = userEvent.setup();

@@ -8,6 +8,8 @@ import {
   type ResumeBuilderStyling,
   type ResumeSectionNode,
   type BulletOverride,
+  type ResumeBuilderCoverLetterDraft,
+  createEmptyCoverLetterDraft,
 } from '@/features/resumes/components/build-resume/types';
 import type { Resume, ResumeSection } from '@/services/resumes';
 
@@ -63,6 +65,7 @@ const initialState: ResumeBuilderDraft = {
   },
   sections: [],
   styling: DEFAULT_STYLING,
+  coverLetter: createEmptyCoverLetterDraft(),
   bulletOverrides: {},
 };
 
@@ -175,6 +178,18 @@ const builderSlice = createSlice({
     resetStyling: (state) => {
       state.styling = DEFAULT_STYLING;
     },
+    updateCoverLetterDraft: (state, action: PayloadAction<Partial<ResumeBuilderCoverLetterDraft>>) => {
+      state.coverLetter = {
+        ...state.coverLetter,
+        ...action.payload,
+        content: action.payload.content
+          ? {
+              ...state.coverLetter.content,
+              ...action.payload.content,
+            }
+          : state.coverLetter.content,
+      };
+    },
     // Bullet override actions for reversible AI rewrites
     setBulletOverride: (state, action: PayloadAction<BulletOverride>) => {
       const { bulletId } = action.payload;
@@ -224,6 +239,7 @@ export const {
   setFontFamily,
   setStyling,
   resetStyling,
+  updateCoverLetterDraft,
   setBulletOverride,
   editBulletOverride,
   removeBulletOverride,

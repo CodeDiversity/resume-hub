@@ -208,18 +208,19 @@ Plans:
 | 125. Preview | 1/1 | Complete   | 2026-03-22 |
 | 126. PDF Generation | 1/1 | Complete   | 2026-03-22 |
 | 127. Template Registration Refactor | 8/8 | Complete    | 2026-03-22 |
+| 128. Cover Letter Integration Into Build Resume Flow | 3/3 | Complete | 2026-03-22 |
 
 ### Phase 128: cover letter integration into build resume flow
 
 **Goal:** Integrate cover letter creation into BuildResumeWorkflow as a new optional step (checkbox to skip). Improve authoring guidance with job-linked keyword prompts. Block structure (salutation/opening/body[]/closing/signature) remains.
 **Requirements**: BRW-01, BRW-02, BRW-03
 **Depends on:** Phase 127
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 128-01 - Builder workflow foundation and cover-letter draft plumbing
-- [ ] 128-02 - Shared cover-letter editor and preview primitives
-- [ ] 128-03 - Final CoverLetterStep integration, guidance, preview, and save flow
+- [x] 128-01 - Builder workflow foundation and cover-letter draft plumbing
+- [x] 128-02 - Shared cover-letter editor and preview primitives
+- [x] 128-03 - Final CoverLetterStep integration, guidance, preview, and save flow
 
 ### Phase 129: ai assistance for cover letters
 

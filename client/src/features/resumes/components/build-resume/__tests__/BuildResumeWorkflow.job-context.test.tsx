@@ -51,6 +51,11 @@ vi.mock('@/features/resumes/components/build-resume/steps/EducationStep', () => 
   default: () => <div data-testid="education-step">EducationStep</div>,
 }));
 
+vi.mock('@/features/resumes/components/build-resume/steps/CoverLetterStep', () => ({
+  __esModule: true,
+  default: () => <div data-testid="cover-letter-step">CoverLetterStep</div>,
+}));
+
 vi.mock('@/features/resumes/components/build-resume/steps/ReviewExportStep', () => ({
   __esModule: true,
   default: () => <div data-testid="review-export-step">ReviewExportStep</div>,
@@ -163,6 +168,20 @@ vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
         themeColor: '#333333',
         fontFamily: 'Roboto',
       },
+      coverLetter: {
+        enabled: false,
+        templateId: null,
+        templateName: null,
+        category: null,
+        content: {
+          salutation: '',
+          opening: '',
+          body: [''],
+          closing: '',
+          signature: '',
+        },
+        dirty: false,
+      },
     },
     actions: {
       setStep: vi.fn(),
@@ -178,6 +197,7 @@ vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
       setFontFamily: vi.fn(),
       setStyling: vi.fn(),
       resetStyling: vi.fn(),
+      updateCoverLetterDraft: vi.fn(),
     },
   }),
 }));

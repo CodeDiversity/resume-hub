@@ -1,4 +1,7 @@
 import type { Resume, ResumeSection } from "@/services/resumes";
+import {
+  createEmptyCoverLetterDraft,
+} from "@/features/resumes/components/build-resume/types";
 import type {
   ResumeBuilderDraft,
   ResumeBuilderStyling,
@@ -238,6 +241,7 @@ export function toInitialDraft(
     },
     sections: toInitialSections(resume),
     styling: normalizedStyling,
+    coverLetter: createEmptyCoverLetterDraft(),
     bulletOverrides: {},
   };
 }

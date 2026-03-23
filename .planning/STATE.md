@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
-status: milestone_complete
-last_updated: "2026-03-22T21:51:00.000Z"
+status: planning
+last_updated: "2026-03-23T01:34:40.279Z"
 last_activity: 2026-03-22
 progress:
-  total_phases: 8
-  completed_phases: 8
-  total_plans: 20
-  completed_plans: 20
+  total_phases: 10
+  completed_phases: 9
+  total_plans: 23
+  completed_plans: 23
 ---
 
 # Project State: Resume Hub
@@ -17,13 +17,13 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** v4.4 milestone complete — all phases verified
+- **Current Focus:** Phase 129 planning after Phase 128 builder-integrated cover-letter delivery
 
 ## Current Position
 
-Milestone: v4.4 (Cover Letter Templates) — COMPLETE
-Phase: 126 (pdf-generation) — VERIFIED
-Plan: 1 of 1
+Milestone: v4.4 (Cover Letter Templates) — ACTIVE
+Phase: 128 (cover-letter-integration-into-build-resume-flow) — VERIFIED
+Plan: 3 of 3
 
 ## Performance Metrics
 
@@ -33,7 +33,7 @@ Plan: 1 of 1
 
 ## Last Milestone: v4.4
 
-**Status:** Complete — all phases verified
+**Status:** Ready to plan
 **Phases:** 120, 121, 122, 123, 124, 125, 126 (7 phases)
 
 | Phase | Focus | Requirements |
@@ -104,13 +104,16 @@ Plan: 1 of 1
 - [Phase 126]: downloadCoverLetterPDF.tsx uses .tsx extension for JSX support
 - [Phase 126]: Paired resume styling (themeColor, fontFamily) fetched via getResume(application.resumeId)
 - [Phase 126]: senderName defaults to application.job.company if resume.headerDisplayName not set
+- [Phase 128]: Build Resume owns optional cover-letter draft state and inserts a dedicated cover-letter step before review/export
+- [Phase 128]: Builder cover-letter guidance is job-linked and non-generative; saving from the builder creates a new template instead of mutating the source
 
 ### Roadmap Evolution
 
 - Phase 129 added: ai assistance for cover letters in build resume flow
 - Phase 128 added: cover letter integration into build resume flow (split from original scope — AI assistance moved to Phase 129)
 - Phase 127 added: opportunity to refactor the tempalte for resume feature and make it more seamless to add new templates in the future
-- v4.4 in progress: Cover Letter Templates (Phases 120-126, 7 phases, roadmap revised)
+- Phase 128 completed: cover letter integration into build resume flow
+- v4.4 extended beyond the original 120-126 roadmap with builder integration follow-up phases 128 and 129
 - v4.3 completed: Template Variety (Phases 115, 116, 117, 118)
 - v4.2 completed: Template Experience (Phases 110, 111, 112, 113, 114)
 - v4.1 completed: Legal Pages + Password Reset (Phases 106, 107-109, 01)
@@ -142,6 +145,6 @@ Plan: 1 of 1
 
 ## Session Continuity
 
-- **Last Action:** Fixed ApplicationForm dropdowns — Select components now properly show selected values when editing
+- **Last Action:** Executed and verified Phase 128 — Build Resume now includes optional cover-letter authoring with shared editor/preview reuse
 - **Last activity:** 2026-03-22
-- **Next Step:** v4.4 milestone complete — ready for /gsd:audit-milestone or /gsd:new-milestone
+- **Next Step:** Plan and execute Phase 129 if AI-assisted cover-letter help is still desired

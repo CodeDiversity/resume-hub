@@ -1,6 +1,7 @@
 // Re-export types from shared config for type safety
 // These must match the values in shared/src/resume-template-config.ts
 import type { Bullet } from '@/services/bullets';
+import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
 export type TemplateId = 'classic' | 'modern' | 'minimal' | 'two-column' | 'executive' | 'bold';
 export type FontFamily = 'Inter' | 'Roboto' | 'Open Sans' | 'Lato' | 'Source Sans 3' | 'Montserrat' | 'Lora' | 'Arial';
 
@@ -11,6 +12,7 @@ export const RESUME_BUILDER_STAGES = [
   'projects',
   'skills',
   'education',
+  'cover-letter',
   'review-export'
 ] as const;
 
@@ -52,6 +54,32 @@ export interface ResumeBuilderStyling {
   fontFamily: FontFamily;
 }
 
+export interface ResumeBuilderCoverLetterDraft {
+  enabled: boolean;
+  templateId?: string | null;
+  templateName?: string | null;
+  category?: string | null;
+  content: CoverLetterContent;
+  dirty: boolean;
+}
+
+export const createEmptyCoverLetterContent = (): CoverLetterContent => ({
+  salutation: '',
+  opening: '',
+  body: [''],
+  closing: '',
+  signature: '',
+});
+
+export const createEmptyCoverLetterDraft = (): ResumeBuilderCoverLetterDraft => ({
+  enabled: false,
+  templateId: null,
+  templateName: null,
+  category: null,
+  content: createEmptyCoverLetterContent(),
+  dirty: false,
+});
+
 export interface ResumeBuilderDraft {
   currentStep: ResumeBuilderStageId;
   metadata: ResumeBuilderMetadata;
@@ -59,6 +87,7 @@ export interface ResumeBuilderDraft {
   selections: ResumeBuilderSelections;
   sections: ResumeSectionNode[];
   styling: ResumeBuilderStyling;
+  coverLetter: ResumeBuilderCoverLetterDraft;
   bulletOverrides: BulletOverrideMap;
 }
 
@@ -142,6 +171,7 @@ export type ResumeBuilderAction =
   | { type: 'styling/set-font-family'; payload: FontFamily }
   | { type: 'styling/set'; payload: ResumeBuilderStyling }
   | { type: 'styling/reset' }
+  | { type: 'cover-letter/update'; payload: Partial<ResumeBuilderCoverLetterDraft> }
   | { type: 'bullet-override/set'; payload: BulletOverride }
   | { type: 'bullet-override/edit'; payload: { bulletId: string; rewrittenText: string } }
   | { type: 'bullet-override/remove'; payload: string }

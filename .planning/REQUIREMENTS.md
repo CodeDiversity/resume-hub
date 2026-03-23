@@ -91,9 +91,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PDF-01 | Phase 126 | Complete |
 | PDF-02 | Phase 126 | Complete |
 | PDF-03 | Phase 126 | Complete |
-| BRW-01 | Phase 128 | Planned |
-| BRW-02 | Phase 128 | Planned |
-| BRW-03 | Phase 128 | Planned |
+| BRW-01 | Phase 128 | Complete |
+| BRW-02 | Phase 128 | Complete |
+| BRW-03 | Phase 128 | Complete |
 
 **Coverage:**
 - v1 requirements: 21 total
@@ -102,4 +102,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-03-21*
-*Last updated: 2026-03-22 after adding Phase 128 build-resume cover-letter requirements*
+*Last updated: 2026-03-22 after completing Phase 128 build-resume cover-letter integration*

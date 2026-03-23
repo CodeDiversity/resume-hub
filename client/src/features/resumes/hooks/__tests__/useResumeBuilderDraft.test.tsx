@@ -6,7 +6,10 @@ import React from 'react';
 
 import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
 import builderReducer from '@/features/resumes/redux/builderSlice';
-import type { ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
+import {
+  createEmptyCoverLetterDraft,
+  type ResumeBuilderDraft,
+} from '@/features/resumes/components/build-resume/types';
 
 // Define default config values locally for tests
 const DEFAULT_TEMPLATE_CONFIG = {
@@ -37,9 +40,11 @@ describe('useResumeBuilderDraft', () => {
     const initialDraft: ResumeBuilderDraft = {
       currentStep: 'personal-info',
       metadata: { name: 'Draft', jobId: 'job-1' },
+      header: {},
       selections: { bulletIds: ['b-1', 'b-2'], workHistoryBulletIds: ['wh-1'], skillIds: [], projectIds: [] },
       sections: [],
       styling: defaultStyling,
+      coverLetter: createEmptyCoverLetterDraft(),
       bulletOverrides: {},
     };
 
@@ -57,9 +62,11 @@ describe('useResumeBuilderDraft', () => {
     const initialDraft: ResumeBuilderDraft = {
       currentStep: 'personal-info',
       metadata: { name: 'Draft', jobId: 'job-1' },
+      header: {},
       selections: { bulletIds: ['b-1'], workHistoryBulletIds: ['wh-1', 'wh-2'], skillIds: [], projectIds: [] },
       sections: [],
       styling: defaultStyling,
+      coverLetter: createEmptyCoverLetterDraft(),
       bulletOverrides: {},
     };
 
@@ -83,9 +90,11 @@ describe('useResumeBuilderDraft', () => {
     const initialDraft: ResumeBuilderDraft = {
       currentStep: 'education',
       metadata: { name: 'Draft', jobId: 'job-2' },
+      header: {},
       selections: { bulletIds: [], workHistoryBulletIds: [], skillIds: [], projectIds: [] },
       sections: initialSections,
       styling: defaultStyling,
+      coverLetter: createEmptyCoverLetterDraft(),
       bulletOverrides: {},
     };
 
