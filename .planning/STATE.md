@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
 status: verifying
-last_updated: "2026-03-23T02:39:56.260Z"
+last_updated: "2026-03-23T14:02:00.000Z"
 last_activity: 2026-03-23
 progress:
   total_phases: 10
@@ -145,9 +145,10 @@ Plan: 3 of 3
 | 48 | Add Cover Letter Templates link to Dashboard | 2026-03-22 | d49657b9 |
 | 49 | Fix kanban application click not prefilling job info | 2026-03-22 | 092ea7d0 |
 | 50 | my front end is hitting this endpoint every few seconds in the build resume tab | 2026-03-23 | 7adf4254 |
+| 51 | Add Download Cover Letter button to Review & Export step | 2026-03-23 | efda7624 |
 
 ## Session Continuity
 
-- **Last Action:** Executed and verified Phase 128 — Build Resume now includes optional cover-letter authoring with shared editor/preview reuse
+- **Last Action:** Quick task 51 — Added Download Cover Letter button to Review & Export step
 - **Last activity:** 2026-03-23
 - **Next Step:** Plan and execute Phase 129 if AI-assisted cover-letter help is still desired
