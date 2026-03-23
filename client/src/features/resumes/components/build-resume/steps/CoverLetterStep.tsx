@@ -31,6 +31,7 @@ import {
 import { AiCoverLetterAssistDialog } from "@/features/coverLetters/components/AiCoverLetterAssistDialog";
 import { AiFlagWrapper } from "@/features/feature-flags/AiFlagWrapper";
 import type { CoverLetterContent } from "@/features/coverLetters/types/coverLetter";
+import type { FontFamily } from "@/features/resumes/components/build-resume/types";
 import { showSnackbar } from "@/features/ui/uiSlice";
 import type { Job } from "@/services/jobs";
 import type { ResumeBuilderCoverLetterDraft } from "@/features/resumes/components/build-resume/types";
@@ -45,9 +46,12 @@ interface CoverLetterFormValues {
   name: string;
   category: string;
   content: CoverLetterContent;
+  fontFamily?: FontFamily;
 }
 
 const CATEGORY_OPTIONS = ["Technical", "Management", "Creative"];
+
+const COVER_LETTER_FONT_OPTIONS: FontFamily[] = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Source Sans 3', 'Montserrat', 'Lora', 'Arial'];
 
 const EXAMPLE_LETTERS: Record<string, { title: string; points: string[] }> = {
   Technical: {
@@ -120,14 +124,16 @@ export default function CoverLetterStep({
       name: coverLetter.templateName ?? "",
       category: coverLetter.category ?? "",
       content: coverLetter.content,
+      fontFamily: coverLetter.fontFamily,
     },
   });
 
   const watchedName = useWatch({ control, name: "name" });
   const watchedCategory = useWatch({ control, name: "category" });
   const watchedContent = useWatch({ control, name: "content" });
+  const watchedFontFamily = useWatch({ control, name: "fontFamily" });
 
-  const prevContentRef = useRef<{ templateName: string; category: string; content: CoverLetterContent } | null>(null);
+  const prevContentRef = useRef<{ templateName: string; category: string; content: CoverLetterContent; fontFamily?: FontFamily } | null>(null);
 
   const [showAiDialog, setShowAiDialog] = useState(false);
 
@@ -149,8 +155,9 @@ export default function CoverLetterStep({
     const hasNameChanged = prev === null || watchedName !== prev.templateName;
     const hasCategoryChanged = prev === null || watchedCategory !== prev.category;
     const hasContentChanged = prev === null || watchedContent !== prev.content;
+    const hasFontFamilyChanged = prev === null || watchedFontFamily !== prev.fontFamily;
 
-    if (!hasNameChanged && !hasCategoryChanged && !hasContentChanged) {
+    if (!hasNameChanged && !hasCategoryChanged && !hasContentChanged && !hasFontFamilyChanged) {
       return;
     }
 
@@ -158,15 +165,17 @@ export default function CoverLetterStep({
       templateName: watchedName,
       category: watchedCategory,
       content: watchedContent,
+      fontFamily: watchedFontFamily,
     };
 
     onDraftChange({
       templateName: watchedName,
       category: watchedCategory,
       content: watchedContent,
+      fontFamily: watchedFontFamily,
       dirty: true,
     });
-  }, [coverLetter.enabled, onDraftChange, watchedCategory, watchedContent, watchedName]);
+  }, [coverLetter.enabled, onDraftChange, watchedCategory, watchedContent, watchedName, watchedFontFamily]);
 
   const selectedTemplateId = coverLetter.templateId ?? "";
   const exampleCategory = watchedCategory || "Technical";
@@ -376,6 +385,35 @@ export default function CoverLetterStep({
                         </FormControl>
                       )}
                     />
+
+                    <Controller
+                      name="fontFamily"
+                      control={control}
+                      render={({ field }) => (
+                        <FormControl fullWidth sx={{ mt: 2 }}>
+                          <InputLabel id="cover-letter-font-family-label">Font Family</InputLabel>
+                          <Select
+                            {...field}
+                            labelId="cover-letter-font-family-label"
+                            label="Font Family"
+                            value={field.value ?? ''}
+                            onChange={(event) => {
+                              field.onChange(event.target.value as FontFamily);
+                              onDraftChange({
+                                fontFamily: event.target.value as FontFamily,
+                                dirty: true,
+                              });
+                            }}
+                          >
+                            {COVER_LETTER_FONT_OPTIONS.map((font) => (
+                              <MenuItem key={font} value={font} sx={{ fontFamily: font }}>
+                                {font}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+                      )}
+                    />
                   </Stack>
                 </Paper>
 
@@ -447,6 +485,7 @@ export default function CoverLetterStep({
                       hiringManager: "",
                     }}
                     templateName={watchedName || undefined}
+                    fontFamily={coverLetter.fontFamily}
                   />
                 </Paper>
               </Stack>
