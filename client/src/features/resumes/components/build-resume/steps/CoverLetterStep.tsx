@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import {
   Alert,
   Box,
@@ -127,6 +127,8 @@ export default function CoverLetterStep({
   const watchedCategory = useWatch({ control, name: "category" });
   const watchedContent = useWatch({ control, name: "content" });
 
+  const prevContentRef = useRef<{ templateName: string; category: string; content: CoverLetterContent } | null>(null);
+
   const [showAiDialog, setShowAiDialog] = useState(false);
 
   const handleAcceptDraft = useCallback((content: CoverLetterContent) => {
@@ -141,6 +143,22 @@ export default function CoverLetterStep({
     if (!coverLetter.enabled) {
       return;
     }
+
+    // Only update if values have actually changed (prevent infinite loops)
+    const prev = prevContentRef.current;
+    const hasNameChanged = prev === null || watchedName !== prev.templateName;
+    const hasCategoryChanged = prev === null || watchedCategory !== prev.category;
+    const hasContentChanged = prev === null || watchedContent !== prev.content;
+
+    if (!hasNameChanged && !hasCategoryChanged && !hasContentChanged) {
+      return;
+    }
+
+    prevContentRef.current = {
+      templateName: watchedName,
+      category: watchedCategory,
+      content: watchedContent,
+    };
 
     onDraftChange({
       templateName: watchedName,

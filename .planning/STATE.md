@@ -144,6 +144,7 @@ Plan: 3 of 3
 | 47 | the resume preview keeps refreshing/flickering | 2026-03-21 | 5fd3cd3f |
 | 48 | Add Cover Letter Templates link to Dashboard | 2026-03-22 | d49657b9 |
 | 49 | Fix kanban application click not prefilling job info | 2026-03-22 | 092ea7d0 |
+| 50 | my front end is hitting this endpoint every few seconds in the build resume tab | 2026-03-23 | |
 
 ## Session Continuity
 
