@@ -3,13 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: milestone
 status: verifying
-last_updated: "2026-03-23T14:02:00.000Z"
+last_updated: "2026-03-23T15:10:00.000Z"
 last_activity: 2026-03-23
+status: completed
 progress:
-  total_phases: 11
-  completed_phases: 10
+  total_phases: 12
+  completed_phases: 11
   total_plans: 27
-  completed_plans: 26
+  completed_plans: 27
 ---
 
 # Project State: Resume Hub
@@ -22,8 +23,8 @@ progress:
 ## Current Position
 
 Milestone: v4.4 (Cover Letter Templates) — ACTIVE
-Phase: 130 (cover-letter-formatting-and-styling-and-contents) — ACTIVE
-Plan: 1 of 2
+Phase: 130 (cover-letter-formatting-and-styling-and-contents) — COMPLETE
+Plan: 2 of 2
 
 ## Performance Metrics
 
@@ -60,6 +61,7 @@ Plan: 1 of 2
 | Phase 129 P01 | 6 min | 4 tasks | 9 files |
 | Phase 129 P02 | 4 min | 3 tasks | 3 files |
 | Phase 130 P01 | 100s | 4 tasks | 6 files |
+| Phase 130 P02 | 2 | 3 tasks | 2 files |
 
 ## Current Milestone: v4.4
 
@@ -109,6 +111,7 @@ Plan: 1 of 2
 - [Phase 126]: senderName defaults to application.job.company if resume.headerDisplayName not set
 - [Phase 128]: Build Resume owns optional cover-letter draft state and inserts a dedicated cover-letter step before review/export
 - [Phase 128]: Builder cover-letter guidance is job-linked and non-generative; saving from the builder creates a new template instead of mutating the source
+- [Phase 130]: Cover letter font family is independent from resume font (per-plan truth)
 
 ### Roadmap Evolution
 

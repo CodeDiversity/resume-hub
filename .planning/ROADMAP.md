@@ -240,11 +240,11 @@ Plans:
 **Goal:** Fix cover letter formatting, styling, and content issues: PDF header format with bullet-separated contact parts on separate lines, AI fallback content cleaning, independent font selection for cover letters, and preview-to-PDF fidelity.
 **Requirements**: None (bug fixes and enhancements to existing functionality)
 **Depends on:** Phase 129
-**Plans:** 2/2 plans created
+**Plans:** 2/2 plans complete
 
 Plans:
 - [x] 130-01-PLAN.md -- Wave 1: Backend AI fallback fix, CoverLetterPDF contactParts refactor, fontFamily type addition
-- [ ] 130-02-PLAN.md -- Wave 2: Font selector UI in CoverLetterStep, preview fidelity
+- [x] 130-02-PLAN.md -- Wave 2: Font selector UI in CoverLetterStep, preview fidelity
 
 ---
 
