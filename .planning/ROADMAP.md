@@ -27,7 +27,7 @@
 ### v4.5 AI Auto-Pilot Cover Letters
 
 - [x] **Phase 131: Auto-Pilot Core Infrastructure** - Single-click trigger, all-blocks generation, edit-lock (completed 2026-03-23)
-- [ ] **Phase 132: Resume Bullets Wiring** - Pass resume bullets to AI, smart bullet selection
+- [x] **Phase 132: Resume Bullets Wiring** - Pass resume bullets to AI, smart bullet selection (completed 2026-03-23)
 - [ ] **Phase 133: Per-Block Review UI** - Review UX, confidence indicators, individual block regeneration
 - [ ] **Phase 134: Accept All + Fabrication Prevention** - Accept/Reject All, diff visibility, fabrication warnings
 - [ ] **Phase 135: Error Handling Hardening** - Explicit Ollama errors, Accept All blocked on error
@@ -66,7 +66,7 @@
 2. When AI feature flag is ON, bullet selection is LLM-assisted and ranked by job relevance
 3. When AI feature flag is OFF, bullet selection uses keyword-based matching
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -138,7 +138,7 @@
 | 129 | v4.4 | 2/2 | Complete | 2026-03-23 |
 | 130 | v4.4 | 2/2 | Complete | 2026-03-23 |
 | 131 | 3/3 | Complete    | 2026-03-23 | - |
-| 132 | v4.5 | 0/? | Not started | - |
+| 132 | v4.5 | 1/1 | Complete   | 2026-03-23 |
 | 133 | v4.5 | 0/? | Not started | - |
 | 134 | v4.5 | 0/? | Not started | - |
 | 135 | v4.5 | 0/? | Not started | - |
