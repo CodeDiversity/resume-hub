@@ -1,4 +1,4 @@
-import { IsString, IsArray, IsOptional, MaxLength, ArrayMinSize } from 'class-validator';
+import { IsString, IsArray, IsOptional, MaxLength } from 'class-validator';
 import { CoverLetterContentDto } from '../../cover-letter-templates/dto/cover-letter-content.dto';
 
 export class GenerateDraftDto {

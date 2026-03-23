@@ -1,5 +1,4 @@
-import { Controller, Post, Body, UseGuards, UsePipes, Request } from '@nestjs/common';
-import { ZodValidationPipe } from 'nestjs-zod';
+import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
 import { CoverLetterAiService } from './cover-letter-ai.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AiEnabledGuard } from '../common/guards/ai-enabled.guard';
