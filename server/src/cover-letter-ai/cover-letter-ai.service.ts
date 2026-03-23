@@ -169,14 +169,15 @@ export class CoverLetterAiService {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
+        const rawContent = {
+          salutation: parsed.salutation || fallback.salutation,
+          opening: parsed.opening || fallback.opening,
+          body: Array.isArray(parsed.body) ? parsed.body : fallback.body,
+          closing: parsed.closing || fallback.closing,
+          signature: parsed.signature || fallback.signature,
+        };
         return {
-          content: {
-            salutation: parsed.salutation || fallback.salutation,
-            opening: parsed.opening || fallback.opening,
-            body: Array.isArray(parsed.body) ? parsed.body : fallback.body,
-            closing: parsed.closing || fallback.closing,
-            signature: parsed.signature || fallback.signature,
-          },
+          content: this.cleanContent(rawContent),
           confidence: this.estimateConfidence(parsed),
         };
       }
@@ -184,7 +185,35 @@ export class CoverLetterAiService {
       this.logger.warn('Failed to parse draft response');
     }
 
-    return { content: fallback, confidence: 'low' };
+    return { content: this.cleanContent(fallback), confidence: 'low' };
+  }
+
+  /**
+   * Clean text by converting literal escape sequences to actual characters
+   * and removing control characters that cause rendering issues.
+   */
+  private cleanText(text: string): string {
+    return text
+      // Handle literal \n (backslash followed by n) -> actual newline
+      .replace(/\\n/g, '\n')
+      // Handle literal \r -> actual carriage return (then normalize)
+      .replace(/\\r/g, '\r')
+      // Remove form feed and other control characters (except \n and \r which we handled)
+      .replace(/[\f\x00-\x09\x0B\x0E-\x1F\x7F]/g, '')
+      // Normalize Windows line endings
+      .replace(/\r\n/g, '\n')
+      // Normalize old Mac line endings
+      .replace(/\r/g, '\n');
+  }
+
+  private cleanContent(content: { salutation: string; opening: string; body: string[]; closing: string; signature: string }): { salutation: string; opening: string; body: string[]; closing: string; signature: string } {
+    return {
+      salutation: this.cleanText(content.salutation),
+      opening: this.cleanText(content.opening),
+      body: content.body.map((b) => this.cleanText(b)),
+      closing: this.cleanText(content.closing),
+      signature: this.cleanText(content.signature),
+    };
   }
 
   private estimateConfidence(parsed: unknown): 'high' | 'medium' | 'low' {
