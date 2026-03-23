@@ -227,10 +227,11 @@ Plans:
 **Goal:** AI-powered "Help me start" (job description analysis → keyword suggestions) and "Write a draft" (fills block structure from template + job context). User-initiated, not auto-generated.
 **Requirements**: CL-08
 **Depends on:** Phase 128
-**Plans:** 0 plans
+**Plans:** 2/2 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 129 to break down)
+- [ ] 129-01-PLAN.md -- Backend: CoverLetterAiController + CoverLetterAiService + DTOs + module wiring
+- [ ] 129-02-PLAN.md -- Frontend: AiCoverLetterAssistDialog + coverLetterAi transport + CoverLetterStep integration
 
 ---
 
