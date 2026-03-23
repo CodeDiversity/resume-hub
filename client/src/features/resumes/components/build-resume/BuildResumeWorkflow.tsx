@@ -541,6 +541,46 @@ export default function BuildResumeWorkflow({
     URL.revokeObjectURL(url);
   };
 
+  const exportCoverLetter = async () => {
+    if (!draft.coverLetter.enabled) return;
+
+    // Build sender name from draft.header or fallback to selectedJob.company
+    const senderName = draft.header.headerDisplayName || selectedJob?.company || "Applicant";
+
+    // Use styling from draft for themeColor and fontFamily
+    const themeColor = draft.styling.themeColor;
+    const fontFamily = draft.styling.fontFamily;
+
+    // Create the PDF document using CoverLetterPDF
+    const { CoverLetterPDF } = await import('@/features/coverLetters/components/cover-letter-pdf/CoverLetterPDF');
+
+    const doc = (
+      <Document>
+        <CoverLetterPDF
+          name={senderName}
+          content={draft.coverLetter.content}
+          themeColor={themeColor}
+          fontFamily={fontFamily}
+        />
+      </Document>
+    );
+
+    const blob = await pdf(doc).toBlob();
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    const fileNameBase = (draft.coverLetter.templateName || draft.metadata.name || 'cover-letter')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '') || 'cover-letter';
+    link.href = url;
+    link.download = `${fileNameBase}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Box
       sx={(theme) => ({
@@ -709,6 +749,8 @@ export default function BuildResumeWorkflow({
                   });
                 }}
                 onExport={exportResume}
+                coverLetterEnabled={draft.coverLetter.enabled}
+                onExportCoverLetter={exportCoverLetter}
               />
             )}
           </Paper>

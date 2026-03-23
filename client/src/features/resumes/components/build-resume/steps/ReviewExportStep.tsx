@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, AlertTitle, Box, Button, Stack, Typography, List, ListItem, ListItemIcon, ListItemText, Divider } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import DescriptionIcon from '@mui/icons-material/Description';
 
 import { useAppDispatch } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
@@ -27,6 +28,9 @@ interface ReviewExportStepProps {
   onPreview: () => void;
   onSave: () => Promise<void>;
   onExport: () => Promise<void>;
+  // Cover letter export
+  coverLetterEnabled?: boolean;
+  onExportCoverLetter?: () => Promise<void>;
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'exported';
@@ -55,11 +59,14 @@ export default function ReviewExportStep({
   onPreview,
   onSave,
   onExport,
+  coverLetterEnabled = false,
+  onExportCoverLetter,
 }: ReviewExportStepProps) {
   const dispatch = useAppDispatch();
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [exportingCoverLetter, setExportingCoverLetter] = useState(false);
   const [lastAction, setLastAction] = useState<'save' | 'export' | null>(null);
 
   const controlsBusy = saveStatus === 'saving' || exporting;
@@ -276,6 +283,23 @@ export default function ReviewExportStep({
         >
           {exporting ? 'Exporting...' : 'Export Resume'}
         </Button>
+        {coverLetterEnabled && onExportCoverLetter && (
+          <Button
+            className="workflow-review-export-cover-letter"
+            type="button"
+            variant="outlined"
+            startIcon={<DescriptionIcon />}
+            onClick={() => {
+              setExportingCoverLetter(true);
+              onExportCoverLetter()
+                .finally(() => setExportingCoverLetter(false));
+            }}
+            disabled={controlsBusy || exportingCoverLetter}
+            aria-describedby={controlsBusy ? busyHintId : undefined}
+          >
+            {exportingCoverLetter ? 'Downloading...' : 'Download Cover Letter'}
+          </Button>
+        )}
       </Stack>
       {controlsBusy && (
         <Typography id={busyHintId} variant="caption" color="text.secondary">
