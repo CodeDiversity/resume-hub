@@ -11,7 +11,7 @@ export const pdfStyles = StyleSheet.create({
   },
   header: {
     marginBottom: RESUME_STYLES.SPACING.HEADER_MB,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   senderName: {
     fontSize: RESUME_STYLES.FONT_SIZES.NAME,
@@ -20,7 +20,7 @@ export const pdfStyles = StyleSheet.create({
   },
   date: {
     fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
-    textAlign: 'center',
+    textAlign: 'left',
     marginBottom: RESUME_STYLES.SPACING.SECTION_MB,
   },
   salutation: {
