@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v4.5
 milestone_name: AI Auto-Pilot Cover Letters
-status: not_started
-last_updated: "2026-03-23T18:30:00.000Z"
+status: planning
+last_updated: "2026-03-23T18:45:00.000Z"
 last_activity: 2026-03-23
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,8 +21,8 @@ progress:
 
 ## Current Position
 
-Milestone: v4.5 (AI Auto-Pilot Cover Letters) — Not started
-Phase: Not started (defining requirements)
+Milestone: v4.5 (AI Auto-Pilot Cover Letters) — Planning
+Phase: Not started
 Plan: —
 
 ## Performance Metrics
@@ -46,27 +46,32 @@ Plan: —
 
 ## Current Milestone: v4.5
 
-**Status:** Requirements defined, roadmap in progress
-**Phases:** 131, 132, 133, 134, 135 (planned)
+**Status:** Roadmap defined (5 phases)
+**Coverage:** 15/15 v1 requirements mapped
 
 | Phase | Focus | Requirements |
 |-------|-------|--------------|
 | 131 | Auto-Pilot Core Infrastructure | APLT-01, APLT-02, APLT-08 |
 | 132 | Resume Bullets Wiring | APLT-03, APLT-04 |
-| 133 | Auto-Pilot Trigger + Review UI | APLT-05, APLT-06, APLT-07 |
+| 133 | Per-Block Review UI | APLT-05, APLT-06, APLT-07 |
 | 134 | Accept All + Fabrication Prevention | APLT-09, APLT-10, APLT-11, APLT-12, APLT-13 |
-| 135 | Error Handling | APLT-14, APLT-15 |
+| 135 | Error Handling Hardening | APLT-14, APLT-15 |
 
 ## Accumulated Context
 
 ### Decisions
 
+- [v4.5]: Auto-pilot is explicit opt-in (user must trigger), not automatic on job selection
+- [v4.5]: Smart bullet selection uses LLM-assisted ranking when AI flag ON, keyword matching when OFF
+- [v4.5]: Edit-lock prevents auto-generation if user has manually edited content
+- [v4.5]: Accept All blocked when any block has low confidence
+- [v4.5]: Fabrication warnings highlight specific facts not in resume input
+- [v4.5]: Ollama errors are explicit, not silent fallback
 - [v4.4]: Cover letter templates use structured blocks (salutation, opening, body[], closing, signature) not plain text
 - [v4.4]: Application model extends with optional coverLetterId (mirrors resumeId pattern)
 - [v4.4]: Placeholders use double-brace syntax: {{company}}, {{jobTitle}}, {{hiringManager}}
 - [v4.4]: PDF uses same design tokens as paired resume for visual consistency
 - [v4.4]: Mandatory preview before PDF generation prevents personalization failures
-- [v4.4]: Roadmap revised to 7 phases per user feedback (split from 4 phases)
 - [v4.3]: Two-Column template verified ATS-compliant: flexbox layout, no tables, semantic HTML
 - [v4.3]: Bold template uses 12px full-height left accent bar, single-column layout
 - [v4.3]: Executive template with centered header, full-width accent line, formal serif name
@@ -94,12 +99,16 @@ Plan: —
 
 ### Roadmap Evolution
 
+- Phase 135 added: error handling hardening (Ollama explicit errors)
+- Phase 134 added: Accept All + fabrication prevention
+- Phase 133 added: per-block review UI with confidence indicators
+- Phase 132 added: resume bullets wiring with smart selection
+- Phase 131 added: auto-pilot core infrastructure
 - Phase 130 added: cover letter formatting and styling and contents
 - Phase 129 added: ai assistance for cover letters in build resume flow
-- Phase 128 added: cover letter integration into build resume flow (split from original scope — AI assistance moved to Phase 129)
-- Phase 127 added: opportunity to refactor the tempalte for resume feature and make it more seamless to add new templates in the future
-- Phase 128 completed: cover letter integration into build resume flow
-- v4.4 extended beyond the original 120-126 roadmap with builder integration follow-up phases 128 and 129
+- Phase 128 added: cover letter integration into build resume flow
+- Phase 127 added: template folder refactor
+- v4.4 completed: Cover Letters (Phases 120-130)
 - v4.3 completed: Template Variety (Phases 115, 116, 117, 118)
 - v4.2 completed: Template Experience (Phases 110, 111, 112, 113, 114)
 - v4.1 completed: Legal Pages + Password Reset (Phases 106, 107-109, 01)
@@ -133,6 +142,6 @@ Plan: —
 
 ## Session Continuity
 
-- **Last Action:** Quick task 51 — Added Download Cover Letter button to Review & Export step
+- **Last Action:** Created v4.5 roadmap (5 phases, 15 requirements mapped)
 - **Last activity:** 2026-03-23
-- **Next Step:** Plan and execute Phase 129 if AI-assisted cover-letter help is still desired
+- **Next Step:** Plan Phase 131 with `/gsd:plan-phase 131`
