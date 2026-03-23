@@ -9,18 +9,22 @@ export const pdfStyles = StyleSheet.create({
     lineHeight: 1.5,
     color: RESUME_STYLES.COLORS.TEXT_PRIMARY,
   },
-  header: {
-    marginBottom: RESUME_STYLES.SPACING.HEADER_MB,
-    textAlign: 'left',
-  },
   senderName: {
     fontSize: RESUME_STYLES.FONT_SIZES.NAME,
     fontWeight: 'bold',
     marginBottom: 4,
   },
+  contactInfo: {
+    fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
+    marginBottom: 2,
+  },
   date: {
     fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
     textAlign: 'left',
+    marginBottom: RESUME_STYLES.SPACING.SECTION_MB,
+  },
+  recipientCompany: {
+    fontSize: RESUME_STYLES.FONT_SIZES.BODY,
     marginBottom: RESUME_STYLES.SPACING.SECTION_MB,
   },
   salutation: {

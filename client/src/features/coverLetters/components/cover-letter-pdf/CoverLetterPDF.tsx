@@ -4,6 +4,9 @@ import { pdfStyles } from '@/features/coverLetters/components/cover-letter-pdf/C
 
 export interface CoverLetterPDFProps {
   name: string;
+  contactInfo?: string;
+  date?: string;
+  recipientCompany?: string;
   content: CoverLetterContent;
   themeColor: string;
   fontFamily: string;
@@ -11,11 +14,18 @@ export interface CoverLetterPDFProps {
 
 /**
  * Renders a cover letter as a PDF document using @react-pdf/renderer.
- * ATS-friendly: plain text structure, no tables, no decorative elements.
+ * Standard US business letter format: sender info top-left, then date, recipient, salutation.
  */
-export function CoverLetterPDF({ name, content, themeColor, fontFamily }: CoverLetterPDFProps) {
-  const today = new Date();
-  const formattedDate = today.toLocaleDateString('en-US', {
+export function CoverLetterPDF({
+  name,
+  contactInfo,
+  date,
+  recipientCompany,
+  content,
+  themeColor,
+  fontFamily,
+}: CoverLetterPDFProps) {
+  const formattedDate = date || new Date().toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -24,13 +34,21 @@ export function CoverLetterPDF({ name, content, themeColor, fontFamily }: CoverL
   return (
     <Document title={`${name} - Cover Letter`} author={name}>
       <Page size="A4" style={{ ...pdfStyles.page, fontFamily }}>
-        {/* Header with sender name */}
-        <View style={pdfStyles.header}>
-          <Text style={{ ...pdfStyles.senderName, color: themeColor }}>{name}</Text>
-        </View>
+        {/* Sender name (larger, left-aligned) */}
+        <Text style={{ ...pdfStyles.senderName, color: themeColor }}>{name}</Text>
+
+        {/* Contact info (left-aligned) */}
+        {contactInfo && (
+          <Text style={pdfStyles.contactInfo}>{contactInfo}</Text>
+        )}
 
         {/* Date */}
         <Text style={pdfStyles.date}>{formattedDate}</Text>
+
+        {/* Recipient company */}
+        {recipientCompany && (
+          <Text style={pdfStyles.recipientCompany}>{recipientCompany}</Text>
+        )}
 
         {/* Salutation */}
         <Text style={pdfStyles.salutation}>{content.salutation}</Text>

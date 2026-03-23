@@ -544,8 +544,19 @@ export default function BuildResumeWorkflow({
   const exportCoverLetter = async () => {
     if (!draft.coverLetter.enabled) return;
 
-    // Build sender name from draft.header or fallback to selectedJob.company
-    const senderName = draft.header.headerDisplayName || selectedJob?.company || "Applicant";
+    // Sender info from header
+    const senderName = draft.header.headerDisplayName || "Applicant";
+    const contactParts = [
+      draft.header.headerEmail,
+      draft.header.headerPhone,
+      draft.header.headerLocation,
+      draft.header.headerLinkedIn,
+      draft.header.headerWebsite,
+    ].filter(Boolean);
+    const contactInfo = contactParts.join(' • ');
+
+    // Recipient company from selected job
+    const recipientCompany = selectedJob?.company;
 
     // Use styling from draft for themeColor and fontFamily
     const themeColor = draft.styling.themeColor;
@@ -558,6 +569,8 @@ export default function BuildResumeWorkflow({
       <Document>
         <CoverLetterPDF
           name={senderName}
+          contactInfo={contactInfo}
+          recipientCompany={recipientCompany}
           content={draft.coverLetter.content}
           themeColor={themeColor}
           fontFamily={fontFamily}

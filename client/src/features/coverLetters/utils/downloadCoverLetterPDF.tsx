@@ -30,13 +30,24 @@ export async function downloadCoverLetterPDF(
       }
     }
 
-    // Build sender name from resume header or fallback to company
-    const senderName = resume?.headerDisplayName ?? application.job.company;
+    // Build sender info from resume header
+    const senderName = resume?.headerDisplayName ?? "Applicant";
+    const header = resume?.header;
+    const contactParts = [
+      header?.email,
+      header?.phone,
+      header?.location,
+      header?.linkedInUrl,
+      header?.websiteUrl,
+    ].filter(Boolean);
+    const contactInfo = contactParts.join(' • ');
 
     // Create the PDF document
     const doc = (
       <CoverLetterPDF
         name={senderName}
+        contactInfo={contactInfo}
+        recipientCompany={application.job.company}
         content={content}
         themeColor={themeColor}
         fontFamily={fontFamily}
