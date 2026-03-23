@@ -740,6 +740,8 @@ export default function BuildResumeWorkflow({
                 coverLetter={draft.coverLetter}
                 onDraftChange={actions.updateCoverLetterDraft}
                 selectedJob={selectedJob}
+                bullets={bullets}
+                workHistoryBulletIds={draft.selections.workHistoryBulletIds}
               />
             )}
 
