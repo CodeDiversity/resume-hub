@@ -12,7 +12,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ### v4.5 AI Auto-Pilot Cover Letters
 
-- (in progress)
+- ✓ APLT-03: Resume bullets passed to generateDraft when auto-pilot triggers — phase 132
+- ✓ APLT-04: Bullet selection — keyword-based (AI flag OFF) and LLM-assisted (AI flag ON) — phase 132
 
 ### v4.4 Cover Letters
 
