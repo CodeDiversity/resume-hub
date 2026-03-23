@@ -52,9 +52,11 @@ Declared values (MUI `sx` prop scale, multiples of 4):
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Body | 14px | 400 (regular) | 1.5 |
-| Label | 12px | 500 (medium) | 1.4 |
-| Heading (block labels) | 14px | 500 (medium) | 1.4 |
+| Label | 12px | 400 (regular) | 1.4 |
+| Heading (block labels) | 14px | 600 (semibold) | 1.4 |
 | Display (AlertTitle) | 16px | 600 (semibold) | 1.3 |
+
+**Font weights: 400 (regular), 600 (semibold) — 2 weights total.**
 
 **Note:** Using existing MUI theme defaults (Roboto). Body text uses MUI `typography.body1` defaults (14px, 400). No custom font imports required.
 
