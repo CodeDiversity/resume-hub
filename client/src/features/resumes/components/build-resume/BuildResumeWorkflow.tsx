@@ -317,7 +317,8 @@ export default function BuildResumeWorkflow({
       saveDraft();
     }, 2000);
     return () => {
-      if (stylingSaveTimeoutRef.current) {
+      // Only clear timeout if we were actually dirty (prevent unnecessary churn when savedStyling changes)
+      if (isDirty && stylingSaveTimeoutRef.current) {
         clearTimeout(stylingSaveTimeoutRef.current);
       }
     };
