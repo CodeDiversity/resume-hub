@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v4.5
 milestone_name: AI Auto-Pilot Cover Letters
 status: completed
-last_updated: "2026-03-23T17:39:22.552Z"
+last_updated: "2026-03-23T19:06:14.180Z"
 last_activity: 2026-03-23
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
+  total_plans: 3
+  completed_plans: 3
 ---
 
 # Project State: Resume Hub
@@ -23,7 +23,7 @@ progress:
 
 Milestone: v4.5 (AI Auto-Pilot Cover Letters) — Planning
 Phase: 131 (Auto-Pilot Core Infrastructure)
-Plan: 02 (complete)
+Plan: 03 (complete)
 
 ## Performance Metrics
 
@@ -45,6 +45,7 @@ Plan: 02 (complete)
 | 130 | Font independence | Cover letter font independent from resume |
 | Phase 131 P01 | Auto-Pilot button and generateDraft wiring | 2 files |
 | Phase 131 P02 | Review Draft Banner and per-block highlighting | 1 min | 3 tasks | 3 files |
+| Phase 131 P03 | BlockHighlightWrapper wiring into CoverLetterContentFields | 12 min | 3 tasks | 2 files |
 
 ## Current Milestone: v4.5
 
@@ -103,6 +104,9 @@ Plan: 02 (complete)
 - [Phase 131 P02]: Accept All applies generatedDraft to form and marks hasUserEdited=true
 - [Phase 131 P02]: Edit dismisses banner but keeps draft for manual user review
 - [Phase 131 P02]: Discard clears draft, overallConfidence, and banner (hasUserEdited preserved)
+- [Phase 131 P03]: BlockHighlightWrapper wraps all 5 TextField blocks with isModified={showReviewBanner} and confidence={overallConfidence}
+- [Phase 131 P03]: Body sections wrap entire Box (TextField + delete IconButton) inside BlockHighlightWrapper to keep delete action in highlighted region
+- [Phase 131 P03]: showReviewBanner and overallConfidence plumbed from CoverLetterStep state to CoverLetterContentFields props
 
 ### Roadmap Evolution
 
@@ -149,6 +153,6 @@ Plan: 02 (complete)
 
 ## Session Continuity
 
-- **Last Action:** Completed 131-02: Review Draft Banner UI and Per-Block Highlighting
+- **Last Action:** Completed 131-03: BlockHighlightWrapper wiring into CoverLetterContentFields
 - **Last activity:** 2026-03-23
-- **Next Step:** Execute `/gsd:execute-phase 131-03` for per-block review UI
+- **Next Step:** Execute `/gsd:execute-phase 131-04` for next plan in Phase 131
