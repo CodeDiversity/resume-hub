@@ -38,15 +38,15 @@ created: 2026-03-22
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 128-01-01 | 01 | 0 | BRW-01 / BRW-02 draft plumbing | unit | `cd client && npm run test:run -- builderSlice --reporter=dot` | ✅ existing | ⬜ pending |
-| 128-01-02 | 01 | 0 | BRW-01 workflow stage insertion | integration | `cd client && npm run test:run -- BuildResumeWorkflow --reporter=dot` | ✅ existing | ⬜ pending |
-| 128-01-03 | 01 | 0 | workflow-regression-coverage | integration | `cd client && npm run test:run -- BuildResumeWorkflow.job-context BuildResumeWorkflow.a11y --reporter=dot` | ✅ existing | ⬜ pending |
-| 128-02-01 | 02 | 0 | BRW-02 shared-editor-extraction | integration | `cd client && npm run test:run -- TemplateFormDialog --reporter=dot` | ✅ existing | ⬜ pending |
-| 128-02-02 | 02 | 0 | BRW-02 generic-preview-renderer | integration | `cd client && npm run test:run -- CoverLetterPreviewModal --reporter=dot` | ✅ existing | ⬜ pending |
-| 128-02-03 | 02 | 0 | shared-component-regression | integration | `cd client && npm run test:run -- TemplateFormDialog CoverLetterPreviewModal --reporter=dot` | ✅ existing | ⬜ pending |
-| 128-03-01 | 03 | 1 | BRW-01 checkbox-driven optional step | integration | `cd client && npm run test:run -- CoverLetterStep --reporter=dot` | ❌ W0 | ⬜ pending |
-| 128-03-02 | 03 | 1 | BRW-03 job-linked-guidance-and-preview | integration | `cd client && npm run test:run -- CoverLetterStep CoverLetterPreviewModal --reporter=dot` | ❌ W0 | ⬜ pending |
-| 128-03-03 | 03 | 1 | final-builder-integration | integration | `cd client && npm run test:run -- BuildResumeWorkflow BuildResumeWorkflow.a11y CoverLetterStep --reporter=dot` | ❌ W0 | ⬜ pending |
+| 128-01-01 | 01 | 1 | BRW-01 / BRW-02 draft plumbing | unit | `cd client && npm run test:run -- builderSlice --reporter=dot` | ✅ existing | ⬜ pending |
+| 128-01-02 | 01 | 1 | BRW-01 workflow stage insertion | integration | `cd client && npm run test:run -- BuildResumeWorkflow --reporter=dot` | ✅ existing | ⬜ pending |
+| 128-01-03 | 01 | 1 | workflow-regression-coverage | integration | `cd client && npm run test:run -- BuildResumeWorkflow.job-context BuildResumeWorkflow.a11y --reporter=dot` | ✅ existing | ⬜ pending |
+| 128-02-01 | 02 | 1 | BRW-02 shared-editor-extraction | integration | `cd client && npm run test:run -- TemplateFormDialog --reporter=dot` | ✅ existing | ⬜ pending |
+| 128-02-02 | 02 | 1 | BRW-02 generic-preview-renderer | integration | `cd client && npm run test:run -- CoverLetterPreviewModal --reporter=dot` | ✅ existing | ⬜ pending |
+| 128-02-03 | 02 | 1 | shared-component-regression | integration | `cd client && npm run test:run -- TemplateFormDialog CoverLetterPreviewModal --reporter=dot` | ✅ existing | ⬜ pending |
+| 128-03-01 | 03 | 2 | BRW-01 checkbox-driven optional step | integration | `cd client && npm run test:run -- CoverLetterStep --reporter=dot` | ❌ W0 | ⬜ pending |
+| 128-03-02 | 03 | 2 | BRW-03 job-linked-guidance-and-preview | integration | `cd client && npm run test:run -- CoverLetterStep CoverLetterPreviewModal --reporter=dot` | ❌ W0 | ⬜ pending |
+| 128-03-03 | 03 | 2 | final-builder-integration | integration | `cd client && npm run test:run -- BuildResumeWorkflow BuildResumeWorkflow.a11y CoverLetterStep --reporter=dot` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
