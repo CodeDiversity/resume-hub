@@ -4,7 +4,7 @@ import { pdfStyles } from '@/features/coverLetters/components/cover-letter-pdf/C
 
 export interface CoverLetterPDFProps {
   name: string;
-  contactInfo?: string;
+  contactParts?: string[];
   date?: string;
   recipientCompany?: string;
   content: CoverLetterContent;
@@ -18,7 +18,7 @@ export interface CoverLetterPDFProps {
  */
 export function CoverLetterPDF({
   name,
-  contactInfo,
+  contactParts,
   date,
   recipientCompany,
   content,
@@ -37,9 +37,15 @@ export function CoverLetterPDF({
         {/* Sender name (larger, left-aligned) */}
         <Text style={{ ...pdfStyles.senderName, color: themeColor }}>{name}</Text>
 
-        {/* Contact info (left-aligned) */}
-        {contactInfo && (
-          <Text style={pdfStyles.contactInfo}>{contactInfo}</Text>
+        {/* Contact info (left-aligned, each part on separate line) */}
+        {contactParts && contactParts.length > 0 && (
+          <View style={pdfStyles.contactPartsContainer}>
+            {contactParts.map((part, index) => (
+              <Text key={index} style={pdfStyles.contactPart}>
+                {part}
+              </Text>
+            ))}
+          </View>
         )}
 
         {/* Date */}

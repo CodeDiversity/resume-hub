@@ -18,6 +18,13 @@ export const pdfStyles = StyleSheet.create({
     fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
     marginBottom: 2,
   },
+  contactPartsContainer: {
+    marginBottom: 2,
+  },
+  contactPart: {
+    fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
+    lineHeight: 1.4,
+  },
   date: {
     fontSize: RESUME_STYLES.FONT_SIZES.SUBTITLE,
     textAlign: 'left',
