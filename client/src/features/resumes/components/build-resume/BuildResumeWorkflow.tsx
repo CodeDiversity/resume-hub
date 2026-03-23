@@ -180,6 +180,11 @@ export default function BuildResumeWorkflow({
   // Debounce refs for auto-save
   const stylingSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sectionsSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Keep ref to saveDraft to prevent effect re-runs when saveDraft reference changes
+  const saveDraftRef = useRef(saveDraft);
+  useEffect(() => {
+    saveDraftRef.current = saveDraft;
+  });
 
   // 3. Side effects
   useEffect(() => {
@@ -314,7 +319,7 @@ export default function BuildResumeWorkflow({
       clearTimeout(stylingSaveTimeoutRef.current);
     }
     stylingSaveTimeoutRef.current = setTimeout(() => {
-      saveDraft();
+      saveDraftRef.current();
     }, 2000);
     return () => {
       // Only clear timeout if we were actually dirty (prevent unnecessary churn when savedStyling changes)
@@ -322,7 +327,7 @@ export default function BuildResumeWorkflow({
         clearTimeout(stylingSaveTimeoutRef.current);
       }
     };
-  }, [draft.styling, savedStyling, saveDraft]);
+  }, [draft.styling, savedStyling]);
 
   // Auto-save for section order changes (TPL-05): debounce 2s after section reorder
   useEffect(() => {
@@ -330,14 +335,14 @@ export default function BuildResumeWorkflow({
       clearTimeout(sectionsSaveTimeoutRef.current);
     }
     sectionsSaveTimeoutRef.current = setTimeout(() => {
-      saveDraft();
+      saveDraftRef.current();
     }, 2000);
     return () => {
       if (sectionsSaveTimeoutRef.current) {
         clearTimeout(sectionsSaveTimeoutRef.current);
       }
     };
-  }, [draft.sections, saveDraft]);
+  }, [draft.sections]);
 
   // 4. Derived state
   const currentIndex = STAGES.findIndex(
