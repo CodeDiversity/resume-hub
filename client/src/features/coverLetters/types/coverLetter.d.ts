@@ -9,7 +9,8 @@ export interface CoverLetterContent {
 export type BlockName = 'salutation' | 'opening' | 'body' | 'closing' | 'signature';
 
 export interface RegenerateBlockResponse {
-  content: string;
+  /** String for single-block content, string[] for body paragraphs */
+  content: string | string[];
   confidence: 'high' | 'medium' | 'low';
   fabricatedFacts: string[];
   /** Error message if generation failed. Present for future extensibility — currently

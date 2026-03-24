@@ -21,8 +21,8 @@ export const FabricationSummaryPanel: React.FC<FabricationSummaryPanelProps> = (
       sx={{
         mb: 2,
         border: '1px solid',
-        borderColor: 'status.error',
-        backgroundColor: 'alpha(#B22222, 0.08)',
+        borderColor: 'error.main',
+        backgroundColor: 'error.lighter',
       }}
     >
       <Box

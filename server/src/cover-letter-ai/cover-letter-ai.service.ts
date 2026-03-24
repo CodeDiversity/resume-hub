@@ -94,19 +94,24 @@ export class CoverLetterAiService {
   async regenerateBlock(
     userId: string,
     dto: RegenerateBlockDto,
-  ): Promise<{ content: string; confidence: 'high' | 'medium' | 'low'; fabricatedFacts: string[] }> {
+  ): Promise<{ content: string | string[]; confidence: 'high' | 'medium' | 'low'; fabricatedFacts: string[] }> {
     this.logger.log(`Regenerating block ${dto.blockName} for user ${userId}`);
 
     // Truncate job description
     const truncatedDescription = dto.jobDescription.substring(0, 3000);
 
     // Get the current block content from templateBlocks
-    const currentBlockContent = dto.templateBlocks[dto.blockName] || '';
+    // body is string[] (multiple paragraphs), other blocks are string
+    const rawBlockContent = dto.templateBlocks[dto.blockName];
+    const isBody = dto.blockName === 'body';
+    const templateBlock = isBody && Array.isArray(rawBlockContent)
+      ? rawBlockContent.join('\n\n')
+      : (typeof rawBlockContent === 'string' ? rawBlockContent : '');
 
     // Build prompt for single block - pass other blocks as context for tone consistency
     const prompt = buildSingleBlockPrompt({
       blockName: dto.blockName,
-      templateBlock: currentBlockContent,
+      templateBlock,
       jobDescription: truncatedDescription,
       jobTitle: dto.jobTitle,
       company: dto.company,
@@ -118,10 +123,14 @@ export class CoverLetterAiService {
       const result = await this.ollamaWriterService.callOllamaWithTimeout(prompt, 60000);
       if (!result || typeof result !== 'object') {
         this.logger.error('Invalid response from Ollama');
-        return { content: currentBlockContent, confidence: 'low', fabricatedFacts: [] };
+        return { content: isBody ? [templateBlock] : templateBlock, confidence: 'low', fabricatedFacts: [] };
       }
 
-      const parsed = this.parseSingleBlockResponse(result, currentBlockContent);
+      const parsed = this.parseSingleBlockResponse(result, templateBlock);
+      // For body block, split the returned string back into paragraphs
+      if (isBody) {
+        return { ...parsed, content: parsed.content.split('\n\n').filter(p => p.trim()) };
+      }
       return parsed;
     } catch (error) {
       this.logger.error(`Block regeneration error: ${error}`);

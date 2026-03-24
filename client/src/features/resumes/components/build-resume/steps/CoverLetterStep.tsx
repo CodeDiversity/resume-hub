@@ -157,6 +157,13 @@ export default function CoverLetterStep({
   const [fabricatedFactsByBlock, setFabricatedFactsByBlock] = useState<Record<string, string[]>>({});
   const [originalContentPerBlock, setOriginalContentPerBlock] = useState<Record<string, string>>({});
 
+  // Populate form fields from generated draft so user sees AI content immediately
+  useEffect(() => {
+    if (generatedDraft) {
+      setValue('content', generatedDraft, { shouldDirty: true });
+    }
+  }, [generatedDraft, setValue]);
+
   const handleAcceptDraft = useCallback((content: CoverLetterContent) => {
     setValue('content', content, { shouldDirty: true });
     onDraftChange({
@@ -168,14 +175,17 @@ export default function CoverLetterStep({
 
   const handleAcceptAll = useCallback(() => {
     if (generatedDraft) {
-      setValue('content', generatedDraft, { shouldDirty: true });
+      // Capture content before clearing generatedDraft (closures capture variable reference)
+      const contentToAccept = generatedDraft;
+      // Clear generatedDraft FIRST so useEffect doesn't re-fire after setValue triggers re-render
+      setGeneratedDraft(null);
+      setShowReviewBanner(false);
+      setValue('content', contentToAccept, { shouldDirty: true });
       onDraftChange({
-        content: generatedDraft,
+        content: contentToAccept,
         dirty: true,
         hasUserEdited: true,  // User accepted AI content
       });
-      setShowReviewBanner(false);
-      setGeneratedDraft(null);
       setFabricatedFactsByBlock({});
       setOriginalContentPerBlock({});
     }
@@ -237,13 +247,20 @@ export default function CoverLetterStep({
     }
 
     try {
+      // Ensure body array has at least one element to satisfy server-side @ArrayMinSize(1) validation
+      const templateBlocks = {
+        ...watchedContent,
+        body: watchedContent.body.length > 0 ? watchedContent.body : [''],
+      };
+      // Truncate each bullet to 500 chars to satisfy server-side @MaxLength(500) validation
+      const truncatedBullets = resumeBullets.map(b => b.slice(0, 500));
       const result = await regenerateBlock({
         blockName,
-        templateBlocks: watchedContent,
+        templateBlocks,
         jobDescription: selectedJob.jobDescription ?? '',
         jobTitle: selectedJob.title ?? '',
         company: selectedJob.company ?? '',
-        resumeBullets,
+        resumeBullets: truncatedBullets,
         otherBlocksContext,
       });
 
@@ -375,12 +392,21 @@ export default function CoverLetterStep({
 
     try {
       const currentValues = getValues();
+      // Ensure body array has at least one element to satisfy server-side @ArrayMinSize(1) validation
+      const templateBlocks = {
+        ...currentValues.content,
+        body: currentValues.content.body.length > 0
+          ? currentValues.content.body
+          : [''],
+      };
+      // Truncate each bullet to 500 chars to satisfy server-side @MaxLength(500) validation
+      const truncatedBullets = resumeBullets.map(b => b.slice(0, 500));
       const result = await generateDraft({
-        templateBlocks: currentValues.content,
+        templateBlocks,
         jobDescription: selectedJob.jobDescription ?? '',
         jobTitle: selectedJob.title ?? '',
         company: selectedJob.company ?? '',
-        resumeBullets,
+        resumeBullets: truncatedBullets,
       });
       setGeneratedDraft(result.content);
       setOverallConfidence(result.confidence);
@@ -452,13 +478,9 @@ export default function CoverLetterStep({
     }
   };
 
-  // Auto-Pilot button state: disabled when no job, cover letter disabled, or user has edited
-  const canAutoPilot = coverLetter.enabled && selectedJob && !coverLetter.hasUserEdited;
-  const autoPilotTooltip = !selectedJob
-    ? 'Select a job first'
-    : coverLetter.hasUserEdited
-      ? 'Unlock to Auto-Pilot'
-      : '';
+  // Auto-Pilot button state: disabled when no job or cover letter disabled
+  const canAutoPilot = coverLetter.enabled && selectedJob;
+  const autoPilotTooltip = !selectedJob ? 'Select a job first' : '';
 
   return (
     <Stack spacing={3}>

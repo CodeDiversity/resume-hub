@@ -92,7 +92,7 @@ export class OllamaResumeWriterService implements OnModuleInit {
         throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
       }
 
-      return await response.json();
+      return this.parseOllamaStream(await response.text());
     } catch (error) {
       clearTimeout(timeoutId);
 
@@ -133,7 +133,7 @@ export class OllamaResumeWriterService implements OnModuleInit {
         throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
       }
 
-      return await response.json();
+      return this.parseOllamaStream(await response.text());
     } catch (error) {
       clearTimeout(timeoutId);
 
@@ -145,6 +145,35 @@ export class OllamaResumeWriterService implements OnModuleInit {
       }
       throw new Error('Unknown error during fetch');
     }
+  }
+
+  /**
+   * Parse Ollama NDJSON streaming response — returns the final message object.
+   * Ollama /api/chat returns NDJSON lines: {"message":{"content":"..."},"done":false}\n...
+   * Content is accumulated across all chunks; only the final done:true line signals completion.
+   */
+  private parseOllamaStream(text: string): object {
+    const lines = text.split('\n').filter(line => line.trim().length > 0);
+    let accumulatedContent = '';
+
+    for (const line of lines) {
+      try {
+        const parsed = JSON.parse(line);
+        // Accumulate content from streaming chunks (done:false)
+        if (typeof parsed.message?.content === 'string') {
+          accumulatedContent += parsed.message.content;
+        }
+        if (parsed.done === true) {
+          // Return a synthetic object with the accumulated content
+          return { message: { content: accumulatedContent } };
+        }
+      } catch {
+        // Skip malformed lines
+      }
+    }
+
+    const preview = text.length > 200 ? text.slice(0, 200) + '...' : text;
+    throw new Error(`Ollama stream did not end with done:true: "${preview}"`);
   }
 
   /**

@@ -3,8 +3,8 @@ import { CoverLetterContentDto } from '../../cover-letter-templates/dto/cover-le
 
 export class RegenerateBlockDto {
   @IsString()
-  @IsIn(['salutation', 'opening', 'closing', 'signature'])
-  blockName: 'salutation' | 'opening' | 'closing' | 'signature';
+  @IsIn(['salutation', 'opening', 'body', 'closing', 'signature'])
+  blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature';
 
   @IsString()
   @MaxLength(5000)

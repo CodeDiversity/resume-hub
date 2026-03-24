@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Box, Button, Chip, CircularProgress, IconButton, Typography } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
@@ -20,10 +20,40 @@ export interface BlockHighlightWrapperProps {
   onRegenerate?: () => void;
   /** Whether this block is currently regenerating */
   isRegenerating?: boolean;
+  /** Pre-AI template content — for diff display */
+  originalContent?: string;
+  /** AI-generated draft content — for diff "after" view */
+  draftContent?: string;
+  /** Fabricated facts flagged by AI for this block */
+  fabricatedFacts?: string[];
 }
 
+const DiffView = ({ before, after }: { before: string; after: string }) => (
+  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+    <Box
+      sx={{
+        backgroundColor: 'action.hover',
+        borderRadius: 0.5,
+        px: 1,
+        py: 0.5,
+      }}
+    >
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ textDecoration: 'line-through', whiteSpace: 'pre-wrap' }}
+      >
+        {before}
+      </Typography>
+    </Box>
+    <Typography variant="body2" color="text.primary" sx={{ whiteSpace: 'pre-wrap' }}>
+      {after}
+    </Typography>
+  </Box>
+);
+
 export const BlockHighlightWrapper: React.FC<BlockHighlightWrapperProps> = ({
-  label,
+  label: _label,
   confidence = 'high',
   isModified,
   children,
@@ -32,8 +62,14 @@ export const BlockHighlightWrapper: React.FC<BlockHighlightWrapperProps> = ({
   onReject,
   onRegenerate,
   isRegenerating = false,
+  originalContent,
+  draftContent,
+  fabricatedFacts,
 }) => {
+  const [diffExpanded, setDiffExpanded] = useState(false);
   const showPerBlockControls = reviewMode === 'per-block' && isModified;
+  const hasFabricatedFacts = fabricatedFacts && fabricatedFacts.length > 0;
+  const showDiffToggle = reviewMode === 'per-block' && isModified && originalContent !== undefined;
 
   return (
     <Box sx={{ position: 'relative' }}>
@@ -68,13 +104,30 @@ export const BlockHighlightWrapper: React.FC<BlockHighlightWrapperProps> = ({
       >
         {showPerBlockControls ? (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            {/* Row 1: Confidence chip + Accept/Reject/Regenerate buttons */}
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1, pt: 1, pr: 1 }}>
+            {/* Row 1: Confidence chip + fabrication chip + Accept/Reject/Regenerate buttons */}
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1, pt: 1, pr: 1, flexWrap: 'wrap' }}>
+              {hasFabricatedFacts && (
+                <Chip
+                  size="small"
+                  color="error"
+                  label={`${fabricatedFacts.length} fabricated fact${fabricatedFacts.length > 1 ? 's' : ''}`}
+                />
+              )}
               <Chip
                 size="small"
                 label={`Confidence: ${CONFIDENCE_LABELS[confidence]}`}
                 color={CONFIDENCE_CHIP_COLORS[confidence]}
               />
+              {showDiffToggle && (
+                <Button
+                  size="small"
+                  color="inherit"
+                  onClick={() => setDiffExpanded(!diffExpanded)}
+                  sx={{ textTransform: 'none' }}
+                >
+                  {diffExpanded ? 'Hide changes' : 'See changes'}
+                </Button>
+              )}
               <Button
                 size="small"
                 variant="contained"
@@ -107,6 +160,12 @@ export const BlockHighlightWrapper: React.FC<BlockHighlightWrapperProps> = ({
                 )}
               </IconButton>
             </Box>
+            {/* Diff view — shown between controls and content */}
+            {diffExpanded && originalContent && (
+              <Box sx={{ px: 2 }}>
+                <DiffView before={originalContent} after={draftContent ?? ''} />
+              </Box>
+            )}
             {/* Row 2: The actual content */}
             {children}
           </Box>
