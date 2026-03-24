@@ -12,6 +12,7 @@ export interface GenerateDraftResponse {
   content: CoverLetterContent;
   confidence: 'high' | 'medium' | 'low';
   blockConfidence: Record<BlockName, 'high' | 'medium' | 'low'>;
+  fabricatedFactsByBlock: Record<BlockName, string[]>;
 }
 
 /**
@@ -63,7 +64,7 @@ export async function generateDraft(params: {
 }
 
 export type RegenerateBlockParams = {
-  blockName: 'salutation' | 'opening' | 'closing' | 'signature';
+  blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature';
   templateBlocks: CoverLetterContent;
   jobDescription: string;
   jobTitle: string;

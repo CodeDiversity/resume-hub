@@ -13,6 +13,7 @@ import {
 } from 'react-hook-form';
 
 import { BlockHighlightWrapper } from './BlockHighlightWrapper';
+import { FabricationSummaryPanel } from './FabricationSummaryPanel';
 import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
 
 const PLACEHOLDERS = {
@@ -43,15 +44,21 @@ interface CoverLetterContentFieldsProps<TFieldValues extends FieldValues> {
   /** Review mode: 'banner' (Accept All) or 'per-block' (individual Accept/Reject/Regenerate) */
   reviewMode?: 'banner' | 'per-block';
   /** Callback when user accepts a single block - receives blockName and content to apply */
-  onAcceptBlock?: (blockName: string, content: string) => void;
+  onAcceptBlock?: (blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature', content: string) => void;
   /** Callback when user rejects a single block - receives blockName to revert */
-  onRejectBlock?: (blockName: string) => void;
+  onRejectBlock?: (blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature') => void;
   /** Callback when user requests regeneration of a single block */
-  onRegenerateBlock?: (blockName: string) => void;
+  onRegenerateBlock?: (blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature') => void;
   /** Which block is currently regenerating (for showing loading state) */
   isRegeneratingBlock?: 'salutation' | 'opening' | 'body' | 'closing' | 'signature' | null;
   /** The generated draft content for passing to onAcceptBlock */
   generatedDraft?: CoverLetterContent;
+  /** Original template content per block — for diff display */
+  originalContentPerBlock?: Partial<Record<'salutation' | 'opening' | 'body' | 'closing' | 'signature', string>>;
+  /** Fabricated facts per block — from AI response */
+  fabricatedFactsPerBlock?: Partial<Record<'salutation' | 'opening' | 'body' | 'closing' | 'signature', string[]>>;
+  /** AI-generated draft content per block — for diff "after" view */
+  draftContentPerBlock?: Partial<Record<'salutation' | 'opening' | 'body' | 'closing' | 'signature', string>>;
 }
 
 function getMessageAtPath(source: unknown, path: string): string | undefined {
@@ -94,6 +101,9 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
   onRegenerateBlock,
   isRegeneratingBlock = null,
   generatedDraft,
+  originalContentPerBlock,
+  fabricatedFactsPerBlock,
+  draftContentPerBlock,
 }: CoverLetterContentFieldsProps<TFieldValues>) {
   const bodySections = (watch(fieldNames.body) as string[] | undefined) ?? [''];
 
@@ -123,6 +133,9 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      {reviewMode === 'per-block' && fabricatedFactsPerBlock && (
+        <FabricationSummaryPanel fabricatedFactsByBlock={fabricatedFactsPerBlock} />
+      )}
       <Controller
         name={fieldNames.salutation}
         control={control}
@@ -137,6 +150,9 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
             onReject={() => onRejectBlock?.('salutation')}
             onRegenerate={() => onRegenerateBlock?.('salutation')}
             isRegenerating={isRegeneratingBlock === 'salutation'}
+            originalContent={originalContentPerBlock?.salutation}
+            fabricatedFacts={fabricatedFactsPerBlock?.salutation}
+            draftContent={draftContentPerBlock?.salutation}
           >
             <TextField
               {...field}
@@ -166,6 +182,9 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
             onReject={() => onRejectBlock?.('opening')}
             onRegenerate={() => onRegenerateBlock?.('opening')}
             isRegenerating={isRegeneratingBlock === 'opening'}
+            originalContent={originalContentPerBlock?.opening}
+            fabricatedFacts={fabricatedFactsPerBlock?.opening}
+            draftContent={draftContentPerBlock?.opening}
           >
             <TextField
               {...field}
@@ -197,6 +216,9 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
               onReject={() => onRejectBlock?.('body')}
               onRegenerate={() => onRegenerateBlock?.('body')}
               isRegenerating={isRegeneratingBlock === 'body'}
+              originalContent={originalContentPerBlock?.body}
+              fabricatedFacts={fabricatedFactsPerBlock?.body}
+              draftContent={draftContentPerBlock?.body}
             >
               <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                 <Controller
@@ -249,6 +271,9 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
             onReject={() => onRejectBlock?.('closing')}
             onRegenerate={() => onRegenerateBlock?.('closing')}
             isRegenerating={isRegeneratingBlock === 'closing'}
+            originalContent={originalContentPerBlock?.closing}
+            fabricatedFacts={fabricatedFactsPerBlock?.closing}
+            draftContent={draftContentPerBlock?.closing}
           >
             <TextField
               {...field}
@@ -278,6 +303,9 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
             onReject={() => onRejectBlock?.('signature')}
             onRegenerate={() => onRegenerateBlock?.('signature')}
             isRegenerating={isRegeneratingBlock === 'signature'}
+            originalContent={originalContentPerBlock?.signature}
+            fabricatedFacts={fabricatedFactsPerBlock?.signature}
+            draftContent={draftContentPerBlock?.signature}
           >
             <TextField
               {...field}

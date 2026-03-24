@@ -58,21 +58,26 @@ ${bodyPlaceholders}
 - Closing: ${params.templateBlocks.closing || '[Closing paragraph]'}
 - Signature: ${params.templateBlocks.signature || 'Sincerely,\n[Your Name]'}
 
-Respond with a JSON object containing the filled structure with per-block confidence ratings:
+Respond with a JSON object containing the filled structure with per-block confidence ratings and fabrication warnings:
 {
   "salutation": "...",
   "salutationConfidence": "high|medium|low",
+  "salutationFabricatedFacts": [],
   "opening": "...",
   "openingConfidence": "high|medium|low",
+  "openingFabricatedFacts": [],
   "body": ["paragraph 1", "paragraph 2", ...],
   "bodyConfidence": "high|medium|low",
+  "bodyFabricatedFacts": [],
   "closing": "...",
   "closingConfidence": "high|medium|low",
+  "closingFabricatedFacts": [],
   "signature": "...",
-  "signatureConfidence": "high|medium|low"
+  "signatureConfidence": "high|medium|low",
+  "signatureFabricatedFacts": []
 }
 
-Rate each block's confidence as high (specific and personalized), medium (well-written but generic), or low (template language or obvious filler). Keep the tone professional. Do not fabricate specific achievements - use general strong language. Only return valid JSON.`,
+Rate each block's confidence as high (specific and personalized), medium (well-written but generic), or low (template language or obvious filler). Fabricated facts are names, numbers, dates, or specific achievements NOT present in the resume bullets or job description - flag any specific facts the AI added that were not in the inputs. Use empty arrays [] if no fabricated facts. Keep the tone professional. Only return valid JSON.`,
       },
     ],
   };
@@ -108,10 +113,11 @@ ${params.otherBlocksContext ? `Other blocks in the letter (for tone consistency)
 Respond with a JSON object:
 {
   "content": "rewritten ${params.blockName}",
-  "confidence": "high|medium|low"
+  "confidence": "high|medium|low",
+  "fabricatedFacts": []
 }
 
-Keep the tone consistent with any other blocks provided. Rate confidence as high (specific and personalized), medium (well-written but generic), or low (template language or obvious filler). Only return valid JSON.`,
+Keep the tone consistent with any other blocks provided. Rate confidence as high (specific and personalized), medium (well-written but generic), or low (template language or obvious filler). Flag any names, numbers, dates, or specific achievements NOT in the resume bullets or job description. Use empty array if none. Only return valid JSON.`,
       },
     ],
   };
