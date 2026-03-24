@@ -13,6 +13,7 @@ import {
 } from 'react-hook-form';
 
 import { BlockHighlightWrapper } from './BlockHighlightWrapper';
+import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
 
 const PLACEHOLDERS = {
   salutation: 'Dear Hiring Manager,',
@@ -37,6 +38,20 @@ interface CoverLetterContentFieldsProps<TFieldValues extends FieldValues> {
   showReviewBanner?: boolean;
   /** Overall confidence level from AI generation, passed to each block's dot indicator */
   overallConfidence?: 'high' | 'medium' | 'low' | null;
+  /** Per-block confidence levels, passed to each BlockHighlightWrapper */
+  perBlockConfidence?: Record<'salutation' | 'opening' | 'body' | 'closing' | 'signature', 'high' | 'medium' | 'low'> | null;
+  /** Review mode: 'banner' (Accept All) or 'per-block' (individual Accept/Reject/Regenerate) */
+  reviewMode?: 'banner' | 'per-block';
+  /** Callback when user accepts a single block - receives blockName and content to apply */
+  onAcceptBlock?: (blockName: string, content: string) => void;
+  /** Callback when user rejects a single block - receives blockName to revert */
+  onRejectBlock?: (blockName: string) => void;
+  /** Callback when user requests regeneration of a single block */
+  onRegenerateBlock?: (blockName: string) => void;
+  /** Which block is currently regenerating (for showing loading state) */
+  isRegeneratingBlock?: 'salutation' | 'opening' | 'body' | 'closing' | 'signature' | null;
+  /** The generated draft content for passing to onAcceptBlock */
+  generatedDraft?: CoverLetterContent;
 }
 
 function getMessageAtPath(source: unknown, path: string): string | undefined {
@@ -72,6 +87,13 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
   fieldNames,
   showReviewBanner = false,
   overallConfidence = null,
+  perBlockConfidence = null,
+  reviewMode = 'banner',
+  onAcceptBlock,
+  onRejectBlock,
+  onRegenerateBlock,
+  isRegeneratingBlock = null,
+  generatedDraft,
 }: CoverLetterContentFieldsProps<TFieldValues>) {
   const bodySections = (watch(fieldNames.body) as string[] | undefined) ?? [''];
 
@@ -109,7 +131,12 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
           <BlockHighlightWrapper
             label="Salutation"
             isModified={showReviewBanner}
-            confidence={overallConfidence ?? undefined}
+            confidence={perBlockConfidence?.salutation ?? overallConfidence ?? undefined}
+            reviewMode={reviewMode}
+            onAccept={() => onAcceptBlock?.('salutation', generatedDraft?.salutation ?? '')}
+            onReject={() => onRejectBlock?.('salutation')}
+            onRegenerate={() => onRegenerateBlock?.('salutation')}
+            isRegenerating={isRegeneratingBlock === 'salutation'}
           >
             <TextField
               {...field}
@@ -133,7 +160,12 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
           <BlockHighlightWrapper
             label="Opening"
             isModified={showReviewBanner}
-            confidence={overallConfidence ?? undefined}
+            confidence={perBlockConfidence?.opening ?? overallConfidence ?? undefined}
+            reviewMode={reviewMode}
+            onAccept={() => onAcceptBlock?.('opening', generatedDraft?.opening ?? '')}
+            onReject={() => onRejectBlock?.('opening')}
+            onRegenerate={() => onRegenerateBlock?.('opening')}
+            isRegenerating={isRegeneratingBlock === 'opening'}
           >
             <TextField
               {...field}
@@ -159,7 +191,12 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
               key={index}
               label={`Body Section ${index + 1}`}
               isModified={showReviewBanner}
-              confidence={overallConfidence ?? undefined}
+              confidence={perBlockConfidence?.body ?? overallConfidence ?? undefined}
+              reviewMode={reviewMode}
+              onAccept={() => onAcceptBlock?.('body', generatedDraft?.body?.[index] ?? '')}
+              onReject={() => onRejectBlock?.('body')}
+              onRegenerate={() => onRegenerateBlock?.('body')}
+              isRegenerating={isRegeneratingBlock === 'body'}
             >
               <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                 <Controller
@@ -206,7 +243,12 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
           <BlockHighlightWrapper
             label="Closing"
             isModified={showReviewBanner}
-            confidence={overallConfidence ?? undefined}
+            confidence={perBlockConfidence?.closing ?? overallConfidence ?? undefined}
+            reviewMode={reviewMode}
+            onAccept={() => onAcceptBlock?.('closing', generatedDraft?.closing ?? '')}
+            onReject={() => onRejectBlock?.('closing')}
+            onRegenerate={() => onRegenerateBlock?.('closing')}
+            isRegenerating={isRegeneratingBlock === 'closing'}
           >
             <TextField
               {...field}
@@ -230,7 +272,12 @@ export function CoverLetterContentFields<TFieldValues extends FieldValues>({
           <BlockHighlightWrapper
             label="Signature"
             isModified={showReviewBanner}
-            confidence={overallConfidence ?? undefined}
+            confidence={perBlockConfidence?.signature ?? overallConfidence ?? undefined}
+            reviewMode={reviewMode}
+            onAccept={() => onAcceptBlock?.('signature', generatedDraft?.signature ?? '')}
+            onReject={() => onRejectBlock?.('signature')}
+            onRegenerate={() => onRegenerateBlock?.('signature')}
+            isRegenerating={isRegeneratingBlock === 'signature'}
           >
             <TextField
               {...field}
