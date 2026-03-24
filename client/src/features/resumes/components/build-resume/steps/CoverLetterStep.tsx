@@ -19,7 +19,7 @@ import {
   Typography,
 } from "@mui/material";
 import { AutoFixHigh as AiIcon } from "@mui/icons-material";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch, type Path, type PathValue } from "react-hook-form";
 
 import { useAppDispatch } from "@/app/hooks";
 import { CoverLetterContentFields } from "@/features/coverLetters/components/CoverLetterContentFields";
@@ -30,7 +30,7 @@ import {
 } from "@/features/coverLetters/coverLetterTemplatesApi";
 import { AiCoverLetterAssistDialog } from "@/features/coverLetters/components/AiCoverLetterAssistDialog";
 import { CoverLetterReviewBanner } from "@/features/coverLetters/components/CoverLetterReviewBanner";
-import { generateDraft } from "@/features/coverLetters/coverLetterAi";
+import { generateDraft, regenerateBlock } from "@/features/coverLetters/coverLetterAi";
 import { AiFlagWrapper } from "@/features/feature-flags/AiFlagWrapper";
 import type { CoverLetterContent } from "@/features/coverLetters/types/coverLetter";
 import type { FontFamily } from "@/features/resumes/components/build-resume/types";
@@ -152,6 +152,8 @@ export default function CoverLetterStep({
   const [generatedDraft, setGeneratedDraft] = useState<CoverLetterContent | null>(null);
   const [overallConfidence, setOverallConfidence] = useState<'high' | 'medium' | 'low' | null>(null);
   const [showReviewBanner, setShowReviewBanner] = useState(false);
+  const [perBlockConfidence, setPerBlockConfidence] = useState<Record<'salutation' | 'opening' | 'body' | 'closing' | 'signature', 'high' | 'medium' | 'low'> | null>(null);
+  const [regeneratingBlock, setRegeneratingBlock] = useState<'salutation' | 'opening' | 'body' | 'closing' | 'signature' | null>(null);
 
   const handleAcceptDraft = useCallback((content: CoverLetterContent) => {
     setValue('content', content, { shouldDirty: true });
@@ -184,10 +186,74 @@ export default function CoverLetterStep({
   const handleDiscard = useCallback(() => {
     setGeneratedDraft(null);
     setOverallConfidence(null);
+    setPerBlockConfidence(null);
     setShowReviewBanner(false);
     // Do NOT clear hasUserEdited - user's manual edits remain
     // hasUserEdited only clears on template re-select or explicit revert
   }, []);
+
+  const handleAcceptBlock = useCallback((blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature', content: string) => {
+    if (blockName === 'body' && generatedDraft) {
+      // Body is an array - apply all body paragraphs
+      const bodyContent = generatedDraft.body ?? [];
+      setValue('content.body', bodyContent, { shouldDirty: true });
+      onDraftChange({ content: { ...watchedContent, body: bodyContent }, dirty: true, hasUserEdited: true });
+    } else {
+      setValue(`content.${blockName}` as Path<CoverLetterFormValues>, content as PathValue<CoverLetterFormValues, Path<CoverLetterFormValues>>, { shouldDirty: true });
+      onDraftChange({ content: { ...watchedContent, [blockName]: content }, dirty: true, hasUserEdited: true });
+    }
+  }, [generatedDraft, setValue, onDraftChange, watchedContent]);
+
+  const handleRejectBlock = useCallback((blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature') => {
+    // Rejecting means we just clear the draft for this block - form content remains unchanged
+    // The per-block draft state will be cleared when Accept All or Discard is called
+  }, []);
+
+  const handleRegenerateBlock = useCallback(async (blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature') => {
+    if (!selectedJob || !generatedDraft) return;
+
+    setRegeneratingBlock(blockName);
+
+    // Build other blocks context for tone consistency
+    const otherBlocksContext = Object.entries(generatedDraft)
+      .filter(([name]) => name !== blockName && name !== 'body')
+      .map(([name, value]) => `${name}: ${value}`)
+      .join('\n');
+
+    let resumeBullets: string[] = [];
+    try {
+      if (aiEnabled) {
+        resumeBullets = await selectBulletsLLMAssisted(bullets, selectedJob, workHistoryBulletIds);
+      } else {
+        resumeBullets = selectBulletsKeywordMatch(bullets, selectedJob.jobDescription ?? '', workHistoryBulletIds);
+      }
+    } catch {
+      resumeBullets = [];
+    }
+
+    try {
+      const result = await regenerateBlock({
+        blockName,
+        templateBlocks: watchedContent,
+        jobDescription: selectedJob.jobDescription ?? '',
+        jobTitle: selectedJob.title ?? '',
+        company: selectedJob.company ?? '',
+        resumeBullets,
+        otherBlocksContext,
+      });
+
+      // Update the per-block draft and confidence
+      setGeneratedDraft(prev => prev ? { ...prev, [blockName]: result.content } : prev);
+      setPerBlockConfidence(prev => prev ? { ...prev, [blockName]: result.confidence } : prev);
+    } catch (err) {
+      dispatch(showSnackbar({
+        message: 'Failed to regenerate block. Please try again.',
+        severity: 'error',
+      }));
+    } finally {
+      setRegeneratingBlock(null);
+    }
+  }, [selectedJob, generatedDraft, watchedContent, bullets, workHistoryBulletIds, aiEnabled, dispatch]);
 
   useEffect(() => {
     if (!coverLetter.enabled) {
@@ -306,6 +372,9 @@ export default function CoverLetterStep({
       });
       setGeneratedDraft(result.content);
       setOverallConfidence(result.confidence);
+      if (result.blockConfidence) {
+        setPerBlockConfidence(result.blockConfidence);
+      }
       setShowReviewBanner(true);
       // Store the draft for the banner - don't auto-apply
     } catch (err) {
@@ -551,6 +620,13 @@ export default function CoverLetterStep({
                     }}
                     showReviewBanner={showReviewBanner}
                     overallConfidence={overallConfidence}
+                    perBlockConfidence={perBlockConfidence}
+                    reviewMode="per-block"
+                    generatedDraft={generatedDraft ?? undefined}
+                    onAcceptBlock={handleAcceptBlock}
+                    onRejectBlock={handleRejectBlock}
+                    onRegenerateBlock={handleRegenerateBlock}
+                    isRegeneratingBlock={regeneratingBlock}
                   />
                 </Paper>
 
