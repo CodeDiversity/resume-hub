@@ -28,8 +28,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Error Handling (APLT-14 through APLT-15)
 
-- [ ] **APLT-14**: Ollama failures (timeout, unavailable, parse error) are shown as explicit errors, not silent fallback content
-- [ ] **APLT-15**: Error states prevent Accept All until the error is resolved or draft is manually edited
+- [x] **APLT-14**: Ollama failures (timeout, unavailable, parse error) are shown as explicit errors, not silent fallback content
+- [x] **APLT-15**: Error states prevent Accept All until the error is resolved or draft is manually edited
 
 ## v2 Requirements
 
@@ -72,8 +72,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | APLT-11 | Phase 134 | Pending |
 | APLT-12 | Phase 134 | Pending |
 | APLT-13 | Phase 134 | Pending |
-| APLT-14 | Phase 135 | Pending |
-| APLT-15 | Phase 135 | Pending |
+| APLT-14 | Phase 135 | Complete |
+| APLT-15 | Phase 135 | Complete |
 
 **Coverage:**
 - v1 requirements: 15 total
