@@ -556,7 +556,7 @@ export default function BuildResumeWorkflow({
       draft.header.headerLocation,
       draft.header.headerLinkedIn,
       draft.header.headerWebsite,
-    ].filter(Boolean);
+    ].filter((part): part is string => Boolean(part));
 
     // Recipient company from selected job
     const recipientCompany = selectedJob?.company;
