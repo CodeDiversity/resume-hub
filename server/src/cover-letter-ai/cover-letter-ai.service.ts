@@ -124,7 +124,8 @@ export class CoverLetterAiService {
       return parsed;
     } catch (error) {
       this.logger.error(`Block regeneration error: ${error}`);
-      return { content: currentBlockContent, confidence: 'low', fabricatedFacts: [] };
+      // D-02: throw instead of returning current content — client shows per-block error
+      throw error;
     }
   }
 
