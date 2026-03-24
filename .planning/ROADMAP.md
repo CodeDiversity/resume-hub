@@ -83,7 +83,8 @@
 2. Block-level confidence indicator is displayed for each generated block
 3. User can regenerate individual blocks without regenerating the full letter
 
-**Plans:** TBD
+**Plans:** 1/1 plans
+- [ ] 133-01-PLAN.md - Per-block confidence, inline review controls, regenerateBlock API (7 tasks)
 
 ---
 
@@ -139,7 +140,7 @@
 | 130 | v4.4 | 2/2 | Complete | 2026-03-23 |
 | 131 | 3/3 | Complete    | 2026-03-23 | - |
 | 132 | v4.5 | 1/1 | Complete    | 2026-03-23 |
-| 133 | v4.5 | 0/? | Not started | - |
+| 133 | v4.5 | 1/1 | Planning | - |
 | 134 | v4.5 | 0/? | Not started | - |
 | 135 | v4.5 | 0/? | Not started | - |
 
