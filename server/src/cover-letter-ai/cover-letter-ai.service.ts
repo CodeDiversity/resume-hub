@@ -51,7 +51,8 @@ export class CoverLetterAiService {
       return parsed;
     } catch (error) {
       this.logger.error(`Keywords extraction failed: ${error}`);
-      return { keywords: [], suggestions: [] };
+      // D-03: throw instead of returning empty arrays — client shows snackbar warning
+      throw error;
     }
   }
 
