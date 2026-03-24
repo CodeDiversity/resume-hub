@@ -29,7 +29,7 @@
 - [x] **Phase 131: Auto-Pilot Core Infrastructure** - Single-click trigger, all-blocks generation, edit-lock (completed 2026-03-23)
 - [x] **Phase 132: Resume Bullets Wiring** - Pass resume bullets to AI, smart bullet selection (completed 2026-03-23)
 - [x] **Phase 133: Per-Block Review UI** - Review UX, confidence indicators, individual block regeneration (completed 2026-03-24)
-- [ ] **Phase 134: Accept All + Fabrication Prevention** - Accept/Reject All, diff visibility, fabrication warnings
+- [x] **Phase 134: Accept All + Fabrication Prevention** - Accept/Reject All, diff visibility, fabrication warnings (completed 2026-03-24)
 - [x] **Phase 135: Error Handling Hardening** - Explicit Ollama errors, Accept All blocked on error (completed 2026-03-24)
 
 ## Phase Details
@@ -103,7 +103,7 @@
 4. Fabrication warnings highlight specific facts (names, numbers, dates) that AI generated and are not in resume input
 5. Accept All is blocked when any block has low confidence — user must review low-confidence blocks individually
 
-**Plans:** TBD
+**Plans:** 1/1 plans complete
 
 ---
 
@@ -145,7 +145,7 @@
 | 131 | v4.5 | 3/3 | Complete | 2026-03-23 |
 | 132 | v4.5 | 1/1 | Complete | 2026-03-23 |
 | 133 | v4.5 | 1/1 | Complete | 2026-03-24 |
-| 134 | v4.5 | 0/? | Not started | - |
+| 134 | v4.5 | 1/1 | Complete   | 2026-03-24 |
 | 135 | v4.5 | 2/2 | Complete    | 2026-03-24 |
 
 ---

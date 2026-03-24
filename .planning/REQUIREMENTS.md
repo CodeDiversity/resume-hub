@@ -20,11 +20,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Review UX (APLT-09 through APLT-13)
 
-- [ ] **APLT-09**: User can Accept All — applies entire AI draft to cover letter blocks at once
-- [ ] **APLT-10**: User can Reject All — discards entire AI draft and returns to previous state
-- [ ] **APLT-11**: Diff visibility shows what AI changed from the original template for each block
-- [ ] **APLT-12**: Fabrication warnings highlight specific facts (names, numbers, dates) that AI generated and are not in resume input
-- [ ] **APLT-13**: Accept All is blocked when any block has low confidence — user must review low-confidence blocks individually
+- [x] **APLT-09**: User can Accept All — applies entire AI draft to cover letter blocks at once
+- [x] **APLT-10**: User can Reject All — discards entire AI draft and returns to previous state
+- [x] **APLT-11**: Diff visibility shows what AI changed from the original template for each block
+- [x] **APLT-12**: Fabrication warnings highlight specific facts (names, numbers, dates) that AI generated and are not in resume input
+- [x] **APLT-13**: Accept All is blocked when any block has low confidence — user must review low-confidence blocks individually
 
 ### Error Handling (APLT-14 through APLT-15)
 
@@ -67,11 +67,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | APLT-06 | Phase 133 | Complete |
 | APLT-07 | Phase 133 | Complete |
 | APLT-08 | Phase 131 | Complete |
-| APLT-09 | Phase 134 | Pending |
-| APLT-10 | Phase 134 | Pending |
-| APLT-11 | Phase 134 | Pending |
-| APLT-12 | Phase 134 | Pending |
-| APLT-13 | Phase 134 | Pending |
+| APLT-09 | Phase 134 | Complete |
+| APLT-10 | Phase 134 | Complete |
+| APLT-11 | Phase 134 | Complete |
+| APLT-12 | Phase 134 | Complete |
+| APLT-13 | Phase 134 | Complete |
 | APLT-14 | Phase 135 | Complete |
 | APLT-15 | Phase 135 | Complete |
 

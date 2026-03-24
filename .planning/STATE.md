@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.5
 milestone_name: AI Auto-Pilot Cover Letters
-status: completed
-last_updated: "2026-03-24T17:11:36.309Z"
+status: verifying
+last_updated: "2026-03-24T20:17:50.545Z"
 last_activity: 2026-03-24
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Project State: Resume Hub
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 135 — error-handling-hardening
+- **Current Focus:** Phase 134 — accept-all-fabrication-prevention
 
 ## Current Position
 
-Phase: 135
-Plan: Not started
+Phase: 134 (accept-all-fabrication-prevention) — EXECUTING
+Plan: 1 of 1
 
 ## Performance Metrics
 
@@ -32,7 +32,7 @@ Plan: Not started
 
 ## Last Milestone: v4.4
 
-**Status:** Milestone complete
+**Status:** Phase complete — ready for verification
 **Phases:** 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130 (11 phases)
 
 | Phase | Focus | Notes |
@@ -115,6 +115,9 @@ Plan: Not started
 - [Phase 133]: LLM self-assessment with fallback heuristics for per-block confidence
 - [Phase 133]: Pass other blocks as context for tone consistency in regenerateBlock
 - [Phase 135]: Ollama errors throw-instead-of-fallback: generateDraft, regenerateBlock, extractKeywords throw on Ollama failure. Errors propagate via NestJS exception filter to client HTTP errors.
+- [Phase 134]: RegenerateBlockParams includes 'body' despite body being string[] - server handles via content: string | string[]
+- [Phase 134]: Accept All low-confidence gate: hasLowConfidenceBlock computed from perBlockConfidence, button disabled when any block is 'low'
+- [Phase 134]: Fabricated facts tracked per-block via fabricatedFactsByBlock: Record<BlockName, string[]>
 
 ### Roadmap Evolution
 
