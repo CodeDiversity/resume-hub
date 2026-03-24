@@ -17,6 +17,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ APLT-05: Per-block review UI shows generated content before committing — phase 133
 - ✓ APLT-06: Block-level confidence indicator displayed — phase 133
 - ✓ APLT-07: User can regenerate individual blocks — phase 133
+- ✓ APLT-09: Accept All applies draft to all blocks with one click — phase 134
+- ✓ APLT-10: Reject All / Discard clears draft and resets — phase 134
+- ✓ APLT-11: Diff visibility per block (before/after) — phase 134
+- ✓ APLT-12: Fabrication warnings for AI-invented facts — phase 134
+- ✓ APLT-13: Accept All blocked when any block has low confidence — phase 134
 - ✓ APLT-14: Ollama errors throw instead of returning fallback — phase 135
 - ✓ APLT-15: Error alert with Retry + Dismiss, Accept All gated on error, error clears on edit — phase 135
 
@@ -190,7 +195,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-24 after phase 135 (error handling hardening) complete*
+*Last updated: 2026-03-24 after phase 134 (Accept All + Fabrication Prevention) complete*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
