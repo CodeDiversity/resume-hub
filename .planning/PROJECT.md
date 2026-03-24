@@ -14,6 +14,9 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 - ✓ APLT-03: Resume bullets passed to generateDraft when auto-pilot triggers — phase 132
 - ✓ APLT-04: Bullet selection — keyword-based (AI flag OFF) and LLM-assisted (AI flag ON) — phase 132
+- ✓ APLT-05: Per-block review UI shows generated content before committing — phase 133
+- ✓ APLT-06: Block-level confidence indicator displayed — phase 133
+- ✓ APLT-07: User can regenerate individual blocks — phase 133
 
 ### v4.4 Cover Letters
 
@@ -185,7 +188,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-23 after v4.4 milestone completion*
+*Last updated: 2026-03-24 after phase 133 (per-block review UI) complete*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
