@@ -11,6 +11,10 @@ export type BlockName = 'salutation' | 'opening' | 'body' | 'closing' | 'signatu
 export interface RegenerateBlockResponse {
   content: string;
   confidence: 'high' | 'medium' | 'low';
+  fabricatedFacts: string[];
+  /** Error message if generation failed. Present for future extensibility — currently
+   * errors propagate via HTTP exceptions instead. */
+  error?: string | null;
 }
 
 export interface CoverLetterTemplate {
