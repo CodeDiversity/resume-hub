@@ -13,6 +13,10 @@ export interface CoverLetterReviewBannerProps {
   onAcceptAll: () => void;
   onEdit: () => void;
   onDiscard: () => void;
+  /** Per-block confidence for low-confidence gate. Accept All disabled if any value is 'low'. */
+  perBlockConfidence?: Record<string, 'high' | 'medium' | 'low'> | null;
+  /** When true, Accept All is disabled even if no low-confidence blocks */
+  hasError?: boolean;
 }
 
 export const CoverLetterReviewBanner: React.FC<CoverLetterReviewBannerProps> = ({
@@ -20,7 +24,13 @@ export const CoverLetterReviewBanner: React.FC<CoverLetterReviewBannerProps> = (
   onAcceptAll,
   onEdit,
   onDiscard,
+  perBlockConfidence,
+  hasError,
 }) => {
+  const hasLowConfidenceBlock = Object.values(perBlockConfidence ?? {}).some(
+    (c) => c === 'low',
+  );
+
   return (
     <Alert
       severity="info"
@@ -38,6 +48,8 @@ export const CoverLetterReviewBanner: React.FC<CoverLetterReviewBannerProps> = (
             color="primary"
             startIcon={<AcceptIcon />}
             onClick={onAcceptAll}
+            disabled={hasLowConfidenceBlock || hasError}
+            title={hasLowConfidenceBlock || hasError ? 'Accept All is blocked until errors are resolved or low-confidence blocks are reviewed individually' : undefined}
           >
             Accept All
           </Button>
