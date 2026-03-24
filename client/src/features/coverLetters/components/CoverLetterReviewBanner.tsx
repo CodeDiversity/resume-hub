@@ -6,6 +6,7 @@ import {
   Edit as EditIcon,
   Delete as DiscardIcon,
 } from '@mui/icons-material';
+import { CONFIDENCE_LABELS, CONFIDENCE_CHIP_COLORS } from '../theme/tokens';
 
 export interface CoverLetterReviewBannerProps {
   confidence: 'high' | 'medium' | 'low';
@@ -13,18 +14,6 @@ export interface CoverLetterReviewBannerProps {
   onEdit: () => void;
   onDiscard: () => void;
 }
-
-const CONFIDENCE_COLORS = {
-  high: 'success' as const,
-  medium: 'warning' as const,
-  low: 'error' as const,
-};
-
-const CONFIDENCE_LABELS = {
-  high: 'High',
-  medium: 'Medium',
-  low: 'Low',
-};
 
 export const CoverLetterReviewBanner: React.FC<CoverLetterReviewBannerProps> = ({
   confidence,
@@ -40,7 +29,7 @@ export const CoverLetterReviewBanner: React.FC<CoverLetterReviewBannerProps> = (
         <Stack direction="row" spacing={1} alignItems="center">
           <Chip
             label={`Confidence: ${CONFIDENCE_LABELS[confidence]}`}
-            color={CONFIDENCE_COLORS[confidence]}
+            color={CONFIDENCE_CHIP_COLORS[confidence]}
             size="small"
           />
           <Button
