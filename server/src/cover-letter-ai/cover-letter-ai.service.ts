@@ -9,6 +9,8 @@ export interface KeywordsResponse {
   suggestions: string[];
 }
 
+export type BlockName = 'salutation' | 'opening' | 'body' | 'closing' | 'signature';
+
 export interface DraftResponse {
   content: {
     salutation: string;
@@ -18,6 +20,7 @@ export interface DraftResponse {
     signature: string;
   };
   confidence: 'high' | 'medium' | 'low';
+  blockConfidence: Record<BlockName, 'high' | 'medium' | 'low'>;
 }
 
 @Injectable()
@@ -71,6 +74,7 @@ export class CoverLetterAiService {
         return {
           content: dto.templateBlocks,
           confidence: 'low',
+          blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
         };
       }
 
@@ -91,6 +95,7 @@ export class CoverLetterAiService {
       return {
         content: this.cleanContent(fallbackContent),
         confidence: 'low',
+        blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
       };
     }
   }
@@ -163,7 +168,11 @@ export class CoverLetterAiService {
 
     if (!content) {
       this.logger.warn('No content in Ollama draft response, using fallback');
-      return { content: fallback, confidence: 'low' };
+      return {
+        content: fallback,
+        confidence: 'low',
+        blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
+      };
     }
 
     try {
@@ -177,16 +186,22 @@ export class CoverLetterAiService {
           closing: parsed.closing || fallback.closing,
           signature: parsed.signature || fallback.signature,
         };
+        const blockConfidence = this.extractBlockConfidence(parsed);
         return {
           content: this.cleanContent(rawContent),
-          confidence: this.estimateConfidence(parsed),
+          confidence: this.estimateConfidenceFromBlocks(blockConfidence),
+          blockConfidence,
         };
       }
     } catch {
       this.logger.warn('Failed to parse draft response');
     }
 
-    return { content: this.cleanContent(fallback), confidence: 'low' };
+    return {
+      content: this.cleanContent(fallback),
+      confidence: 'low',
+      blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
+    };
   }
 
   /**
@@ -217,15 +232,61 @@ export class CoverLetterAiService {
     };
   }
 
-  private estimateConfidence(parsed: unknown): 'high' | 'medium' | 'low' {
-    if (!parsed || typeof parsed !== 'object') return 'low';
+  private extractBlockConfidence(parsed: unknown): Record<BlockName, 'high' | 'medium' | 'low'> {
+    if (!parsed || typeof parsed !== 'object') {
+      return { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' };
+    }
 
     const obj = parsed as Record<string, unknown>;
-    const hasAllFields = obj.salutation && obj.opening && obj.body && obj.closing && obj.signature;
-    const hasSubstantialBody = Array.isArray(obj.body) && obj.body.length >= 1;
+    const blockNames: BlockName[] = ['salutation', 'opening', 'body', 'closing', 'signature'];
+    const result: Record<BlockName, 'high' | 'medium' | 'low'> = {
+      salutation: 'low',
+      opening: 'low',
+      body: 'low',
+      closing: 'low',
+      signature: 'low',
+    };
 
-    if (hasAllFields && hasSubstantialBody) return 'high';
-    if (hasAllFields) return 'medium';
-    return 'low';
+    for (const blockName of blockNames) {
+      const confidenceKey = `${blockName}Confidence`;
+      const confidenceValue = obj[confidenceKey];
+      if (confidenceValue === 'high' || confidenceValue === 'medium' || confidenceValue === 'low') {
+        result[blockName] = confidenceValue;
+      } else {
+        // Fallback: estimate based on content presence and quality
+        result[blockName] = this.estimateSingleBlockConfidence(obj[blockName], blockName);
+      }
+    }
+
+    return result;
+  }
+
+  private estimateSingleBlockConfidence(content: unknown, blockName: string): 'high' | 'medium' | 'low' {
+    if (!content || (typeof content === 'string' && content.trim() === '')) {
+      return 'low';
+    }
+
+    const contentStr = typeof content === 'string' ? content : JSON.stringify(content);
+    const hasTemplatePlaceholders = /\[Your Name\]|\[Hiring Manager\]|<\/[^>]+>/.test(contentStr);
+    const hasGenericPhrases = /I am excited to apply|I am writing to express|Sincerely,/.test(contentStr);
+
+    if (hasTemplatePlaceholders || (blockName !== 'signature' && hasGenericPhrases && contentStr.length < 50)) {
+      return 'low';
+    }
+    if (hasGenericPhrases && contentStr.length < 100) {
+      return 'medium';
+    }
+    return 'high';
+  }
+
+  private estimateConfidenceFromBlocks(blockConfidence: Record<BlockName, 'high' | 'medium' | 'low'>): 'high' | 'medium' | 'low' {
+    const values = Object.values(blockConfidence);
+    const lowCount = values.filter((v) => v === 'low').length;
+    const highCount = values.filter((v) => v === 'high').length;
+
+    // If any block is low, overall is at most medium
+    if (lowCount > 0) return 'medium';
+    if (highCount === values.length) return 'high';
+    return 'medium';
   }
 }

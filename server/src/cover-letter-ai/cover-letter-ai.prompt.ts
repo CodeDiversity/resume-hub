@@ -58,16 +58,21 @@ ${bodyPlaceholders}
 - Closing: ${params.templateBlocks.closing || '[Closing paragraph]'}
 - Signature: ${params.templateBlocks.signature || 'Sincerely,\n[Your Name]'}
 
-Respond with a JSON object containing the filled structure:
+Respond with a JSON object containing the filled structure with per-block confidence ratings:
 {
   "salutation": "...",
+  "salutationConfidence": "high|medium|low",
   "opening": "...",
+  "openingConfidence": "high|medium|low",
   "body": ["paragraph 1", "paragraph 2", ...],
+  "bodyConfidence": "high|medium|low",
   "closing": "...",
-  "signature": "..."
+  "closingConfidence": "high|medium|low",
+  "signature": "...",
+  "signatureConfidence": "high|medium|low"
 }
 
-Keep the tone professional. Do not fabricate specific achievements - use general strong language. Only return valid JSON.`,
+Rate each block's confidence as high (specific and personalized), medium (well-written but generic), or low (template language or obvious filler). Keep the tone professional. Do not fabricate specific achievements - use general strong language. Only return valid JSON.`,
       },
     ],
   };
