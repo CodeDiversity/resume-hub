@@ -119,7 +119,11 @@
 1. Ollama failures (timeout, unavailable, parse error) are shown as explicit errors, not silent fallback content
 2. Error states prevent Accept All until the error is resolved or draft is manually edited
 
-**Plans:** TBD
+**Plans:** 2/2 plans
+
+**Plans:**
+- [ ] 135-01-PLAN.md — Server-side throw instead of fallback (generateDraft, regenerateBlock, extractKeywords)
+- [ ] 135-02-PLAN.md — Error alert Retry button, Accept All error gating, error clear on edit
 
 ---
 
@@ -138,13 +142,13 @@
 | 128 | v4.4 | 3/3 | Complete | 2026-03-22 |
 | 129 | v4.4 | 2/2 | Complete | 2026-03-23 |
 | 130 | v4.4 | 2/2 | Complete | 2026-03-23 |
-| 131 | 3/3 | Complete    | 2026-03-23 | - |
-| 132 | v4.5 | 1/1 | Complete    | 2026-03-23 |
-| 133 | v4.5 | 1/1 | Complete   | 2026-03-24 |
+| 131 | v4.5 | 3/3 | Complete | 2026-03-23 |
+| 132 | v4.5 | 1/1 | Complete | 2026-03-23 |
+| 133 | v4.5 | 1/1 | Complete | 2026-03-24 |
 | 134 | v4.5 | 0/? | Not started | - |
-| 135 | v4.5 | 0/? | Not started | - |
+| 135 | v4.5 | 2/2 | Planning | - |
 
 ---
 
 *Created: 2026-03-21*
-*Last updated: 2026-03-23 for v4.5 roadmap*
+*Last updated: 2026-03-24 for Phase 135 planning*
