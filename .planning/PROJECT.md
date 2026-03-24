@@ -142,25 +142,31 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 16 releases (v3.1 through v4.4) in under a week.
+Project has shipped 17 releases (v3.1 through v4.5) in under a week.
 Tech stack: React, RTK Query, Prisma, Express, Ollama (local AI).
-v4.4 shipped: Full cover letter system — template library, CRUD, clone, personalization ({{company}}, {{jobTitle}}, {{hiringManager}}), preview with substitution, PDF generation, Build Resume workflow integration, and AI assistance (keywords + draft generation). 11 phases, 25+ plans, 192 commits.
+v4.5 shipped: AI Auto-Pilot Cover Letters — single-click full draft generation, resume-aware personalization, per-block review UI with confidence indicators, Accept All/Reject All, fabrication warnings, explicit error handling. 5 phases, 8 plans. Tech debt: edit-lock not wired, per-block reject stub, LLM bullet selection stub.
+v4.4 shipped: Full cover letter system — template library, CRUD, clone, personalization ({{company}}, {{jobTitle}}, {{hiringManager}}), preview with substitution, PDF generation, Build Resume workflow integration, and AI assistance (keywords + draft generation). 11 phases, 25+ plans.
 v4.3 shipped: 3 new templates (Two-Column, Executive, Bold), 6 templates total in visual picker, Arial font.
 v4.2 shipped: Template visual improvements, visual template picker, template customization with auto-save, ESLint sensible rules.
 
 ---
 
-## Current Milestone: v4.5 AI Auto-Pilot Cover Letters
+## Current Milestone: v4.5 AI Auto-Pilot Cover Letters (COMPLETE)
 
+**Shipped:** 2026-03-24
 **Goal:** Make cover letter creation quicker and easier with AI auto-pilot — full draft generation with resume-aware personalization, single-click trigger, and Accept All review UX.
 
-**Target features:**
-- Full draft auto-generation (all blocks in one call)
-- Resume bullets wiring for personalized content
-- Smart bullet selection (LLM-assisted when AI enabled, keyword-based when off)
-- Accept All / Reject All with diff visibility and fabrication prevention
-- Confidence-conditional Accept All gate
-- Explicit error handling (no silent Ollama failures)
+**Delivered:**
+- Full draft auto-generation (all blocks in one call) ✓
+- Resume bullets wiring for personalized content ✓
+- Accept All / Reject All with diff visibility and fabrication prevention ✓
+- Confidence-conditional Accept All gate ✓
+- Explicit error handling (no silent Ollama failures) ✓
+
+**Known gaps (tech debt):**
+- APLT-08: `canAutoPilot` doesn't check `hasUserEdited` — edit-lock not gating button
+- APLT-05: Per-block `handleRejectBlock` is empty stub
+- LLM-assisted bullet selection not wired (stubbed)
 
 ---
 
@@ -195,7 +201,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-24 after phase 134 (Accept All + Fabrication Prevention) complete*
+*Last updated: 2026-03-24 after v4.5 milestone complete*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections

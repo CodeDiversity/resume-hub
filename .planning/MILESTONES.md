@@ -1,5 +1,25 @@
 # Milestones
 
+## v4.5 AI Auto-Pilot Cover Letters (Shipped: 2026-03-24)
+
+**Phases completed:** 5 phases (131-135), 8 plans
+
+**Key accomplishments:**
+
+- Auto-Pilot Core Infrastructure — single-click trigger, all-blocks generation, edit-lock flag
+- Resume Bullets Wiring — resume bullets passed to AI, keyword-based bullet selection
+- Per-Block Review UI — confidence indicators, Accept/Reject/Regenerate per block
+- Accept All + Fabrication Prevention — diff visibility, fabrication warnings, confidence gating
+- Error Handling Hardening — Ollama errors throw instead of silent fallback, Accept All blocked on error
+
+**Known gaps (tech debt):**
+
+- APLT-08: `canAutoPilot` doesn't check `hasUserEdited` flag (edit-lock not gating button)
+- APLT-05: Per-block `handleRejectBlock` is empty stub
+- LLM-assisted bullet selection is TODO-stubbed, not wired
+
+---
+
 ## 4.3 Template Variety (Shipped: 2026-03-21)
 
 **Phases completed:** 0 phases, 0 plans, 0 tasks
