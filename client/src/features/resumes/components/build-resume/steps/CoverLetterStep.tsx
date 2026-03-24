@@ -154,6 +154,8 @@ export default function CoverLetterStep({
   const [showReviewBanner, setShowReviewBanner] = useState(false);
   const [perBlockConfidence, setPerBlockConfidence] = useState<Record<'salutation' | 'opening' | 'body' | 'closing' | 'signature', 'high' | 'medium' | 'low'> | null>(null);
   const [regeneratingBlock, setRegeneratingBlock] = useState<'salutation' | 'opening' | 'body' | 'closing' | 'signature' | null>(null);
+  const [fabricatedFactsByBlock, setFabricatedFactsByBlock] = useState<Record<string, string[]>>({});
+  const [originalContentPerBlock, setOriginalContentPerBlock] = useState<Record<string, string>>({});
 
   const handleAcceptDraft = useCallback((content: CoverLetterContent) => {
     setValue('content', content, { shouldDirty: true });
@@ -174,6 +176,8 @@ export default function CoverLetterStep({
       });
       setShowReviewBanner(false);
       setGeneratedDraft(null);
+      setFabricatedFactsByBlock({});
+      setOriginalContentPerBlock({});
     }
   }, [generatedDraft, setValue, onDraftChange]);
 
@@ -188,6 +192,7 @@ export default function CoverLetterStep({
     setOverallConfidence(null);
     setPerBlockConfidence(null);
     setShowReviewBanner(false);
+    setFabricatedFactsByBlock({});
     // Do NOT clear hasUserEdited - user's manual edits remain
     // hasUserEdited only clears on template re-select or explicit revert
   }, []);
@@ -245,6 +250,11 @@ export default function CoverLetterStep({
       // Update the per-block draft and confidence
       setGeneratedDraft(prev => prev ? { ...prev, [blockName]: result.content } : prev);
       setPerBlockConfidence(prev => prev ? { ...prev, [blockName]: result.confidence } : prev);
+      // Update fabricated facts for this block (replace with new values)
+      setFabricatedFactsByBlock(prev => {
+        const current = prev ?? {};
+        return { ...current, [blockName]: result.fabricatedFacts ?? [] };
+      });
     } catch (err) {
       dispatch(showSnackbar({
         message: 'Failed to regenerate block. Please try again.',
@@ -278,6 +288,8 @@ export default function CoverLetterStep({
       fontFamily: watchedFontFamily,
     };
 
+    // D-08: Clear error state when user manually edits any block content
+    setIsAutoPilotError(null);
     onDraftChange({
       templateName: watchedName,
       category: watchedCategory,
@@ -375,6 +387,17 @@ export default function CoverLetterStep({
       if (result.blockConfidence) {
         setPerBlockConfidence(result.blockConfidence);
       }
+      if (result.fabricatedFactsByBlock) {
+        setFabricatedFactsByBlock(result.fabricatedFactsByBlock);
+      }
+      // Store original template content for diff display
+      setOriginalContentPerBlock({
+        salutation: currentValues.content.salutation,
+        opening: currentValues.content.opening,
+        body: currentValues.content.body.join('\n\n'),
+        closing: currentValues.content.closing,
+        signature: currentValues.content.signature,
+      });
       setShowReviewBanner(true);
       // Store the draft for the banner - don't auto-apply
     } catch (err) {
@@ -627,6 +650,15 @@ export default function CoverLetterStep({
                     onRejectBlock={handleRejectBlock}
                     onRegenerateBlock={handleRegenerateBlock}
                     isRegeneratingBlock={regeneratingBlock}
+                    originalContentPerBlock={originalContentPerBlock}
+                    fabricatedFactsPerBlock={fabricatedFactsByBlock}
+                    draftContentPerBlock={generatedDraft ? {
+                      salutation: generatedDraft.salutation,
+                      opening: generatedDraft.opening,
+                      body: generatedDraft.body.join('\n\n'),
+                      closing: generatedDraft.closing,
+                      signature: generatedDraft.signature,
+                    } : undefined}
                   />
                 </Paper>
 
@@ -636,15 +668,32 @@ export default function CoverLetterStep({
                     onAcceptAll={handleAcceptAll}
                     onEdit={handleEdit}
                     onDiscard={handleDiscard}
+                    perBlockConfidence={perBlockConfidence}
+                    hasError={!!isAutoPilotError}
                   />
                 )}
 
                 {isAutoPilotError && (
-                  <Alert severity="error" sx={{ mb: 2 }}>
+                  <Alert
+                    severity="error"
+                    sx={{ mb: 2 }}
+                    action={
+                      <Stack direction="row" spacing={1}>
+                        <Button
+                          size="small"
+                          variant="contained"
+                          color="error"
+                          onClick={handleAutoPilot}
+                        >
+                          Retry
+                        </Button>
+                        <Button size="small" onClick={() => setIsAutoPilotError(null)}>
+                          Dismiss
+                        </Button>
+                      </Stack>
+                    }
+                  >
                     {isAutoPilotError}
-                    <Button size="small" onClick={() => setIsAutoPilotError(null)} sx={{ ml: 2 }}>
-                      Dismiss
-                    </Button>
                   </Alert>
                 )}
               </Stack>
