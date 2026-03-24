@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.5
 milestone_name: AI Auto-Pilot Cover Letters
-status: planning
-last_updated: "2026-03-24T13:53:37.734Z"
+status: verifying
+last_updated: "2026-03-24T17:08:27.205Z"
 last_activity: 2026-03-24
 progress:
   total_phases: 5
-  completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
+  completed_phases: 4
+  total_plans: 8
+  completed_plans: 7
 ---
 
 # Project State: Resume Hub
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 134 — Accept All + Fabrication Prevention
+- **Current Focus:** Phase 135 — error-handling-hardening
 
 ## Current Position
 
-Phase: 134
-Plan: Not started
+Phase: 135 (error-handling-hardening) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
@@ -32,7 +32,7 @@ Plan: Not started
 
 ## Last Milestone: v4.4
 
-**Status:** Ready to plan
+**Status:** Phase complete — ready for verification
 **Phases:** 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130 (11 phases)
 
 | Phase | Focus | Notes |
@@ -47,6 +47,7 @@ Plan: Not started
 | Phase 131 P03 | BlockHighlightWrapper wiring into CoverLetterContentFields | 12 min | 3 tasks | 2 files |
 | Phase 132 P01 | 10 | 3 tasks | 3 files |
 | Phase 133 P1 | 8 | 6 tasks | 17 files |
+| Phase 135 P01 | 1 | 4 tasks | 2 files |
 
 ## Current Milestone: v4.5
 
@@ -113,6 +114,7 @@ Plan: Not started
 - [Phase 133]: Body uses single confidence for all paragraphs (per research decision)
 - [Phase 133]: LLM self-assessment with fallback heuristics for per-block confidence
 - [Phase 133]: Pass other blocks as context for tone consistency in regenerateBlock
+- [Phase 135]: Ollama errors throw-instead-of-fallback: generateDraft, regenerateBlock, extractKeywords throw on Ollama failure. Errors propagate via NestJS exception filter to client HTTP errors.
 
 ### Roadmap Evolution
 

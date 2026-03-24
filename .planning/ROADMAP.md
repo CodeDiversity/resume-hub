@@ -30,7 +30,7 @@
 - [x] **Phase 132: Resume Bullets Wiring** - Pass resume bullets to AI, smart bullet selection (completed 2026-03-23)
 - [x] **Phase 133: Per-Block Review UI** - Review UX, confidence indicators, individual block regeneration (completed 2026-03-24)
 - [ ] **Phase 134: Accept All + Fabrication Prevention** - Accept/Reject All, diff visibility, fabrication warnings
-- [ ] **Phase 135: Error Handling Hardening** - Explicit Ollama errors, Accept All blocked on error
+- [x] **Phase 135: Error Handling Hardening** - Explicit Ollama errors, Accept All blocked on error (completed 2026-03-24)
 
 ## Phase Details
 
@@ -119,11 +119,11 @@
 1. Ollama failures (timeout, unavailable, parse error) are shown as explicit errors, not silent fallback content
 2. Error states prevent Accept All until the error is resolved or draft is manually edited
 
-**Plans:** 2/2 plans
+**Plans:** 2/2 plans complete
 
 **Plans:**
-- [ ] 135-01-PLAN.md — Server-side throw instead of fallback (generateDraft, regenerateBlock, extractKeywords)
-- [ ] 135-02-PLAN.md — Error alert Retry button, Accept All error gating, error clear on edit
+- [x] 135-01-PLAN.md — Server-side throw instead of fallback (generateDraft, regenerateBlock, extractKeywords)
+- [x] 135-02-PLAN.md — Error alert Retry button, Accept All error gating, error clear on edit
 
 ---
 
@@ -146,7 +146,7 @@
 | 132 | v4.5 | 1/1 | Complete | 2026-03-23 |
 | 133 | v4.5 | 1/1 | Complete | 2026-03-24 |
 | 134 | v4.5 | 0/? | Not started | - |
-| 135 | v4.5 | 2/2 | Planning | - |
+| 135 | v4.5 | 2/2 | Complete   | 2026-03-24 |
 
 ---
 
