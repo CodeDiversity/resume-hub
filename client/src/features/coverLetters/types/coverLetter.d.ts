@@ -6,6 +6,13 @@ export interface CoverLetterContent {
   signature: string;
 }
 
+export type BlockName = 'salutation' | 'opening' | 'body' | 'closing' | 'signature';
+
+export interface RegenerateBlockResponse {
+  content: string;
+  confidence: 'high' | 'medium' | 'low';
+}
+
 export interface CoverLetterTemplate {
   id: string;
   name: string;

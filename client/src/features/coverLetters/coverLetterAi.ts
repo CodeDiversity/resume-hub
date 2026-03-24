@@ -1,5 +1,5 @@
 import { getAuthHeader } from '@/services/auth';
-import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
+import type { BlockName, CoverLetterContent, RegenerateBlockResponse } from '@/features/coverLetters/types/coverLetter';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
@@ -11,6 +11,7 @@ export interface ExtractKeywordsResponse {
 export interface GenerateDraftResponse {
   content: CoverLetterContent;
   confidence: 'high' | 'medium' | 'low';
+  blockConfidence: Record<BlockName, 'high' | 'medium' | 'low'>;
 }
 
 /**
@@ -56,6 +57,37 @@ export async function generateDraft(params: {
 
   if (!response.ok) {
     throw new Error('Failed to generate draft');
+  }
+
+  return response.json();
+}
+
+export type RegenerateBlockParams = {
+  blockName: 'salutation' | 'opening' | 'closing' | 'signature';
+  templateBlocks: CoverLetterContent;
+  jobDescription: string;
+  jobTitle: string;
+  company: string;
+  resumeBullets?: string[];
+  otherBlocksContext?: string;
+};
+
+/**
+ * Regenerate a single block of a cover letter
+ * POST /coverLetters/ai/regenerate-block
+ */
+export async function regenerateBlock(params: RegenerateBlockParams): Promise<RegenerateBlockResponse> {
+  const response = await fetch(`${API_URL}/coverLetters/ai/regenerate-block`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeader(),
+    },
+    body: JSON.stringify(params),
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to regenerate block');
   }
 
   return response.json();
