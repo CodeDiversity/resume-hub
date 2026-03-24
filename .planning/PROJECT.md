@@ -17,6 +17,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ APLT-05: Per-block review UI shows generated content before committing — phase 133
 - ✓ APLT-06: Block-level confidence indicator displayed — phase 133
 - ✓ APLT-07: User can regenerate individual blocks — phase 133
+- ✓ APLT-14: Ollama errors throw instead of returning fallback — phase 135
+- ✓ APLT-15: Error alert with Retry + Dismiss, Accept All gated on error, error clears on edit — phase 135
 
 ### v4.4 Cover Letters
 
@@ -188,7 +190,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-24 after phase 133 (per-block review UI) complete*
+*Last updated: 2026-03-24 after phase 135 (error handling hardening) complete*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
