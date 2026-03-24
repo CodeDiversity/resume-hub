@@ -56,7 +56,13 @@ MUI default typography scale (no overrides in semanticTheme). Declared values:
 | Body | 16px | 400 | 1.5 (MUI default) |
 | Label | 14px | 500 | 1.4 (MUI default for form labels) |
 | Heading | 20px | 500 | 1.3 (AlertTitle default) |
-| Display | 24px | 600 | 1.2 (MUI h5) |
+| Display | 24px | 500 | 1.2 (MUI h5) |
+
+---
+
+## Visuals
+
+**Primary Visual Anchor:** `FabricationSummaryPanel` — the collapsible warning banner at the top of `CoverLetterContentFields` in per-block review mode. This panel is the first element users encounter and sets the priority order for implementation (see Implementation Order).
 
 ---
 
