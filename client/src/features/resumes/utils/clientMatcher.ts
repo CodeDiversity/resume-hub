@@ -57,7 +57,7 @@ interface Taxonomy {
   TOOL: TaxonomyItem[];
 }
 
-class ClientMatcher {
+export class ClientMatcher {
   private taxonomyMap: Map<string, { canonical: string; category: string }> = new Map();
   private keywordRegex: RegExp = /$^/;
 
