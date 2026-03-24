@@ -28,7 +28,7 @@
 
 - [x] **Phase 131: Auto-Pilot Core Infrastructure** - Single-click trigger, all-blocks generation, edit-lock (completed 2026-03-23)
 - [x] **Phase 132: Resume Bullets Wiring** - Pass resume bullets to AI, smart bullet selection (completed 2026-03-23)
-- [ ] **Phase 133: Per-Block Review UI** - Review UX, confidence indicators, individual block regeneration
+- [x] **Phase 133: Per-Block Review UI** - Review UX, confidence indicators, individual block regeneration (completed 2026-03-24)
 - [ ] **Phase 134: Accept All + Fabrication Prevention** - Accept/Reject All, diff visibility, fabrication warnings
 - [ ] **Phase 135: Error Handling Hardening** - Explicit Ollama errors, Accept All blocked on error
 
@@ -83,7 +83,7 @@
 2. Block-level confidence indicator is displayed for each generated block
 3. User can regenerate individual blocks without regenerating the full letter
 
-**Plans:** 1/1 plans
+**Plans:** 1/1 plans complete
 - [ ] 133-01-PLAN.md - Per-block confidence, inline review controls, regenerateBlock API (7 tasks)
 
 ---
@@ -140,7 +140,7 @@
 | 130 | v4.4 | 2/2 | Complete | 2026-03-23 |
 | 131 | 3/3 | Complete    | 2026-03-23 | - |
 | 132 | v4.5 | 1/1 | Complete    | 2026-03-23 |
-| 133 | v4.5 | 1/1 | Planning | - |
+| 133 | v4.5 | 1/1 | Complete   | 2026-03-24 |
 | 134 | v4.5 | 0/? | Not started | - |
 | 135 | v4.5 | 0/? | Not started | - |
 

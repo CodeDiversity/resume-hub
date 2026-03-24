@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v4.5
 milestone_name: AI Auto-Pilot Cover Letters
 status: verifying
-last_updated: "2026-03-24T13:47:26.041Z"
+last_updated: "2026-03-24T13:47:33.082Z"
 last_activity: 2026-03-24
 progress:
   total_phases: 5
@@ -110,6 +110,9 @@ Plan: 1 of 1
 - [Phase 131 P03]: showReviewBanner and overallConfidence plumbed from CoverLetterStep state to CoverLetterContentFields props
 - [Phase 132]: Bullet selection failure is non-blocking - shows warning snackbar and proceeds with empty bullets
 - [Phase 132]: LLM-assisted selection falls back to keyword match for Phase 132 (placeholder for future LLM wiring)
+- [Phase 133]: Body uses single confidence for all paragraphs (per research decision)
+- [Phase 133]: LLM self-assessment with fallback heuristics for per-block confidence
+- [Phase 133]: Pass other blocks as context for tone consistency in regenerateBlock
 
 ### Roadmap Evolution
 

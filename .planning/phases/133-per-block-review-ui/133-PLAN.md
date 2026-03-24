@@ -100,7 +100,9 @@ Create new file `client/src/features/coverLetters/theme/tokens.ts` with centrali
 ```typescript
 /**
  * Centralized confidence tokens for cover letter AI features.
- * Used by BlockHighlightWrapper, CoverLetterReviewBanner, and PerBlockReviewItem.
+ * Used by BlockHighlightWrapper and CoverLetterReviewBanner.
+ * Note: Per-block review controls are handled within BlockHighlightWrapper itself,
+ * not as a separate PerBlockReviewItem component.
  */
 
 export const CONFIDENCE_COLORS = {
@@ -128,9 +130,10 @@ Also update `CoverLetterReviewBanner.tsx` (if it has local CONFIDENCE_COLORS) to
     - File `client/src/features/coverLetters/theme/tokens.ts` exists with `CONFIDENCE_COLORS` and `CONFIDENCE_LABELS` exports
     - `BlockHighlightWrapper.tsx` imports `CONFIDENCE_COLORS` from tokens file (grep: "import.*CONFIDENCE_COLORS.*tokens")
     - `BlockHighlightWrapper.tsx` no longer has local `CONFIDENCE_COLORS` definition
+    - `CoverLetterReviewBanner.tsx` imports `CONFIDENCE_COLORS` from tokens file (if it previously had local definition)
   </acceptance_criteria>
   <verify>
-    <automated>grep -n "CONFIDENCE_COLORS" client/src/features/coverLetters/components/BlockHighlightWrapper.tsx | head -5</automated>
+    <automated>grep -n "CONFIDENCE_COLORS" client/src/features/coverLetters/components/BlockHighlightWrapper.tsx | head -5 && grep -n "tokens" client/src/features/coverLetters/components/CoverLetterReviewBanner.tsx | head -3</automated>
   </verify>
   <done>Confidence tokens centralized in tokens.ts, BlockHighlightWrapper imports from tokens file</done>
 </task>
@@ -548,34 +551,43 @@ When `isRegenerating={true}`, replace the Regenerate IconButton content with `Ci
     - When `reviewMode='per-block'` and `isModified=true`, Accept/Reject/Regenerate controls are visible
     - When `isRegenerating=true`, CircularProgress shows instead of RefreshIcon
     - Confidence chip shows correct color (success/warning/error mapped from high/medium/low)
+    - `CircularProgress`, `RefreshIcon`, `CheckIcon`, `CloseIcon` are all imported
   </acceptance_criteria>
   <verify>
-    <automated>grep -n "reviewMode\|onAccept\|isRegenerating" client/src/features/coverLetters/components/BlockHighlightWrapper.tsx | head -10</automated>
+    <automated>grep -n "reviewMode\|onAccept\|isRegenerating" client/src/features/coverLetters/components/BlockHighlightWrapper.tsx | head -10 && grep -n "CircularProgress\|RefreshIcon\|CheckIcon\|CloseIcon" client/src/features/coverLetters/components/BlockHighlightWrapper.tsx | head -10</automated>
   </verify>
   <done>BlockHighlightWrapper has inline Accept/Reject/Regenerate controls for per-block review mode</done>
 </task>
 
 <task type="auto">
-  <name>Task 6: Update CoverLetterContentFields for per-block confidence</name>
+  <name>Task 6: Update CoverLetterContentFields for per-block confidence and callback props</name>
   <files>client/src/features/coverLetters/components/CoverLetterContentFields.tsx</files>
   <read_first>
     - client/src/features/coverLetters/components/CoverLetterContentFields.tsx
     - client/src/features/coverLetters/components/BlockHighlightWrapper.tsx
   </read_first>
   <action>
-Update `CoverLetterContentFieldsProps` to accept per-block confidence:
+Update `CoverLetterContentFieldsProps` to accept per-block confidence AND callback props for per-block handlers:
 
-**Add new props:**
+**Add new props to the interface:**
 ```typescript
 /** Per-block confidence levels, passed to each BlockHighlightWrapper */
 perBlockConfidence?: Record<'salutation' | 'opening' | 'body' | 'closing' | 'signature', 'high' | 'medium' | 'low'> | null;
 /** Review mode: 'banner' (Accept All) or 'per-block' (individual Accept/Reject/Regenerate) */
 reviewMode?: 'banner' | 'per-block';
+/** Callback when user accepts a single block - receives blockName and content to apply */
+onAcceptBlock?: (blockName: string, content: string) => void;
+/** Callback when user rejects a single block - receives blockName to revert */
+onRejectBlock?: (blockName: string) => void;
+/** Callback when user requests regeneration of a single block */
+onRegenerateBlock?: (blockName: string) => void;
+/** Which block is currently regenerating (for showing loading state) */
+isRegeneratingBlock?: 'salutation' | 'opening' | 'body' | 'closing' | 'signature' | null;
 ```
 
-**Update each BlockHighlightWrapper call to pass per-block confidence:**
+**Update each BlockHighlightWrapper call to pass per-block confidence AND all callback props:**
 
-For salutation block (lines 109-124), change:
+For salutation block, change:
 ```typescript
 <BlockHighlightWrapper
   label="Salutation"
@@ -590,22 +602,29 @@ To:
   isModified={showReviewBanner}
   confidence={perBlockConfidence?.salutation ?? overallConfidence ?? undefined}
   reviewMode={reviewMode}
+  onAccept={() => onAcceptBlock?.('salutation', generatedDraft?.salutation ?? '')}
+  onReject={() => onRejectBlock?.('salutation')}
+  onRegenerate={() => onRegenerateBlock?.('salutation')}
+  isRegenerating={isRegeneratingBlock === 'salutation'}
 >
 ```
 
-Repeat for opening, body sections, closing, and signature blocks, using the corresponding per-block confidence value.
+Repeat for opening, body sections, closing, and signature blocks, using the corresponding per-block confidence value and passing the correct blockName to each callback.
 
 **Note:** The `body` block's confidence should be passed to each body section's BlockHighlightWrapper. If `body` is an array, use the same confidence for all body paragraphs (per research: "One confidence for the entire body array for Phase 133").
+
+**Note:** You will need access to `generatedDraft` in CoverLetterContentFields to pass content to `onAcceptBlock`. Add it to the props interface as an optional prop: `generatedDraft?: CoverLetterContent`.
   </action>
   <acceptance_criteria>
-    - `CoverLetterContentFieldsProps` includes `perBlockConfidence` and `reviewMode` props
+    - `CoverLetterContentFieldsProps` includes `perBlockConfidence`, `reviewMode`, `onAcceptBlock`, `onRejectBlock`, `onRegenerateBlock`, `isRegeneratingBlock`, and `generatedDraft` props
     - Each `BlockHighlightWrapper` receives the correct per-block confidence value
+    - Each `BlockHighlightWrapper` receives all callback props (`reviewMode`, `onAccept`, `onReject`, `onRegenerate`, `isRegenerating`)
     - Body sections all receive `perBlockConfidence?.body` as their confidence
   </acceptance_criteria>
   <verify>
-    <automated>grep -n "perBlockConfidence" client/src/features/coverLetters/components/CoverLetterContentFields.tsx | head -10</automated>
+    <automated>grep -n "perBlockConfidence\|onAcceptBlock\|onRejectBlock\|onRegenerateBlock\|isRegeneratingBlock" client/src/features/coverLetters/components/CoverLetterContentFields.tsx | head -15 && grep -n "reviewMode={reviewMode}" client/src/features/coverLetters/components/CoverLetterContentFields.tsx | head -10</automated>
   </verify>
-  <done>CoverLetterContentFields passes per-block confidence to each BlockHighlightWrapper</done>
+  <done>CoverLetterContentFields passes per-block confidence AND all callback props to each BlockHighlightWrapper</done>
 </task>
 
 <task type="auto">
@@ -731,48 +750,23 @@ To:
   overallConfidence={overallConfidence}
   perBlockConfidence={perBlockConfidence}
   reviewMode="per-block"
+  generatedDraft={generatedDraft ?? undefined}
+  onAcceptBlock={handleAcceptBlock}
+  onRejectBlock={handleRejectBlock}
+  onRegenerateBlock={handleRegenerateBlock}
+  isRegeneratingBlock={regeneratingBlock}
 />
-```
-
-**Pass accept/reject/regenerate handlers via CoverLetterContentFields:**
-
-Actually, looking at the architecture more carefully, the per-block handlers need to be passed through CoverLetterContentFields to each BlockHighlightWrapper. Add callbacks prop:
-
-```typescript
-interface CoverLetterContentFieldsProps {
-  // ... existing props
-  onAcceptBlock?: (blockName: string, content: string) => void;
-  onRejectBlock?: (blockName: string) => void;
-  onRegenerateBlock?: (blockName: string) => void;
-  isRegeneratingBlock?: 'salutation' | 'opening' | 'body' | 'closing' | 'signature' | null;
-}
-```
-
-Then in CoverLetterStep, pass these callbacks. Each BlockHighlightWrapper will call `onAcceptBlock(blockName, generatedDraft[blockName])` when Accept is clicked.
-
-**Simplified approach:** Instead of modifying CoverLetterContentFields interface extensively, pass the handlers directly through per-block callbacks stored in a ref or inline. The key is that when Accept is clicked on a block, it should call `handleAcceptBlock(blockName, generatedDraft[blockName])`.
-
-For simplicity, store the per-block draft content in a ref and pass handlers down. The BlockHighlightWrapper will receive:
-- `onAccept={() => handleAcceptBlock(label, generatedDraftRef.current[label])}`
-- `onReject={() => handleRejectBlock(label)}`
-- `onRegenerate={() => handleRegenerateBlock(label)}`
-- `isRegenerating={regeneratingBlock === label}`
-
-Use `useRef` for `generatedDraft` to avoid stale closures:
-```typescript
-const generatedDraftRef = useRef(generatedDraft);
-useEffect(() => { generatedDraftRef.current = generatedDraft; }, [generatedDraft]);
 ```
   </action>
   <acceptance_criteria>
     - `CoverLetterStep` has `perBlockConfidence` state
     - `handleAutoPilot` stores per-block confidence from API response
     - `handleRegenerateBlock` calls `regenerateBlock()` API with correct block name
-    - `CoverLetterContentFields` receives `reviewMode="per-block"` and per-block confidence
+    - `CoverLetterContentFields` receives `reviewMode="per-block"`, per-block confidence, all callback handlers, and `generatedDraft`
     - Individual block Accept applies only that block's content to form
   </acceptance_criteria>
   <verify>
-    <automated>grep -n "perBlockConfidence\|handleRegenerateBlock\|reviewMode.*per-block" client/src/features/resumes/components/build-resume/steps/CoverLetterStep.tsx | head -15</automated>
+    <automated>grep -n "perBlockConfidence\|handleRegenerateBlock\|reviewMode.*per-block\|onAcceptBlock\|onRejectBlock\|onRegenerateBlock" client/src/features/resumes/components/build-resume/steps/CoverLetterStep.tsx | head -20</automated>
   </verify>
   <done>CoverLetterStep manages per-block state and handles Accept/Reject/Regenerate per block</done>
 </task>
