@@ -77,3 +77,42 @@ Rate each block's confidence as high (specific and personalized), medium (well-w
     ],
   };
 }
+
+interface SingleBlockPromptParams {
+  blockName: string;
+  templateBlock: string;
+  jobDescription: string;
+  jobTitle: string;
+  company: string;
+  resumeBullets?: string[];
+  otherBlocksContext?: string;
+}
+
+export function buildSingleBlockPrompt(params: SingleBlockPromptParams): object {
+  return {
+    model: 'llama3',
+    messages: [
+      {
+        role: 'user',
+        content: `Rewrite the ${params.blockName} block of a cover letter.
+
+Job Title: ${params.jobTitle}
+Company: ${params.company}
+Job Description: ${params.jobDescription}
+${params.resumeBullets?.length ? `Relevant Resume Bullets:\n${params.resumeBullets.map((b) => `- ${b}`).join('\n')}` : ''}
+
+Current ${params.blockName}: ${params.templateBlock}
+
+${params.otherBlocksContext ? `Other blocks in the letter (for tone consistency):\n${params.otherBlocksContext}` : ''}
+
+Respond with a JSON object:
+{
+  "content": "rewritten ${params.blockName}",
+  "confidence": "high|medium|low"
+}
+
+Keep the tone consistent with any other blocks provided. Rate confidence as high (specific and personalized), medium (well-written but generic), or low (template language or obvious filler). Only return valid JSON.`,
+      },
+    ],
+  };
+}

@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AiEnabledGuard } from '../common/guards/ai-enabled.guard';
 import { ExtractKeywordsDto } from './dto/extract-keywords.dto';
 import { GenerateDraftDto } from './dto/generate-draft.dto';
+import { RegenerateBlockDto } from './dto/regenerate-block.dto';
 
 interface RequestWithUser extends Request {
   user: { id: string };
@@ -22,5 +23,10 @@ export class CoverLetterAiController {
   @Post('draft')
   async generateDraft(@Body() dto: GenerateDraftDto, @Request() req: RequestWithUser) {
     return this.coverLetterAiService.generateDraft(req.user.id, dto);
+  }
+
+  @Post('regenerate-block')
+  async regenerateBlock(@Body() dto: RegenerateBlockDto, @Request() req: RequestWithUser) {
+    return this.coverLetterAiService.regenerateBlock(req.user.id, dto);
   }
 }

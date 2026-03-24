@@ -2,7 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OllamaResumeWriterService } from '../ai/ollama-resume-writer.service';
 import { ExtractKeywordsDto } from './dto/extract-keywords.dto';
 import { GenerateDraftDto } from './dto/generate-draft.dto';
-import { buildKeywordsPrompt, buildDraftPrompt } from './cover-letter-ai.prompt';
+import { RegenerateBlockDto } from './dto/regenerate-block.dto';
+import { buildKeywordsPrompt, buildDraftPrompt, buildSingleBlockPrompt } from './cover-letter-ai.prompt';
 
 export interface KeywordsResponse {
   keywords: string[];
@@ -98,6 +99,92 @@ export class CoverLetterAiService {
         blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
       };
     }
+  }
+
+  async regenerateBlock(
+    userId: string,
+    dto: RegenerateBlockDto,
+  ): Promise<{ content: string; confidence: 'high' | 'medium' | 'low' }> {
+    this.logger.log(`Regenerating block ${dto.blockName} for user ${userId}`);
+
+    // Truncate job description
+    const truncatedDescription = dto.jobDescription.substring(0, 3000);
+
+    // Get the current block content from templateBlocks
+    const currentBlockContent = dto.templateBlocks[dto.blockName] || '';
+
+    // Build prompt for single block - pass other blocks as context for tone consistency
+    const prompt = buildSingleBlockPrompt({
+      blockName: dto.blockName,
+      templateBlock: currentBlockContent,
+      jobDescription: truncatedDescription,
+      jobTitle: dto.jobTitle,
+      company: dto.company,
+      resumeBullets: dto.resumeBullets,
+      otherBlocksContext: dto.otherBlocksContext,
+    });
+
+    try {
+      const result = await this.ollamaWriterService.callOllamaWithTimeout(prompt, 60000);
+      if (!result || typeof result !== 'object') {
+        this.logger.error('Invalid response from Ollama');
+        return { content: currentBlockContent, confidence: 'low' };
+      }
+
+      const parsed = this.parseSingleBlockResponse(result, currentBlockContent);
+      return parsed;
+    } catch (error) {
+      this.logger.error(`Block regeneration error: ${error}`);
+      return { content: currentBlockContent, confidence: 'low' };
+    }
+  }
+
+  private parseSingleBlockResponse(
+    data: unknown,
+    fallback: string,
+  ): { content: string; confidence: 'high' | 'medium' | 'low' } {
+    if (!data || typeof data !== 'object') {
+      return { content: fallback, confidence: 'low' };
+    }
+
+    const obj = data as Record<string, unknown>;
+
+    // Handle Ollama response format: { model, message: { role, content } }
+    let content: string | undefined;
+
+    if (typeof obj.message === 'object' && obj.message !== null) {
+      const message = obj.message as { content?: string };
+      content = message.content;
+    } else if (typeof obj.data === 'object' && obj.data !== null) {
+      const data = obj.data as { message?: { content?: string } };
+      if (typeof data.message === 'object' && data.message !== null) {
+        content = data.message.content;
+      }
+    }
+
+    if (!content) {
+      this.logger.warn('No content in Ollama single block response, using fallback');
+      return { content: fallback, confidence: 'low' };
+    }
+
+    try {
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        const blockContent = parsed.content || fallback;
+        const blockConfidence = parsed.confidence || 'low';
+        return {
+          content: this.cleanText(blockContent),
+          confidence: blockConfidence === 'high' || blockConfidence === 'medium' || blockConfidence === 'low'
+            ? blockConfidence
+            : 'low',
+        };
+      }
+    } catch {
+      this.logger.warn('Failed to parse single block response');
+    }
+
+    return { content: fallback, confidence: 'low' };
   }
 
   private parseKeywordsResponse(data: unknown): KeywordsResponse {
