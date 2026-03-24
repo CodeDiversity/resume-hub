@@ -22,6 +22,7 @@ export interface DraftResponse {
   };
   confidence: 'high' | 'medium' | 'low';
   blockConfidence: Record<BlockName, 'high' | 'medium' | 'low'>;
+  fabricatedFactsByBlock: Record<BlockName, string[]>;
 }
 
 @Injectable()
@@ -76,6 +77,7 @@ export class CoverLetterAiService {
           content: dto.templateBlocks,
           confidence: 'low',
           blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
+          fabricatedFactsByBlock: { salutation: [], opening: [], body: [], closing: [], signature: [] },
         };
       }
 
@@ -83,28 +85,15 @@ export class CoverLetterAiService {
       return parsed;
     } catch (error) {
       this.logger.error(`Draft generation error: ${error}`);
-      // Generate placeholder content instead of returning empty template
-      const fallbackContent = {
-        salutation: dto.templateBlocks.salutation || 'Dear [Hiring Manager],',
-        opening: 'I am excited to apply for this position. With my relevant experience, I believe I would be a strong candidate for this role.',
-        body: dto.templateBlocks.body.length > 0 && dto.templateBlocks.body[0] !== ''
-          ? dto.templateBlocks.body
-          : ['I have the skills and experience necessary to excel in this position. My background has prepared me to contribute effectively to your team.'],
-        closing: dto.templateBlocks.closing || 'Thank you for considering my application. I look forward to hearing from you.',
-        signature: dto.templateBlocks.signature || 'Sincerely,\n[Your Name]',
-      };
-      return {
-        content: this.cleanContent(fallbackContent),
-        confidence: 'low',
-        blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
-      };
+      // D-01: throw instead of returning fallback — client shows explicit error
+      throw error;
     }
   }
 
   async regenerateBlock(
     userId: string,
     dto: RegenerateBlockDto,
-  ): Promise<{ content: string; confidence: 'high' | 'medium' | 'low' }> {
+  ): Promise<{ content: string; confidence: 'high' | 'medium' | 'low'; fabricatedFacts: string[] }> {
     this.logger.log(`Regenerating block ${dto.blockName} for user ${userId}`);
 
     // Truncate job description
@@ -128,23 +117,23 @@ export class CoverLetterAiService {
       const result = await this.ollamaWriterService.callOllamaWithTimeout(prompt, 60000);
       if (!result || typeof result !== 'object') {
         this.logger.error('Invalid response from Ollama');
-        return { content: currentBlockContent, confidence: 'low' };
+        return { content: currentBlockContent, confidence: 'low', fabricatedFacts: [] };
       }
 
       const parsed = this.parseSingleBlockResponse(result, currentBlockContent);
       return parsed;
     } catch (error) {
       this.logger.error(`Block regeneration error: ${error}`);
-      return { content: currentBlockContent, confidence: 'low' };
+      return { content: currentBlockContent, confidence: 'low', fabricatedFacts: [] };
     }
   }
 
   private parseSingleBlockResponse(
     data: unknown,
     fallback: string,
-  ): { content: string; confidence: 'high' | 'medium' | 'low' } {
+  ): { content: string; confidence: 'high' | 'medium' | 'low'; fabricatedFacts: string[] } {
     if (!data || typeof data !== 'object') {
-      return { content: fallback, confidence: 'low' };
+      return { content: fallback, confidence: 'low', fabricatedFacts: [] };
     }
 
     const obj = data as Record<string, unknown>;
@@ -164,7 +153,7 @@ export class CoverLetterAiService {
 
     if (!content) {
       this.logger.warn('No content in Ollama single block response, using fallback');
-      return { content: fallback, confidence: 'low' };
+      return { content: fallback, confidence: 'low', fabricatedFacts: [] };
     }
 
     try {
@@ -173,18 +162,22 @@ export class CoverLetterAiService {
         const parsed = JSON.parse(jsonMatch[0]);
         const blockContent = parsed.content || fallback;
         const blockConfidence = parsed.confidence || 'low';
+        const fabricatedFacts = Array.isArray(parsed.fabricatedFacts)
+          ? parsed.fabricatedFacts.filter((f): f is string => typeof f === 'string').slice(0, 10)
+          : [];
         return {
           content: this.cleanText(blockContent),
           confidence: blockConfidence === 'high' || blockConfidence === 'medium' || blockConfidence === 'low'
             ? blockConfidence
             : 'low',
+          fabricatedFacts,
         };
       }
     } catch {
       this.logger.warn('Failed to parse single block response');
     }
 
-    return { content: fallback, confidence: 'low' };
+    return { content: fallback, confidence: 'low', fabricatedFacts: [] };
   }
 
   private parseKeywordsResponse(data: unknown): KeywordsResponse {
@@ -234,7 +227,12 @@ export class CoverLetterAiService {
     fallback: { salutation: string; opening: string; body: string[]; closing: string; signature: string },
   ): DraftResponse {
     if (!data || typeof data !== 'object') {
-      return { content: fallback, confidence: 'low' };
+      return {
+        content: fallback,
+        confidence: 'low',
+        blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
+        fabricatedFactsByBlock: { salutation: [], opening: [], body: [], closing: [], signature: [] },
+      };
     }
 
     const obj = data as Record<string, unknown>;
@@ -259,6 +257,7 @@ export class CoverLetterAiService {
         content: fallback,
         confidence: 'low',
         blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
+        fabricatedFactsByBlock: { salutation: [], opening: [], body: [], closing: [], signature: [] },
       };
     }
 
@@ -274,10 +273,12 @@ export class CoverLetterAiService {
           signature: parsed.signature || fallback.signature,
         };
         const blockConfidence = this.extractBlockConfidence(parsed);
+        const fabricatedFactsByBlock = this.extractFabricatedFacts(parsed);
         return {
           content: this.cleanContent(rawContent),
           confidence: this.estimateConfidenceFromBlocks(blockConfidence),
           blockConfidence,
+          fabricatedFactsByBlock,
         };
       }
     } catch {
@@ -288,6 +289,7 @@ export class CoverLetterAiService {
       content: this.cleanContent(fallback),
       confidence: 'low',
       blockConfidence: { salutation: 'low', opening: 'low', body: 'low', closing: 'low', signature: 'low' },
+      fabricatedFactsByBlock: { salutation: [], opening: [], body: [], closing: [], signature: [] },
     };
   }
 
@@ -342,6 +344,35 @@ export class CoverLetterAiService {
       } else {
         // Fallback: estimate based on content presence and quality
         result[blockName] = this.estimateSingleBlockConfidence(obj[blockName], blockName);
+      }
+    }
+
+    return result;
+  }
+
+  private extractFabricatedFacts(parsed: unknown): Record<BlockName, string[]> {
+    if (!parsed || typeof parsed !== 'object') {
+      return { salutation: [], opening: [], body: [], closing: [], signature: [] };
+    }
+
+    const obj = parsed as Record<string, unknown>;
+    const blockNames: BlockName[] = ['salutation', 'opening', 'body', 'closing', 'signature'];
+    const result: Record<BlockName, string[]> = {
+      salutation: [],
+      opening: [],
+      body: [],
+      closing: [],
+      signature: [],
+    };
+
+    for (const blockName of blockNames) {
+      const fabricatedFactsKey = `${blockName}FabricatedFacts`;
+      const fabricatedFacts = obj[fabricatedFactsKey];
+      if (Array.isArray(fabricatedFacts)) {
+        // Filter to only string entries and limit to 10 per block
+        result[blockName] = fabricatedFacts
+          .filter((f): f is string => typeof f === 'string')
+          .slice(0, 10);
       }
     }
 
