@@ -69,7 +69,11 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 3. Work history bullets matching job keywords display visual highlight when a job is selected
 4. When no job is selected, all work history bullets are included by default
 5. When no job is selected, all projects are included by default
-**Plans**: TBD
+**Plans:** 3 plans
+**Plans:**
+- [ ] 136-01-PLAN.md — Storage: UserResumeDefaults model + save/getLastUsedSelections (DEF-01)
+- [ ] 136-02-PLAN.md — Keyword Matching: matchSkillsByKeywords, matchBulletsByKeywords (DEF-02, DEF-03)
+- [ ] 136-03-PLAN.md — Default-All: getDefaultBulletIds, getDefaultProjectIds (DEF-04, DEF-05)
 **UI hint**: no
 
 #### Phase 137: Quick Setup Shell
@@ -148,7 +152,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 136. Smart Defaults Engine | 0/1 | Not started | - |
+| 136. Smart Defaults Engine | 0/3 | Not started | - |
 | 137. Quick Setup Shell | 0/1 | Not started | - |
 | 138. Inline Deselection | 0/1 | Not started | - |
 | 139. Auto-Organize | 0/1 | Not started | - |
