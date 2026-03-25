@@ -10,6 +10,14 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Validated (Shipped)
 
+### v4.6 Streamlined Builder Flow
+
+- ✓ QS-01: Quick Setup renders as first step when !resumeId && !jobId — phase 137
+- ✓ QS-06: Resume name auto-fills from job.company when job selected, manual override available — phase 137
+- ✓ INT-01: setDraft(preconfiguredDraft) + setStep('review-export') dispatched on Start Building — phase 137
+- ✓ INT-02: Contact info pre-fills from user profile via getProfile() — phase 137
+- ✓ NAV-03: Draft selections contain empty arrays for workHistoryBulletIds, skillIds, projectIds — phase 137
+
 ### v4.5 AI Auto-Pilot Cover Letters
 
 - ✓ APLT-03: Resume bullets passed to generateDraft when auto-pilot triggers — phase 132
@@ -215,7 +223,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-25 after v4.6 milestone started*
+*Last updated: 2026-03-25 after phase 137 shipped*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
