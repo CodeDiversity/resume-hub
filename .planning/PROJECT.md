@@ -151,7 +151,21 @@ v4.2 shipped: Template visual improvements, visual template picker, template cus
 
 ---
 
-## Current Milestone: v4.5 AI Auto-Pilot Cover Letters (COMPLETE)
+## Current Milestone: v4.6 Streamlined Builder Flow
+
+**Goal:** Reduce builder steps from 8 to 3 max by replacing click-through with smart defaults.
+
+**Target features:**
+- Quick Setup Page — single first page with all toggles (Work History, Projects, Skills, Cover Letter)
+- Inline deselection — no separate step for simple bullet/project deselection
+- Auto-organize — standard resume order by default, Organize step collapsed/optional
+- Cover Letter step only when enabled, with Auto-Pilot inline
+
+**Result:** Users go from 8 steps → 1-3 steps. Most users accept defaults and finish in 1 click.
+
+---
+
+## Previous Milestone: v4.5 AI Auto-Pilot Cover Letters
 
 **Shipped:** 2026-03-24
 **Goal:** Make cover letter creation quicker and easier with AI auto-pilot — full draft generation with resume-aware personalization, single-click trigger, and Accept All review UX.
@@ -201,7 +215,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-24 after v4.5 milestone complete*
+*Last updated: 2026-03-25 after v4.6 milestone started*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections

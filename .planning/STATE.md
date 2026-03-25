@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.5
-milestone_name: AI Auto-Pilot Cover Letters
+milestone: v4.6
+milestone_name: Streamlined Builder Flow
 status: in_progress
-last_updated: "2026-03-24T20:25:00.000Z"
-last_activity: 2026-03-24
+last_updated: "2026-03-25T00:00:00.000Z"
+last_activity: 2026-03-25
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 8
-  completed_plans: 8
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State: Resume Hub
@@ -17,50 +17,23 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 135 — error-handling-hardening
+- **Current Focus:** v4.6 — Streamlined Builder Flow
 
 ## Current Position
 
-Phase: 135 (error-handling-hardening) — Not started
-Plan: Not started
+Phase: Not started (defining requirements)
+Plan: —
 
 ## Performance Metrics
 
 - **Velocity:** 1 plan / 8 min (v3.10 baseline)
-- **Quality:** 100% requirements verified in v4.4
-- **Last Milestone:** v4.4 Cover Letters (shipped 2026-03-23)
+- **Quality:** 100% requirements verified in v4.5
+- **Last Milestone:** v4.5 AI Auto-Pilot Cover Letters (shipped 2026-03-24)
 
-## Last Milestone: v4.4
+## Current Milestone: v4.6
 
-**Status:** Phase complete — ready for verification
-**Phases:** 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130 (11 phases)
-
-| Phase | Focus | Notes |
-|-------|-------|-------|
-| 120-126 | Core cover letter system | Templates, CRUD, personalization, preview, PDF |
-| 127 | Template folder refactor | Per-template folder structure |
-| 128 | Build Resume integration | Cover letter step in builder workflow |
-| 129 | AI assistance | Keywords + draft generation |
-| 130 | Font independence | Cover letter font independent from resume |
-| Phase 131 P01 | Auto-Pilot button and generateDraft wiring | 2 files |
-| Phase 131 P02 | Review Draft Banner and per-block highlighting | 1 min | 3 tasks | 3 files |
-| Phase 131 P03 | BlockHighlightWrapper wiring into CoverLetterContentFields | 12 min | 3 tasks | 2 files |
-| Phase 132 P01 | 10 | 3 tasks | 3 files |
-| Phase 133 P1 | 8 | 6 tasks | 17 files |
-| Phase 135 P01 | 1 | 4 tasks | 2 files |
-
-## Current Milestone: v4.5
-
-**Status:** Roadmap defined (5 phases)
-**Coverage:** 15/15 v1 requirements mapped
-
-| Phase | Focus | Requirements |
-|-------|-------|--------------|
-| 131 | Auto-Pilot Core Infrastructure | APLT-01, APLT-02, APLT-08 |
-| 132 | Resume Bullets Wiring | APLT-03, APLT-04 |
-| 133 | Per-Block Review UI | APLT-05, APLT-06, APLT-07 |
-| 134 | Accept All + Fabrication Prevention | APLT-09, APLT-10, APLT-11, APLT-12, APLT-13 |
-| 135 | Error Handling Hardening | APLT-14, APLT-15 |
+**Status:** Defining requirements
+**Goal:** Reduce builder steps from 8 to 3 max
 
 ## Accumulated Context
 
@@ -121,6 +94,7 @@ Plan: Not started
 
 ### Roadmap Evolution
 
+- v4.6 started: Streamlined Builder Flow
 - Phase 135 added: error handling hardening (Ollama explicit errors)
 - Phase 134 added: Accept All + fabrication prevention
 - Phase 133 added: per-block review UI with confidence indicators
@@ -165,6 +139,6 @@ Plan: Not started
 
 ## Session Continuity
 
-- **Last Action:** Completed 131-03: BlockHighlightWrapper wiring into CoverLetterContentFields
-- **Last activity:** 2026-03-24
-- **Next Step:** Execute `/gsd:execute-phase 131-04` for next plan in Phase 131
+- **Last Action:** Started v4.6 milestone — Streamlined Builder Flow
+- **Last activity:** 2026-03-25
+- **Next Step:** Define requirements for Quick Setup page and streamlined flow
