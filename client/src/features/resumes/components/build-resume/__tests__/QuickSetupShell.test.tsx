@@ -1,18 +1,39 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter } from 'react-router-dom';
 import QuickSetupShell from '../QuickSetupShell';
 import builderReducer from '@/features/resumes/redux/builderSlice';
-import { jobsApi } from '@/features/jobs/jobsApi';
+import type { ResumeBuilderDraft } from '@/features/resumes/components/build-resume/types';
 
 // Mock getProfile
+const mockGetProfile = vi.fn();
 vi.mock('@/services/profile', () => ({
-  getProfile: vi.fn(),
+  getProfile: () => mockGetProfile(),
 }));
 
 // Mock useGetJobsQuery
+const mockUseGetJobsQuery = vi.fn();
+vi.mock('@/features/jobs/jobsApi', () => ({
+  useGetJobsQuery: () => mockUseGetJobsQuery(),
+}));
+
+// Mock useResumeBuilderDraft
+const mockSetDraft = vi.fn();
+const mockSetStep = vi.fn();
+const mockActions = {
+  setDraft: mockSetDraft,
+  setStep: mockSetStep,
+};
+vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
+  useResumeBuilderDraft: vi.fn(() => ({
+    draft: {},
+    actions: mockActions,
+  })),
+}));
+
 const mockJobs = [
   { id: 'job-1', title: 'Frontend Engineer', company: 'Acme Corp' },
   { id: 'job-2', title: 'Backend Engineer', company: 'Beta Inc' },
@@ -22,10 +43,7 @@ const createTestStore = () =>
   configureStore({
     reducer: {
       builder: builderReducer,
-      [jobsApi.reducerPath]: jobsApi.reducer,
     },
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(jobsApi.middleware),
   });
 
 const renderWithProviders = (ui: React.ReactElement) => {
@@ -37,17 +55,14 @@ const renderWithProviders = (ui: React.ReactElement) => {
   );
 };
 
-// Access the mocked getProfile
-import { getProfile } from '@/services/profile';
-
 describe('QuickSetupShell', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Default mock implementation returns empty jobs
-    vi.mocked(jobsApi.endpoints.getJobs.select()).mockReturnValue({
+    // Default mock: return jobs
+    mockUseGetJobsQuery.mockReturnValue({
       data: mockJobs,
       isLoading: false,
-    } as any);
+    });
   });
 
   it('QS-01: renders Quick Setup form elements', () => {
@@ -68,30 +83,44 @@ describe('QuickSetupShell', () => {
   });
 
   it('QS-06: auto-fills resume name from job.company when job is selected', async () => {
-    const { getByLabelText } = renderWithProviders(<QuickSetupShell />);
+    const user = userEvent.setup();
+    const { getByRole } = renderWithProviders(<QuickSetupShell />);
 
-    const jobSelector = getByLabelText(/target job/i);
-    fireEvent.change(jobSelector, { target: { value: 'job-1' } });
+    // Click the select to open it
+    const jobSelector = getByRole('combobox', { name: /target job/i });
+    await user.click(jobSelector);
 
-    const resumeNameInput = getByLabelText(/resume name/i);
+    // Wait for options to appear and click the first one
+    const option = await screen.findByText('Frontend Engineer at Acme Corp');
+    await user.click(option);
+
+    const resumeNameInput = getByRole('textbox', { name: /resume name/i });
     expect(resumeNameInput).toHaveValue('Acme Corp');
   });
 
   it('QS-06: allows manual override of resume name after job selection', async () => {
-    const { getByLabelText } = renderWithProviders(<QuickSetupShell />);
+    const user = userEvent.setup();
+    const { getByRole } = renderWithProviders(<QuickSetupShell />);
 
-    const jobSelector = getByLabelText(/target job/i);
-    fireEvent.change(jobSelector, { target: { value: 'job-1' } });
+    // Click the select to open it
+    const jobSelector = getByRole('combobox', { name: /target job/i });
+    await user.click(jobSelector);
 
-    const resumeNameInput = getByLabelText(/resume name/i);
+    // Wait for options to appear and click the first one
+    const option = await screen.findByText('Frontend Engineer at Acme Corp');
+    await user.click(option);
+
+    const resumeNameInput = getByRole('textbox', { name: /resume name/i });
     expect(resumeNameInput).toHaveValue('Acme Corp');
 
-    fireEvent.change(resumeNameInput, { target: { value: 'My Custom Resume' } });
+    await user.clear(resumeNameInput);
+    await user.type(resumeNameInput, 'My Custom Resume');
     expect(resumeNameInput).toHaveValue('My Custom Resume');
   });
 
   it('INT-01: dispatches setDraft and setStep on Start Building click', async () => {
-    const mockProfile = {
+    const user = userEvent.setup();
+    mockGetProfile.mockResolvedValue({
       id: 'user-1',
       email: 'john@example.com',
       fullName: 'John Doe',
@@ -100,31 +129,26 @@ describe('QuickSetupShell', () => {
       state: 'CA',
       linkedInUrl: 'https://linkedin.com/in/johndoe',
       portfolioUrl: 'https://johndoe.dev',
-    };
+    });
 
-    vi.mocked(getProfile).mockResolvedValue(mockProfile);
-
-    const store = createTestStore();
-    render(
-      <Provider store={store}>
-        <MemoryRouter>
-          <QuickSetupShell />
-        </MemoryRouter>
-      </Provider>,
-    );
+    renderWithProviders(<QuickSetupShell />);
 
     const startButton = screen.getByRole('button', { name: /start building/i });
-    fireEvent.click(startButton);
+    await user.click(startButton);
 
     await waitFor(() => {
-      const state = store.getState().builder;
-      expect(state.currentStep).toBe('review-export');
-      expect(state.metadata.name).toBe('');
+      expect(mockSetDraft).toHaveBeenCalled();
+      expect(mockSetStep).toHaveBeenCalledWith('review-export');
     });
+
+    // Verify the draft structure
+    const draftArg = mockSetDraft.mock.calls[0][0] as ResumeBuilderDraft;
+    expect(draftArg.currentStep).toBe('review-export');
   });
 
   it('NAV-03: pre-fills contact info from profile on Start Building', async () => {
-    const mockProfile = {
+    const user = userEvent.setup();
+    mockGetProfile.mockResolvedValue({
       id: 'user-1',
       email: 'john@example.com',
       fullName: 'John Doe',
@@ -133,50 +157,36 @@ describe('QuickSetupShell', () => {
       state: 'CA',
       linkedInUrl: 'https://linkedin.com/in/johndoe',
       portfolioUrl: 'https://johndoe.dev',
-    };
+    });
 
-    vi.mocked(getProfile).mockResolvedValue(mockProfile);
-
-    const store = createTestStore();
-    render(
-      <Provider store={store}>
-        <MemoryRouter>
-          <QuickSetupShell />
-        </MemoryRouter>
-      </Provider>,
-    );
+    renderWithProviders(<QuickSetupShell />);
 
     const startButton = screen.getByRole('button', { name: /start building/i });
-    fireEvent.click(startButton);
+    await user.click(startButton);
 
     await waitFor(() => {
-      const state = store.getState().builder;
-      expect(state.header.headerDisplayName).toBe('John Doe');
-      expect(state.header.headerEmail).toBe('john@example.com');
-      expect(state.header.headerPhone).toBe('555-1234');
-      expect(state.header.headerLinkedIn).toBe('https://linkedin.com/in/johndoe');
-      expect(state.header.headerLocation).toBe('San Francisco, CA');
+      expect(mockSetDraft).toHaveBeenCalled();
     });
+
+    const draftArg = mockSetDraft.mock.calls[0][0] as ResumeBuilderDraft;
+    expect(draftArg.header.headerDisplayName).toBe('John Doe');
+    expect(draftArg.header.headerEmail).toBe('john@example.com');
+    expect(draftArg.header.headerPhone).toBe('555-1234');
+    expect(draftArg.header.headerLinkedIn).toBe('https://linkedin.com/in/johndoe');
+    expect(draftArg.header.headerLocation).toBe('San Francisco, CA');
   });
 
   it('graceful degradation: proceeds to review-export step even if profile fetch fails', async () => {
-    vi.mocked(getProfile).mockRejectedValue(new Error('Network error'));
+    const user = userEvent.setup();
+    mockGetProfile.mockRejectedValue(new Error('Network error'));
 
-    const store = createTestStore();
-    render(
-      <Provider store={store}>
-        <MemoryRouter>
-          <QuickSetupShell />
-        </MemoryRouter>
-      </Provider>,
-    );
+    renderWithProviders(<QuickSetupShell />);
 
     const startButton = screen.getByRole('button', { name: /start building/i });
-    fireEvent.click(startButton);
+    await user.click(startButton);
 
     await waitFor(() => {
-      const state = store.getState().builder;
-      expect(state.currentStep).toBe('review-export');
+      expect(mockSetStep).toHaveBeenCalledWith('review-export');
     });
 
     expect(screen.getByText(/could not load profile/i)).toBeInTheDocument();
