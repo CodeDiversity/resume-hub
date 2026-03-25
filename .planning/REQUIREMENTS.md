@@ -77,12 +77,30 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| QS-01 — QS-07 | TBD | — |
-| DEF-01 — DEF-05 | TBD | — |
-| ORG-01 — ORG-03 | TBD | — |
-| REV-01 — REV-03 | TBD | — |
-| NAV-01 — NAV-03 | TBD | — |
-| INT-01 — INT-03 | TBD | — |
+| QS-01 | Phase 137 | Pending |
+| QS-02 | Phase 138 | Pending |
+| QS-03 | Phase 138 | Pending |
+| QS-04 | Phase 138 | Pending |
+| QS-05 | Phase 138 | Pending |
+| QS-06 | Phase 137, Phase 140 | Pending |
+| QS-07 | Phase 142 | Pending |
+| DEF-01 | Phase 136 | Pending |
+| DEF-02 | Phase 136 | Pending |
+| DEF-03 | Phase 136 | Pending |
+| DEF-04 | Phase 136 | Pending |
+| DEF-05 | Phase 136 | Pending |
+| ORG-01 | Phase 139 | Pending |
+| ORG-02 | Phase 138 | Pending |
+| ORG-03 | Phase 139 | Pending |
+| REV-01 | Phase 141 | Pending |
+| REV-02 | Phase 141 | Pending |
+| REV-03 | Phase 141 | Pending |
+| NAV-01 | Phase 141 | Pending |
+| NAV-02 | Phase 141 | Pending |
+| NAV-03 | Phase 137 | Pending |
+| INT-01 | Phase 137 | Pending |
+| INT-02 | Phase 137 | Pending |
+| INT-03 | Phase 142 | Pending |
 
 ---
 

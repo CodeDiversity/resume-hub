@@ -6,7 +6,7 @@ status: in_progress
 last_updated: "2026-03-25T00:00:00.000Z"
 last_activity: 2026-03-25
 progress:
-  total_phases: 0
+  total_phases: 7
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,8 +21,8 @@ progress:
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
+Phase: Not started (roadmap just created)
+Plan: Roadmap approved, ready to plan Phase 136
 
 ## Performance Metrics
 
@@ -32,13 +32,21 @@ Plan: —
 
 ## Current Milestone: v4.6
 
-**Status:** Defining requirements
+**Status:** Roadmap created
 **Goal:** Reduce builder steps from 8 to 3 max
+**Phases:** 7 (136-142)
+**Requirements mapped:** 20/20
 
 ## Accumulated Context
 
 ### Decisions
 
+- [v4.6]: Quick Setup is a pre-flight configurator, NOT a replacement for BuildResumeWorkflow
+- [v4.6]: Quick Setup dispatches `setDraft(preconfiguredDraft)` and `setStep('review-export')`, then navigates to `/resumes/build`
+- [v4.6]: No Advanced Mode escape hatch — user explicitly declined
+- [v4.6]: No new npm packages — existing stack covers all requirements (react-hook-form, @dnd-kit, zod, Redux Toolkit, React Query)
+- [v4.6]: Auto-organize applies standard resume order: Contact Header, Experience, Education, Skills, Projects
+- [v4.6]: 30-second undo window after confirmation
 - [v4.5]: Auto-pilot is explicit opt-in (user must trigger), not automatic on job selection
 - [v4.5]: Smart bullet selection uses LLM-assisted ranking when AI flag ON, keyword matching when OFF
 - [v4.5]: Edit-lock prevents auto-generation if user has manually edited content
@@ -94,7 +102,14 @@ Plan: —
 
 ### Roadmap Evolution
 
-- v4.6 started: Streamlined Builder Flow
+- [v4.6]: Phase 142 added: Integration & Polish (draft initialization, Tailoring Panel, edge cases)
+- [v4.6]: Phase 141 added: Review & Confirmation (confirmation summary, 30s undo, 3-step flow, contact pre-fill)
+- [v4.6]: Phase 140 added: Smart Defaults Integration (job-keyword matching wired to content selection)
+- [v4.6]: Phase 139 added: Auto-Organize (drag-and-drop section ordering)
+- [v4.6]: Phase 138 added: Inline Deselection (toggle UI, collapsible sections, content selection)
+- [v4.6]: Phase 137 added: Quick Setup Shell (route, basic form, Redux wiring)
+- [v4.6]: Phase 136 added: Smart Defaults Engine (foundation: job-keyword matching, last-used storage)
+- [v4.6]: v4.6 started: Streamlined Builder Flow
 - Phase 135 added: error handling hardening (Ollama explicit errors)
 - Phase 134 added: Accept All + fabrication prevention
 - Phase 133 added: per-block review UI with confidence indicators
@@ -139,6 +154,6 @@ Plan: —
 
 ## Session Continuity
 
-- **Last Action:** Started v4.6 milestone — Streamlined Builder Flow
+- **Last Action:** Created v4.6 roadmap (phases 136-142)
 - **Last activity:** 2026-03-25
-- **Next Step:** Define requirements for Quick Setup page and streamlined flow
+- **Next Step:** `/gsd:plan-phase 136` to create first phase plan
