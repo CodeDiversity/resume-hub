@@ -1,85 +1,89 @@
-# Requirements: Resume Hub
+# Requirements: v4.6 Streamlined Builder Flow
 
-**Defined:** 2026-03-23
-**Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
+**Milestone:** v4.6
+**Goal:** Reduce builder steps from 8 to 3 max by replacing click-through with smart defaults
+**Created:** 2026-03-25
+
+---
 
 ## v1 Requirements
 
-Requirements for initial release. Each maps to roadmap phases.
+### [QS] Quick Setup
 
-### Auto-Pilot (APLT-01 through APLT-08)
+- [ ] **QS-01**: User sees a single Quick Setup page as the first step when building a new resume
+- [ ] **QS-02**: Quick Setup shows toggles for: Work History (all included), Projects (all included), Skills (all included), Cover Letter (on/off)
+- [ ] **QS-03**: User can toggle off any section to deselect all items in that category
+- [ ] **QS-04**: User can expand a collapsed section to deselect specific items inline (without navigating to a separate step)
+- [ ] **QS-05**: User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode
+- [ ] **QS-06**: Resume name auto-fills from selected job's company name (manual override available)
+- [ ] **QS-07**: One-click "Start Fresh" resets all selections to empty state
 
-- [x] **APLT-01**: User can trigger full cover letter auto-generation with a single click/toggle after selecting a job
-- [x] **APLT-02**: AI generates all blocks (salutation, opening, body paragraphs, closing, signature) in a single call
-- [x] **APLT-03**: Resume bullets are passed to the AI generation endpoint for personalized content
-- [x] **APLT-04**: When AI feature flag is ON, bullet selection is LLM-assisted (ranked by job relevance); when OFF, keyword-based matching
-- [x] **APLT-05**: Per-block review UI shows generated content before committing to editor
-- [x] **APLT-06**: Block-level confidence indicator is displayed for each generated block
-- [x] **APLT-07**: User can regenerate individual blocks without regenerating the full letter
-- [x] **APLT-08**: Auto-generation is blocked if user has manually edited cover letter content (edit-lock)
+### [DEF] Smart Defaults
 
-### Review UX (APLT-09 through APLT-13)
+- [ ] **DEF-01**: When user returns to build a resume, Quick Setup pre-selects their last-used selections for skills, projects, and work history bullets
+- [ ] **DEF-02**: Skills matching job keywords are visually highlighted (e.g., badge or emphasis) when a job is selected
+- [ ] **DEF-03**: Work history bullets matching job keywords are visually highlighted when a job is selected
+- [ ] **DEF-04**: All work history bullets are included by default when no job is selected
+- [ ] **DEF-05**: All projects are included by default when no job is selected
 
-- [ ] **APLT-09**: User can Accept All — applies entire AI draft to cover letter blocks at once
-- [ ] **APLT-10**: User can Reject All — discards entire AI draft and returns to previous state
-- [ ] **APLT-11**: Diff visibility shows what AI changed from the original template for each block
-- [ ] **APLT-12**: Fabrication warnings highlight specific facts (names, numbers, dates) that AI generated and are not in resume input
-- [ ] **APLT-13**: Accept All is blocked when any block has low confidence — user must review low-confidence blocks individually
+### [ORG] Auto-Organize
 
-### Error Handling (APLT-14 through APLT-15)
+- [ ] **ORG-01**: Sections are ordered in standard resume order by default: Contact Header → Experience → Education → Skills → Projects
+- [ ] **ORG-02**: Empty sections (no content) are collapsed but visible with "Add" affordance
+- [ ] **ORG-03**: User can manually reorder sections via drag-and-drop on the Quick Setup page or a dedicated Organize step
 
-- [x] **APLT-14**: Ollama failures (timeout, unavailable, parse error) are shown as explicit errors, not silent fallback content
-- [x] **APLT-15**: Error states prevent Accept All until the error is resolved or draft is manually edited
+### [REV] Review & Confirmation
 
-## v2 Requirements
+- [ ] **REV-01**: After confirming Quick Setup, a summary shows: selected skill count, bullet count, project count, cover letter status
+- [ ] **REV-02**: User has 30 seconds to undo Quick Setup selections via an "Undo" button that appears
+- [ ] **REV-03**: After Quick Setup confirmation, user lands on Review & Export step
 
-Deferred to future release. Tracked but not in current roadmap.
+### [NAV] Navigation Flow
 
-### Escape Hatches
+- [ ] **NAV-01**: Streamlined flow has maximum 3 steps: Quick Setup → (optional Cover Letter step) → Review & Export
+- [ ] **NAV-02**: No separate Experience, Projects, or Skills steps — content is selected on Quick Setup page
+- [ ] **NAV-03**: Contact Header step is removed — contact info pre-fills from user profile
 
-- **APLT-16**: Regenerate button clears AI draft and re-generates fresh content
-- **APLT-17**: 30-second undo window after Accept All allows user to revert to previous draft state
+### [INT] Integration
+
+- [ ] **INT-01**: Quick Setup initializes draft state, then navigates to BuildResumeWorkflow at the review-export step
+- [ ] **INT-02**: Existing `useResumeBuilderDraft` state is pre-populated by Quick Setup selections
+- [ ] **INT-03**: Tailoring Panel remains accessible from Review & Export step for job-specific adjustments
+
+---
+
+## Future Requirements (Deferred)
+
+| ID | Requirement | Reason Deferred |
+|----|-------------|-----------------|
+| FUT-01 | Smart bullet selection via LLM ranking (instead of keyword match) | High complexity, requires LLM integration |
+| FUT-02 | Visual diff showing changes from previous resume version | Medium complexity, low urgency |
+| FUT-03 | Advanced mode escape hatch to full 8-step flow | User explicitly declined |
+
+---
 
 ## Out of Scope
 
-Explicitly excluded. Documented to prevent scope creep.
-
 | Feature | Reason |
 |---------|--------|
-| A/B generation (two versions to compare) | High complexity, low immediate value |
-| Voice/tone controls for AI output | Defer to user research after v4.5 |
-| Historical drafts gallery | v2+ feature, not core to auto-pilot MVP |
-| Learning signal logging (track accept/reject patterns) | Requires separate data pipeline, defer |
-| Auto-pilot firing automatically without explicit trigger | Breaks consent model; opt-in only |
-| Full auto-pilot without review step | Trust requires explicit user acceptance |
+| Separate Experience/Projects/Skills steps | Replaced by Quick Setup inline selection |
+| Manual contact header entry | Pre-fills from profile |
+| Auto-advance without confirmation | Breaks user consent contract |
+| Permanent undo/redo system | 30s window sufficient for MVP |
+
+---
 
 ## Traceability
 
-Which phases cover which requirements. Updated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| APLT-01 | Phase 131 | Complete |
-| APLT-02 | Phase 131 | Complete |
-| APLT-03 | Phase 132 | Complete |
-| APLT-04 | Phase 132 | Complete |
-| APLT-05 | Phase 133 | Complete |
-| APLT-06 | Phase 133 | Complete |
-| APLT-07 | Phase 133 | Complete |
-| APLT-08 | Phase 131 | Complete |
-| APLT-09 | Phase 134 | Pending |
-| APLT-10 | Phase 134 | Pending |
-| APLT-11 | Phase 134 | Pending |
-| APLT-12 | Phase 134 | Pending |
-| APLT-13 | Phase 134 | Pending |
-| APLT-14 | Phase 135 | Complete |
-| APLT-15 | Phase 135 | Complete |
-
-**Coverage:**
-- v1 requirements: 15 total
-- Mapped to phases: 15
-- Unmapped: 0 ✓
+| QS-01 — QS-07 | TBD | — |
+| DEF-01 — DEF-05 | TBD | — |
+| ORG-01 — ORG-03 | TBD | — |
+| REV-01 — REV-03 | TBD | — |
+| NAV-01 — NAV-03 | TBD | — |
+| INT-01 — INT-03 | TBD | — |
 
 ---
-*Requirements defined: 2026-03-23*
-*Last updated: 2026-03-23 after v4.5 requirements definition*
+
+*Last updated: 2026-03-25*
