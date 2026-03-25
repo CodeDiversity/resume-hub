@@ -49,7 +49,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 
 ### Phase Summary
 
-- [ ] **Phase 136: Smart Defaults Engine** — Foundation: job-keyword matching, last-used selection storage
+- [x] **Phase 136: Smart Defaults Engine** — Foundation: job-keyword matching, last-used selection storage (shipped 2026-03-25)
 - [ ] **Phase 137: Quick Setup Shell** — Route, basic form layout, Redux draft initialization
 - [ ] **Phase 138: Inline Deselection** — Toggle UI, collapsible sections, content selection cards
 - [ ] **Phase 139: Auto-Organize** — Section ordering via drag-and-drop, empty section handling
@@ -69,11 +69,9 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 3. Work history bullets matching job keywords display visual highlight when a job is selected
 4. When no job is selected, all work history bullets are included by default
 5. When no job is selected, all projects are included by default
-**Plans:** 1/4 plans executed
+**Plans:** 1/4 plans executed (136-04 supersedes 01, 02, 03)
 **Plans:**
-- [ ] 136-01-PLAN.md — Storage: UserResumeDefaults model + save/getLastUsedSelections (DEF-01)
-- [ ] 136-02-PLAN.md — Keyword Matching: matchSkillsByKeywords, matchBulletsByKeywords (DEF-02, DEF-03)
-- [ ] 136-03-PLAN.md — Default-All: getDefaultBulletIds, getDefaultProjectIds (DEF-04, DEF-05)
+- [x] 136-04-PLAN.md — Smart Defaults Engine Foundation: UserResumeDefaults model + all 6 functions (DEF-01 through DEF-05) — shipped 2026-03-25
 **UI hint**: no
 
 #### Phase 137: Quick Setup Shell

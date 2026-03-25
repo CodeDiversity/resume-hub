@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v4.6
 milestone_name: Streamlined Builder Flow
-status: executing
-last_updated: "2026-03-25T14:40:55.774Z"
+status: in_transition
+last_updated: "2026-03-25T15:00:00.000Z"
 last_activity: 2026-03-25
 progress:
   total_phases: 7
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
   completed_plans: 1
 ---
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 136 — smart-defaults-engine
+- **Current Focus:** Phase 136 complete — planning Phase 137 (Quick Setup Shell)
 
 ## Current Position
 
-Phase: 136 (smart-defaults-engine) — EXECUTING
-Plan: 2 of 4
+Phase: 136 (smart-defaults-engine) — COMPLETE
+Plan: 136-04 complete (superseded 01, 02, 03)
 
 ## Performance Metrics
 
@@ -100,6 +100,9 @@ Plan: 2 of 4
 - [Phase 134]: Accept All low-confidence gate: hasLowConfidenceBlock computed from perBlockConfidence, button disabled when any block is 'low'
 - [Phase 134]: Fabricated facts tracked per-block via fabricatedFactsByBlock: Record<BlockName, string[]>
 - [Phase 136]: Used prisma db push instead of migrate dev due to database drift
+- [Phase 136]: SmartDefaultsService 6 functions: saveLastUsedSelections, getLastUsedSelections, matchSkillsByKeywords, matchBulletsByKeywords, getDefaultBulletIds, getDefaultProjectIds
+- [Phase 136]: min 2-char keyword token length prevents false positives from short tokens
+- [Phase 136]: normalizeJobKeywords helper handles KeywordMatch[] | JsonValue | null uniformly at service entry
 
 ### Roadmap Evolution
 
@@ -110,6 +113,7 @@ Plan: 2 of 4
 - [v4.6]: Phase 138 added: Inline Deselection (toggle UI, collapsible sections, content selection)
 - [v4.6]: Phase 137 added: Quick Setup Shell (route, basic form, Redux wiring)
 - [v4.6]: Phase 136 added: Smart Defaults Engine (foundation: job-keyword matching, last-used storage)
+- [v4.6]: Phase 136 completed: Smart Defaults Engine shipped 2026-03-25
 - [v4.6]: v4.6 started: Streamlined Builder Flow
 - Phase 135 added: error handling hardening (Ollama explicit errors)
 - Phase 134 added: Accept All + fabrication prevention
@@ -155,6 +159,6 @@ Plan: 2 of 4
 
 ## Session Continuity
 
-- **Last Action:** Created v4.6 roadmap (phases 136-142)
+- **Last Action:** Phase 136 Smart Defaults Engine complete — shipped 2026-03-25
 - **Last activity:** 2026-03-25
-- **Next Step:** `/gsd:plan-phase 136` to create first phase plan
+- **Next Step:** `/gsd:plan-phase 137` to plan Quick Setup Shell
