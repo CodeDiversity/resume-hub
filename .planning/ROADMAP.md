@@ -50,7 +50,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 ### Phase Summary
 
 - [x] **Phase 136: Smart Defaults Engine** — Foundation: job-keyword matching, last-used selection storage (shipped 2026-03-25)
-- [ ] **Phase 137: Quick Setup Shell** — Route, basic form layout, Redux draft initialization
+- [x] **Phase 137: Quick Setup Shell** — Route, basic form layout, Redux draft initialization (shipped 2026-03-25)
 - [ ] **Phase 138: Inline Deselection** — Toggle UI, collapsible sections, content selection cards
 - [ ] **Phase 139: Auto-Organize** — Section ordering via drag-and-drop, empty section handling
 - [ ] **Phase 140: Smart Defaults Integration** — Job-keyword matching wired to content selection UI
@@ -87,6 +87,8 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 6. Quick Setup navigates to BuildResumeWorkflow at the review-export step after confirmation
 **Plans**: TBD
 **UI hint**: yes
+**Plans:**
+- [x] 137-01-PLAN.md — Quick Setup Shell: QuickSetupShell component, BuildResumePage conditional rendering, unit tests (QS-01, QS-06, INT-01, INT-02, NAV-03) — shipped 2026-03-25
 
 #### Phase 138: Inline Deselection
 **Goal:** User can toggle sections off and deselect specific items inline without navigating to separate steps
@@ -150,8 +152,8 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 136. Smart Defaults Engine | 1/4 | In Progress|  |
-| 137. Quick Setup Shell | 0/1 | Not started | - |
+| 136. Smart Defaults Engine | 1/4 | Complete | 2026-03-25 |
+| 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
 | 138. Inline Deselection | 0/1 | Not started | - |
 | 139. Auto-Organize | 0/1 | Not started | - |
 | 140. Smart Defaults Integration | 0/1 | Not started | - |
