@@ -9,6 +9,7 @@ import {
   Paper,
 } from "@mui/material";
 import ResumeBuilder from "@/features/resumes/components/ResumeBuilder";
+import QuickSetupShell from "@/features/resumes/components/build-resume/QuickSetupShell";
 import { useGetResumeQuery } from "@/features/resumes/resumesApi";
 import type { Resume } from "@/services/resumes";
 import {
@@ -28,6 +29,8 @@ export default function BuildResumePage() {
   } = useGetResumeQuery(resumeId || "", { skip: !resumeId });
 
   const [savedResume, setSavedResume] = useState<Resume | undefined>(resume);
+
+  const isQuickSetup = !resumeId && !jobId;
 
   const handleSaved = (newResume: Resume) => {
     setSavedResume(newResume);
@@ -94,11 +97,15 @@ export default function BuildResumePage() {
         </Alert>
       )}
 
-      <ResumeBuilder
-        resume={savedResume}
-        initialJobId={jobId || undefined}
-        onSaved={handleSaved}
-      />
+      {isQuickSetup ? (
+        <QuickSetupShell />
+      ) : (
+        <ResumeBuilder
+          resume={savedResume}
+          initialJobId={jobId || undefined}
+          onSaved={handleSaved}
+        />
+      )}
     </Container>
   );
 }
