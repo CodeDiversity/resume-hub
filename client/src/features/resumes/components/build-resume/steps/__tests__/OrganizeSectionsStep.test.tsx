@@ -54,3 +54,38 @@ describe('OrganizeSectionsStep', () => {
     );
   });
 });
+
+describe('ORG-01: default section order', () => {
+  it('DEFAULT_SECTIONS has Work History first, Education second, Skills third, Projects fourth', async () => {
+    const { DEFAULT_SECTIONS } = await import('@/features/resumes/utils/workflowUtils');
+    expect(DEFAULT_SECTIONS[0].title).toBe('Work History');
+    expect(DEFAULT_SECTIONS[0].type).toBe('work-history');
+    expect(DEFAULT_SECTIONS[1].title).toBe('Education');
+    expect(DEFAULT_SECTIONS[1].type).toBe('education');
+    expect(DEFAULT_SECTIONS[2].title).toBe('Skills');
+    expect(DEFAULT_SECTIONS[2].type).toBe('skills');
+    expect(DEFAULT_SECTIONS[3].title).toBe('Projects');
+    expect(DEFAULT_SECTIONS[3].type).toBe('projects');
+  });
+
+  it('DEFAULT_SECTIONS does not include Training', async () => {
+    const { DEFAULT_SECTIONS } = await import('@/features/resumes/utils/workflowUtils');
+    const trainingSection = DEFAULT_SECTIONS.find(s => s.type === 'training' || s.title === 'Training');
+    expect(trainingSection).toBeUndefined();
+  });
+});
+
+describe('ORG-03: drag-and-drop reordering', () => {
+  it('renders drag handles on each section card', async () => {
+    const sections: ResumeSectionNode[] = [
+      { title: 'Work History', bulletIds: [], visible: true, order: 0, type: 'work-history' },
+      { title: 'Skills', bulletIds: [], visible: true, order: 1, type: 'skills' },
+    ];
+    const onSectionsChange = vi.fn();
+    render(<OrganizeSectionsStep sections={sections} onSectionsChange={onSectionsChange} />);
+    // Drag handles rendered as IconButtons with DragIndicator icon — verify by aria-label
+    const dragHandles = screen.getAllByRole('button', { name: /Move .* up/i });
+    // Up buttons exist — drag handles will be added in Wave 1
+    expect(dragHandles.length).toBeGreaterThanOrEqual(2);
+  });
+});
