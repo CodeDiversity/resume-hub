@@ -23,16 +23,145 @@ vi.mock('@/features/jobs/jobsApi', () => ({
 // Mock useResumeBuilderDraft
 const mockSetDraft = vi.fn();
 const mockSetStep = vi.fn();
+const mockSetSelectedSkillIds = vi.fn();
+const mockSetSelectedProjectIds = vi.fn();
+const mockSetWorkHistoryBulletIds = vi.fn();
+const mockUpdateCoverLetterDraft = vi.fn();
 const mockActions = {
   setDraft: mockSetDraft,
   setStep: mockSetStep,
+  setSelectedSkillIds: mockSetSelectedSkillIds,
+  setSelectedProjectIds: mockSetSelectedProjectIds,
+  setWorkHistoryBulletIds: mockSetWorkHistoryBulletIds,
+  updateCoverLetterDraft: mockUpdateCoverLetterDraft,
 };
 vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
   useResumeBuilderDraft: vi.fn(() => ({
-    draft: {},
+    draft: {
+      selections: {
+        skillIds: [],
+        projectIds: [],
+        workHistoryBulletIds: [],
+      },
+    },
     actions: mockActions,
   })),
 }));
+
+// Mock SectionCards with interactive toggles for Redux sync testing
+vi.mock('@/features/resumes/components/build-resume/SectionCards/SkillsCard', () => {
+  const { useState } = require('react');
+  return {
+    default: ({ onToggle }: { onToggle: (enabled: boolean) => void }) => {
+      const [enabled, setEnabled] = useState(true);
+      return (
+        <div data-testid="skills-card">
+          <button
+            data-testid="skills-toggle"
+            onClick={() => {
+              const newState = !enabled;
+              setEnabled(newState);
+              onToggle(newState);
+            }}
+          >
+            Toggle Skills ({enabled ? 'ON' : 'OFF'})
+          </button>
+        </div>
+      );
+    },
+  };
+});
+
+vi.mock('@/features/resumes/components/build-resume/SectionCards/ProjectsCard', () => {
+  const { useState } = require('react');
+  return {
+    default: ({ onToggle }: { onToggle: (enabled: boolean) => void }) => {
+      const [enabled, setEnabled] = useState(true);
+      return (
+        <div data-testid="projects-card">
+          <button
+            data-testid="projects-toggle"
+            onClick={() => {
+              const newState = !enabled;
+              setEnabled(newState);
+              onToggle(newState);
+            }}
+          >
+            Toggle Projects ({enabled ? 'ON' : 'OFF'})
+          </button>
+        </div>
+      );
+    },
+  };
+});
+
+vi.mock('@/features/resumes/components/build-resume/SectionCards/WorkHistoryCard', () => {
+  const { useState } = require('react');
+  return {
+    default: ({ onToggle }: { onToggle: (enabled: boolean) => void }) => {
+      const [enabled, setEnabled] = useState(true);
+      return (
+        <div data-testid="workhistory-card">
+          <button
+            data-testid="workhistory-toggle"
+            onClick={() => {
+              const newState = !enabled;
+              setEnabled(newState);
+              onToggle(newState);
+            }}
+          >
+            Toggle Work History ({enabled ? 'ON' : 'OFF'})
+          </button>
+        </div>
+      );
+    },
+  };
+});
+
+vi.mock('@/features/resumes/components/build-resume/SectionCards/CoverLetterCard', () => {
+  const { useState } = require('react');
+  return {
+    default: ({
+      onToggle,
+      onModeChange,
+    }: {
+      onToggle: (enabled: boolean) => void;
+      onModeChange: (mode: 'auto-pilot' | 'manual') => void;
+    }) => {
+      const [enabled, setEnabled] = useState(false);
+      return (
+        <div data-testid="coverletter-card">
+          <button
+            data-testid="coverletter-toggle"
+            onClick={() => {
+              const newState = !enabled;
+              setEnabled(newState);
+              onToggle(newState);
+            }}
+          >
+            Toggle Cover Letter ({enabled ? 'ON' : 'OFF'})
+          </button>
+          {enabled && (
+            <div data-testid="coverletter-radios">
+              <button
+                data-testid="coverletter-auto"
+                onClick={() => onModeChange('auto-pilot')}
+              >
+                Auto-Pilot
+              </button>
+              <button
+                data-testid="coverletter-manual"
+                onClick={() => onModeChange('manual')}
+              >
+                Manual
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    },
+  };
+});
 
 const mockJobs = [
   { id: 'job-1', title: 'Frontend Engineer', company: 'Acme Corp' },
