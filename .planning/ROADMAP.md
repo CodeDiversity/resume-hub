@@ -52,7 +52,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 - [x] **Phase 136: Smart Defaults Engine** — Foundation: job-keyword matching, last-used selection storage (shipped 2026-03-25)
 - [x] **Phase 137: Quick Setup Shell** — Route, basic form layout, Redux draft initialization (shipped 2026-03-25)
 - [x] **Phase 138: Inline Deselection** — Toggle UI, collapsible sections, content selection cards (completed 2026-03-26)
-- [ ] **Phase 139: Auto-Organize** — Section ordering via drag-and-drop, empty section handling
+- [x] **Phase 139: Auto-Organize** — Section ordering via drag-and-drop, empty section handling (completed 2026-03-26)
 - [ ] **Phase 140: Smart Defaults Integration** — Job-keyword matching wired to content selection UI
 - [ ] **Phase 141: Review & Confirmation** — Confirmation summary, 30s undo, 3-step flow, contact pre-fill
 - [ ] **Phase 142: Integration & Polish** — Draft initialization to BuildResumeWorkflow, Tailoring Panel, edge cases
@@ -116,7 +116,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 2. User can manually reorder sections via drag-and-drop on the Quick Setup page
 **Plans**: 2/2 ✓
 **Plans:**
-1/2 plans executed
+2/2 plans complete
 - [x] 139-02-PLAN.md — Wave 1: Update DEFAULT_SECTIONS order + add @dnd-kit/sortable drag handles to OrganizeSectionsStep
 **UI hint**: yes
 
@@ -162,7 +162,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 | 136. Smart Defaults Engine | 1/4 | Complete | 2026-03-25 |
 | 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
 | 138. Inline Deselection | 3/3 | Complete    | 2026-03-26 |
-| 139. Auto-Organize | 1/2 | In Progress|  |
+| 139. Auto-Organize | 2/2 | Complete   | 2026-03-26 |
 | 140. Smart Defaults Integration | 0/1 | Not started | - |
 | 141. Review & Confirmation | 0/1 | Not started | - |
 | 142. Integration & Polish | 0/1 | Not started | - |
