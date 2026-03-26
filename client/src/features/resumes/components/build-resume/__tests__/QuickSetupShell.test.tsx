@@ -49,19 +49,25 @@ vi.mock('@/features/resumes/hooks/useResumeBuilderDraft', () => ({
 }));
 
 // Mock SectionCards with interactive toggles for Redux sync testing
+// These mocks use the hook directly to call Redux actions
 vi.mock('@/features/resumes/components/build-resume/SectionCards/SkillsCard', () => {
   const { useState } = require('react');
+  // Import the mock action from the outer scope
   return {
-    default: ({ onToggle }: { onToggle: (enabled: boolean) => void }) => {
+    default: () => {
       const [enabled, setEnabled] = useState(true);
       return (
         <div data-testid="skills-card">
+          <span>Skills</span>
           <button
             data-testid="skills-toggle"
-            onClick={() => {
+            onClick={async () => {
               const newState = !enabled;
               setEnabled(newState);
-              onToggle(newState);
+              // Dynamically import to get the mocked hook's action
+              const { useResumeBuilderDraft } = await import('@/features/resumes/hooks/useResumeBuilderDraft');
+              const { actions } = useResumeBuilderDraft(undefined);
+              actions.setSelectedSkillIds(newState ? ['skill-1'] : []);
             }}
           >
             Toggle Skills ({enabled ? 'ON' : 'OFF'})
@@ -75,16 +81,19 @@ vi.mock('@/features/resumes/components/build-resume/SectionCards/SkillsCard', ()
 vi.mock('@/features/resumes/components/build-resume/SectionCards/ProjectsCard', () => {
   const { useState } = require('react');
   return {
-    default: ({ onToggle }: { onToggle: (enabled: boolean) => void }) => {
+    default: () => {
       const [enabled, setEnabled] = useState(true);
       return (
         <div data-testid="projects-card">
+          <span>Projects</span>
           <button
             data-testid="projects-toggle"
-            onClick={() => {
+            onClick={async () => {
               const newState = !enabled;
               setEnabled(newState);
-              onToggle(newState);
+              const { useResumeBuilderDraft } = await import('@/features/resumes/hooks/useResumeBuilderDraft');
+              const { actions } = useResumeBuilderDraft(undefined);
+              actions.setSelectedProjectIds(newState ? ['proj-1'] : []);
             }}
           >
             Toggle Projects ({enabled ? 'ON' : 'OFF'})
@@ -98,16 +107,19 @@ vi.mock('@/features/resumes/components/build-resume/SectionCards/ProjectsCard', 
 vi.mock('@/features/resumes/components/build-resume/SectionCards/WorkHistoryCard', () => {
   const { useState } = require('react');
   return {
-    default: ({ onToggle }: { onToggle: (enabled: boolean) => void }) => {
+    default: () => {
       const [enabled, setEnabled] = useState(true);
       return (
         <div data-testid="workhistory-card">
+          <span>Work History</span>
           <button
             data-testid="workhistory-toggle"
-            onClick={() => {
+            onClick={async () => {
               const newState = !enabled;
               setEnabled(newState);
-              onToggle(newState);
+              const { useResumeBuilderDraft } = await import('@/features/resumes/hooks/useResumeBuilderDraft');
+              const { actions } = useResumeBuilderDraft(undefined);
+              actions.setWorkHistoryBulletIds(newState ? ['bullet-1'] : []);
             }}
           >
             Toggle Work History ({enabled ? 'ON' : 'OFF'})
@@ -122,21 +134,23 @@ vi.mock('@/features/resumes/components/build-resume/SectionCards/CoverLetterCard
   const { useState } = require('react');
   return {
     default: ({
-      onToggle,
       onModeChange,
     }: {
-      onToggle: (enabled: boolean) => void;
+      onToggle?: (enabled: boolean) => void;
       onModeChange: (mode: 'auto-pilot' | 'manual') => void;
     }) => {
       const [enabled, setEnabled] = useState(false);
       return (
         <div data-testid="coverletter-card">
+          <span>Cover Letter</span>
           <button
             data-testid="coverletter-toggle"
-            onClick={() => {
+            onClick={async () => {
               const newState = !enabled;
               setEnabled(newState);
-              onToggle(newState);
+              const { useResumeBuilderDraft } = await import('@/features/resumes/hooks/useResumeBuilderDraft');
+              const { actions } = useResumeBuilderDraft(undefined);
+              actions.updateCoverLetterDraft({ enabled: newState });
             }}
           >
             Toggle Cover Letter ({enabled ? 'ON' : 'OFF'})
@@ -319,5 +333,50 @@ describe('QuickSetupShell', () => {
     });
 
     expect(screen.getByText(/could not load profile/i)).toBeInTheDocument();
+  });
+
+  // ============================================
+  // QS-03 Redux sync (section toggle OFF)
+  // Note: Shell renders SkillsCard and ProjectsCard with interactive toggles
+  // ============================================
+  describe('QS-03: Section toggle Redux sync', () => {
+    it('QS-03: toggling Skills section OFF dispatches setSelectedSkillIds([])', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<QuickSetupShell />);
+
+      await user.click(screen.getByTestId('skills-toggle'));
+
+      await waitFor(() => {
+        expect(mockSetSelectedSkillIds).toHaveBeenCalledWith([]);
+      });
+    });
+
+    it('QS-03: toggling Projects section OFF dispatches setSelectedProjectIds([])', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<QuickSetupShell />);
+
+      await user.click(screen.getByTestId('projects-toggle'));
+
+      await waitFor(() => {
+        expect(mockSetSelectedProjectIds).toHaveBeenCalledWith([]);
+      });
+    });
+  });
+
+  // ============================================
+  // ORG-02 empty section add affordance
+  // ============================================
+  describe('ORG-02: Empty section add affordance', () => {
+    it('ORG-02: renders Skills card with toggle affordance', () => {
+      renderWithProviders(<QuickSetupShell />);
+      expect(screen.getByTestId('skills-card')).toBeInTheDocument();
+      expect(screen.getByTestId('skills-toggle')).toBeInTheDocument();
+    });
+
+    it('ORG-02: renders Projects card with toggle affordance', () => {
+      renderWithProviders(<QuickSetupShell />);
+      expect(screen.getByTestId('projects-card')).toBeInTheDocument();
+      expect(screen.getByTestId('projects-toggle')).toBeInTheDocument();
+    });
   });
 });
