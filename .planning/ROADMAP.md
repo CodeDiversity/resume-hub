@@ -100,10 +100,10 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 3. User can expand a collapsed section to deselect specific items inline without leaving the page
 4. User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode
 5. Empty sections (no content) are collapsed but visible with "Add" affordance
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 **Plans:**
 - [ ] 138-01-PLAN.md — Wave 0: Test scaffold for SectionCards (SectionCards.test.tsx, QuickSetupShell.test.tsx extensions, builderSlice.test.tsx)
-- [ ] 138-02-PLAN.md — Wave 1: SkillsCard + ProjectsCard with Chip grid pickers
+- [x] 138-02-PLAN.md — Wave 1: SkillsCard + ProjectsCard with Chip grid pickers
 - [ ] 138-03-PLAN.md — Wave 2: WorkHistoryCard (accordion) + CoverLetterCard (radio mode)
 **UI hint**: yes
 
@@ -158,7 +158,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 |-------|----------------|--------|-----------|
 | 136. Smart Defaults Engine | 1/4 | Complete | 2026-03-25 |
 | 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
-| 138. Inline Deselection | 0/3 | Not started | - |
+| 138. Inline Deselection | 1/3 | In Progress|  |
 | 139. Auto-Organize | 0/1 | Not started | - |
 | 140. Smart Defaults Integration | 0/1 | Not started | - |
 | 141. Review & Confirmation | 0/1 | Not started | - |

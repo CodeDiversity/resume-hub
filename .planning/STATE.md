@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v4.6
 milestone_name: Streamlined Builder Flow
-status: in_transition
-last_updated: "2026-03-26T00:00:00.000Z"
+status: executing
+last_updated: "2026-03-26T13:34:39.280Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 7
-  completed_phases: 2
-  total_plans: 6
+  completed_phases: 1
+  total_plans: 8
   completed_plans: 3
 ---
 
@@ -21,9 +21,8 @@ progress:
 
 ## Current Position
 
-Phase: 136 (smart-defaults-engine) — COMPLETE
-Phase: 137 (quick-setup-shell) — COMPLETE
-Phase: 138 (inline-deselection) — Context gathered, ready to plan
+Phase: 138 (inline-deselection) — EXECUTING
+Plan: 2 of 3
 
 ## Performance Metrics
 
@@ -33,7 +32,7 @@ Phase: 138 (inline-deselection) — Context gathered, ready to plan
 
 ## Current Milestone: v4.6
 
-**Status:** Phase complete — ready for verification
+**Status:** Ready to execute
 **Goal:** Reduce builder steps from 8 to 3 max
 **Phases:** 7 (136-142)
 **Requirements mapped:** 20/20
@@ -108,6 +107,8 @@ Phase: 138 (inline-deselection) — Context gathered, ready to plan
 - [Phase 137 P01]: Resume name manual override persists after job selection cleared (only auto-populates, never overwrites)
 - [Phase 137 P01]: Profile fetch wrapped in try/catch with empty header fallback and error Alert displayed
 - [Phase 137 P01]: Quick Setup Shell shipped — 3 files, 6 tests, conditional rendering in BuildResumePage
+- [Phase 138]: D-07: Toggle ON populates ALL items, not smart defaults (D-07 clarification for SkillsCard/ProjectsCard)
+- [Phase 138]: Defensive checks added: draft.selections?.skillIds ?? [] and draft.selections?.projectIds ?? []
 
 ### Roadmap Evolution
 
@@ -162,9 +163,10 @@ Phase: 138 (inline-deselection) — Context gathered, ready to plan
 | 50 | my front end is hitting this endpoint every few seconds in the build resume tab | 2026-03-23 | 7adf4254 |
 | 51 | Add Download Cover Letter button to Review & Export step | 2026-03-23 | efda7624 |
 | 52 | Fix TypeScript error '(string | null | undefined)[]' not assignable to 'string[]' | 2026-03-24 | 2fb47ebd |
+| Phase 138 P02 | 600 | 4 tasks | 5 files |
 
 ## Session Continuity
 
 - **Last Action:** Phase 137 P01 Quick Setup Shell complete — shipped 2026-03-25
-- **Last activity:** 2026-03-25
+- **Last activity:** 2026-03-26
 - **Next Step:** Phase 137 verification, then proceed to Phase 138 (Inline Deselection)
