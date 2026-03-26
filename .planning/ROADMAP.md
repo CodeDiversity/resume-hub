@@ -123,12 +123,15 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 #### Phase 140: Smart Defaults Integration
 **Goal:** Job selection triggers smart defaults re-computation and auto-populates Quick Setup selections
 **Depends on:** Phase 136, Phase 138
-**Requirements:** QS-06 (job selection trigger)
+**Requirements:** QS-06, DEF-01, DEF-02, DEF-03, DEF-04, DEF-05
 **Success Criteria** (what must be TRUE):
 1. Selecting a job in Quick Setup triggers re-computation of smart defaults
 2. Auto-selected items are clearly labeled as "Auto-selected" to prevent phantom completeness
 3. User can override any auto-selection via inline deselection
-**Plans**: TBD
+**Plans:** 2/2 planned
+**Plans:**
+- [ ] 140-01-PLAN.md — Wave 1: SmartDefaultsController HTTP endpoints + useSmartDefaults hook foundation (DEF-01, DEF-04, DEF-05, QS-06)
+- [ ] 140-02-PLAN.md — Wave 2: QuickSetupShell wiring + SectionCard visual highlighting (DEF-02, DEF-03)
 **UI hint**: yes
 
 #### Phase 141: Review & Confirmation
@@ -163,11 +166,11 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 | 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
 | 138. Inline Deselection | 3/3 | Complete    | 2026-03-26 |
 | 139. Auto-Organize | 2/2 | Complete    | 2026-03-26 |
-| 140. Smart Defaults Integration | 0/1 | Not started | - |
+| 140. Smart Defaults Integration | 0/2 | Planned | - |
 | 141. Review & Confirmation | 0/1 | Not started | - |
 | 142. Integration & Polish | 0/1 | Not started | - |
 
 ---
 
 *Created: 2026-03-21*
-*Last updated: 2026-03-26 after Phase 138 planning*
+*Last updated: 2026-03-26 after Phase 140 planning*
