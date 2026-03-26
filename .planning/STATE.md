@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v4.6
 milestone_name: Streamlined Builder Flow
 status: verifying
-last_updated: "2026-03-26T15:29:02.501Z"
+last_updated: "2026-03-26T15:30:34.339Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 7
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 10
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State: Resume Hub
@@ -112,6 +112,8 @@ Plan: 2 of 2
 - [Phase 138]: D-05: Work History deselection uses Accordion pattern per WorkHistorySelector.tsx (without drag-and-drop)
 - [Phase 138]: D-07: Toggle OFF sets empty array; toggle ON populates with all items; expand state does NOT affect draft
 - [Phase 138]: D-02: Cover Letter toggle ON/OFF sets enabled; Auto-Pilot/Manual radio appears when toggle is ON
+- [Phase 139]: ORG-01 tests verify DEFAULT_SECTIONS default order matches standard resume order: Work History, Education, Skills, Projects (Training excluded)
+- [Phase 139]: ORG-03 test verifies drag handles exist on section cards using aria-label selector
 
 ### Roadmap Evolution
 
@@ -170,6 +172,7 @@ Plan: 2 of 2
 | Phase 138 P01 | 63074265 | 3 tasks | 8 files |
 | Phase 138 P03 | 8 | 3 tasks | 3 files |
 | Phase 139 P01 | 75 | 1 tasks | 1 files |
+| Phase 139 P1 | 2 | 1 tasks | 1 files |
 
 ## Session Continuity
 
