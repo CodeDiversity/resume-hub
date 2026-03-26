@@ -27,7 +27,7 @@ import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilder
 export default function SkillsCard() {
   const { data: allSkills = [] } = useGetSkillsQuery();
   const { draft, actions } = useResumeBuilderDraft(undefined);
-  const selectedSkillIds = draft.selections.skillIds;
+  const selectedSkillIds = draft.selections?.skillIds ?? [];
 
   const hasSkills = allSkills.length > 0;
   // If there are no skills at all, show empty dashed card (D-03)

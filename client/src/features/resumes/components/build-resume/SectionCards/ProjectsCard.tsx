@@ -27,7 +27,7 @@ import { getProjects, type Project } from '@/services/projects';
 export default function ProjectsCard() {
   const [projects, setProjects] = useState<Project[]>([]);
   const { draft, actions } = useResumeBuilderDraft(undefined);
-  const selectedProjectIds = draft.selections.projectIds;
+  const selectedProjectIds = draft.selections?.projectIds ?? [];
 
   useEffect(() => {
     getProjects()
