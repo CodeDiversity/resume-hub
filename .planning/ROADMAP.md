@@ -158,7 +158,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 |-------|----------------|--------|-----------|
 | 136. Smart Defaults Engine | 1/4 | Complete | 2026-03-25 |
 | 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
-| 138. Inline Deselection | 3/3 | Complete   | 2026-03-26 |
+| 138. Inline Deselection | 3/3 | Complete    | 2026-03-26 |
 | 139. Auto-Organize | 0/1 | Not started | - |
 | 140. Smart Defaults Integration | 0/1 | Not started | - |
 | 141. Review & Confirmation | 0/1 | Not started | - |

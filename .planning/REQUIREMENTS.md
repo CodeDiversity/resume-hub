@@ -29,7 +29,7 @@
 ### [ORG] Auto-Organize
 
 - [ ] **ORG-01**: Sections are ordered in standard resume order by default: Contact Header → Experience → Education → Skills → Projects
-- [ ] **ORG-02**: Empty sections (no content) are collapsed but visible with "Add" affordance
+- [x] **ORG-02**: Empty sections (no content) are collapsed but visible with "Add" affordance
 - [ ] **ORG-03**: User can manually reorder sections via drag-and-drop on the Quick Setup page or a dedicated Organize step
 
 ### [REV] Review & Confirmation
@@ -90,7 +90,7 @@
 | DEF-04 | Phase 136 | Pending |
 | DEF-05 | Phase 136 | Pending |
 | ORG-01 | Phase 139 | Pending |
-| ORG-02 | Phase 138 | Pending |
+| ORG-02 | Phase 138 | Complete |
 | ORG-03 | Phase 139 | Pending |
 | REV-01 | Phase 141 | Pending |
 | REV-02 | Phase 141 | Pending |
