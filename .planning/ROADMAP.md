@@ -85,10 +85,10 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 4. Quick Setup initializes draft state via existing `useResumeBuilderDraft` actions
 5. Contact Header step is removed — contact info pre-fills from user profile
 6. Quick Setup navigates to BuildResumeWorkflow at the review-export step after confirmation
-**Plans**: TBD
-**UI hint**: yes
+**Plans:** 1/1
 **Plans:**
 - [x] 137-01-PLAN.md — Quick Setup Shell: QuickSetupShell component, BuildResumePage conditional rendering, unit tests (QS-01, QS-06, INT-01, INT-02, NAV-03) — shipped 2026-03-25
+**UI hint**: yes
 
 #### Phase 138: Inline Deselection
 **Goal:** User can toggle sections off and deselect specific items inline without navigating to separate steps
@@ -100,7 +100,11 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 3. User can expand a collapsed section to deselect specific items inline without leaving the page
 4. User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode
 5. Empty sections (no content) are collapsed but visible with "Add" affordance
-**Plans**: TBD
+**Plans:** 3 plans
+**Plans:**
+- [ ] 138-01-PLAN.md — Wave 0: Test scaffold for SectionCards (SectionCards.test.tsx, QuickSetupShell.test.tsx extensions, builderSlice.test.tsx)
+- [ ] 138-02-PLAN.md — Wave 1: SkillsCard + ProjectsCard with Chip grid pickers
+- [ ] 138-03-PLAN.md — Wave 2: WorkHistoryCard (accordion) + CoverLetterCard (radio mode)
 **UI hint**: yes
 
 #### Phase 139: Auto-Organize
@@ -154,7 +158,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 |-------|----------------|--------|-----------|
 | 136. Smart Defaults Engine | 1/4 | Complete | 2026-03-25 |
 | 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
-| 138. Inline Deselection | 0/1 | Not started | - |
+| 138. Inline Deselection | 0/3 | Not started | - |
 | 139. Auto-Organize | 0/1 | Not started | - |
 | 140. Smart Defaults Integration | 0/1 | Not started | - |
 | 141. Review & Confirmation | 0/1 | Not started | - |
@@ -163,4 +167,4 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 ---
 
 *Created: 2026-03-21*
-*Last updated: 2026-03-25 after v4.6 roadmap created*
+*Last updated: 2026-03-26 after Phase 138 planning*
