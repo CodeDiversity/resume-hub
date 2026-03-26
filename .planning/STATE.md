@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v4.6
 milestone_name: Streamlined Builder Flow
 status: verifying
-last_updated: "2026-03-26T15:30:43.047Z"
+last_updated: "2026-03-26T15:31:01.460Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 7
@@ -114,6 +114,8 @@ Plan: 2 of 2
 - [Phase 138]: D-02: Cover Letter toggle ON/OFF sets enabled; Auto-Pilot/Manual radio appears when toggle is ON
 - [Phase 139]: ORG-01 tests verify DEFAULT_SECTIONS default order matches standard resume order: Work History, Education, Skills, Projects (Training excluded)
 - [Phase 139]: ORG-03 test verifies drag handles exist on section cards using aria-label selector
+- [Phase 139]: Standard resume order: Work History (0), Education (1), Skills (2), Projects (3) — matches common industry resume format
+- [Phase 139]: Drag handles and Up/Down buttons coexist per D-09 (both interaction modes available)
 
 ### Roadmap Evolution
 
