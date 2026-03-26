@@ -17,6 +17,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ INT-01: setDraft(preconfiguredDraft) + setStep('review-export') dispatched on Start Building — phase 137
 - ✓ INT-02: Contact info pre-fills from user profile via getProfile() — phase 137
 - ✓ NAV-03: Draft selections contain empty arrays for workHistoryBulletIds, skillIds, projectIds — phase 137
+- ✓ QS-02: Quick Setup displays toggles for Work History, Projects, Skills, Cover Letter — phase 138
+- ✓ QS-03: User can toggle off any section to deselect all items — phase 138
+- ✓ QS-04: User can expand collapsed section to deselect specific items inline — phase 138
+- ✓ QS-05: User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode — phase 138
+- ✓ ORG-02: Empty sections are collapsed but visible with "Add" affordance — phase 138
 
 ### v4.5 AI Auto-Pilot Cover Letters
 
@@ -223,7 +228,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-25 after phase 137 shipped*
+*Last updated: 2026-03-26 after phase 138 shipped*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
