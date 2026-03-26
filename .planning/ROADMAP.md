@@ -114,7 +114,10 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 **Success Criteria** (what must be TRUE):
 1. Sections are ordered in standard resume order by default: Contact Header, Experience, Education, Skills, Projects
 2. User can manually reorder sections via drag-and-drop on the Quick Setup page
-**Plans**: TBD
+**Plans**: 2/2
+**Plans:**
+- [ ] 139-01-PLAN.md — Wave 0: Add ORG-01 and ORG-03 tests to existing OrganizeSectionsStep.test.tsx
+- [ ] 139-02-PLAN.md — Wave 1: Update DEFAULT_SECTIONS order + add @dnd-kit/sortable drag handles to OrganizeSectionsStep
 **UI hint**: yes
 
 #### Phase 140: Smart Defaults Integration
