@@ -13,6 +13,8 @@ import {
 } from '@mui/material';
 import { useGetJobsQuery } from '@/features/jobs/jobsApi';
 import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
+import SkillsCard from './SectionCards/SkillsCard';
+import ProjectsCard from './SectionCards/ProjectsCard';
 import { getProfile } from '@/services/profile';
 import {
   DEFAULT_SECTIONS,
@@ -131,26 +133,26 @@ export default function QuickSetupShell() {
             helperText="Auto-filled from job — edit anytime"
           />
 
-          {/* Section toggle cards - shell only, not interactive yet */}
+          {/* Section toggle cards */}
           <Stack spacing={2}>
-            {['Work History', 'Projects', 'Skills'].map((section) => (
-              <Paper
-                key={section}
-                variant="outlined"
-                sx={{
-                  p: 2,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderColor: (theme) => alpha(theme.palette.primary.main, 0.16),
-                }}
-              >
-                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  {section}
-                </Typography>
-                <Chip label="All included" size="small" color="primary" />
-              </Paper>
-            ))}
+            {/* Work History card - created in plan 138-03 */}
+            <Paper
+              variant="outlined"
+              sx={{
+                p: 2,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderColor: (theme) => alpha(theme.palette.primary.main, 0.16),
+              }}
+            >
+              <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                Work History
+              </Typography>
+              <Chip label="All included" size="small" color="primary" />
+            </Paper>
+            <ProjectsCard />
+            <SkillsCard />
           </Stack>
 
           <Button
