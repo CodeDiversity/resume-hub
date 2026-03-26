@@ -11,10 +11,10 @@
 ### [QS] Quick Setup
 
 - [ ] **QS-01**: User sees a single Quick Setup page as the first step when building a new resume
-- [ ] **QS-02**: Quick Setup shows toggles for: Work History (all included), Projects (all included), Skills (all included), Cover Letter (on/off)
-- [ ] **QS-03**: User can toggle off any section to deselect all items in that category
-- [ ] **QS-04**: User can expand a collapsed section to deselect specific items inline (without navigating to a separate step)
-- [ ] **QS-05**: User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode
+- [x] **QS-02**: Quick Setup shows toggles for: Work History (all included), Projects (all included), Skills (all included), Cover Letter (on/off)
+- [x] **QS-03**: User can toggle off any section to deselect all items in that category
+- [x] **QS-04**: User can expand a collapsed section to deselect specific items inline (without navigating to a separate step)
+- [x] **QS-05**: User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode
 - [ ] **QS-06**: Resume name auto-fills from selected job's company name (manual override available)
 - [ ] **QS-07**: One-click "Start Fresh" resets all selections to empty state
 
@@ -78,10 +78,10 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | QS-01 | Phase 137 | Pending |
-| QS-02 | Phase 138 | Pending |
-| QS-03 | Phase 138 | Pending |
-| QS-04 | Phase 138 | Pending |
-| QS-05 | Phase 138 | Pending |
+| QS-02 | Phase 138 | Complete |
+| QS-03 | Phase 138 | Complete |
+| QS-04 | Phase 138 | Complete |
+| QS-05 | Phase 138 | Complete |
 | QS-06 | Phase 137, Phase 140 | Pending |
 | QS-07 | Phase 142 | Pending |
 | DEF-01 | Phase 136 | Pending |

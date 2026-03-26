@@ -51,7 +51,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 
 - [x] **Phase 136: Smart Defaults Engine** — Foundation: job-keyword matching, last-used selection storage (shipped 2026-03-25)
 - [x] **Phase 137: Quick Setup Shell** — Route, basic form layout, Redux draft initialization (shipped 2026-03-25)
-- [ ] **Phase 138: Inline Deselection** — Toggle UI, collapsible sections, content selection cards
+- [x] **Phase 138: Inline Deselection** — Toggle UI, collapsible sections, content selection cards (completed 2026-03-26)
 - [ ] **Phase 139: Auto-Organize** — Section ordering via drag-and-drop, empty section handling
 - [ ] **Phase 140: Smart Defaults Integration** — Job-keyword matching wired to content selection UI
 - [ ] **Phase 141: Review & Confirmation** — Confirmation summary, 30s undo, 3-step flow, contact pre-fill
@@ -100,11 +100,11 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 3. User can expand a collapsed section to deselect specific items inline without leaving the page
 4. User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode
 5. Empty sections (no content) are collapsed but visible with "Add" affordance
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 **Plans:**
 - [x] 138-01-PLAN.md — Wave 0: Test scaffold for SectionCards (SectionCards.test.tsx, QuickSetupShell.test.tsx extensions, builderSlice.test.tsx)
 - [x] 138-02-PLAN.md — Wave 1: SkillsCard + ProjectsCard with Chip grid pickers
-- [ ] 138-03-PLAN.md — Wave 2: WorkHistoryCard (accordion) + CoverLetterCard (radio mode)
+- [x] 138-03-PLAN.md — Wave 2: WorkHistoryCard (accordion) + CoverLetterCard (radio mode)
 **UI hint**: yes
 
 #### Phase 139: Auto-Organize
@@ -158,7 +158,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 |-------|----------------|--------|-----------|
 | 136. Smart Defaults Engine | 1/4 | Complete | 2026-03-25 |
 | 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
-| 138. Inline Deselection | 2/3 | In Progress|  |
+| 138. Inline Deselection | 3/3 | Complete   | 2026-03-26 |
 | 139. Auto-Organize | 0/1 | Not started | - |
 | 140. Smart Defaults Integration | 0/1 | Not started | - |
 | 141. Review & Confirmation | 0/1 | Not started | - |

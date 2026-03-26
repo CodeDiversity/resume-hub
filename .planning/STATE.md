@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.6
 milestone_name: Streamlined Builder Flow
-status: executing
-last_updated: "2026-03-26T13:42:49.027Z"
+status: verifying
+last_updated: "2026-03-26T13:50:35.255Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State: Resume Hub
@@ -32,7 +32,7 @@ Plan: 3 of 3
 
 ## Current Milestone: v4.6
 
-**Status:** Ready to execute
+**Status:** Phase complete — ready for verification
 **Goal:** Reduce builder steps from 8 to 3 max
 **Phases:** 7 (136-142)
 **Requirements mapped:** 20/20
@@ -109,6 +109,9 @@ Plan: 3 of 3
 - [Phase 137 P01]: Quick Setup Shell shipped — 3 files, 6 tests, conditional rendering in BuildResumePage
 - [Phase 138]: D-07: Toggle ON populates ALL items, not smart defaults (D-07 clarification for SkillsCard/ProjectsCard)
 - [Phase 138]: Defensive checks added: draft.selections?.skillIds ?? [] and draft.selections?.projectIds ?? []
+- [Phase 138]: D-05: Work History deselection uses Accordion pattern per WorkHistorySelector.tsx (without drag-and-drop)
+- [Phase 138]: D-07: Toggle OFF sets empty array; toggle ON populates with all items; expand state does NOT affect draft
+- [Phase 138]: D-02: Cover Letter toggle ON/OFF sets enabled; Auto-Pilot/Manual radio appears when toggle is ON
 
 ### Roadmap Evolution
 
@@ -165,6 +168,7 @@ Plan: 3 of 3
 | 52 | Fix TypeScript error '(string | null | undefined)[]' not assignable to 'string[]' | 2026-03-24 | 2fb47ebd |
 | Phase 138 P02 | 600 | 4 tasks | 5 files |
 | Phase 138 P01 | 63074265 | 3 tasks | 8 files |
+| Phase 138 P03 | 8 | 3 tasks | 3 files |
 
 ## Session Continuity
 
