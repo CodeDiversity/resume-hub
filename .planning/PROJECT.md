@@ -22,6 +22,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ QS-04: User can expand collapsed section to deselect specific items inline — phase 138
 - ✓ QS-05: User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode — phase 138
 - ✓ ORG-02: Empty sections are collapsed but visible with "Add" affordance — phase 138
+- ✓ ORG-01: New drafts use standard resume order: Work History, Education, Skills, Projects — phase 139
+- ✓ ORG-03: User can drag sections to reorder them in OrganizeSectionsStep — phase 139
 
 ### v4.5 AI Auto-Pilot Cover Letters
 
