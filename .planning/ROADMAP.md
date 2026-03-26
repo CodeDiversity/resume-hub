@@ -116,7 +116,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 2. User can manually reorder sections via drag-and-drop on the Quick Setup page
 **Plans**: 2/2 ✓
 **Plans:**
-- [x] 139-01-PLAN.md — Wave 0: Add ORG-01 and ORG-03 tests to existing OrganizeSectionsStep.test.tsx
+1/2 plans executed
 - [x] 139-02-PLAN.md — Wave 1: Update DEFAULT_SECTIONS order + add @dnd-kit/sortable drag handles to OrganizeSectionsStep
 **UI hint**: yes
 
@@ -162,7 +162,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 | 136. Smart Defaults Engine | 1/4 | Complete | 2026-03-25 |
 | 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
 | 138. Inline Deselection | 3/3 | Complete    | 2026-03-26 |
-| 139. Auto-Organize | 2/2 | In progress | - |
+| 139. Auto-Organize | 1/2 | In Progress|  |
 | 140. Smart Defaults Integration | 0/1 | Not started | - |
 | 141. Review & Confirmation | 0/1 | Not started | - |
 | 142. Integration & Polish | 0/1 | Not started | - |
