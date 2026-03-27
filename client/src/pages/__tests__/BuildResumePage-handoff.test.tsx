@@ -1,8 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
 import BuildResumePage from "@/pages/BuildResumePage";
 import type { Resume } from "@/services/resumes";
+import builderReducer from "@/features/resumes/redux/builderSlice";
 
 // Mock the ResumeBuilder component to verify props passed
 vi.mock("@/features/resumes/components/ResumeBuilder", () => ({
@@ -24,18 +27,61 @@ vi.mock("@/features/resumes/resumesApi", () => ({
   }),
 }));
 
+// Mock useGetJobsQuery
+vi.mock("@/features/jobs/jobsApi", () => ({
+  useGetJobsQuery: vi.fn().mockReturnValue({
+    data: [],
+    isLoading: false,
+  }),
+}));
+
+// Mock useGetSkillsQuery
+vi.mock("@/features/skills/skillsApi", () => ({
+  useGetSkillsQuery: vi.fn().mockReturnValue({
+    data: [],
+    isLoading: false,
+  }),
+}));
+
+// Mock getProjects
+vi.mock("@/services/projects", () => ({
+  getProjects: vi.fn().mockResolvedValue([]),
+}));
+
+// Mock getWorkHistoryList
+vi.mock("@/services/workHistory", () => ({
+  getWorkHistoryList: vi.fn().mockResolvedValue([]),
+}));
+
+const createTestStore = () =>
+  configureStore({
+    reducer: {
+      builder: builderReducer,
+    },
+  });
+
 describe("BuildResumePage Handoff", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
+  const renderWithProviders = (ui: React.ReactElement, initialEntries: string[] = ["/"]) => {
+    const store = createTestStore();
+    return render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={initialEntries}>
+          {ui}
+        </MemoryRouter>
+      </Provider>,
+    );
+  };
+
   it("extracts job parameter from URL and passes to ResumeBuilder", async () => {
-    render(
-      <MemoryRouter initialEntries={["/build-resume?job=job-123"]}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithProviders(
+      <Routes>
+        <Route path="/build-resume" element={<BuildResumePage />} />
+      </Routes>,
+      ["/build-resume?job=job-123"]
     );
 
     await waitFor(() => {
@@ -57,11 +103,13 @@ describe("BuildResumePage Handoff", () => {
     } as unknown as ReturnType<typeof useGetResumeQuery>);
 
     render(
-      <MemoryRouter initialEntries={["/build-resume?resume=resume-1"]}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+      <Provider store={createTestStore()}>
+        <MemoryRouter initialEntries={["/build-resume?resume=resume-1"]}>
+          <Routes>
+            <Route path="/build-resume" element={<BuildResumePage />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
     );
 
     await waitFor(() => {
@@ -74,11 +122,13 @@ describe("BuildResumePage Handoff", () => {
 
   it("passes onSaved callback to ResumeBuilder", async () => {
     render(
-      <MemoryRouter initialEntries={["/build-resume"]}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+      <Provider store={createTestStore()}>
+        <MemoryRouter initialEntries={["/build-resume"]}>
+          <Routes>
+            <Route path="/build-resume" element={<BuildResumePage />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
     );
 
     await waitFor(() => {
@@ -113,11 +163,13 @@ describe("BuildResumePage Handoff", () => {
 
   it("works without job parameter for standalone resume creation", async () => {
     render(
-      <MemoryRouter initialEntries={["/build-resume"]}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+      <Provider store={createTestStore()}>
+        <MemoryRouter initialEntries={["/build-resume"]}>
+          <Routes>
+            <Route path="/build-resume" element={<BuildResumePage />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
     );
 
     await waitFor(() => {

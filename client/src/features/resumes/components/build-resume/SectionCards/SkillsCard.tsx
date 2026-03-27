@@ -14,6 +14,7 @@ import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import AddIcon from '@mui/icons-material/Add';
 import { useGetSkillsQuery } from '@/features/skills/skillsApi';
 import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
+import { useSmartDefaultsContext } from '../SmartDefaultsContext';
 
 /**
  * SkillsCard - Interactive toggle card for Skills section in Quick Setup.
@@ -28,6 +29,7 @@ export default function SkillsCard() {
   const { data: allSkills = [] } = useGetSkillsQuery();
   const { draft, actions } = useResumeBuilderDraft(undefined);
   const selectedSkillIds = draft.selections?.skillIds ?? [];
+  const { isAutoSelected } = useSmartDefaultsContext();
 
   const hasSkills = allSkills.length > 0;
   // If there are no skills at all, show empty dashed card (D-03)
@@ -125,6 +127,12 @@ export default function SkillsCard() {
                 key={skill.id}
                 label={skill.name}
                 onDelete={() => handleDelete(skill.id)}
+                sx={{
+                  bgcolor: isAutoSelected('skill', skill.id)
+                    ? (theme) => alpha(theme.palette.primary.main, 0.12)
+                    : undefined,
+                }}
+                title={isAutoSelected('skill', skill.id) ? 'Auto-selected based on job keywords — click X to remove' : undefined}
               />
             ))}
           </Stack>

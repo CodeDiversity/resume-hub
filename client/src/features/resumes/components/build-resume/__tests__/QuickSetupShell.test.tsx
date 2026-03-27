@@ -20,6 +20,24 @@ vi.mock('@/features/jobs/jobsApi', () => ({
   useGetJobsQuery: () => mockUseGetJobsQuery(),
 }));
 
+// Mock useGetSkillsQuery
+const mockUseGetSkillsQuery = vi.fn();
+vi.mock('@/features/skills/skillsApi', () => ({
+  useGetSkillsQuery: () => mockUseGetSkillsQuery(),
+}));
+
+// Mock getProjects
+const mockGetProjects = vi.fn();
+vi.mock('@/services/projects', () => ({
+  getProjects: () => mockGetProjects(),
+}));
+
+// Mock getWorkHistoryList
+const mockGetWorkHistoryList = vi.fn();
+vi.mock('@/services/workHistory', () => ({
+  getWorkHistoryList: () => mockGetWorkHistoryList(),
+}));
+
 // Mock useResumeBuilderDraft
 const mockSetDraft = vi.fn();
 const mockSetStep = vi.fn();
@@ -206,6 +224,15 @@ describe('QuickSetupShell', () => {
       data: mockJobs,
       isLoading: false,
     });
+    // Default mock: return empty skills
+    mockUseGetSkillsQuery.mockReturnValue({
+      data: [],
+      isLoading: false,
+    });
+    // Default mock: return empty projects
+    mockGetProjects.mockResolvedValue([]);
+    // Default mock: return empty work history
+    mockGetWorkHistoryList.mockResolvedValue([]);
   });
 
   it('QS-01: renders Quick Setup form elements', () => {

@@ -14,6 +14,7 @@ import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import AddIcon from '@mui/icons-material/Add';
 import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
 import { getProjects, type Project } from '@/services/projects';
+import { useSmartDefaultsContext } from '../SmartDefaultsContext';
 
 /**
  * ProjectsCard - Interactive toggle card for Projects section in Quick Setup.
@@ -28,6 +29,7 @@ export default function ProjectsCard() {
   const [projects, setProjects] = useState<Project[]>([]);
   const { draft, actions } = useResumeBuilderDraft(undefined);
   const selectedProjectIds = draft.selections?.projectIds ?? [];
+  const { isAutoSelected } = useSmartDefaultsContext();
 
   useEffect(() => {
     getProjects()
@@ -132,6 +134,12 @@ export default function ProjectsCard() {
                 key={project.id}
                 label={project.name}
                 onDelete={() => handleDelete(project.id)}
+                sx={{
+                  bgcolor: isAutoSelected('project', project.id)
+                    ? (theme) => alpha(theme.palette.primary.main, 0.12)
+                    : undefined,
+                }}
+                title={isAutoSelected('project', project.id) ? 'Auto-selected based on job keywords — click X to remove' : undefined}
               />
             ))}
           </Stack>

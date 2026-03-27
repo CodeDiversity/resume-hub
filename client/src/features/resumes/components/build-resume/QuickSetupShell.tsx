@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box,
   TextField,
@@ -9,12 +9,17 @@ import {
   Alert,
 } from '@mui/material';
 import { useGetJobsQuery } from '@/features/jobs/jobsApi';
+import { useGetSkillsQuery } from '@/features/skills/skillsApi';
 import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
+import { useSmartDefaults, type SmartDefaultsSelections } from '@/features/resumes/hooks/useSmartDefaults';
+import { SmartDefaultsProvider } from './SmartDefaultsContext';
 import SkillsCard from './SectionCards/SkillsCard';
 import ProjectsCard from './SectionCards/ProjectsCard';
 import WorkHistoryCard from './SectionCards/WorkHistoryCard';
 import CoverLetterCard from './SectionCards/CoverLetterCard';
 import { getProfile } from '@/services/profile';
+import { getProjects, type Project } from '@/services/projects';
+import { getWorkHistoryList, type WorkHistoryWithBullets } from '@/services/workHistory';
 import {
   DEFAULT_SECTIONS,
   DEFAULT_STYLING,
@@ -25,12 +30,68 @@ import {
 } from '@/features/resumes/components/build-resume/types';
 
 export default function QuickSetupShell() {
-  const { actions } = useResumeBuilderDraft(undefined);
+  const { draft, actions } = useResumeBuilderDraft(undefined);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [resumeName, setResumeName] = useState('');
   const [showProfileError, setShowProfileError] = useState(false);
 
+  // Smart defaults state
+  const [allSkills, setAllSkills] = useState<Array<{ id: string; name: string }>>([]);
+  const [allProjects, setAllProjects] = useState<Project[]>([]);
+  const [allBullets, setAllBullets] = useState<Array<{ id: string; text: string }>>([]);
+  const [selectedJob, setSelectedJob] = useState<{ id: string; keywords?: Array<{ text: string; category: string; canonicalId: string }> } | null>(null);
+  const [autoSelectedIds, setAutoSelectedIds] = useState<SmartDefaultsSelections>({
+    skillIds: [],
+    projectIds: [],
+    bulletIds: [],
+  });
+  const [dataLoaded, setDataLoaded] = useState(false);
+
   const { data: jobs = [] } = useGetJobsQuery();
+  const { data: skills } = useGetSkillsQuery();
+
+  // Load all data on mount
+  useEffect(() => {
+    if (skills) {
+      setAllSkills(skills.map(s => ({ id: s.id, name: s.name })));
+    }
+  }, [skills]);
+
+  useEffect(() => {
+    getProjects().then(setAllProjects).catch(() => setAllProjects([]));
+  }, []);
+
+  useEffect(() => {
+    getWorkHistoryList().then((list: WorkHistoryWithBullets[]) => {
+      const bullets = list.flatMap(w => (w as WorkHistoryWithBullets).bullets?.map((b: { id: string; text: string }) => ({ id: b.id, text: b.text })) || []);
+      setAllBullets(bullets);
+    }).catch(() => setAllBullets([]));
+  }, []);
+
+  // Mark data as loaded once we have skills, projects, and bullets
+  useEffect(() => {
+    if (allSkills.length > 0 || allProjects.length > 0 || allBullets.length > 0) {
+      // Wait a tick for all three effects to settle
+      const timer = setTimeout(() => setDataLoaded(true), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [allSkills.length, allProjects.length, allBullets.length]);
+
+  // Wire useSmartDefaults hook (only after data is loaded)
+  const { saveSelections } = useSmartDefaults({
+    userId: '', // userId not needed for Phase 140 integration
+    allSkills,
+    allProjects,
+    allBullets,
+    selectedJob,
+    onSelectionsChange: (selections) => {
+      setAutoSelectedIds(selections);
+      // Also update Redux for section cards
+      actions.setSelectedSkillIds(selections.skillIds);
+      actions.setSelectedProjectIds(selections.projectIds);
+      actions.setWorkHistoryBulletIds(selections.bulletIds);
+    },
+  });
 
   const handleJobChange = (jobId: string) => {
     const resolvedJobId = jobId || null;
@@ -39,13 +100,28 @@ export default function QuickSetupShell() {
       const job = jobs.find((j) => j.id === resolvedJobId);
       if (job) {
         setResumeName(job.company);
+        setSelectedJob({ id: job.id, keywords: job.keywords });
       }
+    } else {
+      setSelectedJob(null);
     }
     // When cleared, leave resumeName as-is (manual override persists)
   };
 
   const handleStartBuilding = async () => {
     setShowProfileError(false);
+
+    // Save smart defaults selections before navigating (D-11)
+    try {
+      await saveSelections({
+        skillIds: draft.selections?.skillIds ?? [],
+        projectIds: draft.selections?.projectIds ?? [],
+        bulletIds: draft.selections?.workHistoryBulletIds ?? [],
+      });
+    } catch (e) {
+      // Non-blocking - log but continue
+      console.warn('Failed to save last-used selections', e);
+    }
 
     let header = {
       headerDisplayName: '',
@@ -77,9 +153,9 @@ export default function QuickSetupShell() {
       header,
       selections: {
         bulletIds: [],
-        workHistoryBulletIds: [],
-        skillIds: [],
-        projectIds: [],
+        workHistoryBulletIds: draft.selections?.workHistoryBulletIds ?? [],
+        skillIds: draft.selections?.skillIds ?? [],
+        projectIds: draft.selections?.projectIds ?? [],
       },
       sections: DEFAULT_SECTIONS,
       styling: DEFAULT_STYLING,
@@ -133,12 +209,14 @@ export default function QuickSetupShell() {
           />
 
           {/* Section toggle cards */}
-          <Stack spacing={2}>
-            <WorkHistoryCard />
-            <ProjectsCard />
-            <SkillsCard />
-            <CoverLetterCard />
-          </Stack>
+          <SmartDefaultsProvider autoSelectedIds={autoSelectedIds}>
+            <Stack spacing={2}>
+              <WorkHistoryCard />
+              <ProjectsCard />
+              <SkillsCard />
+              <CoverLetterCard />
+            </Stack>
+          </SmartDefaultsProvider>
 
           <Button
             variant="contained"

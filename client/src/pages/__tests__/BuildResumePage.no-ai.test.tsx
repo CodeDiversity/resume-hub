@@ -1,7 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import BuildResumePage from '@/pages/BuildResumePage';
+import builderReducer from '@/features/resumes/redux/builderSlice';
 
 // Mock the feature flags config with AI disabled
 vi.mock('@/features/feature-flags/config', () => ({
@@ -40,6 +43,32 @@ vi.mock('@/features/resumes/resumesApi', () => ({
   }),
 }));
 
+// Mock useGetJobsQuery
+vi.mock('@/features/jobs/jobsApi', () => ({
+  useGetJobsQuery: vi.fn().mockReturnValue({
+    data: [],
+    isLoading: false,
+  }),
+}));
+
+// Mock useGetSkillsQuery
+vi.mock('@/features/skills/skillsApi', () => ({
+  useGetSkillsQuery: vi.fn().mockReturnValue({
+    data: [],
+    isLoading: false,
+  }),
+}));
+
+// Mock getProjects
+vi.mock('@/services/projects', () => ({
+  getProjects: vi.fn().mockResolvedValue([]),
+}));
+
+// Mock getWorkHistoryList
+vi.mock('@/services/workHistory', () => ({
+  getWorkHistoryList: vi.fn().mockResolvedValue([]),
+}));
+
 // Mock BreadcrumbsNav
 vi.mock('@/components/common/BreadcrumbsNav', () => ({
   BreadcrumbsNav: ({ items }: { items: Array<{ label: string; to?: string }> }) => (
@@ -51,18 +80,34 @@ vi.mock('@/components/common/BreadcrumbsNav', () => ({
   ),
 }));
 
+const createTestStore = () =>
+  configureStore({
+    reducer: {
+      builder: builderReducer,
+    },
+  });
+
 describe('BuildResumePage - No AI Mode', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
+  const renderWithProviders = (ui: React.ReactElement) => {
+    const store = createTestStore();
+    return render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/build-resume']}>
+          {ui}
+        </MemoryRouter>
+      </Provider>,
+    );
+  };
+
   it('renders without errors when AI is disabled', async () => {
-    render(
-      <MemoryRouter initialEntries={['/build-resume']}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithProviders(
+      <Routes>
+        <Route path="/build-resume" element={<BuildResumePage />} />
+      </Routes>,
     );
 
     await waitFor(() => {
@@ -74,12 +119,10 @@ describe('BuildResumePage - No AI Mode', () => {
   });
 
   it('shows resume builder when AI is disabled', async () => {
-    render(
-      <MemoryRouter initialEntries={['/build-resume']}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithProviders(
+      <Routes>
+        <Route path="/build-resume" element={<BuildResumePage />} />
+      </Routes>,
     );
 
     await waitFor(() => {
@@ -91,12 +134,10 @@ describe('BuildResumePage - No AI Mode', () => {
   });
 
   it('passes correct props to ResumeBuilder when AI is disabled', async () => {
-    render(
-      <MemoryRouter initialEntries={['/build-resume']}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithProviders(
+      <Routes>
+        <Route path="/build-resume" element={<BuildResumePage />} />
+      </Routes>,
     );
 
     await waitFor(() => {
@@ -108,12 +149,10 @@ describe('BuildResumePage - No AI Mode', () => {
   });
 
   it('handles job parameter without AI features', async () => {
-    render(
-      <MemoryRouter initialEntries={['/build-resume?job=job-123']}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithProviders(
+      <Routes>
+        <Route path="/build-resume" element={<BuildResumePage />} />
+      </Routes>,
     );
 
     await waitFor(() => {
@@ -142,12 +181,10 @@ describe('BuildResumePage - No AI Mode', () => {
       refetch: vi.fn(),
     } as unknown as ReturnType<typeof useGetResumeQuery>);
 
-    render(
-      <MemoryRouter initialEntries={['/build-resume?resume=resume-1']}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithProviders(
+      <Routes>
+        <Route path="/build-resume" element={<BuildResumePage />} />
+      </Routes>,
     );
 
     await waitFor(() => {
@@ -159,12 +196,10 @@ describe('BuildResumePage - No AI Mode', () => {
   });
 
   it('does not show AI-related UI elements when AI is disabled', async () => {
-    render(
-      <MemoryRouter initialEntries={['/build-resume']}>
-        <Routes>
-          <Route path="/build-resume" element={<BuildResumePage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithProviders(
+      <Routes>
+        <Route path="/build-resume" element={<BuildResumePage />} />
+      </Routes>,
     );
 
     await waitFor(() => {

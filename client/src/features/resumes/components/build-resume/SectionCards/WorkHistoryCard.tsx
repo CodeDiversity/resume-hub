@@ -19,6 +19,7 @@ import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import AddIcon from '@mui/icons-material/Add';
 import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
 import { getWorkHistoryList, type WorkHistoryWithBullets, type Bullet } from '@/services/workHistory';
+import { useSmartDefaultsContext } from '../SmartDefaultsContext';
 
 /**
  * WorkHistoryCard - Interactive toggle card for Work History section in Quick Setup.
@@ -33,6 +34,7 @@ export default function WorkHistoryCard() {
   const [workHistory, setWorkHistory] = useState<WorkHistoryWithBullets[]>([]);
   const { draft, actions } = useResumeBuilderDraft(undefined);
   const selectedBulletIds = draft.selections?.workHistoryBulletIds ?? [];
+  const { isAutoSelected } = useSmartDefaultsContext();
 
   useEffect(() => {
     getWorkHistoryList()
@@ -240,7 +242,16 @@ export default function WorkHistoryCard() {
                           />
                           <ListItemText
                             primary={bullet.text}
-                            sx={{ my: 0, pl: 0.5 }}
+                            sx={{
+                              my: 0,
+                              pl: 0.5,
+                              bgcolor: isAutoSelected('bullet', bullet.id)
+                                ? (theme) => alpha(theme.palette.primary.main, 0.08)
+                                : undefined,
+                              borderRadius: 1,
+                              pr: 1,
+                            }}
+                            title={isAutoSelected('bullet', bullet.id) ? 'Auto-selected based on job keywords — click to deselect' : undefined}
                           />
                         </ListItem>
                       ))}
