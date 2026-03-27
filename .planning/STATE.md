@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.6
 milestone_name: Streamlined Builder Flow
-status: executing
-last_updated: "2026-03-27T17:08:30.434Z"
+status: verifying
+last_updated: "2026-03-27T17:12:42.191Z"
 last_activity: 2026-03-27
 progress:
   total_phases: 7
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 15
-  completed_plans: 11
+  completed_plans: 12
 ---
 
 # Project State: Resume Hub
@@ -32,7 +32,7 @@ Plan: 2 of 2
 
 ## Current Milestone: v4.6
 
-**Status:** Ready to execute
+**Status:** Phase complete — ready for verification
 **Goal:** Reduce builder steps from 8 to 3 max
 **Phases:** 7 (136-142)
 **Requirements mapped:** 20/20
@@ -127,6 +127,9 @@ Plan: 2 of 2
 - [Phase 141]: setDraft preserves snapshot state when setting new draft by spreading action.payload and adding snapshot fields from current state
 - [Phase 141]: isStreamlinedMode = resume === undefined gates WorkflowProgressRail visibility (D-14)
 - [Phase 141]: STREAMLINED_STAGES is 3 steps: quick-setup, cover-letter, review-export — organize step bypassed per D-16
+- [Phase 141]: handleStartBuilding opens modal instead of navigating (D-01)
+- [Phase 141]: handleConfirm snapshots selections BEFORE dispatching configured draft (D-07)
+- [Phase 141]: Undo countdown uses setInterval tick, auto-clear via setTimeout (D-12, D-13)
 
 ### Roadmap Evolution
 
@@ -191,6 +194,7 @@ Plan: 2 of 2
 | Phase 140 P02 | 1500 | 4 tasks | 8 files |
 | Phase 140-smart-defaults-integration P03 | 5 | 5 tasks | 5 files |
 | Phase 141 P01 | 5 | 3 tasks | 3 files |
+| Phase 141 P02 | 2 | 2 tasks | 2 files |
 
 ## Session Continuity
 

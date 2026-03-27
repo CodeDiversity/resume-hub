@@ -54,7 +54,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 - [x] **Phase 138: Inline Deselection** — Toggle UI, collapsible sections, content selection cards (completed 2026-03-26)
 - [x] **Phase 139: Auto-Organize** — Section ordering via drag-and-drop, empty section handling (completed 2026-03-26)
 - [x] **Phase 140: Smart Defaults Integration** — Job-keyword matching wired to content selection UI (completed 2026-03-27)
-- [ ] **Phase 141: Review & Confirmation** — Confirmation summary, 30s undo, 3-step flow, contact pre-fill
+- [x] **Phase 141: Review & Confirmation** — Confirmation summary, 30s undo, 3-step flow, contact pre-fill (completed 2026-03-27)
 - [ ] **Phase 142: Integration & Polish** — Draft initialization to BuildResumeWorkflow, Tailoring Panel, edge cases
 
 ### Phase Details
@@ -145,10 +145,10 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 3. After confirmation, user lands on Review & Export step (not Experience, Projects, or Skills steps)
 4. Streamlined flow has maximum 3 steps: Quick Setup, (optional Cover Letter step), Review & Export
 5. No separate Experience, Projects, or Skills steps exist in the streamlined flow
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 **Plans:**
 - [x] 141-01-PLAN.md — Wave 1: Redux undo state + QuickSetupConfirmationDialog + BuildResumeWorkflow streamlined flow (REV-01, REV-02, NAV-01, NAV-02)
-- [ ] 141-02-PLAN.md — Wave 2: QuickSetupShell modal intercept + ReviewExportStep undo button (REV-01, REV-02, REV-03)
+- [x] 141-02-PLAN.md — Wave 2: QuickSetupShell modal intercept + ReviewExportStep undo button (REV-01, REV-02, REV-03)
 **UI hint**: yes
 
 #### Phase 142: Integration & Polish
@@ -171,7 +171,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 | 138. Inline Deselection | 3/3 | Complete    | 2026-03-26 |
 | 139. Auto-Organize | 2/2 | Complete    | 2026-03-26 |
 | 140. Smart Defaults Integration | 3/3 | Complete    | 2026-03-27 |
-| 141. Review & Confirmation | 1/2 | In Progress|  |
+| 141. Review & Confirmation | 2/2 | Complete   | 2026-03-27 |
 | 142. Integration & Polish | 0/1 | Not started | - |
 
 ---
