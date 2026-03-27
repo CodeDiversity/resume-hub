@@ -8,6 +8,7 @@ import {
   Button,
   Alert,
 } from '@mui/material';
+import QuickSetupConfirmationDialog from './QuickSetupConfirmationDialog';
 import { useGetJobsQuery } from '@/features/jobs/jobsApi';
 import { useGetSkillsQuery } from '@/features/skills/skillsApi';
 import { useResumeBuilderDraft } from '@/features/resumes/hooks/useResumeBuilderDraft';
@@ -28,12 +29,16 @@ import {
   createEmptyCoverLetterDraft,
   type ResumeBuilderDraft,
 } from '@/features/resumes/components/build-resume/types';
+import { useAppDispatch } from '@/app/hooks';
+import { setQuickSetupSnapshot, setUndoExpiresAt } from '@/features/resumes/redux/builderSlice';
 
 export default function QuickSetupShell() {
   const { draft, actions } = useResumeBuilderDraft(undefined);
+  const dispatch = useAppDispatch();
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [resumeName, setResumeName] = useState('');
   const [showProfileError, setShowProfileError] = useState(false);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
 
   // Smart defaults state
   const [allSkills, setAllSkills] = useState<Array<{ id: string; name: string }>>([]);
@@ -122,6 +127,28 @@ export default function QuickSetupShell() {
       // Non-blocking - log but continue
       console.warn('Failed to save last-used selections', e);
     }
+
+    // D-01: Open confirmation modal instead of immediate navigation
+    setConfirmDialogOpen(true);
+  };
+
+  const handleConfirm = async () => {
+    // D-07: Snapshot current selections BEFORE dispatching configured draft
+    const snapshot = {
+      skillIds: draft.selections?.skillIds ?? [],
+      projectIds: draft.selections?.projectIds ?? [],
+      workHistoryBulletIds: draft.selections?.workHistoryBulletIds ?? [],
+      coverLetterEnabled: draft.coverLetter?.enabled ?? false,
+      resumeName,
+      selectedJobId,
+    };
+    dispatch(setQuickSetupSnapshot(snapshot));
+
+    // D-06, D-08: Start 30-second undo window
+    dispatch(setUndoExpiresAt(Date.now() + 30000));
+
+    // D-04: Close modal, dispatch draft and navigate
+    setConfirmDialogOpen(false);
 
     let header = {
       headerDisplayName: '',
@@ -229,6 +256,16 @@ export default function QuickSetupShell() {
           </Button>
         </Stack>
       </Box>
+
+      <QuickSetupConfirmationDialog
+        open={confirmDialogOpen}
+        skillCount={draft.selections?.skillIds?.length ?? 0}
+        bulletCount={draft.selections?.workHistoryBulletIds?.length ?? 0}
+        projectCount={draft.selections?.projectIds?.length ?? 0}
+        coverLetterEnabled={draft.coverLetter?.enabled ?? false}
+        onConfirm={handleConfirm}
+        onGoBack={() => setConfirmDialogOpen(false)}
+      />
     </Box>
   );
 }
