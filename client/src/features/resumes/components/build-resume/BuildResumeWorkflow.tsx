@@ -79,6 +79,15 @@ const STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
   { id: "review-export", label: "Review & Export" },
 ];
 
+// D-16 revised: streamlined flow is max 3 steps — no separate organize step
+// Organize is inline in Quick Setup via section toggling (D-15, NAV-01)
+// Phase 139's manual Organize step is bypassed in streamlined auto-order flow
+const STREAMLINED_STAGES: Array<{ id: ResumeBuilderStageId; label: string }> = [
+  { id: "quick-setup", label: "Quick Setup" },
+  { id: "cover-letter", label: "Cover Letter" },
+  { id: "review-export", label: "Review & Export" },
+];
+
 interface BuildResumeWorkflowProps {
   resume?: Resume;
   initialJobId?: string;
@@ -98,6 +107,9 @@ export default function BuildResumeWorkflow({
   );
   const { draft, actions } = useResumeBuilderDraft(initialDraft);
   const { initialUrlParams } = useBuilderUrlSync({ draft, actions });
+
+  // D-14: Streamlined mode when building new resume (no resumeId)
+  const isStreamlinedMode = resume === undefined;
   const {
     workHistory,
     setWorkHistory,
@@ -345,10 +357,11 @@ export default function BuildResumeWorkflow({
   }, [draft.sections]);
 
   // 4. Derived state
-  const currentIndex = STAGES.findIndex(
+  const activeStages = isStreamlinedMode ? STREAMLINED_STAGES : STAGES;
+  const currentIndex = activeStages.findIndex(
     (stage) => stage.id === draft.currentStep,
   );
-  const currentStageLabel = STAGES[currentIndex]?.label ?? STAGES[0].label;
+  const currentStageLabel = activeStages[currentIndex]?.label ?? activeStages[0].label;
   const selectedBulletCount = useMemo(
     () =>
       new Set([
@@ -386,7 +399,7 @@ export default function BuildResumeWorkflow({
   };
 
   const handleNext = () => {
-    if (currentIndex >= STAGES.length - 1) return;
+    if (currentIndex >= activeStages.length - 1) return;
     baseHandleNext(draft.currentStep);
   };
 
@@ -639,7 +652,7 @@ export default function BuildResumeWorkflow({
             </Box>
           )}
           <Alert severity="info">
-            Step {Math.max(currentIndex + 1, 1)} of {STAGES.length}:{" "}
+            Step {Math.max(currentIndex + 1, 1)} of {activeStages.length}:{" "}
             {currentStageLabel}
           </Alert>
         </Stack>
@@ -647,14 +660,16 @@ export default function BuildResumeWorkflow({
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 4, lg: 3 }}>
-          <WorkflowProgressRail
-            stages={STAGES}
-            currentStep={draft.currentStep}
-            completedSteps={completedSteps}
-            selectedBulletCount={selectedBulletCount}
-            selectedJobCount={selectedJobCount}
-            onSelectStep={goToStep}
-          />
+          {!isStreamlinedMode && (
+            <WorkflowProgressRail
+              stages={activeStages}
+              currentStep={draft.currentStep}
+              completedSteps={completedSteps}
+              selectedBulletCount={selectedBulletCount}
+              selectedJobCount={selectedJobCount}
+              onSelectStep={goToStep}
+            />
+          )}
         </Grid>
 
         <Grid size={{ xs: 12, md: 8, lg: 9 }}>
@@ -783,7 +798,7 @@ export default function BuildResumeWorkflow({
           <StepFooterActions
             disableBack={bulletDialog.isCreateBulletDialogOpen || currentIndex <= 0}
             disableNext={
-              bulletDialog.isCreateBulletDialogOpen || currentIndex >= STAGES.length - 1
+              bulletDialog.isCreateBulletDialogOpen || currentIndex >= activeStages.length - 1
             }
             modalNavigationLocked={bulletDialog.isCreateBulletDialogOpen}
             onBack={handleBack}
