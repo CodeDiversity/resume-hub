@@ -24,6 +24,11 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ ORG-02: Empty sections are collapsed but visible with "Add" affordance — phase 138
 - ✓ ORG-01: New drafts use standard resume order: Work History, Education, Skills, Projects — phase 139
 - ✓ ORG-03: User can drag sections to reorder them in OrganizeSectionsStep — phase 139
+- ✓ REV-01: After confirming Quick Setup, summary shows: skill count, bullet count, project count, cover letter status — phase 141
+- ✓ REV-02: User has 30 seconds to undo Quick Setup selections via "Undo" button — phase 141
+- ✓ REV-03: After Quick Setup confirmation, user lands on Review & Export step — phase 141
+- ✓ NAV-01: Streamlined flow has maximum 3 steps: Quick Setup → (optional Cover Letter) → Review & Export — phase 141
+- ✓ NAV-02: No separate Experience, Projects, or Skills steps — content selected on Quick Setup page — phase 141
 
 ### v4.5 AI Auto-Pilot Cover Letters
 
@@ -230,7 +235,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-26 after phase 138 shipped*
+*Last updated: 2026-03-27 after phase 141 shipped*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
