@@ -34,14 +34,14 @@
 
 ### [REV] Review & Confirmation
 
-- [ ] **REV-01**: After confirming Quick Setup, a summary shows: selected skill count, bullet count, project count, cover letter status
-- [ ] **REV-02**: User has 30 seconds to undo Quick Setup selections via an "Undo" button that appears
-- [ ] **REV-03**: After Quick Setup confirmation, user lands on Review & Export step
+- [x] **REV-01**: After confirming Quick Setup, a summary shows: selected skill count, bullet count, project count, cover letter status
+- [x] **REV-02**: User has 30 seconds to undo Quick Setup selections via an "Undo" button that appears
+- [x] **REV-03**: After Quick Setup confirmation, user lands on Review & Export step
 
 ### [NAV] Navigation Flow
 
-- [ ] **NAV-01**: Streamlined flow has maximum 3 steps: Quick Setup → (optional Cover Letter step) → Review & Export
-- [ ] **NAV-02**: No separate Experience, Projects, or Skills steps — content is selected on Quick Setup page
+- [x] **NAV-01**: Streamlined flow has maximum 3 steps: Quick Setup → (optional Cover Letter step) → Review & Export
+- [x] **NAV-02**: No separate Experience, Projects, or Skills steps — content is selected on Quick Setup page
 - [ ] **NAV-03**: Contact Header step is removed — contact info pre-fills from user profile
 
 ### [INT] Integration
@@ -92,11 +92,11 @@
 | ORG-01 | Phase 139 | Complete |
 | ORG-02 | Phase 138 | Complete |
 | ORG-03 | Phase 139 | Complete |
-| REV-01 | Phase 141 | Pending |
-| REV-02 | Phase 141 | Pending |
-| REV-03 | Phase 141 | Pending |
-| NAV-01 | Phase 141 | Pending |
-| NAV-02 | Phase 141 | Pending |
+| REV-01 | Phase 141 | Complete |
+| REV-02 | Phase 141 | Complete |
+| REV-03 | Phase 141 | Complete |
+| NAV-01 | Phase 141 | Complete |
+| NAV-02 | Phase 141 | Complete |
 | NAV-03 | Phase 137 | Pending |
 | INT-01 | Phase 137 | Pending |
 | INT-02 | Phase 137 | Pending |
