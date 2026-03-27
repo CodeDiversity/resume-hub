@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.6
 milestone_name: Streamlined Builder Flow
-status: executing
-last_updated: "2026-03-27T13:20:02.092Z"
+status: verifying
+last_updated: "2026-03-27T13:51:09.361Z"
 last_activity: 2026-03-27
 progress:
   total_phases: 7
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 12
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # Project State: Resume Hub
@@ -32,7 +32,7 @@ Plan: 2 of 2
 
 ## Current Milestone: v4.6
 
-**Status:** Ready to execute
+**Status:** Phase complete — ready for verification
 **Goal:** Reduce builder steps from 8 to 3 max
 **Phases:** 7 (136-142)
 **Requirements mapped:** 20/20
@@ -119,6 +119,9 @@ Plan: 2 of 2
 - [Phase 140]: D-01: 300ms debounce on job selection change to avoid flicker
 - [Phase 140]: D-05: Union merge strategy — last-used UNION keyword-matched, deduplicated
 - [Phase 140]: D-13: Schema mismatch handled client-side — Job.keywords uses {text} not {keyword}
+- [Phase 140]: D-02: Section header shows summary text (e.g., '4 of 8 skills match Python backend')
+- [Phase 140]: D-03: Auto-selected chips use lighter background color (alpha 0.12 for chips, 0.08 for bullets)
+- [Phase 140]: D-04: Tooltip on hover explains: 'Auto-selected based on job keywords — click X to remove'
 
 ### Roadmap Evolution
 
@@ -180,6 +183,7 @@ Plan: 2 of 2
 | Phase 139 P1 | 2 | 1 tasks | 1 files |
 | Phase 139 P02 | 183 | 2 tasks | 2 files |
 | Phase 140 P01 | 600 | 5 tasks | 5 files |
+| Phase 140 P02 | 1500 | 4 tasks | 8 files |
 
 ## Session Continuity
 

@@ -21,8 +21,8 @@
 ### [DEF] Smart Defaults
 
 - [x] **DEF-01**: When user returns to build a resume, Quick Setup pre-selects their last-used selections for skills, projects, and work history bullets
-- [ ] **DEF-02**: Skills matching job keywords are visually highlighted (e.g., badge or emphasis) when a job is selected
-- [ ] **DEF-03**: Work history bullets matching job keywords are visually highlighted when a job is selected
+- [x] **DEF-02**: Skills matching job keywords are visually highlighted (e.g., badge or emphasis) when a job is selected
+- [x] **DEF-03**: Work history bullets matching job keywords are visually highlighted when a job is selected
 - [x] **DEF-04**: All work history bullets are included by default when no job is selected
 - [x] **DEF-05**: All projects are included by default when no job is selected
 
@@ -85,8 +85,8 @@
 | QS-06 | Phase 137, Phase 140 | Complete |
 | QS-07 | Phase 142 | Pending |
 | DEF-01 | Phase 136 | Complete |
-| DEF-02 | Phase 136 | Pending |
-| DEF-03 | Phase 136 | Pending |
+| DEF-02 | Phase 136 | Complete |
+| DEF-03 | Phase 136 | Complete |
 | DEF-04 | Phase 136 | Complete |
 | DEF-05 | Phase 136 | Complete |
 | ORG-01 | Phase 139 | Complete |

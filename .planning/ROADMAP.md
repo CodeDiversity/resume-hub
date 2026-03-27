@@ -53,7 +53,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 - [x] **Phase 137: Quick Setup Shell** — Route, basic form layout, Redux draft initialization (shipped 2026-03-25)
 - [x] **Phase 138: Inline Deselection** — Toggle UI, collapsible sections, content selection cards (completed 2026-03-26)
 - [x] **Phase 139: Auto-Organize** — Section ordering via drag-and-drop, empty section handling (completed 2026-03-26)
-- [ ] **Phase 140: Smart Defaults Integration** — Job-keyword matching wired to content selection UI
+- [x] **Phase 140: Smart Defaults Integration** — Job-keyword matching wired to content selection UI (completed 2026-03-27)
 - [ ] **Phase 141: Review & Confirmation** — Confirmation summary, 30s undo, 3-step flow, contact pre-fill
 - [ ] **Phase 142: Integration & Polish** — Draft initialization to BuildResumeWorkflow, Tailoring Panel, edge cases
 
@@ -128,10 +128,10 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 1. Selecting a job in Quick Setup triggers re-computation of smart defaults
 2. Auto-selected items are clearly labeled as "Auto-selected" to prevent phantom completeness
 3. User can override any auto-selection via inline deselection
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 **Plans:**
 - [x] 140-01-PLAN.md — Wave 1: SmartDefaultsController HTTP endpoints + useSmartDefaults hook foundation (DEF-01, DEF-04, DEF-05, QS-06)
-- [ ] 140-02-PLAN.md — Wave 2: QuickSetupShell wiring + SectionCard visual highlighting (DEF-02, DEF-03)
+- [x] 140-02-PLAN.md — Wave 2: QuickSetupShell wiring + SectionCard visual highlighting (DEF-02, DEF-03)
 **UI hint**: yes
 
 #### Phase 141: Review & Confirmation
@@ -166,7 +166,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 | 137. Quick Setup Shell | 1/1 | Complete | 2026-03-25 |
 | 138. Inline Deselection | 3/3 | Complete    | 2026-03-26 |
 | 139. Auto-Organize | 2/2 | Complete    | 2026-03-26 |
-| 140. Smart Defaults Integration | 1/2 | In Progress|  |
+| 140. Smart Defaults Integration | 2/2 | Complete   | 2026-03-27 |
 | 141. Review & Confirmation | 0/1 | Not started | - |
 | 142. Integration & Polish | 0/1 | Not started | - |
 
