@@ -159,7 +159,9 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 1. One-click "Start Fresh" resets all Quick Setup selections to empty state
 2. Tailoring Panel remains accessible from Review & Export step for job-specific adjustments after Quick Setup confirmation
 3. All selection state persists correctly through draft initialization to BuildResumeWorkflow
-**Plans**: TBD
+**Plans:** 1/1
+**Plans:**
+- [ ] 142-01-PLAN.md — Start Fresh button + QS-07 tests + INT-03 verification (QS-07, INT-03)
 **UI hint**: yes
 
 ### Progress Table
@@ -177,4 +179,4 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 ---
 
 *Created: 2026-03-21*
-*Last updated: 2026-03-27 after Phase 141 planning*
+*Last updated: 2026-03-27 after Phase 142 planning*
