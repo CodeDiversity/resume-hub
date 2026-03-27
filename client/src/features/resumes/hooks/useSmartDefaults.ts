@@ -32,7 +32,13 @@ async function fetchLastUsedSelections(): Promise<SmartDefaultsSelections | null
     headers: getAuthHeaders(),
   });
   if (!response.ok) return null;
-  return response.json();
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }
 
 async function saveLastUsedSelections(selections: SmartDefaultsSelections): Promise<void> {
@@ -52,7 +58,7 @@ export function useSmartDefaults(options: {
   selectedJob: JobWithKeywords | null;
   onSelectionsChange: (selections: SmartDefaultsSelections) => void;
 }) {
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingRef = useRef<AbortController | null>(null);
 
   // D-12: Load last-used selections on mount

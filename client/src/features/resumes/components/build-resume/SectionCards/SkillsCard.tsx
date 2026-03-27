@@ -32,6 +32,11 @@ export default function SkillsCard() {
   const { isAutoSelected, selectedJobTitle } = useSmartDefaultsContext();
 
   const hasSkills = allSkills.length > 0;
+  // Determine initial toggle state based on whether any skills are selected
+  // Note: must be declared before any conditional returns (Rules of Hooks)
+  const [toggleOn, setToggleOn] = useState(selectedSkillIds.length > 0);
+  const [expanded, setExpanded] = useState(false);
+
   // If there are no skills at all, show empty dashed card (D-03)
   if (!hasSkills) {
     return (
@@ -50,10 +55,6 @@ export default function SkillsCard() {
       </Paper>
     );
   }
-
-  // Determine initial toggle state based on whether any skills are selected
-  const [toggleOn, setToggleOn] = useState(selectedSkillIds.length > 0);
-  const [expanded, setExpanded] = useState(false);
 
   const handleToggleChange = (_: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
     setToggleOn(checked);

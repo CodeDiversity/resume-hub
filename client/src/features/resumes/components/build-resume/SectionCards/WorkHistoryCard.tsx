@@ -52,6 +52,12 @@ export default function WorkHistoryCard() {
 
   const hasWorkHistory = workHistory.length > 0;
 
+  // Determine initial toggle state based on whether any bullets are selected
+  // Note: must be declared before any conditional returns (Rules of Hooks)
+  const [toggleOn, setToggleOn] = useState(selectedBulletIds.length > 0);
+  const [expanded, setExpanded] = useState(false);
+  const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
+
   // If there are no work history entries at all, show empty dashed card (D-03)
   if (!hasWorkHistory) {
     return (
@@ -70,11 +76,6 @@ export default function WorkHistoryCard() {
       </Paper>
     );
   }
-
-  // Determine initial toggle state based on whether any bullets are selected
-  const [toggleOn, setToggleOn] = useState(selectedBulletIds.length > 0);
-  const [expanded, setExpanded] = useState(false);
-  const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
 
   const handleToggleChange = (_: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
     setToggleOn(checked);

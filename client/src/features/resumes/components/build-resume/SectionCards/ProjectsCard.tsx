@@ -39,6 +39,11 @@ export default function ProjectsCard() {
 
   const hasProjects = projects.length > 0;
 
+  // Determine initial toggle state based on whether any projects are selected
+  // Note: must be declared before any conditional returns (Rules of Hooks)
+  const [toggleOn, setToggleOn] = useState(selectedProjectIds.length > 0);
+  const [expanded, setExpanded] = useState(false);
+
   // If there are no projects at all, show empty dashed card (D-03)
   if (!hasProjects) {
     return (
@@ -57,10 +62,6 @@ export default function ProjectsCard() {
       </Paper>
     );
   }
-
-  // Determine initial toggle state based on whether any projects are selected
-  const [toggleOn, setToggleOn] = useState(selectedProjectIds.length > 0);
-  const [expanded, setExpanded] = useState(false);
 
   const handleToggleChange = (_: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
     setToggleOn(checked);
