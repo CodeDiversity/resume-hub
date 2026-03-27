@@ -29,6 +29,8 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 - ✓ REV-03: After Quick Setup confirmation, user lands on Review & Export step — phase 141
 - ✓ NAV-01: Streamlined flow has maximum 3 steps: Quick Setup → (optional Cover Letter) → Review & Export — phase 141
 - ✓ NAV-02: No separate Experience, Projects, or Skills steps — content selected on Quick Setup page — phase 141
+- ✓ QS-07: Start Fresh button resets all Quick Setup state without confirmation dialog — phase 142
+- ✓ INT-03: Tailoring Insights button visible when jobId set, hidden when null — phase 142
 
 ### v4.5 AI Auto-Pilot Cover Letters
 
@@ -235,7 +237,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-27 after phase 141 shipped*
+*Last updated: 2026-03-27 after phase 142 shipped*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
