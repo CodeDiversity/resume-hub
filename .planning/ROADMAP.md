@@ -55,7 +55,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 - [x] **Phase 139: Auto-Organize** — Section ordering via drag-and-drop, empty section handling (completed 2026-03-26)
 - [x] **Phase 140: Smart Defaults Integration** — Job-keyword matching wired to content selection UI (completed 2026-03-27)
 - [x] **Phase 141: Review & Confirmation** — Confirmation summary, 30s undo, 3-step flow, contact pre-fill (completed 2026-03-27)
-- [ ] **Phase 142: Integration & Polish** — Draft initialization to BuildResumeWorkflow, Tailoring Panel, edge cases
+- [x] **Phase 142: Integration & Polish** — Draft initialization to BuildResumeWorkflow, Tailoring Panel, edge cases (completed 2026-03-27)
 
 ### Phase Details
 
@@ -159,9 +159,9 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 1. One-click "Start Fresh" resets all Quick Setup selections to empty state
 2. Tailoring Panel remains accessible from Review & Export step for job-specific adjustments after Quick Setup confirmation
 3. All selection state persists correctly through draft initialization to BuildResumeWorkflow
-**Plans:** 1/1
+**Plans:** 1/1 plans complete
 **Plans:**
-- [ ] 142-01-PLAN.md — Start Fresh button + QS-07 tests + INT-03 verification (QS-07, INT-03)
+- [x] 142-01-PLAN.md — Start Fresh button + QS-07 tests + INT-03 verification (QS-07, INT-03)
 **UI hint**: yes
 
 ### Progress Table
@@ -174,7 +174,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 | 139. Auto-Organize | 2/2 | Complete    | 2026-03-26 |
 | 140. Smart Defaults Integration | 3/3 | Complete    | 2026-03-27 |
 | 141. Review & Confirmation | 2/2 | Complete    | 2026-03-27 |
-| 142. Integration & Polish | 0/1 | Not started | - |
+| 142. Integration & Polish | 1/1 | Complete   | 2026-03-27 |
 
 ---
 
