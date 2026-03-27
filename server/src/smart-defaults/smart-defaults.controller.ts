@@ -8,12 +8,21 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { IsArray, IsString, IsOptional } from 'class-validator';
 import { SmartDefaultsService } from './smart-defaults.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 class SaveSelectionsDto {
+  @IsArray()
+  @IsString({ each: true })
   skillIds: string[];
+
+  @IsArray()
+  @IsString({ each: true })
   projectIds: string[];
+
+  @IsArray()
+  @IsString({ each: true })
   bulletIds: string[];
 }
 
