@@ -13,6 +13,22 @@ import {
 } from '@/features/resumes/components/build-resume/types';
 import type { Resume, ResumeSection } from '@/services/resumes';
 
+// QuickSetupSelections interface for 30-second undo snapshot (REV-02)
+interface QuickSetupSelections {
+  skillIds: string[];
+  projectIds: string[];
+  workHistoryBulletIds: string[];
+  coverLetterEnabled: boolean;
+  resumeName: string;
+  selectedJobId: string | null;
+}
+
+// BuilderState extends ResumeBuilderDraft with undo snapshot state
+interface BuilderState extends ResumeBuilderDraft {
+  quickSetupSnapshot: QuickSetupSelections | null;
+  undoExpiresAt: number | null;
+}
+
 // Default template configuration - must match shared/src/resume-template-config.ts
 const DEFAULT_STYLING: ResumeBuilderStyling = {
   templateId: 'classic',
@@ -50,7 +66,7 @@ const createEmptyHeader = (): ResumeBuilderHeader => ({
   headerLocation: undefined,
 });
 
-const initialState: ResumeBuilderDraft = {
+const initialState: BuilderState = {
   currentStep: 'personal-info',
   metadata: {
     name: '',
@@ -67,6 +83,9 @@ const initialState: ResumeBuilderDraft = {
   styling: DEFAULT_STYLING,
   coverLetter: createEmptyCoverLetterDraft(),
   bulletOverrides: {},
+  // Undo snapshot state for 30-second undo window (REV-02)
+  quickSetupSnapshot: null,
+  undoExpiresAt: null,
 };
 
 const builderSlice = createSlice({
@@ -160,8 +179,9 @@ const builderSlice = createSlice({
       const projectsSection = state.sections.find(s => s.type === 'projects');
       state.selections.projectIds = projectsSection ? [...projectsSection.bulletIds] : [];
     },
-    setDraft: (_state, action: PayloadAction<ResumeBuilderDraft>) => {
-      return { ...action.payload };
+    setDraft: (state, action: PayloadAction<ResumeBuilderDraft>) => {
+      // Preserve snapshot state when setting new draft (REV-02)
+      return { ...action.payload, quickSetupSnapshot: state.quickSetupSnapshot, undoExpiresAt: state.undoExpiresAt };
     },
     setTemplate: (state, action: PayloadAction<ResumeBuilderStyling['templateId']>) => {
       state.styling.templateId = action.payload;
@@ -214,6 +234,34 @@ const builderSlice = createSlice({
     clearAllBulletOverrides: (state) => {
       state.bulletOverrides = {};
     },
+    // Quick Setup undo snapshot reducers (REV-02)
+    setQuickSetupSnapshot: (state, action: PayloadAction<QuickSetupSelections | null>) => {
+      state.quickSetupSnapshot = action.payload;
+    },
+    setUndoExpiresAt: (state, action: PayloadAction<number | null>) => {
+      state.undoExpiresAt = action.payload;
+    },
+    clearQuickSetupSnapshot: (state) => {
+      state.quickSetupSnapshot = null;
+      state.undoExpiresAt = null;
+    },
+    restoreQuickSetupFromSnapshot: (state) => {
+      if (state.quickSetupSnapshot) {
+        // Restore skillIds, projectIds, workHistoryBulletIds, coverLetterEnabled from snapshot into draft.selections
+        state.selections = {
+          bulletIds: [],
+          workHistoryBulletIds: state.quickSetupSnapshot.workHistoryBulletIds,
+          skillIds: state.quickSetupSnapshot.skillIds,
+          projectIds: state.quickSetupSnapshot.projectIds,
+        };
+        if (state.coverLetter) {
+          state.coverLetter.enabled = state.quickSetupSnapshot.coverLetterEnabled;
+        }
+        // Clear the snapshot after restoring
+        state.quickSetupSnapshot = null;
+        state.undoExpiresAt = null;
+      }
+    },
     resetBuilder: () => initialState,
   },
 });
@@ -245,6 +293,11 @@ export const {
   removeBulletOverride,
   clearAllBulletOverrides,
   resetBuilder,
+  // Quick Setup undo snapshot actions (REV-02)
+  setQuickSetupSnapshot,
+  setUndoExpiresAt,
+  clearQuickSetupSnapshot,
+  restoreQuickSetupFromSnapshot,
 } = builderSlice.actions;
 
 export default builderSlice.reducer;
