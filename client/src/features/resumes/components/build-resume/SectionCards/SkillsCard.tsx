@@ -29,7 +29,7 @@ export default function SkillsCard() {
   const { data: allSkills = [] } = useGetSkillsQuery();
   const { draft, actions } = useResumeBuilderDraft(undefined);
   const selectedSkillIds = draft.selections?.skillIds ?? [];
-  const { isAutoSelected } = useSmartDefaultsContext();
+  const { isAutoSelected, selectedJobTitle } = useSmartDefaultsContext();
 
   const hasSkills = allSkills.length > 0;
   // If there are no skills at all, show empty dashed card (D-03)
@@ -95,7 +95,9 @@ export default function SkillsCard() {
             Skills
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {selectedSkillIds.length} selected
+            {selectedJobTitle
+              ? `${selectedSkillIds.length} of ${allSkills.length} skills match ${selectedJobTitle}`
+              : `${selectedSkillIds.length} selected`}
           </Typography>
         </Box>
         <IconButton

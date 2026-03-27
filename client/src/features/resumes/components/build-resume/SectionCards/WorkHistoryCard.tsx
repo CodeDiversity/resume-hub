@@ -34,7 +34,7 @@ export default function WorkHistoryCard() {
   const [workHistory, setWorkHistory] = useState<WorkHistoryWithBullets[]>([]);
   const { draft, actions } = useResumeBuilderDraft(undefined);
   const selectedBulletIds = draft.selections?.workHistoryBulletIds ?? [];
-  const { isAutoSelected } = useSmartDefaultsContext();
+  const { isAutoSelected, selectedJobTitle } = useSmartDefaultsContext();
 
   useEffect(() => {
     getWorkHistoryList()
@@ -165,7 +165,9 @@ export default function WorkHistoryCard() {
             Work History
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {totalSelectedBullets} bullets selected from {workHistory.length} job(s)
+            {selectedJobTitle
+              ? `${totalSelectedBullets} bullets match ${selectedJobTitle}`
+              : `${totalSelectedBullets} bullets selected`}
           </Typography>
         </Box>
         <IconButton

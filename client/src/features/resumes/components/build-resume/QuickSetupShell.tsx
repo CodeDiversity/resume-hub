@@ -209,7 +209,7 @@ export default function QuickSetupShell() {
           />
 
           {/* Section toggle cards */}
-          <SmartDefaultsProvider autoSelectedIds={autoSelectedIds}>
+          <SmartDefaultsProvider autoSelectedIds={autoSelectedIds} selectedJobTitle={selectedJob?.keywords?.[0]?.text}>
             <Stack spacing={2}>
               <WorkHistoryCard />
               <ProjectsCard />

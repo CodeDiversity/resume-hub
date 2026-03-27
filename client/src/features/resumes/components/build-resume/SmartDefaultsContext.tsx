@@ -4,11 +4,13 @@ import type { SmartDefaultsSelections } from '@/features/resumes/hooks/useSmartD
 interface SmartDefaultsContextValue {
   autoSelectedIds: SmartDefaultsSelections;
   isAutoSelected: (type: 'skill' | 'project' | 'bullet', id: string) => boolean;
+  selectedJobTitle?: string;
 }
 
 const SmartDefaultsContext = createContext<SmartDefaultsContextValue>({
   autoSelectedIds: { skillIds: [], projectIds: [], bulletIds: [] },
   isAutoSelected: () => false,
+  selectedJobTitle: undefined,
 });
 
 export function useSmartDefaultsContext() {
@@ -17,10 +19,11 @@ export function useSmartDefaultsContext() {
 
 interface Props {
   autoSelectedIds: SmartDefaultsSelections;
+  selectedJobTitle?: string;
   children: ReactNode;
 }
 
-export function SmartDefaultsProvider({ autoSelectedIds, children }: Props) {
+export function SmartDefaultsProvider({ autoSelectedIds, selectedJobTitle, children }: Props) {
   const isAutoSelected = (type: 'skill' | 'project' | 'bullet', id: string): boolean => {
     switch (type) {
       case 'skill': return autoSelectedIds.skillIds.includes(id);
@@ -30,7 +33,7 @@ export function SmartDefaultsProvider({ autoSelectedIds, children }: Props) {
   };
 
   return (
-    <SmartDefaultsContext.Provider value={{ autoSelectedIds, isAutoSelected }}>
+    <SmartDefaultsContext.Provider value={{ autoSelectedIds, isAutoSelected, selectedJobTitle }}>
       {children}
     </SmartDefaultsContext.Provider>
   );

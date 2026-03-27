@@ -29,7 +29,7 @@ export default function ProjectsCard() {
   const [projects, setProjects] = useState<Project[]>([]);
   const { draft, actions } = useResumeBuilderDraft(undefined);
   const selectedProjectIds = draft.selections?.projectIds ?? [];
-  const { isAutoSelected } = useSmartDefaultsContext();
+  const { isAutoSelected, selectedJobTitle } = useSmartDefaultsContext();
 
   useEffect(() => {
     getProjects()
@@ -102,7 +102,9 @@ export default function ProjectsCard() {
             Projects
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {selectedProjectIds.length} selected
+            {selectedJobTitle
+              ? `${selectedProjectIds.length} of ${projects.length} projects match ${selectedJobTitle}`
+              : `${selectedProjectIds.length} selected`}
           </Typography>
         </Box>
         <IconButton
