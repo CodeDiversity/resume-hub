@@ -15,16 +15,16 @@
 - [x] **QS-03**: User can toggle off any section to deselect all items in that category
 - [x] **QS-04**: User can expand a collapsed section to deselect specific items inline (without navigating to a separate step)
 - [x] **QS-05**: User can toggle Cover Letter on/off and select Auto-Pilot or Manual mode
-- [ ] **QS-06**: Resume name auto-fills from selected job's company name (manual override available)
+- [x] **QS-06**: Resume name auto-fills from selected job's company name (manual override available)
 - [ ] **QS-07**: One-click "Start Fresh" resets all selections to empty state
 
 ### [DEF] Smart Defaults
 
-- [ ] **DEF-01**: When user returns to build a resume, Quick Setup pre-selects their last-used selections for skills, projects, and work history bullets
+- [x] **DEF-01**: When user returns to build a resume, Quick Setup pre-selects their last-used selections for skills, projects, and work history bullets
 - [ ] **DEF-02**: Skills matching job keywords are visually highlighted (e.g., badge or emphasis) when a job is selected
 - [ ] **DEF-03**: Work history bullets matching job keywords are visually highlighted when a job is selected
-- [ ] **DEF-04**: All work history bullets are included by default when no job is selected
-- [ ] **DEF-05**: All projects are included by default when no job is selected
+- [x] **DEF-04**: All work history bullets are included by default when no job is selected
+- [x] **DEF-05**: All projects are included by default when no job is selected
 
 ### [ORG] Auto-Organize
 
@@ -82,13 +82,13 @@
 | QS-03 | Phase 138 | Complete |
 | QS-04 | Phase 138 | Complete |
 | QS-05 | Phase 138 | Complete |
-| QS-06 | Phase 137, Phase 140 | Pending |
+| QS-06 | Phase 137, Phase 140 | Complete |
 | QS-07 | Phase 142 | Pending |
-| DEF-01 | Phase 136 | Pending |
+| DEF-01 | Phase 136 | Complete |
 | DEF-02 | Phase 136 | Pending |
 | DEF-03 | Phase 136 | Pending |
-| DEF-04 | Phase 136 | Pending |
-| DEF-05 | Phase 136 | Pending |
+| DEF-04 | Phase 136 | Complete |
+| DEF-05 | Phase 136 | Complete |
 | ORG-01 | Phase 139 | Complete |
 | ORG-02 | Phase 138 | Complete |
 | ORG-03 | Phase 139 | Complete |

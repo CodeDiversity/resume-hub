@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v4.6
 milestone_name: Streamlined Builder Flow
-status: planning
-last_updated: "2026-03-26T15:35:00.407Z"
-last_activity: 2026-03-26
+status: executing
+last_updated: "2026-03-27T13:20:02.092Z"
+last_activity: 2026-03-27
 progress:
   total_phases: 7
   completed_phases: 3
-  total_plans: 10
-  completed_plans: 7
+  total_plans: 12
+  completed_plans: 8
 ---
 
 # Project State: Resume Hub
@@ -17,12 +17,12 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 139 — auto-organize
+- **Current Focus:** Phase 140 — smart-defaults-integration
 
 ## Current Position
 
-Phase: 140
-Plan: Not started
+Phase: 140 (smart-defaults-integration) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
@@ -32,7 +32,7 @@ Plan: Not started
 
 ## Current Milestone: v4.6
 
-**Status:** Ready to plan
+**Status:** Ready to execute
 **Goal:** Reduce builder steps from 8 to 3 max
 **Phases:** 7 (136-142)
 **Requirements mapped:** 20/20
@@ -116,6 +116,9 @@ Plan: Not started
 - [Phase 139]: ORG-03 test verifies drag handles exist on section cards using aria-label selector
 - [Phase 139]: Standard resume order: Work History (0), Education (1), Skills (2), Projects (3) — matches common industry resume format
 - [Phase 139]: Drag handles and Up/Down buttons coexist per D-09 (both interaction modes available)
+- [Phase 140]: D-01: 300ms debounce on job selection change to avoid flicker
+- [Phase 140]: D-05: Union merge strategy — last-used UNION keyword-matched, deduplicated
+- [Phase 140]: D-13: Schema mismatch handled client-side — Job.keywords uses {text} not {keyword}
 
 ### Roadmap Evolution
 
@@ -176,9 +179,10 @@ Plan: Not started
 | Phase 139 P01 | 75 | 1 tasks | 1 files |
 | Phase 139 P1 | 2 | 1 tasks | 1 files |
 | Phase 139 P02 | 183 | 2 tasks | 2 files |
+| Phase 140 P01 | 600 | 5 tasks | 5 files |
 
 ## Session Continuity
 
 - **Last Action:** Phase 137 P01 Quick Setup Shell complete — shipped 2026-03-25
-- **Last activity:** 2026-03-26
+- **Last activity:** 2026-03-27
 - **Next Step:** Phase 137 verification, then proceed to Phase 138 (Inline Deselection)
