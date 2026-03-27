@@ -171,7 +171,7 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 | 138. Inline Deselection | 3/3 | Complete    | 2026-03-26 |
 | 139. Auto-Organize | 2/2 | Complete    | 2026-03-26 |
 | 140. Smart Defaults Integration | 3/3 | Complete    | 2026-03-27 |
-| 141. Review & Confirmation | 2/2 | Complete   | 2026-03-27 |
+| 141. Review & Confirmation | 2/2 | Complete    | 2026-03-27 |
 | 142. Integration & Polish | 0/1 | Not started | - |
 
 ---
