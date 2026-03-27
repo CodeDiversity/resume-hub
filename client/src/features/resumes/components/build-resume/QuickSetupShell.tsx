@@ -23,7 +23,7 @@ import { getProjects, type Project } from '@/services/projects';
 import { getWorkHistoryList, type WorkHistoryWithBullets } from '@/services/workHistory';
 import {
   DEFAULT_SECTIONS,
-  DEFAULT_STYLING,
+  DEFAULT_TEMPLATE_CONFIG,
 } from '@/features/resumes/utils/workflowUtils';
 import {
   createEmptyCoverLetterDraft,
@@ -185,7 +185,7 @@ export default function QuickSetupShell() {
         projectIds: draft.selections?.projectIds ?? [],
       },
       sections: DEFAULT_SECTIONS,
-      styling: DEFAULT_STYLING,
+      styling: DEFAULT_TEMPLATE_CONFIG,
       coverLetter: createEmptyCoverLetterDraft(),
       bulletOverrides: {},
     };
