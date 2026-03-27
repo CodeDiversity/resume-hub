@@ -36,7 +36,7 @@ import type {
   TemplateId,
   FontFamily,
   BulletOverride,
-  type ResumeBuilderCoverLetterDraft,
+  ResumeBuilderCoverLetterDraft,
 } from '@/features/resumes/components/build-resume/types';
 
 export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
@@ -53,6 +53,7 @@ export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
 
   const actions = useMemo(() => {
     return {
+      setDraft: (draft: ResumeBuilderDraft) => dispatch(setDraft(draft)),
       nextStep: () => dispatch(nextStep()),
       previousStep: () => dispatch(previousStep()),
       setStep: (step: ResumeBuilderStageId) => dispatch(setStep(step)),
