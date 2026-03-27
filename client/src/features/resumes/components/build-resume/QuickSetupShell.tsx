@@ -30,7 +30,7 @@ import {
   type ResumeBuilderDraft,
 } from '@/features/resumes/components/build-resume/types';
 import { useAppDispatch } from '@/app/hooks';
-import { setQuickSetupSnapshot, setUndoExpiresAt } from '@/features/resumes/redux/builderSlice';
+import { setQuickSetupSnapshot, setUndoExpiresAt, clearQuickSetupSnapshot } from '@/features/resumes/redux/builderSlice';
 
 export default function QuickSetupShell() {
   const { draft, actions } = useResumeBuilderDraft(undefined);
@@ -194,15 +194,38 @@ export default function QuickSetupShell() {
     actions.setStep('review-export');
   };
 
+  const handleStartFresh = () => {
+    // D-01: Reset all Quick Setup state
+    setSelectedJobId(null);
+    setResumeName('');
+    actions.setSelectedSkillIds([]);
+    actions.setSelectedProjectIds([]);
+    actions.setWorkHistoryBulletIds([]);
+    // D-13: Clear undo snapshot so user cannot undo past Start Fresh
+    dispatch(clearQuickSetupSnapshot());
+  };
+
   return (
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: 4 }}>
       <Box sx={{ maxWidth: 600, mx: 'auto', px: 3 }}>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
-          Quick Setup
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mt: 1, mb: 4 }}>
-          Configure your resume in seconds
-        </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+          <Box>
+            <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
+              Quick Setup
+            </Typography>
+            <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
+              Configure your resume in seconds
+            </Typography>
+          </Box>
+          <Button
+            color="inherit"
+            variant="text"
+            size="small"
+            onClick={handleStartFresh}
+          >
+            Start Fresh
+          </Button>
+        </Box>
 
         {showProfileError && (
           <Alert severity="error" sx={{ mb: 3 }}>

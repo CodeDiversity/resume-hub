@@ -406,4 +406,78 @@ describe('QuickSetupShell', () => {
       expect(screen.getByTestId('projects-toggle')).toBeInTheDocument();
     });
   });
+
+  // ============================================
+  // QS-07: Start Fresh button
+  // ============================================
+  describe('QS-07: Start Fresh', () => {
+    it('QS-07: renders Start Fresh button in header', () => {
+      renderWithProviders(<QuickSetupShell />);
+      const startFreshButton = screen.getByRole('button', { name: /start fresh/i });
+      expect(startFreshButton).toBeInTheDocument();
+      // Start Fresh is subtle (secondary style via color="inherit")
+      expect(startFreshButton).toHaveTextContent('Start Fresh');
+    });
+
+    it('QS-07: clicking Start Fresh resets selectedJobId to null', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<QuickSetupShell />);
+
+      // First select a job
+      const jobSelector = screen.getByRole('combobox', { name: /target job/i });
+      await user.click(jobSelector);
+      const option = await screen.findByText('Frontend Engineer at Acme Corp');
+      await user.click(option);
+
+      // Now click Start Fresh
+      const startFreshButton = screen.getByRole('button', { name: /start fresh/i });
+      await user.click(startFreshButton);
+
+      // Job selector should show empty selection (no job selected)
+      expect(jobSelector).not.toHaveValue();
+    });
+
+    it('QS-07: clicking Start Fresh resets resumeName to empty string', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<QuickSetupShell />);
+
+      // Type a resume name
+      const resumeNameInput = screen.getByRole('textbox', { name: /resume name/i });
+      await user.clear(resumeNameInput);
+      await user.type(resumeNameInput, 'My Custom Resume');
+
+      // Click Start Fresh
+      const startFreshButton = screen.getByRole('button', { name: /start fresh/i });
+      await user.click(startFreshButton);
+
+      expect(resumeNameInput).toHaveValue('');
+    });
+
+    it('QS-07: clicking Start Fresh resets all section selections to empty arrays', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<QuickSetupShell />);
+
+      // Click Start Fresh
+      const startFreshButton = screen.getByRole('button', { name: /start fresh/i });
+      await user.click(startFreshButton);
+
+      await waitFor(() => {
+        expect(mockSetSelectedSkillIds).toHaveBeenCalledWith([]);
+        expect(mockSetSelectedProjectIds).toHaveBeenCalledWith([]);
+        expect(mockSetWorkHistoryBulletIds).toHaveBeenCalledWith([]);
+      });
+    });
+
+    it('QS-07: clicking Start Fresh does not open confirmation dialog', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<QuickSetupShell />);
+
+      // Click Start Fresh
+      const startFreshButton = screen.getByRole('button', { name: /start fresh/i });
+      await user.click(startFreshButton);
+
+      // Confirmation dialog should not be visible
+      expect(screen.queryByText(/confirm your selections/i)).not.toBeInTheDocument();
+    });
+  });
 });
