@@ -24,8 +24,6 @@ export default function WorkflowProgressRail({
   selectedJobCount,
   onSelectStep,
 }: WorkflowProgressRailProps) {
-  const getUpcomingHintId = (stepId: ResumeBuilderStageId) => `workflow-step-${stepId}-hint`;
-
   return (
     <Paper
       variant="outlined"
@@ -44,7 +42,6 @@ export default function WorkflowProgressRail({
           const isCurrent = stage.id === currentStep;
           const isCompleted = completedSteps.has(stage.id);
           const isSelectable = isCurrent || isCompleted;
-          const hintId = getUpcomingHintId(stage.id);
 
           return (
             <Box key={stage.id}>
@@ -54,7 +51,6 @@ export default function WorkflowProgressRail({
                 onClick={() => onSelectStep(stage.id)}
                 disabled={!isSelectable}
                 aria-disabled={!isSelectable ? 'true' : undefined}
-                aria-describedby={!isSelectable ? hintId : undefined}
                 sx={(theme) => ({
                   width: '100%',
                   border: '1px solid',
@@ -96,11 +92,6 @@ export default function WorkflowProgressRail({
                   {isCurrent ? 'Current' : isCompleted ? 'Completed' : 'Upcoming'}
                 </Typography>
               </Box>
-              {!isSelectable && (
-                <Typography id={hintId} variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                  {`Complete previous steps to unlock ${stage.label}.`}
-                </Typography>
-              )}
             </Box>
           );
         })}
