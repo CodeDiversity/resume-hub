@@ -220,9 +220,28 @@ export default function CoverLetterStep({
   }, [generatedDraft, setValue, onDraftChange, watchedContent]);
 
   const handleRejectBlock = useCallback((blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature') => {
-    // Rejecting means we just clear the draft for this block - form content remains unchanged
-    // The per-block draft state will be cleared when Accept All or Discard is called
-  }, []);
+    if (!generatedDraft) return;
+
+    // Create a new draft with the specific block cleared
+    const newDraft = { ...generatedDraft };
+    if (blockName === 'body') {
+      newDraft.body = [];
+    } else {
+      (newDraft as Record<string, unknown>)[blockName] = '';
+    }
+
+    // Check if all blocks are now empty - if so, clear draft entirely
+    const isEmpty = !newDraft.salutation && !newDraft.opening && newDraft.body.length === 0 && !newDraft.closing && !newDraft.signature;
+
+    if (isEmpty) {
+      setGeneratedDraft(null);
+      setShowReviewBanner(false);
+      setOverallConfidence(null);
+      setPerBlockConfidence(null);
+    } else {
+      setGeneratedDraft(newDraft as CoverLetterContent);
+    }
+  }, [generatedDraft]);
 
   const handleRegenerateBlock = useCallback(async (blockName: 'salutation' | 'opening' | 'body' | 'closing' | 'signature') => {
     if (!selectedJob || !generatedDraft) return;
@@ -478,9 +497,9 @@ export default function CoverLetterStep({
     }
   };
 
-  // Auto-Pilot button state: disabled when no job or cover letter disabled
-  const canAutoPilot = coverLetter.enabled && selectedJob;
-  const autoPilotTooltip = !selectedJob ? 'Select a job first' : '';
+  // Auto-Pilot button state: disabled when no job, cover letter disabled, or user has edited
+  const canAutoPilot = coverLetter.enabled && selectedJob && !coverLetter.hasUserEdited;
+  const autoPilotTooltip = !selectedJob ? 'Select a job first' : !coverLetter.hasUserEdited ? '' : 'Auto-Pilot disabled — you have edited this cover letter. Clear to re-enable.';
 
   return (
     <Stack spacing={3}>
