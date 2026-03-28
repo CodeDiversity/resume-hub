@@ -10,6 +10,13 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Validated (Shipped)
 
+### v4.6 UI Polish
+
+- ✓ UI-01: WorkflowProgressRail step items use tighter vertical padding (py: 0.5) — phase 136
+- ✓ UI-02: WorkflowProgressRail stack spacing reduced (spacing: 0.75) — phase 136
+- ✓ UI-03: WorkflowProgressRail paper padding reduced (p: 1.5) — phase 136
+- ✓ UI-04: WorkflowProgressRail fits on 768px screen without scrolling — phase 136
+
 ### v4.5 AI Auto-Pilot Cover Letters
 
 - ✓ APLT-03: Resume bullets passed to generateDraft when auto-pilot triggers — phase 132
@@ -142,21 +149,19 @@ Help tech job seekers create tailored resumes faster and improve their chances t
 
 ## Context
 
-Project has shipped 17 releases (v3.1 through v4.5) in under a week.
+Project has shipped 18 releases (v3.1 through v4.6) in under a week.
 Tech stack: React, RTK Query, Prisma, Express, Ollama (local AI).
-v4.5 shipped: AI Auto-Pilot Cover Letters — single-click full draft generation, resume-aware personalization, per-block review UI with confidence indicators, Accept All/Reject All, fabrication warnings, explicit error handling. 5 phases, 8 plans. Tech debt: edit-lock not wired, per-block reject stub, LLM bullet selection stub.
+v4.6 shipped: UI Polish — reduced WorkflowProgressRail vertical footprint (py: 0.5, spacing: 0.75, p: 1.5) and removed locked-step hint text. Component now fits on 768px screens without scrolling. 1 phase, 1 plan.
+v4.5 shipped: AI Auto-Pilot Cover Letters — single-click full draft generation, resume-aware personalization, per-block review UI with confidence indicators, Accept All/Reject All, fabrication warnings, explicit error handling. 5 phases, 8 plans.
 v4.4 shipped: Full cover letter system — template library, CRUD, clone, personalization ({{company}}, {{jobTitle}}, {{hiringManager}}), preview with substitution, PDF generation, Build Resume workflow integration, and AI assistance (keywords + draft generation). 11 phases, 25+ plans.
 v4.3 shipped: 3 new templates (Two-Column, Executive, Bold), 6 templates total in visual picker, Arial font.
 v4.2 shipped: Template visual improvements, visual template picker, template customization with auto-save, ESLint sensible rules.
 
 ---
 
-## Current Milestone: v4.6 UI Polish
+## Current Milestone: Planning Next
 
-**Goal:** Make the Workflow Progress Bar more compact — tighter spacing so it fits on a normal screen without scrolling.
-
-**Target:**
-- Reduce vertical footprint of the Build Resume stepper/progress bar
+No active milestone. Run `/gsd:new-milestone` to start the next one.
 
 ---
 
@@ -191,14 +196,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-28 after v4.6 started*
-
-**After each milestone** (via `/gsd:complete-milestone`):
-1. Full review of all sections
-2. Core Value check — still the right priority?
-3. Audit Out of Scope — reasons still valid?
-4. Update Context with current state
-
----
-
-*Last updated: 2026-03-22 after phase 122 (application integration) complete*
+*Last updated: 2026-03-28 after v4.6 milestone complete*
