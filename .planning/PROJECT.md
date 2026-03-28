@@ -151,22 +151,12 @@ v4.2 shipped: Template visual improvements, visual template picker, template cus
 
 ---
 
-## Current Milestone: v4.5 AI Auto-Pilot Cover Letters (COMPLETE)
+## Current Milestone: v4.6 UI Polish
 
-**Shipped:** 2026-03-24
-**Goal:** Make cover letter creation quicker and easier with AI auto-pilot — full draft generation with resume-aware personalization, single-click trigger, and Accept All review UX.
+**Goal:** Make the Workflow Progress Bar more compact — tighter spacing so it fits on a normal screen without scrolling.
 
-**Delivered:**
-- Full draft auto-generation (all blocks in one call) ✓
-- Resume bullets wiring for personalized content ✓
-- Accept All / Reject All with diff visibility and fabrication prevention ✓
-- Confidence-conditional Accept All gate ✓
-- Explicit error handling (no silent Ollama failures) ✓
-
-**Known gaps (tech debt):**
-- APLT-08: `canAutoPilot` doesn't check `hasUserEdited` — edit-lock not gating button
-- APLT-05: Per-block `handleRejectBlock` is empty stub
-- LLM-assisted bullet selection not wired (stubbed)
+**Target:**
+- Reduce vertical footprint of the Build Resume stepper/progress bar
 
 ---
 
@@ -201,7 +191,7 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-03-24 after v4.5 milestone complete*
+*Last updated: 2026-03-28 after v4.6 started*
 
 **After each milestone** (via `/gsd:complete-milestone`):
 1. Full review of all sections
