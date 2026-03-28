@@ -32,14 +32,14 @@ export default function WorkflowProgressRail({
       sx={{
         position: { md: 'sticky' },
         top: { md: 88 },
-        p: 2,
+        p: 1.5,
       }}
     >
       <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>
         Workflow
       </Typography>
 
-      <Stack spacing={1.25}>
+      <Stack spacing={0.75}>
         {stages.map((stage, index) => {
           const isCurrent = stage.id === currentStep;
           const isCompleted = completedSteps.has(stage.id);
@@ -64,7 +64,7 @@ export default function WorkflowProgressRail({
                     : theme.palette.background.paper,
                   borderRadius: 1.5,
                   px: 1.25,
-                  py: 1,
+                  py: 0.5,
                   textAlign: 'left',
                   cursor: isSelectable ? 'pointer' : 'not-allowed',
                   color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary,
