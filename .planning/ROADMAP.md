@@ -4,7 +4,7 @@
 
 - [x] **v4.4 Cover Letters** — Phases 120-130 (shipped 2026-03-23)
 - [x] **v4.5 AI Auto-Pilot Cover Letters** — Phases 131-135 (shipped 2026-03-24)
-- [ ] **vNext** — TBD
+- [ ] **v4.6 UI Polish** — Phase 136 (planned)
 
 ## Phase Progress
 
@@ -26,5 +26,30 @@
 - [x] Phase 129: AI Assistance for Cover Letters (2/2 plans) — completed 2026-03-23
 - [x] Phase 130: Cover Letter Formatting, Styling, and Contents (2/2 plans) — completed 2026-03-23
 
-*Created: 2026-03-21*
-*Last updated: 2026-03-28 after v4.5 gap fixes*
+## v4.6 UI Polish
+
+### Phases
+
+- [ ] **Phase 136: WorkflowProgressRail Spacing Reduction** — Reduce vertical footprint to fit on 768px screens
+
+## Phase Details
+
+### Phase 136: WorkflowProgressRail Spacing Reduction
+**Goal**: Reduce vertical footprint of WorkflowProgressRail so it fits on 768px screens without scrolling
+**Depends on**: Phase 135 (v4.5 complete)
+**Requirements**: UI-01, UI-02, UI-03, UI-04
+**Success Criteria** (what must be TRUE):
+  1. Step items display with visibly tighter vertical padding (reduced from py: 1 to py: 0.5)
+  2. Stack spacing between progress rail elements is visibly reduced (reduced from spacing: 1.25 to 0.75)
+  3. Paper container padding appears noticeably smaller (reduced from p: 2 to p: 1.5)
+  4. User can view the entire WorkflowProgressRail without scrolling on a standard 768px screen
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 136. WorkflowProgressRail Spacing Reduction | 0/? | Not started | - |
+
+*Created: 2026-03-28*
+*Last updated: 2026-03-28 after v4.6 roadmap created*

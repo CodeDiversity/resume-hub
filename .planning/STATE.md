@@ -6,7 +6,7 @@ status: in_progress
 last_updated: "2026-03-28T00:00:00.000Z"
 last_activity: 2026-03-28
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,12 +17,16 @@ progress:
 ## Project Reference
 
 - **Core Value:** Help tech job seekers create tailored resumes faster and improve their chances through data-driven insights.
-- **Current Focus:** Phase 135 — error-handling-hardening
+- **Current Focus:** Phase 136 — WorkflowProgressRail Spacing Reduction
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
+Phase: 136 of 1 (WorkflowProgressRail Spacing Reduction)
+Plan: 0 of ? — Not started
+Status: Ready to plan
+Last activity: 2026-03-28 — v4.6 roadmap created
+
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
@@ -43,15 +47,24 @@ Plan: —
 | 134 | Accept All + Fabrication Prevention | Diff visibility, fabrication warnings, confidence gating |
 | 135 | Error Handling Hardening | Ollama errors throw, Accept All blocked on error |
 
-## Current Milestone: v4.6
+## Current Milestone: v4.6 UI Polish
 
-**Status:** Defining requirements
-**Goal:** Make Workflow Progress Bar more compact
+**Status:** Ready to plan
+**Goal:** Make Workflow Progress Bar more compact — tighter spacing so it fits on a normal screen without scrolling
+
+**Phase 136: WorkflowProgressRail Spacing Reduction**
+- Reduce step item vertical padding (py: 0.5 instead of py: 1)
+- Reduce stack spacing (0.75 instead of 1.25)
+- Reduce paper padding (p: 1.5 instead of p: 2)
+- Fit entire progress bar on 768px screen without scrolling
+
+**Requirements:** UI-01, UI-02, UI-03, UI-04
 
 ## Accumulated Context
 
 ### Decisions
 
+- [v4.6]: All spacing changes isolated to WorkflowProgressRail component only
 - [v4.5]: Auto-pilot is explicit opt-in (user must trigger), not automatic on job selection
 - [v4.5]: Smart bullet selection uses LLM-assisted ranking when AI flag ON, keyword matching when OFF
 - [v4.5]: Edit-lock prevents auto-generation if user has manually edited content
@@ -63,59 +76,11 @@ Plan: —
 - [v4.4]: Placeholders use double-brace syntax: {{company}}, {{jobTitle}}, {{hiringManager}}
 - [v4.4]: PDF uses same design tokens as paired resume for visual consistency
 - [v4.4]: Mandatory preview before PDF generation prevents personalization failures
-- [v4.3]: Two-Column template verified ATS-compliant: flexbox layout, no tables, semantic HTML
-- [v4.3]: Bold template uses 12px full-height left accent bar, single-column layout
-- [v4.3]: Executive template with centered header, full-width accent line, formal serif name
-- [Phase 120]: CoverLetterTemplate content stored as JSON with structured blocks (salutation, opening, body, closing, signature)
-- [Phase 120]: Category is open string field (not enum) for flexibility
-- [Phase 120]: Template names NOT unique per user per D-06
-- [Phase 122]: Cover letter dropdown uses 'Category: Template Name' format for clear identification
-- [Phase 123]: Clone creates new template via API call, then opens pre-filled create dialog (not edit dialog)
-- [Phase 123]: isCloning flag changes dialog title to Create Template and button to Create
-- [Phase 123]: (Copy) suffix added by backend service, not frontend
-- [Phase 127]: Classic template migrated to per-template folder structure with definition.ts co-located
-- [Phase 127]: Modern template migrated with themeColor #2563eb, same per-template folder pattern
-- [Phase 127]: Minimal template migrated with themeColor #9a3412, same per-template folder pattern
-- [Phase 127]: TwoColumn template migrated with themeColor #7c3aed, same per-template folder pattern
-- [Phase 127]: Bold template migrated with themeColor #dc2626, same per-template folder pattern
-- [Phase 127]: Executive template migrated with themeColor #1e3a5f, same per-template folder pattern
-- [Phase 127 P08]: Legacy flat template files deleted, templateRegistry updated to import from per-template folders
-- [Phase 125]: Cover letter preview uses substitutePlaceholders from Phase 124, highlights unfilled placeholders in red, shows validation error, Download PDF stubbed for Phase 126
-- [Phase 126]: downloadCoverLetterPDF.tsx uses .tsx extension for JSX support
-- [Phase 126]: Paired resume styling (themeColor, fontFamily) fetched via getResume(application.resumeId)
-- [Phase 126]: senderName defaults to application.job.company if resume.headerDisplayName not set
-- [Phase 128]: Build Resume owns optional cover-letter draft state and inserts a dedicated cover-letter step before review/export
-- [Phase 128]: Builder cover-letter guidance is job-linked and non-generative; saving from the builder creates a new template instead of mutating the source
-- [Phase 130]: Cover letter font family is independent from resume font (per-plan truth)
-- [Phase 131 P01]: generateDraft API wired to handleAutoPilot button in CoverLetterStep
-- [Phase 131 P02]: Banner displays at top of content area after successful Auto-Pilot generation
-- [Phase 131 P02]: Accept All applies generatedDraft to form and marks hasUserEdited=true
-- [Phase 131 P02]: Edit dismisses banner but keeps draft for manual user review
-- [Phase 131 P02]: Discard clears draft, overallConfidence, and banner (hasUserEdited preserved)
-- [Phase 131 P03]: BlockHighlightWrapper wraps all 5 TextField blocks with isModified={showReviewBanner} and confidence={overallConfidence}
-- [Phase 131 P03]: Body sections wrap entire Box (TextField + delete IconButton) inside BlockHighlightWrapper to keep delete action in highlighted region
-- [Phase 131 P03]: showReviewBanner and overallConfidence plumbed from CoverLetterStep state to CoverLetterContentFields props
-- [Phase 132]: Bullet selection failure is non-blocking - shows warning snackbar and proceeds with empty bullets
-- [Phase 132]: LLM-assisted selection falls back to keyword match for Phase 132 (placeholder for future LLM wiring)
-- [Phase 133]: Body uses single confidence for all paragraphs (per research decision)
-- [Phase 133]: LLM self-assessment with fallback heuristics for per-block confidence
-- [Phase 133]: Pass other blocks as context for tone consistency in regenerateBlock
-- [Phase 135]: Ollama errors throw-instead-of-fallback: generateDraft, regenerateBlock, extractKeywords throw on Ollama failure. Errors propagate via NestJS exception filter to client HTTP errors.
-- [Phase 134]: RegenerateBlockParams includes 'body' despite body being string[] - server handles via content: string | string[]
-- [Phase 134]: Accept All low-confidence gate: hasLowConfidenceBlock computed from perBlockConfidence, button disabled when any block is 'low'
-- [Phase 134]: Fabricated facts tracked per-block via fabricatedFactsByBlock: Record<BlockName, string[]>
 
 ### Roadmap Evolution
 
-- Phase 135 added: error handling hardening (Ollama explicit errors)
-- Phase 134 added: Accept All + fabrication prevention
-- Phase 133 added: per-block review UI with confidence indicators
-- Phase 132 added: resume bullets wiring with smart selection
-- Phase 131 added: auto-pilot core infrastructure
-- Phase 130 added: cover letter formatting and styling and contents
-- Phase 129 added: ai assistance for cover letters in build resume flow
-- Phase 128 added: cover letter integration into build resume flow
-- Phase 127 added: template folder refactor
+- Phase 136 added: v4.6 UI Polish — WorkflowProgressRail spacing reduction
+- v4.5 completed: AI Auto-Pilot Cover Letters (Phases 131-135)
 - v4.4 completed: Cover Letters (Phases 120-130)
 - v4.3 completed: Template Variety (Phases 115, 116, 117, 118)
 - v4.2 completed: Template Experience (Phases 110, 111, 112, 113, 114)
@@ -151,6 +116,6 @@ Plan: —
 
 ## Session Continuity
 
-- **Last Action:** Completed 131-03: BlockHighlightWrapper wiring into CoverLetterContentFields
-- **Last activity:** 2026-03-24
-- **Next Step:** Execute `/gsd:execute-phase 131-04` for next plan in Phase 131
+- **Last Action:** Created v4.6 roadmap with Phase 136 (WorkflowProgressRail Spacing Reduction)
+- **Last activity:** 2026-03-28
+- **Next Step:** Execute `/gsd:plan-phase 136` to plan the phase
