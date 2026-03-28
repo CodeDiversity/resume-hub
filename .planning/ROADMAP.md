@@ -8,21 +8,11 @@
 
 ## Phase Progress
 
-<details>
-<summary>✅ v4.5 AI Auto-Pilot Cover Letters — SHIPPED 2026-03-24</summary>
-
 - [x] Phase 131: Auto-Pilot Core Infrastructure (3/3 plans) — completed 2026-03-23
 - [x] Phase 132: Resume Bullets Wiring (1/1 plans) — completed 2026-03-23
 - [x] Phase 133: Per-Block Review UI (1/1 plans) — completed 2026-03-24
 - [x] Phase 134: Accept All + Fabrication Prevention (1/1 plans) — completed 2026-03-24
 - [x] Phase 135: Error Handling Hardening (2/2 plans) — completed 2026-03-24
-
-See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for full phase details.
-
-</details>
-
-<details>
-<summary>✅ v4.4 Cover Letters (Phases 120-130) — SHIPPED 2026-03-23</summary>
 
 - [x] Phase 120: Data Model & Backend CRUD (2/2 plans) — completed 2026-03-22
 - [x] Phase 121: Template Library UI (4/4 plans) — completed 2026-03-22
@@ -36,9 +26,5 @@ See [.planning/milestones/v4.5-ROADMAP.md](./milestones/v4.5-ROADMAP.md) for ful
 - [x] Phase 129: AI Assistance for Cover Letters (2/2 plans) — completed 2026-03-23
 - [x] Phase 130: Cover Letter Formatting, Styling, and Contents (2/2 plans) — completed 2026-03-23
 
-</details>
-
----
-
 *Created: 2026-03-21*
-*Last updated: 2026-03-24 after v4.5 milestone completion*
+*Last updated: 2026-03-28 after v4.5 gap fixes*
