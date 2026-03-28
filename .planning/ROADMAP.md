@@ -4,7 +4,7 @@
 
 - [x] **v4.4 Cover Letters** — Phases 120-130 (shipped 2026-03-23)
 - [x] **v4.5 AI Auto-Pilot Cover Letters** — Phases 131-135 (shipped 2026-03-24)
-- [ ] **v4.6 UI Polish** — Phase 136 (planned)
+- [x] **v4.6 UI Polish** — Phase 136 (planned) (completed 2026-03-28)
 
 ## Phase Progress
 
@@ -49,7 +49,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 136. WorkflowProgressRail Spacing Reduction | 0/? | Not started | - |
+| 136. WorkflowProgressRail Spacing Reduction | 1/1 | Complete   | 2026-03-28 |
 
 *Created: 2026-03-28*
 *Last updated: 2026-03-28 after v4.6 roadmap created*

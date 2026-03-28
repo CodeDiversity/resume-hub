@@ -7,10 +7,10 @@
 
 ### UI Polish
 
-- [ ] **UI-01**: WorkflowProgressRail step items use tighter vertical padding (py: 0.5 instead of py: 1)
-- [ ] **UI-02**: WorkflowProgressRail stack spacing reduced (spacing: 0.75 instead of 1.25)
-- [ ] **UI-03**: WorkflowProgressRail paper padding reduced (p: 1.5 instead of p: 2)
-- [ ] **UI-04**: Overall workflow progress bar fits on a standard 768px screen without scrolling
+- [x] **UI-01**: WorkflowProgressRail step items use tighter vertical padding (py: 0.5 instead of py: 1)
+- [x] **UI-02**: WorkflowProgressRail stack spacing reduced (spacing: 0.75 instead of 1.25)
+- [x] **UI-03**: WorkflowProgressRail paper padding reduced (p: 1.5 instead of p: 2)
+- [x] **UI-04**: Overall workflow progress bar fits on a standard 768px screen without scrolling
 
 ## Out of Scope
 
@@ -23,10 +23,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| UI-01 | Phase 1 | Pending |
-| UI-02 | Phase 1 | Pending |
-| UI-03 | Phase 1 | Pending |
-| UI-04 | Phase 1 | Pending |
+| UI-01 | Phase 1 | Complete |
+| UI-02 | Phase 1 | Complete |
+| UI-03 | Phase 1 | Complete |
+| UI-04 | Phase 1 | Complete |
 
 **Coverage:**
 - v1 requirements: 4 total
