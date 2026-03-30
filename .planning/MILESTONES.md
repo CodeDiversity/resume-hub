@@ -14,9 +14,7 @@
 
 **Known gaps (tech debt):**
 
-- APLT-08: `canAutoPilot` doesn't check `hasUserEdited` flag (edit-lock not gating button)
-- APLT-05: Per-block `handleRejectBlock` is empty stub
-- LLM-assisted bullet selection is TODO-stubbed, not wired
+- LLM-assisted bullet selection is TODO-stubbed, not wired (Phase 132)
 
 ---
 
