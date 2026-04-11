@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert, AlertTitle, Box, Button, Stack, Typography, List, ListItem, ListItemIcon, ListItemText, Divider } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import DescriptionIcon from '@mui/icons-material/Description';
 
-import { useAppDispatch } from '@/app/hooks';
+import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { showSnackbar } from '@/features/ui/uiSlice';
+import { clearQuickSetupSnapshot, restoreQuickSetupFromSnapshot, setStep } from '@/features/resumes/redux/builderSlice';
+import type { ResumeBuilderStageId } from '@/features/resumes/components/build-resume/types';
 import TemplateGallery from '@/features/resumes/components/build-resume/TemplateGallery';
 import ResumeStyleControls from '@/features/resumes/components/build-resume/ResumeStyleControls';
 import type { TemplateId, FontFamily } from '@/features/resumes/components/build-resume/types';
@@ -69,6 +71,39 @@ export default function ReviewExportStep({
   const [exportingCoverLetter, setExportingCoverLetter] = useState(false);
   const [lastAction, setLastAction] = useState<'save' | 'export' | null>(null);
 
+  // D-09, D-10, D-13: Undo button countdown state
+  const quickSetupSnapshot = useAppSelector(state => state.builder.quickSetupSnapshot);
+  const undoExpiresAt = useAppSelector(state => state.builder.undoExpiresAt);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
+
+  useEffect(() => {
+    if (!undoExpiresAt) {
+      setRemainingSeconds(0);
+      return;
+    }
+
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((undoExpiresAt - Date.now()) / 1000));
+      setRemainingSeconds(remaining);
+    };
+
+    tick();
+    const interval = setInterval(tick, 1000);
+
+    return () => clearInterval(interval);
+  }, [undoExpiresAt]);
+
+  // D-12: Auto-clear snapshot after 30s
+  useEffect(() => {
+    if (!undoExpiresAt) return;
+
+    const timeout = setTimeout(() => {
+      dispatch(clearQuickSetupSnapshot());
+    }, undoExpiresAt - Date.now());
+
+    return () => clearTimeout(timeout);
+  }, [undoExpiresAt, dispatch]);
+
   const controlsBusy = saveStatus === 'saving' || exporting;
 
   // Track dirty state by comparing current styling to saved reference
@@ -130,8 +165,32 @@ export default function ReviewExportStep({
     }
   };
 
+  // D-11: Clicking undo restores snapshot selections to draft, navigates to quick-setup, clears snapshot
+  const handleUndo = () => {
+    // First: restore the snapshot selections into the draft state
+    dispatch(restoreQuickSetupFromSnapshot());
+    // Second: clear the snapshot from Redux
+    dispatch(clearQuickSetupSnapshot());
+    // Third: navigate back to quick-setup step
+    dispatch(setStep('quick-setup' as ResumeBuilderStageId));
+  };
+
   return (
-    <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary })}>
+    <Box sx={(theme) => ({ color: theme.palette.semantic?.text?.strong ?? theme.palette.text.primary, position: 'relative' })}>
+      {/* D-09, D-10: Undo button only visible during 30-second window */}
+      {quickSetupSnapshot && remainingSeconds > 0 && (
+        <Box sx={{ position: 'absolute', top: 16, right: 16, zIndex: 10 }}>
+          <Button
+            variant="text"
+            color="secondary"
+            onClick={handleUndo}
+            size="small"
+            sx={{ textTransform: 'none' }}
+          >
+            Undo Quick Setup ({remainingSeconds}s)
+          </Button>
+        </Box>
+      )}
       <Typography variant="h5" component="h2" sx={{ fontWeight: 800, mb: 1 }}>
         Review & Export
       </Typography>

@@ -59,8 +59,21 @@ model User {
   training Training[]
   passwordResetTokens PasswordResetToken[]
   coverLetterTemplates CoverLetterTemplate[]
+  userResumeDefaults UserResumeDefaults?
 
   @@index([email])
+}
+
+model UserResumeDefaults {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillIds   String[] @default([])
+  projectIds String[] @default([])
+  bulletIds  String[] @default([])
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model Bullet {

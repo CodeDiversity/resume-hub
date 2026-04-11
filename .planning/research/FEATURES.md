@@ -1,170 +1,176 @@
-# Feature Research: AI Auto-Pilot Cover Letter Generation
+# Feature Landscape: Streamlined Builder Flow
 
-**Domain:** Cover letter generation with AI assistance
-**Researched:** 2026-03-23
-**Confidence:** LOW (Web search unavailable; findings based on training data and codebase analysis)
+**Domain:** Resume builder form consolidation - simplifying an existing 8-step wizard into a streamlined quick-setup experience
+**Researched:** 2026-03-25
+**Confidence:** MEDIUM (established UX patterns, limited web search availability)
 
-## Feature Landscape
+## Overview
 
-### Table Stakes (Users Expect These)
+The "Streamlined Builder Flow" is a form consolidation effort targeting the existing 8-step resume builder wizard. The goal is a Quick Setup page that uses smart defaults to auto-populate selections, inline deselection to modify those defaults without navigation, and auto-organize to handle section ordering intelligently. This is UX simplification for returning users who find the current multi-step flow repetitive for subsequent resume builds.
 
-Features users assume exist. Missing these = product feels incomplete.
+**Current state (8 steps):**
+1. personal-info
+2. contact-header
+3. experience
+4. projects
+5. skills
+6. education (organize sections)
+7. cover-letter
+8. review-export
 
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| Full draft auto-generation | User clicks "auto-pilot" and expects complete letter without step-by-step guidance | MEDIUM | Requires single-shot AI call that fills all blocks |
-| Per-block review before applying | Users want to see what AI wrote and selectively accept/reject | MEDIUM | Each block (salutation, opening, body[], closing, signature) should be individually visible |
-| Accept All / Reject All actions | Users may want to accept entire draft or start over | LOW | Simple button actions that apply or dismiss generated content |
-| Resume-aware personalization | AI should reference actual resume bullets, not generic claims | HIGH | Currently `resumeBullets` param exists in generateDraft but is NOT wired in CoverLetterStep |
-| One-click apply to editor | Generated draft should immediately populate the structured editor | LOW | Currently exists as "Accept Draft" button |
+**Target state (Quick Setup + confirmation):**
+- Quick Setup page with smart defaults
+- Inline deselection to modify defaults
+- Auto-organize sections
+- Confirmation before applying
 
-### Differentiators (Competitive Advantage)
+## Table Stakes
 
-Features that set the product apart. Not required, but valuable.
+Features users expect based on established form UX patterns. Missing these makes the feature feel broken.
 
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| Auto-pilot mode (one-click full generation) | Eliminates friction - user just clicks and reviews | MEDIUM | Current flow requires 2+ dialog interactions (Get suggestions -> Generate draft -> Accept); auto-pilot collapses to single action |
-| Smart bullet selection | AI or system automatically selects resume bullets relevant to job keywords | HIGH | Requires keyword-to-bullet matching logic |
-| Block-level confidence indicators | Show which parts of generated letter AI is most/least confident about | LOW | Backend already returns `confidence: 'high'\|'medium'\|'low'` per draft |
-| Regenerate individual blocks | User can fix just the weak parts without regenerating entire letter | MEDIUM | Current "Regenerate" regenerates entire draft |
-| Preview with actual personalization | See AI output with {{company}}, {{jobTitle}} already substituted | LOW | Already implemented in CoverLetterPreviewContent |
+| Feature | Why Expected | Complexity | Dependencies |
+|---------|--------------|------------|--------------|
+| Quick Setup page with smart defaults | Returning users expect faster starts; progressive disclosure research shows experienced users prefer streamlined flows over repeated full wizards | Medium | Last-used selection persistence, existing selections state |
+| Inline deselection | Once a default is shown, users expect to modify it in place rather than navigating to a separate step | Low | Toggle/chip UI components |
+| Toggle-based section visibility | Users expect checkboxes and toggles for binary visibility decisions, not buttons labeled "Show/Hide" | Low | Existing OrganizeSectionsStep patterns |
+| Auto-organize sections | Users don't want to manually order sections; smart defaults based on content type or industry norms reduce friction | Medium | Section ordering rules, empty section detection |
 
-### Anti-Features (Commonly Requested, Often Problematic)
+## Differentiators
 
-Features that seem good but create problems.
+Features that set this apart from basic form consolidation. Valued but not expected.
 
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Auto-apply without review | Sounds efficient; user doesn't want to review | Breaks user trust; PROJECT.md explicitly flags "Automatic AI overwrite without user confirmation" as out of scope | Always show draft before applying |
-| Full auto-write with no template | Let AI write from scratch | Lower quality output; no brand/voice consistency | Start from user's template, AI fills it |
-| Real-time auto-regenerate on every edit | Keep letter in sync with changes | Annoying; creates infinite loops; AI cost | Triggered regenerate only, with user control |
-| Generate without job context | User wants to draft ahead of time | Generic output; wastes AI calls | Require job selection or warn user |
+| Feature | Value Proposition | Complexity | Dependencies |
+|---------|-------------------|------------|--------------|
+| Job-tailored Quick Setup | When user has a job selected, Quick Setup auto-populates with job-relevant content (skills matching job keywords, bullets from relevant work history) | Medium-High | Job-keyword matching logic, existing TailoringPanel patterns |
+| Smart bullet selection | Auto-select the most relevant bullets based on job keywords, not just most recent | High | LLM integration or keyword-matching, existing clientMatcher patterns |
+| Visual change summary | Before confirming Quick Setup, show a summary of what was auto-selected vs. previously selected | Medium | Diff UI, comparison logic |
+| One-click full reset | Single action to deselect all and start fresh without navigating through each section | Low | State reset logic |
+
+## Anti-Features
+
+Features to explicitly NOT build. These patterns create confusion or break established UX contracts.
+
+| Anti-Feature | Why Avoid | What To Do Instead |
+|--------------|-----------|-------------------|
+| Auto-advance without confirmation | Silently accepting defaults and advancing breaks user consent | Show confirmation step, allow editing before proceeding |
+| Hidden state behind multiple clicks | Burying critical selection state defeats the purpose of consolidation | Show selected state upfront, allow inline collapse for details |
+| Irreversible bulk actions without undo | Users need an escape hatch if defaults don't suit them | 30-second undo window after Quick Setup confirmation |
+| Inconsistent interaction patterns | If deselection works differently in different sections, users will be confused | Consistent inline deselection pattern across all section types |
 
 ## Feature Dependencies
 
 ```
-[Auto-Pilot Button]
-    └──requires──> [Full Draft Generation Service]
-                       └──requires──> [Resume Bullets Integration]
-                                          └──requires──> [Job-to-Bullets Selection]
+Quick Setup Page
+  ├── Smart Defaults Engine
+  │   ├── Last-used selection persistence
+  │   └── Job-tailored selection (optional, job-context)
+  ├── Inline Deselection UI
+  │   ├── Toggle-based visibility toggles
+  │   └── Chip/item removal interface
+  └── Auto-Organize Logic
+      ├── Default section order rules
+      └── Empty section auto-hide
 
-[Accept All UX]
-    └──requires──> [Per-Block Review UI]
-                       └──requires──> [Block-Level Accept/Reject State]
-
-[Individual Block Regenerate]
-    └──requires──> [Single Block Prompt Engineering]
+Confirmation Step (depends on above)
+  ├── Change summary display
+  └── Undo/reset capability
 ```
 
-### Dependency Notes
+## MVP Recommendation
 
-- **Auto-pilot requires full draft generation:** Single-shot generation that fills all blocks without user prompts
-- **Resume-aware personalization requires resumeBullets wiring:** Currently defined in generateDraft DTO but not passed from CoverLetterStep (line 515 passes templateBlocks, jobDescription, jobTitle, company but NOT resumeBullets)
-- **Per-block review requires state management:** Track which blocks were AI-generated vs user-edited
-- **Individual block regenerate requires prompt isolation:** Must generate one block at a time with context of the others
+**Launch with:**
+1. Quick Setup page with last-used defaults (table stakes) - Core value is time savings for returning users
+2. Inline deselection with toggle UI (table stakes) - Consistent with established checkbox/toggle patterns
+3. Auto-organize with empty section handling (table stakes) - Reduces visual noise, focuses on content
+4. Job-tailored Quick Setup (differentiator) - Only when job context is available
 
-## MVP Definition
+**Add after validation:**
+- Visual change summary (differentiator) - Trust builder for smart defaults
+- Smart bullet selection (differentiator) - High complexity, requires LLM integration
 
-### Launch With (v1)
+**Defer:**
+- Full undo/redo system (30s window sufficient for MVP)
 
-Minimum viable product for AI auto-pilot cover letter generation.
+## Complexity Assessment
 
-- [ ] **Auto-pilot button** in CoverLetterStep - single click generates full draft from template + job + resume bullets
-- [ ] **Resume bullets integration** - wire the existing `resumeBullets` param through CoverLetterStep to generateDraft
-- [ ] **Full draft generation** - single-shot AI call that populates all blocks (salutation, opening, body[], closing, signature)
-- [ ] **Accept All / Reject All buttons** - apply entire draft or dismiss and keep original
-- [ ] **Per-block review UI** - show generated content in a review state before committing to editor
+| Feature | Complexity | Risk | Notes |
+|---------|------------|------|-------|
+| Quick Setup page layout | Low | Low | Standard form consolidation |
+| Smart defaults (last-used) | Low | Low | Straightforward state replay |
+| Smart defaults (job-tailored) | Medium | Medium | Requires job-keyword matching, existing patterns in clientMatcher |
+| Inline deselection | Low | Low | Toggle UI, established patterns |
+| Toggle-based visibility | Low | Low | Checkbox/toggle standard patterns |
+| Auto-organize | Medium | Medium | Rule-based section ordering |
+| Change summary | Medium | Medium | Diff UI complexity |
+| Smart bullet selection | High | High | LLM integration, relevance scoring |
 
-### Add After Validation (v1.x)
+## Key UX Patterns to Follow
 
-Features to add once core is working.
+### Progressive Disclosure
+From NNGroup: "The very fact that something appears on the initial display tells users that it's important." Balance between showing frequently-used upfront and hiding advanced options.
 
-- [ ] **Block-level confidence display** - visual indicator on each block showing AI confidence
-- [ ] **Individual block regenerate** - fix just the weak parts without full regeneration
-- [ ] **Smart bullet selection** - automatically pick resume bullets most relevant to job keywords
+### Default Effect
+From Coglode research: "In situations where we're unsure, distracted or tired, we'll opt for the default choice presented to us, even if it might not be in our best interests." Pre-set options carry significant persuasive power because they reduce cognitive effort and feel like recommended choices.
 
-### Future Consideration (v2+)
+### Form Design Principles
+From NNGroup form design research: Single-column layouts, avoid placeholder text, preserve user input on errors. Forms following usability guidelines achieved 78% first-try submission rates vs 42% for non-compliant forms.
 
-Features to defer until product-market fit is established.
+## Implementation Considerations
 
-- [ ] **A/B generation** - generate two versions for user to compare
-- [ ] **Voice/tone controls** - adjust AI output personality (formal, casual, etc.)
-- [ ] **Historical drafts gallery** - browse and restore previous AI generations
+### Default Selection Count
+Industry guidance suggests 5-7 maximum items before cognitive overload. Quick Setup should limit initial selections to most relevant items.
 
-## Feature Prioritization Matrix
+### Collapse vs. Hide Behavior
+Should empty sections be collapsed (can expand) or hidden (can add)? This affects perceived complexity. Recommendation: Collapse with expand option for consistent UX.
 
-| Feature | User Value | Implementation Cost | Priority |
-|---------|------------|---------------------|----------|
-| Auto-pilot button (one-click full generation) | HIGH | MEDIUM | P1 |
-| Resume bullets wiring | HIGH | LOW | P1 |
-| Accept All / Reject All | MEDIUM | LOW | P1 |
-| Per-block review UI | HIGH | MEDIUM | P1 |
-| Per-block confidence indicators | MEDIUM | LOW | P2 |
-| Individual block regenerate | MEDIUM | MEDIUM | P2 |
-| Smart bullet selection | HIGH | HIGH | P3 |
+### Job-Tailored Threshold
+What match score constitutes "job-relevant"? Needs tuning during implementation. Existing `analyzeJobMatch` in `clientMatcher.ts` provides baseline matching.
 
-**Priority key:**
-- P1: Must have for launch
-- P2: Should have, add when possible
-- P3: Nice to have, future consideration
+### Change Summary Granularity
+Show by section (3 items deselected from Experience) or per-item (3 bullets removed)? Per-section is simpler; per-item provides more detail.
 
-## Current State Analysis
+## Integration with Existing Architecture
 
-### What's Already Built (v4.4)
+**Existing components to leverage:**
+- `BuildResumeWorkflow.tsx` - Current 8-step wizard, add Quick Setup as alternative entry
+- `OrganizeSectionsStep.tsx` - Existing toggle pattern for section visibility (lines 37-54 show handleToggleVisibility pattern)
+- `workflowUtils.ts` - `toInitialDraft` for initial state, `mergeWorkHistoryBulletsIntoSections` for section assembly
+- `clientMatcher.ts` - Job-keyword matching for job-tailored defaults
+- `useResumeBuilderDraft` - Existing draft state management
 
-| Feature | Phase | Status |
-|---------|-------|--------|
-| AI-generated cover letter drafts from job description | 129 | CL-08 shipped |
-| Cover letter template CRUD | 120-121 | CL-01 to CL-06 shipped |
-| Personalization placeholders ({{company}}, {{jobTitle}}, {{hiringManager}}) | 124 | PER-01 to PER-03 shipped |
-| Live preview with substitution | 125 | PER-04 shipped |
-| Build Resume workflow integration with checkbox | 128 | BRW-01 to BRW-03 shipped |
-| AI assist dialog with keywords + draft generation | 129 | Shipped |
+**State additions needed:**
+- `quickSetupEnabled: boolean` - Toggle between quick setup and full wizard
+- `lastUsedSelections: ResumeBuilderSelections` - Persisted for returning users
+- `quickSetupConfirmed: boolean` - Track if user has confirmed quick setup
 
-### Gap: Auto-Pilot vs Current Flow
+## Research Gaps
 
-**Current flow (2+ interactions):**
-1. User clicks "Need help?" button
-2. Dialog opens with "Get suggestions" and "Generate draft" buttons
-3. User clicks "Get suggestions" (optional)
-4. User clicks "Generate draft"
-5. Draft appears with confidence indicator
-6. User clicks "Accept Draft" to apply
-7. Content populates in editor
+The following areas need validation during implementation planning:
 
-**Auto-pilot flow (1 interaction):**
-1. User clicks "Auto-pilot" button (or "Generate Full Draft")
-2. AI generates full draft using template + job + resume bullets
-3. Review screen shows all blocks with Accept All / Reject All / per-block controls
-4. User accepts or makes edits
-
-### Existing Infrastructure to Leverage
-
-| Component | Location | Purpose |
-|-----------|----------|---------|
-| `generateDraft` function | `cover-letter-ai.service.ts` | Already handles full draft generation with resumeBullets param |
-| `CoverLetterContent` type | `types/coverLetter.ts` | Already defines block structure |
-| `AiCoverLetterAssistDialog` | `AiCoverLetterAssistDialog.tsx` | Already has review UI patterns |
-| `CoverLetterPreviewContent` | `CoverLetterPreviewContent.tsx` | Already handles preview with personalization |
-| `resumeBullets` DTO param | `generate-draft.dto.ts` | Already defined but unused |
-
-## Competitor Feature Analysis
-
-| Feature | competitors (Standard AI Cover Letter Tools) | Our Approach |
-|---------|---------------------------------------------|--------------|
-| One-click generation | Teal, Kickresume, CoverLeter AI all offer single-shot generation | Implement auto-pilot button that skips dialog |
-| Resume integration | Most pull from uploaded resume | Wire existing resumeBullets param; add smart selection later |
-| Block-level editing | Varies; some show blocks, some show raw text | Keep block structure from v4.4 |
-| Accept/reject flow | Most have "regenerate" but few have per-block accept | Add per-block accept/reject state |
-| Confidence indicators | Rare in consumer products | Differentiator opportunity |
+1. **Default selection count:** How many items should be pre-selected? Industry guidance suggests 5-7 maximum.
+2. **Collapse vs. hide behavior:** Should empty sections be collapsed (can expand) or hidden (can add)?
+3. **Job-tailored threshold:** What match score constitutes "job-relevant"? Needs tuning.
+4. **Change summary granularity:** Show by section or per-item? Affects UI complexity.
 
 ## Sources
 
-- **Current codebase analysis** - AiCoverLetterAssistDialog.tsx, CoverLetterStep.tsx, cover-letter-ai.service.ts, generate-draft.dto.ts
-- **Training data** - General knowledge of AI cover letter tool patterns (LOW confidence)
-- **PROJECT.md** - Existing validated features and out-of-scope decisions
+### Primary (MEDIUM-HIGH confidence)
+- **NNGroup - Progressive Disclosure:** https://www.nngroup.com/articles/progressive-disclosure/
+- **NNGroup - Form Design:** https://www.nngroup.com/articles/web-form-design/
+- **Coglode - Default Effect:** https://coglode.com/
+
+### Secondary (MEDIUM confidence)
+- **BuildResumeWorkflow.tsx:** Current 8-step wizard architecture and state management patterns
+- **OrganizeSectionsStep.tsx:** Existing inline toggle pattern for section visibility
+- **clientMatcher.ts:** Job-keyword matching patterns for job-tailored selection
+- **workflowUtils.ts:** Section assembly and draft initialization patterns
+
+### Tertiary (LOW confidence, needs validation)
+- Industry benchmarks for default selection counts in similar applications
+- User research on tolerance for auto-selection vs. manual selection preference
 
 ---
-*Feature research for: AI auto-pilot cover letter generation*
-*Researched: 2026-03-23*
+
+*Feature research for: Streamlined Builder Flow*
+*Researched: 2026-03-25*
+*Ready for roadmap: yes (with gaps noted for validation during implementation planning)*

@@ -60,28 +60,28 @@ export const DEFAULT_SECTIONS: ResumeSectionNode[] = [
     order: 0,
     type: "work-history",
   },
-  { title: "Skills", bulletIds: [], visible: true, order: 1, type: "skills" },
-  {
-    title: "Projects",
-    bulletIds: [],
-    visible: true,
-    order: 2,
-    type: "projects",
-  },
-  {
-    title: "Training",
-    bulletIds: [],
-    visible: true,
-    order: 3,
-    type: "training",
-  },
   {
     title: "Education",
     bulletIds: [],
     visible: true,
-    order: 4,
+    order: 1,
     type: "education",
   },
+  {
+    title: "Skills",
+    bulletIds: [],
+    visible: true,
+    order: 2,
+    type: "skills",
+  },
+  {
+    title: "Projects",
+    bulletIds: [],
+    visible: true,
+    order: 3,
+    type: "projects",
+  },
+  // Training excluded from default — only appears when content exists per D-02
 ];
 
 export const isWorkHistorySection = (section: ResumeSectionNode): boolean =>
