@@ -1,5 +1,4 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConfigService } from '@nestjs/config';
 import { ParserController } from './parser.controller';
 import { JobAnalysisOrchestratorService } from '../analysis/job-analysis-orchestrator.service';
 import { ParserService } from './parser.service';
@@ -33,14 +32,24 @@ describe('ParserController', () => {
           provide: ParserService,
           useValue: parserService,
         },
-        {
-          provide: ConfigService,
-          useValue: { get: jest.fn().mockReturnValue('true') },
-        },
       ],
     }).compile();
 
     controller = module.get<ParserController>(ParserController);
+  });
+
+  it('uses deterministic extraction for imported job text', async () => {
+    const extraction = {
+      title: { value: 'Software Engineer', confidence: 'MEDIUM' },
+      company: { value: 'Acme', confidence: 'MEDIUM' },
+      location: { value: '', confidence: 'LOW' },
+      remoteStatus: { value: '', confidence: 'LOW' },
+      keywords: [],
+    };
+    parserService.extractJobFields.mockReturnValue(extraction);
+
+    await expect(controller.extractJob({ text: 'Software Engineer at Acme' })).resolves.toEqual(extraction);
+    expect(parserService.extractJobFields).toHaveBeenCalledWith('Software Engineer at Acme');
   });
 
   it('delegates /parser/analyze using saved job id and authenticated user id', async () => {

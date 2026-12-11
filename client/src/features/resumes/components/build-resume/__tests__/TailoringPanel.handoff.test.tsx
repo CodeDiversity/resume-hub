@@ -89,7 +89,6 @@ const mockDraft: ResumeBuilderDraft = {
     themeColor: '#333333',
     fontFamily: 'Roboto',
   },
-  bulletOverrides: {},
 };
 
 const mockProfile: UserProfileData = {
@@ -177,10 +176,6 @@ const mockActions: ReturnType<typeof useResumeBuilderDraft>["actions"] = {
   setFontFamily: vi.fn(),
   setStyling: vi.fn(),
   resetStyling: vi.fn(),
-  setBulletOverride: vi.fn(),
-  editBulletOverride: vi.fn(),
-  removeBulletOverride: vi.fn(),
-  clearAllBulletOverrides: vi.fn(),
 };
 
 describe("TailoringPanel Handoff Continuity", () => {

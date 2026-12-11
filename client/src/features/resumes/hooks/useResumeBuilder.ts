@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useGetJobsQuery } from '@/features/jobs/jobsApi';
-import { useGetBulletsQuery, useUpdateBulletMutation } from '@/features/bullets/bulletsApi';
+import { useGetBulletsQuery } from '@/features/bullets/bulletsApi';
 import { useCreateResumeMutation, useUpdateResumeMutation } from '@/features/resumes/resumesApi';
 import { getWorkHistoryList, type WorkHistoryWithBullets } from '@/services/workHistory';
 import { getProjects, type Project } from '@/services/projects';
@@ -10,7 +10,6 @@ import { getTraining, type Training } from '@/services/training';
 import { mapDraftToResumePayload } from '@/features/resumes/utils/sectionMapping';
 import type { Resume, CreateResumeDto, UpdateResumeDto } from '@/services/resumes';
 import type { ResumeBuilderDraft, ResumeBuilderStageId } from '@/features/resumes/components/build-resume/types';
-import { detectAndClearStaleOverrides } from '@/features/resumes/components/build-resume/types';
 
 interface UseResumeBuilderProps {
   resume?: Resume;
@@ -20,7 +19,6 @@ interface UseResumeBuilderProps {
     setStep: (step: ResumeBuilderStageId) => void;
     nextStep: () => void;
     previousStep: () => void;
-    removeBulletOverride: (bulletId: string) => void;
   };
   onSaved?: (resume: Resume) => void;
 }
@@ -37,18 +35,8 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
   const { data: jobs = [] } = useGetJobsQuery();
   const [createResume] = useCreateResumeMutation();
   const [updateResume] = useUpdateResumeMutation();
-  const [updateBullet] = useUpdateBulletMutation();
 
   const hasInitializedWorkHistoryDefaults = useRef(false);
-
-  const refreshWorkHistory = useCallback(async () => {
-    try {
-      const wh = await getWorkHistoryList();
-      setWorkHistory(wh as WorkHistoryWithBullets[]);
-    } catch (error) {
-      console.error('Failed to refresh work history:', error);
-    }
-  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -88,27 +76,6 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
     hasInitializedWorkHistoryDefaults.current = true;
   }, [actions, resume?.id, workHistory]);
 
-  // Detect and clear stale overrides when work history is loaded or refreshed
-  // This ensures stale draft text is discarded when canonical bullets were updated in another session
-  useEffect(() => {
-    if (workHistory.length === 0) return;
-
-    // Extract all bullets from work history with their updatedAt timestamps
-    const allBullets = workHistory.flatMap(wh => wh.bullets || []);
-
-    // Detect stale overrides where canonical bullet is newer than the override
-    const staleIds = detectAndClearStaleOverrides(draft.bulletOverrides, allBullets);
-
-    // Remove each stale override
-    for (const staleId of staleIds) {
-      actions.removeBulletOverride(staleId);
-    }
-
-    if (staleIds.length > 0) {
-      console.log(`[useResumeBuilder] Cleared ${staleIds.length} stale bullet override(s):`, staleIds);
-    }
-  }, [workHistory, draft.bulletOverrides, actions]);
-
   const saveDraft = async () => {
     if (resume?.id) {
       const payload = mapDraftToResumePayload(draft, 'update') as UpdateResumeDto;
@@ -121,37 +88,6 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
     const created = await createResume(payload as CreateResumeDto).unwrap();
     onSaved?.(created);
     return created;
-  };
-
-  /**
-   * Orchestrates a global bullet save.
-   * Persists the rewritten text to the backend and clears the local draft override.
-   */
-  const saveBullet = async (bulletId: string, rewrittenText: string) => {
-    // Find the current bullet to get its updatedAt timestamp for concurrency control
-    const currentBullet = workHistory
-      .flatMap(wh => wh.bullets || [])
-      .find(b => b.id === bulletId);
-
-    try {
-      await updateBullet({
-        id: bulletId,
-        data: {
-          text: rewrittenText,
-          isAiOptimized: true,
-          lastUpdatedAt: currentBullet?.updatedAt,
-        },
-      }).unwrap();
-
-      // Upon success, refresh work history to get latest bullet text
-      await refreshWorkHistory();
-
-      // Clear the local override so the UI reflects the new canonical state
-      actions.removeBulletOverride(bulletId);
-    } catch (error) {
-      console.error('Failed to save bullet globally:', error);
-      throw error;
-    }
   };
 
   const handleNext = (currentStepId: ResumeBuilderStageId) => {
@@ -172,7 +108,6 @@ export const useResumeBuilder = ({ resume, draft, actions, onSaved }: UseResumeB
     bullets,
     jobs,
     saveDraft,
-    saveBullet,
     handleNext,
   };
 };

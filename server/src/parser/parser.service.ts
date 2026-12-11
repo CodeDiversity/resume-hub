@@ -1,6 +1,5 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { BulletsService } from '../bullets/bullets.service';
-import { JobExtractionService } from '../ai/job-extraction.service';
 import {
   KeywordMatch,
   KeywordAnalysis,
@@ -9,7 +8,7 @@ import {
   BulletLibrary,
 } from './types';
 import { ParserEngineService } from './parser-engine.service';
-import { ExtractJobResponse, ConfidenceLevel, KeywordMatch as KeywordMatchType, ExtractedField } from './dto/extract-job.dto';
+import { ExtractJobResponse, ConfidenceLevel, KeywordMatch as KeywordMatchType } from './dto/extract-job.dto';
 
 interface ExtractionResult {
   value: string;
@@ -29,13 +28,9 @@ function sanitizeJobText(rawText: string): string {
 
 @Injectable()
 export class ParserService {
-  private readonly logger = new Logger(ParserService.name);
-
   constructor(
     private readonly bulletsService: BulletsService,
     private readonly parserEngineService: ParserEngineService,
-    @Optional()
-    private readonly jobExtractionService?: JobExtractionService,
   ) {}
 
   mapProfileToKeywords(profile: UserProfile): Map<string, { maxScore: number; provenance: Provenance[] }> {
@@ -95,54 +90,6 @@ export class ParserService {
       remoteStatus,
       keywords,
     };
-  }
-
-  /**
-   * Extract structured job fields with optional AI assistance.
-   * When useAi is true, attempts AI extraction first, falls back quietly on any failure.
-   * Keywords ALWAYS come from deterministic extraction path.
-   */
-  async extractJobFieldsWithAI(rawText: string, useAi: boolean): Promise<ExtractJobResponse> {
-    // Sanitize first
-    const sanitizedText = sanitizeJobText(rawText);
-
-    let title: ExtractedField;
-    let company: ExtractedField;
-    let location: ExtractedField;
-    let remoteStatus: ExtractedField;
-
-    if (useAi && this.jobExtractionService) {
-      try {
-        const aiFields = await this.jobExtractionService.extractFields(sanitizedText);
-        title = aiFields.title;
-        company = aiFields.company;
-        location = aiFields.location;
-        remoteStatus = aiFields.remoteStatus;
-      } catch (error) {
-        // Quiet fallback - log but don't block
-        this.logger.warn(`AI extraction failed, falling back to deterministic: ${error instanceof Error ? error.message : 'Unknown error'}`);
-        // Fall through to deterministic extraction
-        title = this.extractTitle(sanitizedText);
-        company = this.extractCompany(sanitizedText);
-        location = this.extractLocation(sanitizedText);
-        remoteStatus = this.extractRemoteStatus(sanitizedText);
-      }
-    } else {
-      // Deterministic only
-      title = this.extractTitle(sanitizedText);
-      company = this.extractCompany(sanitizedText);
-      location = this.extractLocation(sanitizedText);
-      remoteStatus = this.extractRemoteStatus(sanitizedText);
-    }
-
-    // Keywords ALWAYS from deterministic (per user requirement)
-    const keywords: KeywordMatchType[] = this.extractKeywords(sanitizedText).map(k => ({
-      keyword: k.text,
-      canonicalId: k.canonicalId,
-      score: 1,
-    }));
-
-    return { title, company, location, remoteStatus, keywords };
   }
 
   /**

@@ -35,7 +35,6 @@ import {
 import type {
   ResumeBuilderStageId,
 } from "@/features/resumes/components/build-resume/types";
-import { AiRewriteDialog } from "@/features/resumes/components/build-resume/AiRewriteDialog";
 import {
   mergeWorkHistoryBulletsIntoSections,
   mergeSkillsIntoSections,
@@ -63,8 +62,6 @@ import { useAppDispatch } from "@/app/hooks";
 import { showSnackbar } from "@/features/ui/uiSlice";
 import { useResumeBuilder } from "@/features/resumes/hooks/useResumeBuilder";
 import { useBuilderUrlSync } from "@/features/resumes/hooks/useBuilderUrlSync";
-import { useAiEnabled } from "@/features/feature-flags";
-import { useAiRewriteDialog } from "@/features/resumes/hooks/useAiRewriteDialog";
 import { useBulletDialog } from "@/features/resumes/hooks/useBulletDialog";
 import { useSkillDialog } from "@/features/resumes/hooks/useSkillDialog";
 
@@ -100,7 +97,6 @@ export default function BuildResumeWorkflow({
   onSaved,
 }: BuildResumeWorkflowProps) {
   // 1. Hook setup
-  const aiEnabled = useAiEnabled();
   const initialDraft = useMemo(
     () => toInitialDraft(resume, initialJobId),
     [resume, initialJobId],
@@ -122,7 +118,6 @@ export default function BuildResumeWorkflow({
     bullets,
     jobs,
     saveDraft,
-    saveBullet,
     handleNext: baseHandleNext,
   } = useResumeBuilder({ resume, draft, actions, onSaved });
 
@@ -161,26 +156,6 @@ export default function BuildResumeWorkflow({
   // Profile loading state for auto-population (HEADAP-01, HEADAP-02, HEADAP-03, HEADAP-04, HEADAP-06)
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const profileFetchedRef = useRef(false);
-
-  // AI Rewrite dialog state (extracted to useAiRewriteDialog hook)
-  const {
-    aiRewriteDialogOpen,
-    aiRewriteBulletId,
-    aiRewriteOriginalText,
-    handleOpenAiRewrite,
-    handleCloseAiRewrite,
-    handleAcceptAiRewrite,
-    handleRevertAiRewrite,
-    setBulletOverride,
-    editBulletOverride,
-  } = useAiRewriteDialog({
-    saveBullet,
-    removeBulletOverride: actions.removeBulletOverride,
-    setBulletOverride: actions.setBulletOverride,
-    editBulletOverride: actions.editBulletOverride,
-    dispatch,
-    jobId: draft.metadata.jobId ?? undefined,
-  });
 
   // Track saved styling for dirty-state comparison (use state to avoid render-time ref access)
   const [savedStyling, setSavedStyling] = useState({
@@ -720,8 +695,6 @@ export default function BuildResumeWorkflow({
                 onSelectionChange={actions.setWorkHistoryBulletIds}
                 highlightedBulletId={bulletDialog.newlyCreatedBulletId}
                 expandedWorkHistoryId={bulletDialog.primaryAssociatedWorkHistoryId}
-                onAiRewrite={aiEnabled ? handleOpenAiRewrite : undefined}
-                bulletOverrides={draft.bulletOverrides}
                 workHistory={workHistory}
                 onWorkHistoryChange={setWorkHistory}
               />
@@ -755,8 +728,6 @@ export default function BuildResumeWorkflow({
                 coverLetter={draft.coverLetter}
                 onDraftChange={actions.updateCoverLetterDraft}
                 selectedJob={selectedJob}
-                bullets={bullets}
-                workHistoryBulletIds={draft.selections.workHistoryBulletIds}
               />
             )}
 
@@ -876,19 +847,6 @@ export default function BuildResumeWorkflow({
           </Button>
         </DialogActions>
       </Dialog>
-      {aiEnabled && aiRewriteBulletId && (
-        <AiRewriteDialog
-          open={aiRewriteDialogOpen}
-          bulletId={aiRewriteBulletId}
-          originalText={aiRewriteOriginalText}
-          jobId={draft.metadata.jobId ?? undefined}
-          onClose={handleCloseAiRewrite}
-          onAccept={handleAcceptAiRewrite}
-          onRevert={() => handleRevertAiRewrite(aiRewriteBulletId)}
-          setBulletOverride={setBulletOverride}
-          editBulletOverride={editBulletOverride}
-        />
-      )}
     </Box>
   );
 }

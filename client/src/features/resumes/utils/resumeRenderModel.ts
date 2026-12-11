@@ -2,7 +2,6 @@ import type { Bullet } from '@/services/bullets';
 import type { WorkHistory } from '@/services/workHistory';
 import type { Skill } from '@/services/skills';
 import type { Project } from '@/services/projects';
-import type { BulletOverrideMap } from '@/features/resumes/components/build-resume/types';
 
 export const WORK_HISTORY_TITLE = 'Work History';
 
@@ -31,7 +30,6 @@ interface BuildResumeRenderModelArgs {
   workHistory?: WorkHistory[];
   skills?: Skill[];
   projects?: Project[];
-  bulletOverrides?: BulletOverrideMap;
 }
 
 const isWorkHistorySection = (section: RenderSectionInput) => {
@@ -61,32 +59,12 @@ const normalizeWorkHistoryTitle = (section: RenderSectionInput): RenderSectionIn
   };
 };
 
-/**
- * Applies draft overrides to a bullet if an override exists.
- * Preserves the original bullet ID for selection semantics while replacing text.
- */
-const applyBulletOverride = (
-  bullet: Bullet,
-  overrides?: BulletOverrideMap
-): Bullet => {
-  if (!overrides || !overrides[bullet.id]) {
-    return bullet;
-  }
-
-  const override = overrides[bullet.id];
-  return {
-    ...bullet,
-    text: override.rewrittenText,
-  };
-};
-
 export function buildResumeRenderModel({
   sections,
   bullets,
   workHistory = [],
   skills = [],
   projects = [],
-  bulletOverrides = {},
 }: BuildResumeRenderModelArgs): ResumeRenderModel {
   const bulletMap = new Map(bullets.map((bullet) => [bullet.id, bullet]));
   const visibleSections = sections
@@ -97,8 +75,7 @@ export function buildResumeRenderModel({
   for (const section of visibleSections) {
     const selectedBullets = Array.from(new Set(section.bulletIds))
       .map((id) => bulletMap.get(id))
-      .filter((bullet): bullet is Bullet => Boolean(bullet))
-      .map((bullet) => applyBulletOverride(bullet, bulletOverrides));
+      .filter((bullet): bullet is Bullet => Boolean(bullet));
     sectionBullets.set(section.title, selectedBullets);
   }
 
@@ -108,8 +85,7 @@ export function buildResumeRenderModel({
   const filteredWorkHistory = workHistory
     .map((job) => {
       const filteredBullets = (job.bullets ?? [])
-        .filter((bullet) => selectedWorkHistoryBulletIds.has(bullet.id))
-        .map((bullet) => applyBulletOverride(bullet, bulletOverrides));
+        .filter((bullet) => selectedWorkHistoryBulletIds.has(bullet.id));
       return {
         ...job,
         bullets: filteredBullets,

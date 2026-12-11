@@ -20,7 +20,6 @@ import {
 } from '@mui/material';
 import { extractJobFields, type ExtractJobResponse } from '@/features/jobs/services/jobImport';
 import { ConfidenceBadge } from '@/features/jobs/components/ConfidenceBadge';
-import { useAiEnabled } from '@/features/feature-flags/useFeatureFlag';
 import type { CreateJobDto, RemoteStatus } from '@/services/jobs';
 
 const ImportJobSchema = z.object({
@@ -48,7 +47,6 @@ export function JobImportModal({ open, onClose, onSave }: JobImportModalProps) {
   const [extractedData, setExtractedData] = useState<ExtractJobResponse | null>(null);
   const [isExtracting, setIsExtracting] = useState(false);
   const [error, setError] = useState('');
-  const aiEnabled = useAiEnabled();
 
   const {
     register,
@@ -75,7 +73,7 @@ export function JobImportModal({ open, onClose, onSave }: JobImportModalProps) {
     setError('');
 
     try {
-      const result = await extractJobFields(rawText, aiEnabled);
+      const result = await extractJobFields(rawText);
       setExtractedData(result);
 
       // Pre-populate form with extracted values

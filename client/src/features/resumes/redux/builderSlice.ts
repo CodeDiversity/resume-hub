@@ -7,7 +7,6 @@ import {
   type ResumeBuilderStageId,
   type ResumeBuilderStyling,
   type ResumeSectionNode,
-  type BulletOverride,
   type ResumeBuilderCoverLetterDraft,
   createEmptyCoverLetterDraft,
 } from '@/features/resumes/components/build-resume/types';
@@ -82,7 +81,6 @@ const initialState: BuilderState = {
   sections: [],
   styling: DEFAULT_STYLING,
   coverLetter: createEmptyCoverLetterDraft(),
-  bulletOverrides: {},
   // Undo snapshot state for 30-second undo window (REV-02)
   quickSetupSnapshot: null,
   undoExpiresAt: null,
@@ -210,30 +208,6 @@ const builderSlice = createSlice({
           : state.coverLetter.content,
       };
     },
-    // Bullet override actions for reversible AI rewrites
-    setBulletOverride: (state, action: PayloadAction<BulletOverride>) => {
-      const { bulletId } = action.payload;
-      if (!state.bulletOverrides) {
-        state.bulletOverrides = {};
-      }
-      state.bulletOverrides[bulletId] = action.payload;
-    },
-    editBulletOverride: (state, action: PayloadAction<{ bulletId: string; rewrittenText: string }>) => {
-      const { bulletId, rewrittenText } = action.payload;
-      if (state.bulletOverrides?.[bulletId]) {
-        state.bulletOverrides[bulletId].rewrittenText = rewrittenText;
-        state.bulletOverrides[bulletId].timestamp = Date.now();
-      }
-    },
-    removeBulletOverride: (state, action: PayloadAction<string>) => {
-      const bulletId = action.payload;
-      if (state.bulletOverrides) {
-        delete state.bulletOverrides[bulletId];
-      }
-    },
-    clearAllBulletOverrides: (state) => {
-      state.bulletOverrides = {};
-    },
     // Quick Setup undo snapshot reducers (REV-02)
     setQuickSetupSnapshot: (state, action: PayloadAction<QuickSetupSelections | null>) => {
       state.quickSetupSnapshot = action.payload;
@@ -288,10 +262,6 @@ export const {
   setStyling,
   resetStyling,
   updateCoverLetterDraft,
-  setBulletOverride,
-  editBulletOverride,
-  removeBulletOverride,
-  clearAllBulletOverrides,
   resetBuilder,
   // Quick Setup undo snapshot actions (REV-02)
   setQuickSetupSnapshot,

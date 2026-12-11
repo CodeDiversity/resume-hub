@@ -21,10 +21,6 @@ import {
   setStyling,
   resetStyling,
   updateCoverLetterDraft,
-  setBulletOverride,
-  editBulletOverride,
-  removeBulletOverride,
-  clearAllBulletOverrides,
 } from '@/features/resumes/redux/builderSlice';
 import type {
   ResumeBuilderDraft,
@@ -35,7 +31,6 @@ import type {
   ResumeSectionNode,
   TemplateId,
   FontFamily,
-  BulletOverride,
   ResumeBuilderCoverLetterDraft,
 } from '@/features/resumes/components/build-resume/types';
 
@@ -79,12 +74,6 @@ export const useResumeBuilderDraft = (initialDraft?: ResumeBuilderDraft) => {
       resetStyling: () => dispatch(resetStyling()),
       updateCoverLetterDraft: (coverLetter: Partial<ResumeBuilderCoverLetterDraft>) =>
         dispatch(updateCoverLetterDraft(coverLetter)),
-      // Bullet override actions for reversible AI rewrites
-      setBulletOverride: (override: BulletOverride) => dispatch(setBulletOverride(override)),
-      editBulletOverride: (bulletId: string, rewrittenText: string) =>
-        dispatch(editBulletOverride({ bulletId, rewrittenText })),
-      removeBulletOverride: (bulletId: string) => dispatch(removeBulletOverride(bulletId)),
-      clearAllBulletOverrides: () => dispatch(clearAllBulletOverrides()),
     };
   }, [dispatch]);
 

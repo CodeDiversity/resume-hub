@@ -27,6 +27,5 @@ export type ExtractJobResponse = z.infer<typeof ExtractJobResponseSchema>;
 
 export const ExtractJobDtoSchema = z.object({
   text: z.string().min(10, 'Job description must be at least 10 characters').max(50000, 'Job description must be less than 50000 characters'),
-  useAi: z.boolean().optional().default(false),
 });
 export type ExtractJobDto = z.infer<typeof ExtractJobDtoSchema>;

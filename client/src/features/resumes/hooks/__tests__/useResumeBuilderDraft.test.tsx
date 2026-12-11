@@ -45,7 +45,6 @@ describe('useResumeBuilderDraft', () => {
       sections: [],
       styling: defaultStyling,
       coverLetter: createEmptyCoverLetterDraft(),
-      bulletOverrides: {},
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
@@ -67,7 +66,6 @@ describe('useResumeBuilderDraft', () => {
       sections: [],
       styling: defaultStyling,
       coverLetter: createEmptyCoverLetterDraft(),
-      bulletOverrides: {},
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });
@@ -95,7 +93,6 @@ describe('useResumeBuilderDraft', () => {
       sections: initialSections,
       styling: defaultStyling,
       coverLetter: createEmptyCoverLetterDraft(),
-      bulletOverrides: {},
     };
 
     const { result } = renderHook(() => useResumeBuilderDraft(initialDraft), { wrapper });

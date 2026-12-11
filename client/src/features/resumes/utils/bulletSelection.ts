@@ -1,7 +1,6 @@
 // File: client/src/features/resumes/utils/bulletSelection.ts
 
 import type { Bullet } from '@/services/bullets';
-import type { Job } from '@/services/jobs';
 import { ClientMatcher } from '@/features/resumes/utils/clientMatcher';
 
 const matcher = new ClientMatcher();
@@ -54,52 +53,3 @@ export function selectBulletsKeywordMatch(
     .map(s => s.bullet.text);
 }
 
-/**
- * Ranks selected bullets by LLM-assisted job relevance.
- * Asks the LLM to rank the top bullets most relevant to the job description.
- * Used when AI feature flag is ON.
- *
- * @param bullets         - All available bullets from useGetBulletsQuery()
- * @param job             - Selected job object (title, company, jobDescription)
- * @param workHistoryBulletIds - IDs from draft.selections.workHistoryBulletIds
- * @returns Array of bullet.text values, ranked by LLM-assessed relevance, capped at MAX_BULLETS_TO_PASS
- *
- * TODO(human): Confirm LLM ranking prompt criteria — should ranking consider keyword overlap,
- *   strength score, recency, or a combination? Current implementation uses a simple
- *   "relevance to job description" prompt and returns top 10.
- */
-export async function selectBulletsLLMAssisted(
-  bullets: Bullet[],
-  job: Job,
-  workHistoryBulletIds: string[]
-): Promise<string[]> {
-  // Empty selection → empty result (non-blocking)
-  if (workHistoryBulletIds.length === 0) return [];
-
-  const selectedBullets = bullets.filter(b => workHistoryBulletIds.includes(b.id));
-  if (selectedBullets.length === 0) return [];
-
-  // Build bullet list string for the LLM prompt
-  const bulletList = selectedBullets
-    .map((b, i) => `${i + 1}. ${b.text}`)
-    .join('\n');
-
-  const _prompt = `Given this job description:
----
-Title: ${job.title ?? ''}
-Company: ${job.company ?? ''}
-Description: ${job.jobDescription ?? ''}
----
-
-Rank the following resume bullets by relevance to the job description above.
-Return only the bullet numbers (e.g. "1, 3, 5"), in order of most relevant first.
-Bullets:
-${bulletList}
-`;
-
-  // TODO(human): Wire to actual LLM endpoint here. For Phase 132, fall back to
-  // keyword match as a placeholder. The LLM wiring will be implemented in a follow-up.
-  // For now, return keyword-matched result as a functional placeholder.
-  const keywordResult = selectBulletsKeywordMatch(bullets, job.jobDescription ?? '', workHistoryBulletIds);
-  return keywordResult;
-}

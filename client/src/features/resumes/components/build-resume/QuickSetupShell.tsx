@@ -187,7 +187,6 @@ export default function QuickSetupShell() {
       sections: DEFAULT_SECTIONS,
       styling: DEFAULT_TEMPLATE_CONFIG,
       coverLetter: createEmptyCoverLetterDraft(),
-      bulletOverrides: {},
     };
 
     actions.setDraft(preconfiguredDraft);

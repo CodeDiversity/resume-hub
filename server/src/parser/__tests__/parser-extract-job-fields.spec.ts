@@ -3,23 +3,14 @@ import { ParserService } from '../parser.service';
 import { BulletsService } from '../../bullets/bullets.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ParserEngineService } from '../parser-engine.service';
-import { JobExtractionService } from '../../ai/job-extraction.service';
-import { ExtractedField } from '../dto/extract-job.dto';
 
 describe('ParserService - extractJobFields', () => {
   let service: ParserService;
   let mockBulletsService: { findAll: jest.Mock };
-  let mockJobExtractionService: {
-    extractFields: jest.Mock;
-  };
 
   beforeEach(async () => {
     mockBulletsService = {
       findAll: jest.fn(),
-    };
-
-    mockJobExtractionService = {
-      extractFields: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -37,10 +28,6 @@ describe('ParserService - extractJobFields', () => {
               findFirst: jest.fn(),
             },
           },
-        },
-        {
-          provide: JobExtractionService,
-          useValue: mockJobExtractionService,
         },
       ],
     }).compile();
@@ -183,111 +170,4 @@ Requirements:
     });
   });
 
-  describe('extractJobFieldsWithAI - AI Extraction with Fallback', () => {
-    // Test 10: When useAi=true, attempts AI extraction first
-    it('should use AI extraction when useAi is true and service is available', async () => {
-      const mockAIResult = {
-        title: { value: 'AI Extracted Title', confidence: 'HIGH' as const },
-        company: { value: 'AI Company', confidence: 'HIGH' as const },
-        location: { value: 'New York, NY', confidence: 'HIGH' as const },
-        remoteStatus: { value: 'REMOTE' as const, confidence: 'HIGH' as const },
-      };
-
-      mockJobExtractionService.extractFields.mockResolvedValue(mockAIResult);
-
-      const input = 'Senior Software Engineer at Tech Corp';
-      const result = await service.extractJobFieldsWithAI(input, true);
-
-      expect(mockJobExtractionService.extractFields).toHaveBeenCalled();
-      expect(result.title.value).toBe('AI Extracted Title');
-      expect(result.company.value).toBe('AI Company');
-    });
-
-    // Test 11: When AI throws error, falls back to deterministic extraction
-    it('should fallback to deterministic when AI extraction fails', async () => {
-      mockJobExtractionService.extractFields.mockRejectedValue(new Error('AI failure'));
-
-      const input = 'Senior Software Engineer at Fallback Corp in Boston, MA';
-      const result = await service.extractJobFieldsWithAI(input, true);
-
-      // Should have called AI first
-      expect(mockJobExtractionService.extractFields).toHaveBeenCalled();
-
-      // Should fallback to deterministic results
-      expect(result.title.value).toBe('Senior Software Engineer');
-      expect(result.company.value).toBe('Fallback Corp');
-      expect(result.location.value).toBe('Boston, MA');
-    });
-
-    // Test 12: When useAi=false, uses deterministic only
-    it('should use deterministic extraction when useAi is false', async () => {
-      const input = 'Senior Software Engineer at Deterministic Corp in Seattle, WA';
-      const result = await service.extractJobFieldsWithAI(input, false);
-
-      // Should NOT call AI service
-      expect(mockJobExtractionService.extractFields).not.toHaveBeenCalled();
-
-      // Should return deterministic results
-      expect(result.title.value).toBe('Senior Software Engineer');
-      expect(result.company.value).toBe('Deterministic Corp');
-      expect(result.location.value).toBe('Seattle, WA');
-    });
-
-    // Test 13: Keywords always from deterministic regardless of AI path (JIMP-07)
-    it('should always return keywords from deterministic path even with AI extraction', async () => {
-      const mockAIResult = {
-        title: { value: 'AI Title', confidence: 'HIGH' as const },
-        company: { value: 'AI Company', confidence: 'HIGH' as const },
-        location: { value: 'AI Location', confidence: 'HIGH' as const },
-        remoteStatus: { value: 'REMOTE' as const, confidence: 'HIGH' as const },
-      };
-
-      mockJobExtractionService.extractFields.mockResolvedValue(mockAIResult);
-
-      const input = 'Software Engineer at Test Corp\n\nLooking for Python and SQL experts.';
-      const result = await service.extractJobFieldsWithAI(input, true);
-
-      // Keywords should be from deterministic extraction (extractKeywords)
-      expect(result.keywords).toBeDefined();
-      expect(result.keywords.length).toBeGreaterThan(0);
-
-      // Keywords from deterministic should include Python/SQL
-      const keywordTexts = result.keywords.map(k => k.keyword.toLowerCase());
-      expect(keywordTexts.some(k => k.includes('python') || k.includes('sql'))).toBe(true);
-    });
-
-    // Test 14: AI unavailable (no service) uses deterministic path
-    it('should use deterministic when JobExtractionService is not injected', async () => {
-      // Create a new instance without JobExtractionService
-      const moduleWithoutAI: TestingModule = await Test.createTestingModule({
-        providers: [
-          ParserService,
-          ParserEngineService,
-          {
-            provide: BulletsService,
-            useValue: mockBulletsService,
-          },
-          {
-            provide: PrismaService,
-            useValue: {
-              job: {
-                findFirst: jest.fn(),
-              },
-            },
-          },
-          // Note: JobExtractionService NOT provided
-        ],
-      }).compile();
-
-      const serviceWithoutAI = moduleWithoutAI.get<ParserService>(ParserService);
-
-      const input = 'Senior Engineer at NoAI Corp in Chicago, IL';
-      const result = await serviceWithoutAI.extractJobFieldsWithAI(input, true);
-
-      // Should use deterministic since AI service not available
-      expect(result.title.value).toBe('Senior Engineer');
-      expect(result.company.value).toBe('NoAI Corp');
-      expect(result.location.value).toBe('Chicago, IL');
-    });
-  });
 });

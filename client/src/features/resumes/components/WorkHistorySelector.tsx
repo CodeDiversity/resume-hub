@@ -10,19 +10,16 @@ import {
   List,
   ListItem,
   ListItemText,
-  ListItemSecondaryAction,
   Chip,
   Button,
   CircularProgress,
   IconButton,
-  Tooltip,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import WorkHistoryIcon from "@mui/icons-material/WorkHistory";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import {
   DndContext,
   closestCenter,
@@ -44,7 +41,6 @@ import {
   type WorkHistoryWithBullets,
   type Bullet,
 } from "@/services/workHistory";
-import { useAiEnabled } from "@/features/feature-flags";
 
 interface WorkHistorySelectorProps {
   selectedBulletIds: string[];
@@ -53,8 +49,6 @@ interface WorkHistorySelectorProps {
   highlightedBulletId?: string | null;
   expandedWorkHistoryId?: string | null;
   highlightDurationMs?: number;
-  onAiRewrite?: (bulletId: string, originalText: string) => void;
-  bulletOverrides?: import("@/features/resumes/components/build-resume/types").BulletOverrideMap;
   workHistory?: WorkHistoryWithBullets[];
   onWorkHistoryChange?: (wh: WorkHistoryWithBullets[]) => void;
 }
@@ -97,9 +91,6 @@ interface SortableJobAccordionProps {
   isHidden?: boolean;
   hiddenHintId: string;
   onToggleVisibility: (e: React.MouseEvent) => void;
-  onAiRewrite?: (bulletId: string, originalText: string) => void;
-  bulletOverrides?: import("@/features/resumes/components/build-resume/types").BulletOverrideMap;
-  aiEnabled?: boolean;
 }
 
 function SortableJobAccordion({
@@ -117,9 +108,6 @@ function SortableJobAccordion({
   isHidden = false,
   hiddenHintId,
   onToggleVisibility,
-  onAiRewrite,
-  bulletOverrides = {},
-  aiEnabled = true,
 }: SortableJobAccordionProps) {
   const {
     attributes,
@@ -250,11 +238,7 @@ function SortableJobAccordion({
             {job.bullets?.map((bullet: Bullet) => {
               const isSelected = selectedBulletIds.includes(bullet.id);
               const isHighlighted = activeHighlightedBulletId === bullet.id;
-              const override = bulletOverrides[bullet.id];
-              const isDraft = !!override;
-              const isSavedGlobally = bullet.isAiOptimized && !isDraft;
-              const displayText = override ? override.rewrittenText : bullet.text;
-              
+
               return (
                 <ListItem
                   className={
@@ -282,18 +266,13 @@ function SortableJobAccordion({
                       : isHighlighted
                         ? (theme.palette.semantic?.action?.focusRing ??
                           theme.palette.warning.main)
-                      : override
-                        ? (theme.palette.semantic?.action?.focusRing ??
-                          theme.palette.warning.light)
                       : isSelected
                         ? (theme.palette.semantic?.action?.primary ??
                           theme.palette.primary.main)
                         : "transparent",
                     boxShadow: isHighlighted
                       ? `0 0 0 2px ${theme.palette.semantic?.action?.focusRing ?? theme.palette.warning.main}`
-                      : override
-                        ? `0 0 0 1px ${theme.palette.warning.light}`
-                        : "none",
+                      : "none",
                     transition: prefersReducedMotion ? "none" : "box-shadow 180ms ease",
                     "&:hover": !isHidden
                       ? {
@@ -330,46 +309,13 @@ function SortableJobAccordion({
                     primary={
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
                         <Typography component="div" variant="body2" sx={{ flex: 1, wordBreak: 'break-word' }}>
-                          {truncateText(displayText, 500)}
+                          {truncateText(bullet.text, 500)}
                         </Typography>
-                        {aiEnabled && isDraft && (
-                          <Chip
-                            label="Draft"
-                            size="small"
-                            color="info"
-                            variant="outlined"
-                            sx={{ height: 16, fontSize: '0.65rem' }}
-                          />
-                        )}
-                        {aiEnabled && isSavedGlobally && (
-                          <Chip
-                            label="Saved globally"
-                            size="small"
-                            color="success"
-                            variant="outlined"
-                            sx={{ height: 16, fontSize: '0.65rem' }}
-                          />
-                        )}
                       </Box>
                     }
                     primaryTypographyProps={{ component: "div" }}
                     sx={{ my: 0, pl: 0.5, pr: 6 }}
                   />
-                  {aiEnabled && onAiRewrite && (
-                    <ListItemSecondaryAction>
-                      <Tooltip title={override ? "Edit AI Rewrite" : "AI Rewrite"}>
-                        <IconButton
-                          edge="end"
-                          size="small"
-                          onClick={() => onAiRewrite(bullet.id, displayText)}
-                          aria-label="AI Rewrite"
-                          sx={{ mr: 1 }}
-                        >
-                          <AutoFixHighIcon fontSize="small" color={override ? "warning" : "inherit"} />
-                        </IconButton>
-                      </Tooltip>
-                    </ListItemSecondaryAction>
-                  )}
                 </ListItem>
               );
             })}
@@ -397,12 +343,9 @@ export default function WorkHistorySelector({
   highlightedBulletId = null,
   expandedWorkHistoryId = null,
   highlightDurationMs = 3000,
-  onAiRewrite,
-  bulletOverrides = {},
   workHistory: externalWorkHistory = [],
   onWorkHistoryChange,
 }: WorkHistorySelectorProps) {
-  const aiEnabled = useAiEnabled();
   const [orderedWorkHistoryIds, setOrderedWorkHistoryIds] = useState<string[]>([]);
   const [loading] = useState(false);
   const [error] = useState<string | null>(null);
@@ -695,9 +638,6 @@ export default function WorkHistorySelector({
                     onToggleVisibility={(e) =>
                       handleToggleVisibility(job.id, e)
                     }
-                    onAiRewrite={onAiRewrite}
-                    bulletOverrides={bulletOverrides}
-                    aiEnabled={aiEnabled}
                   />
                 );
               })}

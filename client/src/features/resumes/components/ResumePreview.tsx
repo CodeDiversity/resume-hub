@@ -21,7 +21,7 @@ import type { WorkHistoryWithBullets } from '@/services/workHistory';
 import { formatDate } from '@/utils/dateFormatter';
 import { buildResumeRenderModel, WORK_HISTORY_TITLE } from '@/features/resumes/utils/resumeRenderModel';
 import { RESUME_STYLES } from '@/features/resumes/utils/resumeStyles';
-import type { TemplateId, FontFamily, BulletOverrideMap } from '@/features/resumes/components/build-resume/types';
+import type { TemplateId, FontFamily } from '@/features/resumes/components/build-resume/types';
 
 interface ResumePreviewProps {
   open: boolean;
@@ -38,7 +38,6 @@ interface ResumePreviewProps {
   templateId?: TemplateId;
   themeColor?: string;
   fontFamily?: FontFamily;
-  bulletOverrides?: BulletOverrideMap;
 }
 
 export default function ResumePreview({
@@ -53,7 +52,6 @@ export default function ResumePreview({
   education = [],
   training = [],
   workHistory = [],
-  bulletOverrides = {},
 }: ResumePreviewProps) {
   // Helper function to group skills by category
   const groupSkillsByCategory = (skills: Skill[]) => {
@@ -67,7 +65,7 @@ export default function ResumePreview({
     return grouped;
   };
 
-  const renderModel = buildResumeRenderModel({ sections, bullets, workHistory, bulletOverrides });
+  const renderModel = buildResumeRenderModel({ sections, bullets, workHistory });
   const visibleSections = renderModel.visibleSections;
 
   // Check if Projects, Skills, Education sections exist in visible sections

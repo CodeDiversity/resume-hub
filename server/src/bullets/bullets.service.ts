@@ -142,12 +142,6 @@ export class BulletsService {
     // Prepare update data
     const updateData: any = { ...bulletData };
 
-    // AI optimization promotion logic
-    // If text is changing and this is an AI optimization, we want to ensure originalText is set
-    if (bulletData.text && bulletData.text !== existing.text && bulletData.isAiOptimized) {
-      updateData.originalText = existing.originalText || existing.text;
-    }
-
     // If tags are being updated, delete old tags and create new ones
     if (tags !== undefined) {
       await this.prisma.bulletTag.deleteMany({

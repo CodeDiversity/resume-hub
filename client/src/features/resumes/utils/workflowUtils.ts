@@ -242,6 +242,5 @@ export function toInitialDraft(
     sections: toInitialSections(resume),
     styling: normalizedStyling,
     coverLetter: createEmptyCoverLetterDraft(),
-    bulletOverrides: {},
   };
 }

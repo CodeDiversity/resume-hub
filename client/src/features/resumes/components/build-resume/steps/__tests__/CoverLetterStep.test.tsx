@@ -114,6 +114,7 @@ describe("CoverLetterStep", () => {
       enabled: true,
       dirty: false,
     });
+    expect(screen.queryByRole('button', { name: /auto-pilot/i })).not.toBeInTheDocument();
   });
 
   it("hydrates the working copy from a selected template and surfaces job-linked prompts", async () => {

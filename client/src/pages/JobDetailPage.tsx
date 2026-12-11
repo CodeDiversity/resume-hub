@@ -25,7 +25,6 @@ import JobForm from '@/features/jobs/components/JobForm';
 import { useGetJobQuery, useUpdateJobMutation, useDeleteJobMutation } from '@/features/jobs/jobsApi';
 import type { UpdateJobDto } from '@/services/jobs';
 import { BreadcrumbsNav, type BreadcrumbItem } from '@/components/common/BreadcrumbsNav';
-import { useAiEnabled } from '@/features/feature-flags';
 
 const remoteStatusColors: Record<string, 'success' | 'warning' | 'default'> = {
   REMOTE: 'success',
@@ -39,7 +38,6 @@ export default function JobDetailPage() {
   const { data: job, isLoading: loading, error } = useGetJobQuery(id || '', { skip: !id });
   const [updateJobApi] = useUpdateJobMutation();
   const [deleteJobApi] = useDeleteJobMutation();
-  const aiEnabled = useAiEnabled();
 
   const [formOpen, setFormOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -206,15 +204,13 @@ export default function JobDetailPage() {
 
         {job.jobDescription && (
           <Box sx={{ mb: 3, display: 'flex', gap: 2 }}>
-            {aiEnabled && (
-              <Button
-                variant="outlined"
-                startIcon={<AnalyticsIcon />}
-                onClick={() => navigate(`/jobs/${job.id}/analysis`)}
-              >
-                View Analysis
-              </Button>
-            )}
+            <Button
+              variant="outlined"
+              startIcon={<AnalyticsIcon />}
+              onClick={() => navigate(`/jobs/${job.id}/analysis`)}
+            >
+              View Analysis
+            </Button>
             <Button
               variant="contained"
               startIcon={<DescriptionIcon />}
