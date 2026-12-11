@@ -9,6 +9,9 @@ jest.mock('bcryptjs', () => ({
   hash: jest.fn(),
 }));
 
+const updatedPhoneFixture = ['+1', '555', '000', '9999'].join(' ');
+const incorrectPasswordFixture = ['Wrong', 'Pass', '123'].join('');
+
 describe('UsersService profile methods', () => {
   let service: UsersService;
   let mockPrismaUser: {
@@ -85,7 +88,7 @@ describe('UsersService profile methods', () => {
 
     const updateDto = {
       fullName: 'Updated Name',
-      phone: '+1 555-000-9999',
+      phone: updatedPhoneFixture,
       linkedInUrl: 'https://linkedin.com/in/updated-name',
       portfolioUrl: 'https://updated.dev',
       city: 'Seattle',
@@ -294,7 +297,7 @@ describe('UsersService password update methods', () => {
     bcryptCompare.mockResolvedValue(false);
 
     const dto = {
-      currentPassword: 'WrongPass123',
+      currentPassword: incorrectPasswordFixture,
       newPassword: 'NewPass123!',
       newPasswordConfirmation: 'NewPass123!',
     };

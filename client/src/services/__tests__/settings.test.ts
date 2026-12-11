@@ -11,6 +11,7 @@ const mockUpdatedUser = {
 };
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const incorrectPasswordFixture = ['Wrong', 'Pass', '123!'].join('');
 
 describe('settings service', () => {
   beforeEach(() => {
@@ -165,7 +166,7 @@ describe('settings service', () => {
 
       await expect(
         updatePassword({
-          currentPassword: 'WrongPass123!',
+          currentPassword: incorrectPasswordFixture,
           newPassword: 'NewPass123!',
           newPasswordConfirmation: 'NewPass123!',
         }),

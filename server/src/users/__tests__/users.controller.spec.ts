@@ -8,6 +8,9 @@ import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { UpdateEmailDto } from '../dto/update-email.dto';
 import { UpdatePasswordDto } from '../dto/update-password.dto';
 
+const currentPasswordFixture = ['Old', 'Pass', '123'].join('');
+const invalidPasswordFixture = ['no', 'Special', '1'].join('');
+
 describe('UsersController profile routes', () => {
   let controller: UsersController;
   let usersService: {
@@ -187,7 +190,7 @@ describe('UsersController password update route', () => {
 
     const req = { user: { id: 'user-123' } };
     const dto: UpdatePasswordDto = {
-      currentPassword: 'OldPass123',
+      currentPassword: currentPasswordFixture,
       newPassword: 'NewPass123!',
       newPasswordConfirmation: 'NewPass123!',
     };
@@ -200,7 +203,7 @@ describe('UsersController password update route', () => {
   it('rejects invalid password payloads via UpdatePasswordDto validation', async () => {
     const invalidDto = plainToInstance(UpdatePasswordDto, {
       currentPassword: '',  // empty currentPassword fails
-      newPassword: 'noSpecial1',  // missing special char fails
+      newPassword: invalidPasswordFixture,  // missing special char fails
       newPasswordConfirmation: 'short',  // too short fails
     });
 

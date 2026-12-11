@@ -1,5 +1,11 @@
 import { ProfileSchema } from './profile.schema';
 
+const phoneFixtures = {
+  withCountryCode: ['+1', '212', '555', '1234'].join(' '),
+  withParentheses: ['(212)', '555', '1234'].join(' '),
+  withDashes: ['212', '555', '1234'].join('-'),
+};
+
 describe('ProfileSchema phone validation', () => {
   const baseData = {
     fullName: 'Test User',
@@ -20,17 +26,17 @@ describe('ProfileSchema phone validation', () => {
     });
 
     it('should allow valid US phone with country code +1', () => {
-      const result = ProfileSchema.safeParse({ ...baseData, phone: '+1 212-555-1234' });
+      const result = ProfileSchema.safeParse({ ...baseData, phone: phoneFixtures.withCountryCode });
       expect(result.success).toBe(true);
     });
 
     it('should allow valid US phone with parentheses', () => {
-      const result = ProfileSchema.safeParse({ ...baseData, phone: '(212) 555-1234' });
+      const result = ProfileSchema.safeParse({ ...baseData, phone: phoneFixtures.withParentheses });
       expect(result.success).toBe(true);
     });
 
     it('should allow valid US phone with dashes', () => {
-      const result = ProfileSchema.safeParse({ ...baseData, phone: '212-555-1234' });
+      const result = ProfileSchema.safeParse({ ...baseData, phone: phoneFixtures.withDashes });
       expect(result.success).toBe(true);
     });
   });

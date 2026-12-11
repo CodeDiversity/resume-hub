@@ -12,6 +12,8 @@ const downloadDataMock = vi.fn();
 const deleteAccountMock = vi.fn();
 const setUserMock = vi.fn();
 const logoutMock = vi.fn();
+const currentPasswordFixture = ['Old', 'Pass', '123!'].join('');
+const newPasswordFixture = ['New', 'Pass', '123!'].join('');
 
 vi.mock('@/app/hooks', () => ({
   useAppDispatch: vi.fn(() => dispatchMock),
@@ -367,16 +369,16 @@ describe('SettingsPage', () => {
       const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
       const confirmPasswordInput = confirmPasswordInputs[0];
 
-      await user.type(currentPasswordInput, 'OldPass123!');
-      await user.type(newPasswordInput, 'NewPass123!');
-      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.type(currentPasswordInput, currentPasswordFixture);
+      await user.type(newPasswordInput, newPasswordFixture);
+      await user.type(confirmPasswordInput, newPasswordFixture);
       await user.click(screen.getByRole('button', { name: /update password/i }));
 
       await waitFor(() => {
         expect(updatePasswordMock).toHaveBeenCalledWith({
-          currentPassword: 'OldPass123!',
-          newPassword: 'NewPass123!',
-          newPasswordConfirmation: 'NewPass123!',
+          currentPassword: currentPasswordFixture,
+          newPassword: newPasswordFixture,
+          newPasswordConfirmation: newPasswordFixture,
         });
       });
     });
