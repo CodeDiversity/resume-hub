@@ -300,8 +300,8 @@ describe('SettingsPage', () => {
       const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
       const confirmPasswordInput = confirmPasswordInputs[0];
 
-      await user.type(newPasswordInput, 'NewPass123!');
-      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.type(newPasswordInput, newPasswordFixture);
+      await user.type(confirmPasswordInput, newPasswordFixture);
       await user.click(screen.getByRole('button', { name: /update password/i }));
 
       await waitFor(() => {
@@ -321,8 +321,8 @@ describe('SettingsPage', () => {
       const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
       const confirmPasswordInput = confirmPasswordInputs[0];
 
-      await user.type(currentPasswordInput, 'OldPass123!');
-      await user.type(newPasswordInput, 'NewPass123!');
+      await user.type(currentPasswordInput, currentPasswordFixture);
+      await user.type(newPasswordInput, newPasswordFixture);
       await user.type(confirmPasswordInput, 'DifferentPass456!');
       await user.click(screen.getByRole('button', { name: /update password/i }));
 
@@ -342,7 +342,7 @@ describe('SettingsPage', () => {
       const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
       const confirmPasswordInput = confirmPasswordInputs[0];
 
-      await user.type(currentPasswordInput, 'OldPass123!');
+      await user.type(currentPasswordInput, currentPasswordFixture);
       await user.type(newPasswordInput, 'weak');
       await user.type(confirmPasswordInput, 'weak');
       await user.click(screen.getByRole('button', { name: /update password/i }));
@@ -398,9 +398,9 @@ describe('SettingsPage', () => {
       const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
       const confirmPasswordInput = confirmPasswordInputs[0];
 
-      await user.type(currentPasswordInput, 'OldPass123!');
-      await user.type(newPasswordInput, 'NewPass123!');
-      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.type(currentPasswordInput, currentPasswordFixture);
+      await user.type(newPasswordInput, newPasswordFixture);
+      await user.type(confirmPasswordInput, newPasswordFixture);
       await user.click(screen.getByRole('button', { name: /update password/i }));
 
       expect(screen.getByRole('button', { name: /saving/i })).toBeInTheDocument();
@@ -420,8 +420,8 @@ describe('SettingsPage', () => {
       const confirmPasswordInput = confirmPasswordInputs[0];
 
       await user.type(currentPasswordInput, 'WrongPass123!');
-      await user.type(newPasswordInput, 'NewPass123!');
-      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.type(newPasswordInput, newPasswordFixture);
+      await user.type(confirmPasswordInput, newPasswordFixture);
       await user.click(screen.getByRole('button', { name: /update password/i }));
 
       await waitFor(() => {
@@ -443,8 +443,8 @@ describe('SettingsPage', () => {
       const confirmPasswordInput = confirmPasswordInputs[0];
 
       await user.type(currentPasswordInput, 'WrongPass123!');
-      await user.type(newPasswordInput, 'NewPass123!');
-      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.type(newPasswordInput, newPasswordFixture);
+      await user.type(confirmPasswordInput, newPasswordFixture);
       await user.click(screen.getByRole('button', { name: /update password/i }));
 
       await waitFor(() => {
@@ -453,7 +453,7 @@ describe('SettingsPage', () => {
 
       // Form values should be preserved for retry
       expect(currentPasswordInput).toHaveValue('WrongPass123!');
-      expect(newPasswordInput).toHaveValue('NewPass123!');
+      expect(newPasswordInput).toHaveValue(newPasswordFixture);
     });
 
     it('dispatches logout on successful password change', async () => {
@@ -472,9 +472,9 @@ describe('SettingsPage', () => {
       const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
       const confirmPasswordInput = confirmPasswordInputs[0];
 
-      await user.type(currentPasswordInput, 'OldPass123!');
-      await user.type(newPasswordInput, 'NewPass123!');
-      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.type(currentPasswordInput, currentPasswordFixture);
+      await user.type(newPasswordInput, newPasswordFixture);
+      await user.type(confirmPasswordInput, newPasswordFixture);
       await user.click(screen.getByRole('button', { name: /update password/i }));
 
       await waitFor(() => {
@@ -498,9 +498,9 @@ describe('SettingsPage', () => {
       const confirmPasswordInputs = screen.getAllByLabelText(/confirm new password/i);
       const confirmPasswordInput = confirmPasswordInputs[0];
 
-      await user.type(currentPasswordInput, 'OldPass123!');
-      await user.type(newPasswordInput, 'NewPass123!');
-      await user.type(confirmPasswordInput, 'NewPass123!');
+      await user.type(currentPasswordInput, currentPasswordFixture);
+      await user.type(newPasswordInput, newPasswordFixture);
+      await user.type(confirmPasswordInput, newPasswordFixture);
       await user.click(screen.getByRole('button', { name: /update password/i }));
 
       await waitFor(() => {
