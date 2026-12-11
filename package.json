@@ -2,6 +2,7 @@
   "name": "resume-hub",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "client": "cd client && npm run dev",
     "server": "cd server && npm run start:dev",

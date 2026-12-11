@@ -119,4 +119,4 @@ See `.env.example` files for all required configuration.
 
 ## License
 
-Private — all rights reserved.
+This project is licensed under the [MIT License](LICENSE).
