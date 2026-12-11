@@ -151,12 +151,7 @@ vi.mock('@/features/resumes/components/build-resume/SectionCards/WorkHistoryCard
 vi.mock('@/features/resumes/components/build-resume/SectionCards/CoverLetterCard', () => {
   const { useState } = require('react');
   return {
-    default: ({
-      onModeChange,
-    }: {
-      onToggle?: (enabled: boolean) => void;
-      onModeChange: (mode: 'auto-pilot' | 'manual') => void;
-    }) => {
+    default: () => {
       const [enabled, setEnabled] = useState(false);
       return (
         <div data-testid="coverletter-card">
@@ -173,22 +168,6 @@ vi.mock('@/features/resumes/components/build-resume/SectionCards/CoverLetterCard
           >
             Toggle Cover Letter ({enabled ? 'ON' : 'OFF'})
           </button>
-          {enabled && (
-            <div data-testid="coverletter-radios">
-              <button
-                data-testid="coverletter-auto"
-                onClick={() => onModeChange('auto-pilot')}
-              >
-                Auto-Pilot
-              </button>
-              <button
-                data-testid="coverletter-manual"
-                onClick={() => onModeChange('manual')}
-              >
-                Manual
-              </button>
-            </div>
-          )}
         </div>
       );
     },

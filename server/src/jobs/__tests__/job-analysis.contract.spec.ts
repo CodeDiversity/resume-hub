@@ -64,7 +64,7 @@ describe('Saved-job analysis contract parity at route boundaries', () => {
       providers: [
         { provide: JobsService, useValue: jobsService },
         { provide: JobAnalysisOrchestratorService, useValue: jobAnalysisOrchestratorService },
-        { provide: ParserService, useValue: { extractJobFields: jest.fn(), extractJobFieldsWithAI: jest.fn() } },
+        { provide: ParserService, useValue: { extractJobFields: jest.fn() } },
         { provide: ConfigService, useValue: { get: jest.fn().mockReturnValue('true') } },
       ],
     }).compile();

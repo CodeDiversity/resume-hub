@@ -1,24 +1,23 @@
-import { type Control, type UseFormSetValue, type UseFormWatch } from 'react-hook-form';
+import {
+  type Control,
+  type FieldErrors,
+  type UseFormSetValue,
+  type UseFormWatch,
+} from 'react-hook-form';
 import type { CoverLetterContent } from '@/features/coverLetters/types/coverLetter';
 import { CoverLetterContentFields } from '@/features/coverLetters/components/CoverLetterContentFields';
 
-type FormErrors = {
-  name?: { message?: string };
-  category?: { message?: string };
-  content?: {
-    salutation?: { message?: string };
-    opening?: { message?: string };
-    body?: { [key: number]: { message?: string } } | { message?: string };
-    closing?: { message?: string };
-    signature?: { message?: string };
-  };
+type TemplateContentForm = {
+  name: string;
+  category: string;
+  content: CoverLetterContent;
 };
 
 interface TemplateContentEditorProps {
-  control: Control<{ name: string; category: string; content: CoverLetterContent }>;
-  setValue: UseFormSetValue<{ name: string; category: string; content: CoverLetterContent }>;
-  watch: UseFormWatch<{ name: string; category: string; content: CoverLetterContent }>;
-  errors: FormErrors;
+  control: Control<TemplateContentForm>;
+  setValue: UseFormSetValue<TemplateContentForm>;
+  watch: UseFormWatch<TemplateContentForm>;
+  errors: FieldErrors<TemplateContentForm>;
 }
 
 export default function TemplateContentEditor({ control, setValue, watch, errors }: TemplateContentEditorProps) {
