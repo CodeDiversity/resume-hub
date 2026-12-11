@@ -63,7 +63,6 @@ describe('builderSlice', () => {
       fontFamily: DEFAULT_TEMPLATE_CONFIG.fontFamily,
     },
     coverLetter: createEmptyCoverLetterDraft(),
-    bulletOverrides: {},
   };
 
   it('should handle initial state', () => {

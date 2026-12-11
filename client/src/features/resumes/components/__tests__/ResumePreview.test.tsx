@@ -44,46 +44,6 @@ describe("ResumePreview", () => {
     expect(screen.getByText("Original bullet text")).toBeInTheDocument();
   });
 
-  it("renders override text when overrides provided (builder context)", () => {
-    const bullets = [
-      {
-        id: "b-1",
-        text: "Original bullet text",
-        strength: 4,
-        userId: "u1",
-        tags: [],
-        createdAt: "",
-        updatedAt: "",
-      },
-    ];
-
-    const overrides = {
-      "b-1": {
-        bulletId: "b-1",
-        originalText: "Original bullet text",
-        rewrittenText: "AI optimized bullet text",
-        rationale: "Improved wording",
-        source: "ai-rewrite" as const,
-        timestamp: Date.now(),
-      },
-    };
-
-    render(
-      <ResumePreview
-        open
-        onClose={vi.fn()}
-        name="Candidate Name"
-        bullets={bullets}
-        sections={[{ title: "Experience", bulletIds: ["b-1"], visible: true }]}
-        bulletOverrides={overrides}
-      />,
-    );
-
-    // Shows override text, not original
-    expect(screen.getByText("AI optimized bullet text")).toBeInTheDocument();
-    expect(screen.queryByText("Original bullet text")).not.toBeInTheDocument();
-  });
-
   it("filters missing bullet IDs consistently with other surfaces", () => {
     const bullets = [
       {
