@@ -247,24 +247,6 @@ From a client perspective, the analysis endpoint can return these states:
 
 ---
 
-## Example Requests
-
-### GET /jobs/:id/analysis
-
-```bash
-curl -X GET "http://localhost:3000/jobs/123e4567-e89b-12d3-a456-426614174000/analysis" \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-```
-
-### POST /parser/analyze
-
-```bash
-curl -X POST "http://localhost:3000/parser/analyze" \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
-  -H "Content-Type: application/json" \
-  -d '{"jobId": "123e4567-e89b-12d3-a456-426614174000"}'
-```
-
 ---
 
 ## Error Responses
