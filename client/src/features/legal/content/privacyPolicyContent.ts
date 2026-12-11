@@ -31,11 +31,10 @@ export const privacyPolicyContent: LegalPageContent = {
     {
       id: 'how-we-use-information',
       heading: 'How We Use Information',
-      summary: 'We use your data to power resume building, job analysis, AI-assisted features, and account functionality.',
+      summary: 'We use your data to power resume building, deterministic job analysis, and account functionality.',
       body: [
         'Resume Hub uses the information in your account to help you organize experience, build resumes, compare your background against job descriptions, and keep track of applications.',
-        'Some product features use AI-assisted processing to analyze job descriptions, suggest resume improvements, and help extract or organize the information you provide.',
-        'When AI-assisted features are used, the outputs are generated from your inputs and should be reviewed by you before you rely on or publish them.',
+        'Job descriptions are analyzed with deterministic keyword matching to help organize the information you provide and surface tailoring suggestions.',
         'We also use account and usage information to maintain the service, diagnose issues, prevent misuse, and improve product reliability.',
         'We do not use your content for unrelated marketing claims, payment profiling, or enterprise identity features that are not part of the product.',
       ],

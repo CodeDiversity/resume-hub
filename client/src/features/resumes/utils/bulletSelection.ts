@@ -10,7 +10,7 @@ const MAX_BULLETS_TO_PASS = 10;
 /**
  * Ranks selected bullets by taxonomy keyword overlap with the job description.
  * Returns bullet texts sorted by relevance (highest overlap first).
- * Used when AI feature flag is OFF.
+ * Used to rank selected bullets without external services.
  *
  * @param bullets         - All available bullets from useGetBulletsQuery()
  * @param jobDescription  - Full job description text for keyword extraction

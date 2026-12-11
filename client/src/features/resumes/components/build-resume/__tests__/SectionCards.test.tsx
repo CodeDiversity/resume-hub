@@ -166,48 +166,11 @@ vi.mock('@/features/resumes/components/build-resume/SectionCards/WorkHistoryCard
   ),
 }));
 
-vi.mock('@/features/resumes/components/build-resume/SectionCards/CoverLetterCard', () => ({
-  default: ({
-    enabled,
-    onToggle,
-    onModeChange,
-    mode,
-  }: {
-    enabled: boolean;
-    onToggle: (enabled: boolean) => void;
-    onModeChange: (mode: 'auto-pilot' | 'manual') => void;
-    mode: 'auto-pilot' | 'manual' | null;
-  }) => (
-    <div data-testid="coverletter-card">
-      <span data-testid="coverletter-label">Cover Letter</span>
-      <button data-testid="coverletter-toggle" onClick={() => onToggle(!enabled)}>
-        Toggle Cover Letter
-      </button>
-      {enabled && (
-        <div data-testid="coverletter-radios">
-          <button
-            data-testid="coverletter-auto"
-            onClick={() => onModeChange('auto-pilot')}
-          >
-            Auto-Pilot
-          </button>
-          <button
-            data-testid="coverletter-manual"
-            onClick={() => onModeChange('manual')}
-          >
-            Manual
-          </button>
-        </div>
-      )}
-    </div>
-  ),
-}));
 
 // Import the mocked components (they're mocked above)
 import SkillsCard from '@/features/resumes/components/build-resume/SectionCards/SkillsCard';
 import ProjectsCard from '@/features/resumes/components/build-resume/SectionCards/ProjectsCard';
 import WorkHistoryCard from '@/features/resumes/components/build-resume/SectionCards/WorkHistoryCard';
-import CoverLetterCard from '@/features/resumes/components/build-resume/SectionCards/CoverLetterCard';
 
 const mockSkills = [
   { id: 'skill-1', name: 'React' },
@@ -291,21 +254,6 @@ describe('SectionCards', () => {
       expect(screen.getByTestId('workhistory-toggle')).toBeInTheDocument();
       expect(screen.getByTestId('workhistory-label')).toHaveTextContent('Work History');
     });
-
-    it('QS-02: CoverLetterCard renders with toggle', () => {
-      renderWithProviders(
-        <CoverLetterCard
-          enabled={false}
-          onToggle={vi.fn()}
-          onModeChange={vi.fn()}
-          mode={null}
-        />
-      );
-
-      expect(screen.getByTestId('coverletter-card')).toBeInTheDocument();
-      expect(screen.getByTestId('coverletter-toggle')).toBeInTheDocument();
-      expect(screen.getByTestId('coverletter-label')).toHaveTextContent('Cover Letter');
-    });
   });
 
   // ============================================
@@ -348,22 +296,6 @@ describe('SectionCards', () => {
 
       await user.click(screen.getByTestId('projects-toggle'));
       expect(mockSetSelectedProjectIds).toHaveBeenCalledWith(false);
-    });
-
-    it('QS-03: CoverLetterCard toggle OFF dispatches updateCoverLetterDraft({ enabled: false })', async () => {
-      const user = userEvent.setup();
-
-      renderWithProviders(
-        <CoverLetterCard
-          enabled={true}
-          onToggle={mockUpdateCoverLetterDraft}
-          onModeChange={vi.fn()}
-          mode="manual"
-        />
-      );
-
-      await user.click(screen.getByTestId('coverletter-toggle'));
-      expect(mockUpdateCoverLetterDraft).toHaveBeenCalledWith(false);
     });
   });
 
@@ -462,71 +394,6 @@ describe('SectionCards', () => {
 
       expect(screen.getByTestId('projects-chips')).toBeInTheDocument();
       expect(screen.getByText('Project Alpha')).toBeInTheDocument();
-    });
-  });
-
-  // ============================================
-  // QS-05: Cover Letter toggle shows/hides Auto-Pilot/Manual radios
-  // ============================================
-  describe('QS-05: Cover Letter toggle shows/hides Auto-Pilot/Manual radios', () => {
-    it('QS-05: CoverLetterCard toggle OFF hides Auto-Pilot/Manual RadioGroup', () => {
-      renderWithProviders(
-        <CoverLetterCard
-          enabled={false}
-          onToggle={vi.fn()}
-          onModeChange={vi.fn()}
-          mode={null}
-        />
-      );
-
-      expect(screen.queryByTestId('coverletter-radios')).not.toBeInTheDocument();
-    });
-
-    it('QS-05: CoverLetterCard toggle ON shows Auto-Pilot/Manual RadioGroup', () => {
-      renderWithProviders(
-        <CoverLetterCard
-          enabled={true}
-          onToggle={vi.fn()}
-          onModeChange={vi.fn()}
-          mode={null}
-        />
-      );
-
-      expect(screen.getByTestId('coverletter-radios')).toBeInTheDocument();
-    });
-
-    it('QS-05: Selecting Auto-Pilot radio dispatches updateCoverLetterDraft({ enabled: true })', async () => {
-      const user = userEvent.setup();
-      const onModeChange = vi.fn();
-
-      renderWithProviders(
-        <CoverLetterCard
-          enabled={true}
-          onToggle={vi.fn()}
-          onModeChange={onModeChange}
-          mode={null}
-        />
-      );
-
-      await user.click(screen.getByTestId('coverletter-auto'));
-      expect(onModeChange).toHaveBeenCalledWith('auto-pilot');
-    });
-
-    it('QS-05: Selecting Manual radio dispatches updateCoverLetterDraft({ enabled: true })', async () => {
-      const user = userEvent.setup();
-      const onModeChange = vi.fn();
-
-      renderWithProviders(
-        <CoverLetterCard
-          enabled={true}
-          onToggle={vi.fn()}
-          onModeChange={onModeChange}
-          mode={null}
-        />
-      );
-
-      await user.click(screen.getByTestId('coverletter-manual'));
-      expect(onModeChange).toHaveBeenCalledWith('manual');
     });
   });
 

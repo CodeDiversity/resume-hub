@@ -4,7 +4,6 @@ import { Box, Button, IconButton, Stack, TextField, Typography } from '@mui/mate
 import {
   Controller,
   type Control,
-  type FieldErrors,
   type FieldValues,
   type Path,
   type PathValue,
@@ -23,7 +22,7 @@ interface CoverLetterContentFieldsProps<TFieldValues extends FieldValues> {
   control: Control<TFieldValues>;
   setValue: UseFormSetValue<TFieldValues>;
   watch: UseFormWatch<TFieldValues>;
-  errors: FieldErrors<TFieldValues>;
+  errors: unknown;
   fieldNames: {
     salutation: Path<TFieldValues>;
     opening: Path<TFieldValues>;

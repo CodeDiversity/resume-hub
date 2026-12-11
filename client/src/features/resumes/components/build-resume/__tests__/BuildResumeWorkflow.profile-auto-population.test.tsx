@@ -10,10 +10,6 @@ import builderReducer, { setStep } from "@/features/resumes/redux/builderSlice";
 import uiReducer from "@/features/ui/uiSlice";
 
 // Mock the feature flags module
-vi.mock("@/features/feature-flags/useFeatureFlag", () => ({
-  useAiEnabled: vi.fn(),
-}));
-
 const { useGetJobsQueryMock } = vi.hoisted(() => ({
   useGetJobsQueryMock: vi.fn(),
 }));
@@ -109,10 +105,6 @@ vi.mock("@/features/bullets/components/BulletForm", () => ({
 
 vi.mock("@/features/skills/SkillEditModal", () => ({
   default: vi.fn(() => null),
-}));
-
-vi.mock("@/features/resumes/components/build-resume/AiRewriteDialog", () => ({
-  AiRewriteDialog: () => null,
 }));
 
 vi.mock("@/services/profile", () => ({
